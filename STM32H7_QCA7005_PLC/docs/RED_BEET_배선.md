@@ -48,6 +48,7 @@ NUCLEO 쪽 핀은 [`STM32H7_QCA7005_PLC.ioc`](../STM32H7_QCA7005_PLC.ioc) / [`Cu
 평가보드에 CP 인터페이스가 있는지에 따라 연결이 달라집니다.
 평가보드에 CP 인터페이스가 있으면 그 입출력 레벨을 확인하고, 없으면 별도 CP 회로가 필요합니다.
 ADC 환산값은 `app_conf.h` 의 `CP_ADC_ZERO_MV`, `CP_ADC_MV_PER_V` 로 맞춥니다.
+회로와 부품값은 [`CP_인터페이스_회로.md`](CP_인터페이스_회로.md) 를 보세요.
 
 ---
 

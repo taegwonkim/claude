@@ -9,6 +9,7 @@ HAL, CMSIS, lwIP, EXI 코덱이 모두 들어 있어서 **Import → Build → D
 > 전력부(충전기 출력)와 배터리는 **시뮬레이션**입니다. 실제 고전압 하드웨어 훅으로 바꾸기 전에는 충전에 쓰면 안 됩니다.
 
 > **RED-BEET-EVAL-BOARD 2.0 배선**: [`docs/RED_BEET_배선.md`](docs/RED_BEET_배선.md) — NUCLEO-H743ZI2 와의 핀 연결표, 시험 순서.
+> CP 회로(±12 V 발생기, 차량 부하, ADC 측정)는 [`docs/CP_인터페이스_회로.md`](docs/CP_인터페이스_회로.md) 를 보세요.
 
 > **STM32CubeMX 설정**: [`docs/CubeMX_설정.md`](docs/CubeMX_설정.md) 에 모든 설정값과 이유를 정리했고,
 > 같은 설정의 [`STM32H7_QCA7005_PLC.ioc`](STM32H7_QCA7005_PLC.ioc) 도 들어 있습니다.
@@ -107,7 +108,7 @@ make test
   NUCLEO 커넥터 위치는 UM2407을 참고하세요
 - **CP 아날로그 회로는 보드마다 다릅니다.** ±12 V 를 ADC 범위(0~3.3 V)로 바꾸는 회로에 맞게
   `CP_ADC_ZERO_MV`(CP 0 V일 때 ADC 전압), `CP_ADC_MV_PER_V`(CP 1 V당 ADC mV)를 맞춰 주세요.
-  기본값은 1650 mV / 110 mV (−12~+12 V → 0.33~2.97 V)입니다
+  기본값은 1650 mV / 110 mV (−12~+12 V → 0.33~2.97 V)입니다. 권장 회로는 [`docs/CP_인터페이스_회로.md`](docs/CP_인터페이스_회로.md)
 - QCA7005의 PLC 결합 회로(CP 선 결합 커패시터·트랜스)는 QCA7005 레퍼런스 설계를 따르세요
 
 ---
@@ -215,6 +216,7 @@ STM32H7_QCA7005_PLC.ioc    STM32CubeMX 설정 (docs/CubeMX_설정.md 참고)
 docs/CubeMX_설정.md        CubeMX 설정값과 이유, 코드 생성 후 할 일
 docs/V2G_DIN70121.md       SLAC 이후 high level 통신 (DIN 70121) 설명
 docs/RED_BEET_배선.md      NUCLEO-H743ZI2 ↔ RED-BEET-EVAL-BOARD 2.0 배선표
+docs/CP_인터페이스_회로.md CP 발생기 / 차량 부하 / ADC 측정 회로와 부품값 계산
 V2G/                       IPv6 · SDP · V2GTP · EXI · DIN 70121 (HAL 의존 없음, PC 테스트 가능)
   v2g_netif.c              lwIP netif ↔ QCA7005 드라이버, IPv6 link-local
   v2g_sdp.c                SDP (UDP 15118) 서버 / 클라이언트
