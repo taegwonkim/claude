@@ -8,6 +8,8 @@ HAL, CMSIS, lwIP, EXI 코덱이 모두 들어 있어서 **Import → Build → D
 > **High level 통신 (DIN 70121)**: [`docs/V2G_DIN70121.md`](docs/V2G_DIN70121.md) — 구조, 메시지 순서, 하드웨어 훅, 시험 방법.
 > 전력부(충전기 출력)와 배터리는 **시뮬레이션**입니다. 실제 고전압 하드웨어 훅으로 바꾸기 전에는 충전에 쓰면 안 됩니다.
 
+> **RED-BEET-EVAL-BOARD 2.0 배선**: [`docs/RED_BEET_배선.md`](docs/RED_BEET_배선.md) — NUCLEO-H743ZI2 와의 핀 연결표, 시험 순서.
+
 > **STM32CubeMX 설정**: [`docs/CubeMX_설정.md`](docs/CubeMX_설정.md) 에 모든 설정값과 이유를 정리했고,
 > 같은 설정의 [`STM32H7_QCA7005_PLC.ioc`](STM32H7_QCA7005_PLC.ioc) 도 들어 있습니다.
 > `main.c` / `stm32h7xx_hal_msp.c` / `stm32h7xx_it.c` 는 CubeMX 생성 형식이라 다시 생성해도 사용자 코드가 유지됩니다.
@@ -212,6 +214,7 @@ PLC/                       하드웨어 독립 라이브러리 (HAL 의존 없�
 STM32H7_QCA7005_PLC.ioc    STM32CubeMX 설정 (docs/CubeMX_설정.md 참고)
 docs/CubeMX_설정.md        CubeMX 설정값과 이유, 코드 생성 후 할 일
 docs/V2G_DIN70121.md       SLAC 이후 high level 통신 (DIN 70121) 설명
+docs/RED_BEET_배선.md      NUCLEO-H743ZI2 ↔ RED-BEET-EVAL-BOARD 2.0 배선표
 V2G/                       IPv6 · SDP · V2GTP · EXI · DIN 70121 (HAL 의존 없음, PC 테스트 가능)
   v2g_netif.c              lwIP netif ↔ QCA7005 드라이버, IPv6 link-local
   v2g_sdp.c                SDP (UDP 15118) 서버 / 클라이언트
