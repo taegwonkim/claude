@@ -20,21 +20,11 @@
 #endif
 
 /* ---- pins ---------------------------------------------------------------------
- * The pins are defined in STM32CubeMX (STM32H7_QCA7005_PLC.ioc) with these
- * user labels; CubeMX writes <LABEL>_Pin / <LABEL>_GPIO_Port into main.h.
- * To move a pin, change it in CubeMX and keep the label.
- *
- *   label       pin   function
- *   QCA_SCK     PA5   SPI1_SCK   -> QCA7005 SPI_CLK   (mode 3, 5 MHz)
- *   QCA_MISO    PA6   SPI1_MISO  <- QCA7005 SPI_MISO
- *   QCA_MOSI    PB5   SPI1_MOSI  -> QCA7005 SPI_MOSI
- *   QCA_CS      PD14  GPIO out   -> QCA7005 SPI_CS_L  (software chip select)
- *   QCA_INT     PE13  EXTI13     <- QCA7005 INTR      (rising edge)
- *   QCA_RST     PE14  GPIO out   -> QCA7005 RESET_L   (low = reset)
- *   CP_PWM      PE9   TIM1_CH1   -> CP driver (EVSE): 1 kHz, high = +12 V
- *   CP_ADC      PA3   ADC1_INP15 <- CP divider / level shifter
- *   CP_S2       PE11  GPIO out   -> S2 switch (EV): 1 = state C
- *   LED_GREEN   PB0   LD1, LED_YELLOW PE1 LD2, LED_RED PB14 LD3
+ * The pins are defined in STM32CubeMX with User Labels; CubeMX writes
+ * <LABEL>_Pin / <LABEL>_GPIO_Port into main.h. board_pins.h (included at the
+ * end of main.h) maps the labels of the user's Config_N144_H743Z.ioc
+ * (SPI1_NSS -> QCA_CS) and fills in pins the .ioc does not label yet.
+ * The full pin table is in board_pins.h and docs/QCA7005_모듈_배선.md.
  */
 #define QCA_CS_PORT      QCA_CS_GPIO_Port
 #define QCA_CS_PIN       QCA_CS_Pin

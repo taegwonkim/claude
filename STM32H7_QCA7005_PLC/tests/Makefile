@@ -2,16 +2,18 @@
 #   make        build and run all tests
 #   make v      run with the library log output
 #
-#   test_plc : QCA7005 SPI driver (simulated slave), framing, SLAC EVSE <-> EV
+#   test_plc : QCA7005 SPI driver (simulated slave), framing, SLAC EVSE <-> EV,
+#              CP state detection (Core/Src/cp_logic.c + circuit model)
 #   test_v2g : EXI codec, SDP, V2GTP, complete DIN 70121 session between two
 #              processes, each with its own lwIP (IPv6/TCP) instance
 CC      ?= gcc
 SAN      = -fsanitize=address,undefined -fno-omit-frame-pointer
-CFLAGS   = -std=c11 -Wall -Wextra -Werror -O1 -g -I../PLC -I. $(SAN) \
+CFLAGS   = -std=c11 -Wall -Wextra -Werror -O1 -g -I../PLC -I../Core/Inc -I. $(SAN) \
            '-DPLC_LOG(...)=test_log(__VA_ARGS__)' -include test_log.h
-SRCS     = test_main.c test_frame_crypto.c test_qca7k_spi.c test_slac_sim.c \
+SRCS     = test_main.c test_frame_crypto.c test_qca7k_spi.c test_slac_sim.c test_cp.c \
            ../PLC/qca7k.c ../PLC/qca7k_frame.c ../PLC/hpgp.c ../PLC/sha256.c \
-           ../PLC/slac_common.c ../PLC/slac_evse.c ../PLC/slac_ev.c ../PLC/plc_modem.c
+           ../PLC/slac_common.c ../PLC/slac_evse.c ../PLC/slac_ev.c ../PLC/plc_modem.c \
+           ../Core/Src/cp_logic.c
 
 # ---- V2G stack ------------------------------------------------------------------
 LWIP     = ../Middlewares/Third_Party/LwIP
@@ -27,8 +29,8 @@ LIB_OBJS = $(patsubst ../%.c,obj/%.o,$(LIB_SRCS))
 
 all: run
 
-test_plc: $(SRCS) $(wildcard ../PLC/*.h) *.h
-	$(CC) $(CFLAGS) $(SRCS) -o $@
+test_plc: $(SRCS) $(wildcard ../PLC/*.h) ../Core/Inc/cp.h *.h
+	$(CC) $(CFLAGS) $(SRCS) -lm -o $@
 
 # third-party code: built once, without -Werror
 obj/%.o: ../%.c

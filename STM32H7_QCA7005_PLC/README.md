@@ -8,6 +8,9 @@ HAL, CMSIS, lwIP, EXI 코덱이 모두 들어 있어서 **Import → Build → D
 > **High level 통신 (DIN 70121)**: [`docs/V2G_DIN70121.md`](docs/V2G_DIN70121.md) — 구조, 메시지 순서, 하드웨어 훅, 시험 방법.
 > 전력부(충전기 출력)와 배터리는 **시뮬레이션**입니다. 실제 고전압 하드웨어 훅으로 바꾸기 전에는 충전에 쓰면 안 됩니다.
 
+> **QCA7005 모듈(알리익스프레스) 배선**: [`docs/QCA7005_모듈_배선.md`](docs/QCA7005_모듈_배선.md) — NUCLEO-H743ZI2 연결표,
+> 사용자 CubeMX 파일(`Config_N144_H743Z.ioc`)과의 차이, CP 핀 배정, 시험 순서.
+
 > **RED-BEET-EVAL-BOARD 2.0 배선**: [`docs/RED_BEET_배선.md`](docs/RED_BEET_배선.md) — NUCLEO-H743ZI2 와의 핀 연결표, 시험 순서.
 > CP 회로(±12 V 발생기, 차량 부하, ADC 측정)는 [`docs/CP_인터페이스_회로.md`](docs/CP_인터페이스_회로.md) 를 보세요.
 
@@ -102,9 +105,11 @@ make test
 | PA3 | ADC1_INP15 | CP 분압·레벨 시프트 출력 | 양쪽 모두 |
 | PE11 | GPIO 출력 | S2 스위치 | **차량만**: 1 = 1.3 kΩ 연결(상태 C) |
 | PD8 / PD9 | USART3 | ST-LINK VCP | 로그 115200 |
+| PE7 / PE8 | UART7 | 모듈 TX / RX | 예약 (펌웨어는 쓰지 않음, SPI 호스트 모드) |
 | PB0 / PE1 / PB14 | LED | 초록 / 노랑 / 빨강 | 4장 참고 |
 
 - 핀은 CubeMX(`.ioc`)에서 **User Label**(`QCA_CS`, `QCA_INT`, `CP_ADC` …)로 정의되고, `app_conf.h` 가 그 라벨 매크로를 씁니다.
+  `Core/Inc/board_pins.h` 가 사용자 ioc의 라벨(`SPI1_NSS` → `QCA_CS`)을 연결하고, ioc에 없는 라벨은 위 표의 핀으로 채웁니다.
   NUCLEO 커넥터 위치는 UM2407을 참고하세요
 - **CP 아날로그 회로는 보드마다 다릅니다.** ±12 V 를 ADC 범위(0~3.3 V)로 바꾸는 회로에 맞게
   `CP_ADC_ZERO_MV`(CP 0 V일 때 ADC 전압), `CP_ADC_MV_PER_V`(CP 1 V당 ADC mV)를 맞춰 주세요.
@@ -215,6 +220,7 @@ PLC/                       하드웨어 독립 라이브러리 (HAL 의존 없�
 STM32H7_QCA7005_PLC.ioc    STM32CubeMX 설정 (docs/CubeMX_설정.md 참고)
 docs/CubeMX_설정.md        CubeMX 설정값과 이유, 코드 생성 후 할 일
 docs/V2G_DIN70121.md       SLAC 이후 high level 통신 (DIN 70121) 설명
+docs/QCA7005_모듈_배선.md  NUCLEO-H743ZI2 ↔ QCA7005 모듈(알리익스프레스) 배선표, ioc 차이
 docs/RED_BEET_배선.md      NUCLEO-H743ZI2 ↔ RED-BEET-EVAL-BOARD 2.0 배선표
 docs/CP_인터페이스_회로.md CP 발생기 / 차량 부하 / ADC 측정 회로와 부품값 계산
 V2G/                       IPv6 · SDP · V2GTP · EXI · DIN 70121 (HAL 의존 없음, PC 테스트 가능)
@@ -232,7 +238,9 @@ Middlewares/Third_Party/
 Core/
   Src/main.c               클럭(400 MHz), SPI1, ADC1, TIM1, RNG, USART3, GPIO 초기화 (CubeMX 생성 형식)
   Src/qca7k_port_stm32.c   드라이버 포팅 계층: HAL SPI, CS, EXTI, RESET, RNG, UID→MAC
-  Src/cp.c, Inc/cp.h       Control Pilot: 2 ms 측정(상태 A~F, 듀티), PWM(충전기), S2(차량)
+  Src/cp.c, Inc/cp.h       Control Pilot: 2 ms 측정, PWM(충전기), S2(차량)
+  Src/cp_logic.c           CP 신호 처리: 상태 A~F, 듀티, 다이오드 확인 (HAL 없음, PC 테스트)
+  Inc/board_pins.h         핀 표, ioc 라벨 연결과 기본 핀
   Src/app_plc.c            드라이버 ↔ 모뎀 조회 ↔ 역할 연결, LED, 상태 로그
   Src/app_evse.c           충전기 측 동작 (PLC_ROLE_EVSE 일 때만 빌드)
   Src/app_ev.c             차량 측 동작 (PLC_ROLE_EV 일 때만 빌드)
@@ -258,6 +266,7 @@ tests/                     PC 단위 테스트 (gcc + AddressSanitizer)
 | SLAC 누화 | EVSE 2대(15 dB / 47 dB) → 차량이 15 dB 쪽 선택, 다른 EVSE는 10 s 후 대기로 복귀 |
 | 손실 | 잃어버린 CM_ATTEN_CHAR.RSP → EVSE 재전송 후 매칭 |
 | 타임아웃 | 충전기 없음 → CM_SLAC_PARAM.REQ 3회 후 실패, EVSE 40 s 타임아웃 |
+| CP 상태 판정 | 경계값, 문서의 ADC 코드표, 회로 모델(발생기·R1·R2·R3·다이오드·분압 공차, ADC 오프셋·잡음, 에지 3/10 µs)의 모든 조합에서 A~F·다이오드 없음 판정과 경계 여유 0.4 V |
 | V2G 코덱 | PhysicalValue, V2GTP 재조립, SDP 바이트 배치, EXI 인코드 → 디코드 |
 | DIN 세션 | 충전기·차량 두 프로세스가 각자 lwIP 로 SDP → TCP → … → CurrentDemand → SessionStop (정상 종료 / 충전기 중단) |
 
