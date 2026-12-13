@@ -144,8 +144,10 @@ void app_role_process(uint32_t now)
     s_cp_shown = s_cp.state;
   }
 
-  /* unplugged / EVSE error */
-  if (s_cp.state == CP_STATE_A || s_cp.state == CP_STATE_E || s_cp.state == CP_STATE_F)
+  /* unplugged / EVSE error / CP measurement fault (INVALID: no ADC samples,
+   * level out of range, no diode) -> stop the session */
+  if (s_cp.state == CP_STATE_A || s_cp.state == CP_STATE_E || s_cp.state == CP_STATE_F ||
+      s_cp.state == CP_STATE_INVALID)
   {
     if (++s_unplug_count >= UNPLUG_DEBOUNCE && s_started)
     {
