@@ -9,6 +9,7 @@ int g_failures;
 void test_frame_crypto(void);
 void test_qca7k_spi(void);
 void test_slac_sim(void);
+void test_cp(void);
 
 int test_log(const char *fmt, ...)
 {
@@ -31,6 +32,7 @@ int main(int argc, char **argv)
     test_frame_crypto();
     test_qca7k_spi();
     test_slac_sim();
+    test_cp();
 
     if (g_failures) {
         printf("\n%d check(s) FAILED\n", g_failures);

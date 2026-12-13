@@ -87,6 +87,7 @@ extern TIM_HandleTypeDef  htim1;
 #define LED_YELLOW_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
+#include "board_pins.h"   /* label aliases / fallbacks, see that file */
 
 /* USER CODE END Private defines */
 
