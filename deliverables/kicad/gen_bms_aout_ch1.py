@@ -297,7 +297,7 @@ def place_sheet(sh):
         # symbol instance
         pr=[]
         if any(v_[2]==180 for v_ in P.values()):
-            rx=cx+2.54; top=cy-max(ys)-(3.81 if any(v_[2]==270 for v_ in P.values()) else 1.27)
+            rx=cx+2.54; top=cy-max(ys)-(15.24 if any(v_[2]==270 and pins.get(n_) in POWER for n_,v_ in P.items()) else 3.81 if any(v_[2]==270 for v_ in P.values()) else 1.27)
             ry=[top-7.62,top-5.08,top-2.54]
         else:
             rx=cx+max(max(xs),1.27)+3.81; ry=[cy-2.54,cy,cy+2.54]
@@ -347,6 +347,8 @@ for idx,(sh,title,desc) in enumerate(SHEETS):
     used={c[2] for c in C if c[0]==sh}|{pwrname(n) for c in C if c[0]==sh for n in c[5].values() if n in POWER}
     txt=[f'(text "{title}: {desc}" (at 20.32 22.86 0) (effects (font (size 2 2) bold) (justify left bottom)) (uuid {U()}))',
          f'(text "Italic text under each part (Design_Name) is the designator used in the HTML schematics and BOM. Connections are made with net labels and power symbols." (at 20.32 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid {U()}))']
+    if sh==S31:
+        txt.append(f'(text "J501 (J1) cabling to the load:\\n- Use twisted pairs, not straight parallel wires. Twist F+ with F- and S+ with S- (2 pairs). Do not pair F+ with S+.\\n- Twisting cuts loop area: less magnetic noise pickup and lower force-loop inductance (approx. 0.4-0.5 uH/m vs 1.3 uH/m for wires 1 cm apart), better loop phase margin. Re-tune Cc (sheet 1, 1-10 nF) when the cable changes.\\n- One 2-pair cable per channel, 20-40 twists/m, different twist pitch per pair if possible. Never mix force and sense in one pair.\\n- Do not share an F- return wire between channels.\\n- Noisy environment: shielded twisted pair, shield grounded at the board end only.\\n- Kelvin: land S+/S- at the load terminals separately from the force wires." (at 20.32 220.98 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))')
     content=(header()+f'(uuid {SHEET_UUID[sh]})\n(paper "A3")\n(title_block (title "{PROJ} - sheet {title}") (company "") (rev "0.1"))\n'
              +libsyms(used)+'\n'+'\n'.join(txt+items)+'\n)\n')
     open(f'{OUT}/{sh}.kicad_sch','w',encoding='utf-8').write(content)
