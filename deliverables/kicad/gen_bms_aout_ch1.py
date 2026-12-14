@@ -22,7 +22,7 @@ def add_lib(new,lib,name):
 for new,lib,name in [('R','Device','R'),('C','Device','C'),('D','Device','D'),('D_Schottky','Device','D_Schottky'),('D_Zener','Device','D_Zener'),
     ('D_TVS','Device','D_TVS'),('Polyfuse','Device','Polyfuse'),('NetTie_2','Device','NetTie_2'),('Conn_01x04','Connector_Generic','Conn_01x04'),
     ('OPA189','Amplifier_Operational','OPA188xxD'),('INA188','Amplifier_Instrumentation','INA128'),('INA181A1','Amplifier_Current','INA181'),
-    ('REF5040','Reference_Voltage','REF5040ID'),('BAT54S','Diode','BAT54S'),('BAV199','Diode','BAT54S')]:
+    ('REF5040','Reference_Voltage','REF5040ID'),('BAT54S','Diode','BAT54S'),('BAV199','Diode','BAT54S'),('FerriteBead','Device','FerriteBead')]:
     add_lib(new,lib,name)
 def pin(t,x,y,a,name,num,L=2.54,hide=False):
     return f'(pin {t} line (at {x} {y} {a}) (length {L}){" hide" if hide else ""} (name "{name}" (effects (font (size 1.27 1.27)))) (number "{num}" (effects (font (size 1.27 1.27)))))'
@@ -45,11 +45,23 @@ SYMS['BUF634A']=custom('BUF634A','U',7.62,7.62,[
   pin('input',-10.16,0,0,'VIN',3),pin('output',10.16,0,180,'VO',6),pin('power_in',0,10.16,270,'V+',7),pin('power_in',0,-10.16,90,'V-',4),
   pin('passive',-10.16,-5.08,0,'BW',1),pin('no_connect',-7.62,5.08,0,'NC',2,hide=True),pin('no_connect',7.62,5.08,180,'NC',5,hide=True),pin('no_connect',7.62,-5.08,180,'NC',8,hide=True)],
   '250mA buffer, SOIC-8 D; BW to V- = wide BW, open = low-IQ')
+# TLV76701 DGN (HVSSOP-8), adjustable: 1 OUT 2 FB 3 NC 4 GND 5 EN 6 GND 7 NC 8 IN, PAD GND
+SYMS['TLV76701']=custom('TLV76701','U',10.16,7.62,[
+  pin('power_in',-12.7,2.54,0,'IN',8),pin('input',-12.7,-2.54,0,'EN',5),pin('power_out',12.7,2.54,180,'OUT',1),pin('input',12.7,-2.54,180,'FB',2),
+  pin('power_in',-5.08,-10.16,90,'GND',4),pin('passive',0,-10.16,90,'GND',6),pin('passive',5.08,-10.16,90,'PAD',9),
+  pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'NC',7,hide=True)],
+  '1A 16V adjustable LDO, HVSSOP-8 DGN (pinout to verify against TI SLVSE84)')
+# TPS7A4901 DGN (MSOP-8 PowerPAD): 1 OUT 2 FB 3 NC 4 GND 5 EN 6 NR/SS 7 DNC 8 IN, PAD GND
+SYMS['TPS7A4901']=custom('TPS7A4901','U',10.16,7.62,[
+  pin('power_in',-12.7,2.54,0,'IN',8),pin('input',-12.7,-2.54,0,'EN',5),pin('power_out',12.7,2.54,180,'OUT',1),pin('input',12.7,-2.54,180,'FB',2),
+  pin('passive',-5.08,-10.16,90,'NR/SS',6),pin('power_in',0,-10.16,90,'GND',4),pin('passive',5.08,-10.16,90,'PAD',9),
+  pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'DNC',7,hide=True)],
+  '150mA 36V low-noise adjustable LDO, MSOP-8 DGN (pinout to verify against TI SBVS121)')
 PWR_TPL=('(symbol "BMS:{n}" (power) (pin_names (offset 0)) (in_bom yes) (on_board yes)\n (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Value" "{n}" (at 0 3.556 0) (effects (font (size 1.27 1.27))))\n (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n (symbol "{n}_0_1" (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none))))\n'
  ' (symbol "{n}_1_1" (pin power_in line (at 0 0 90) (length 0) hide (name "{n}" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))))')
-POWER=['+9V_A','+5V_A','-3V3_A','+9V_CH1','-3V3','+3V3_D','AGND','GND_PWR']
+POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+9V_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND']
 def pwrname(n): return 'PWR_'+n.replace('+','P').replace('-','N')
 for n in POWER: SYMS[pwrname(n)]=PWR_TPL.replace('{n}',n).replace(f'(symbol "BMS:{n}"',f'(symbol "BMS:{pwrname(n)}"').replace(f'(symbol "{n}_0_1"',f'(symbol "{pwrname(n)}_0_1"').replace(f'(symbol "{n}_1_1"',f'(symbol "{pwrname(n)}_1_1"')
 # fix: power pin name must be net name; value carries net name
@@ -67,22 +79,22 @@ C=[]  # (sheet, ref, sym, value, design_name, {pin:net}, dnp, note)
 def add(sh,ref,sym,val,dn,pins,dnp=False,note=''): C.append((sh,ref,sym,val,dn,pins,dnp,note))
 REF='ref'; S1='dac_loop'; S2='ilim'; S3='output'; S31='sense'
 # sheet 1-1
-add(REF,'U101','REF5040','REF5040ID','U4',{'1':'NC','2':'+9V_A','3':'NC','4':'AGND','5':'REF_NR','6':'VREF_RAW','7':'NC','8':'NC'},note='TEMP not connected')
-add(REF,'C101','C','1u','C_IN',{'1':'+9V_A','2':'AGND'}); add(REF,'C102','C','100n','C_IN2',{'1':'+9V_A','2':'AGND'})
+add(REF,'U101','REF5040','REF5040ID','U4',{'1':'NC','2':'+9V_A_CH1','3':'NC','4':'AGND','5':'REF_NR','6':'VREF_RAW','7':'NC','8':'NC'},note='TEMP not connected')
+add(REF,'C101','C','1u','C_IN',{'1':'+9V_A_CH1','2':'AGND'}); add(REF,'C102','C','100n','C_IN2',{'1':'+9V_A_CH1','2':'AGND'})
 add(REF,'C103','C','1u','C6 (NR)',{'1':'REF_NR','2':'AGND'})
 add(REF,'R101','R','1R','R_ESR',{'1':'VREF_RAW','2':'REF_ESR'},note='0R if C5 is tantalum')
 add(REF,'C104','C','10u','C5',{'1':'REF_ESR','2':'AGND'})
-add(REF,'U102','OPA189','OPA189ID','U_RB',{'1':'NC','2':'RB_FB','3':'VREF_RAW','4':'-3V3_A','5':'NC','6':'RB_OUT','7':'+9V_A','8':'NC'})
+add(REF,'U102','OPA189','OPA189ID','U_RB',{'1':'NC','2':'RB_FB','3':'VREF_RAW','4':'-3V3_A_CH1','5':'NC','6':'RB_OUT','7':'+9V_A_CH1','8':'NC'})
 add(REF,'R102','R','10R','R_ISO',{'1':'RB_OUT','2':'VREF_BUF_A'})
 add(REF,'R103','R','1k','RF',{'1':'VREF_BUF_A','2':'RB_FB'},note='Kelvin at VREF star point')
 add(REF,'C105','C','1n C0G','CF',{'1':'RB_OUT','2':'RB_FB'})
-add(REF,'C106','C','100n','C(U_RB)+',{'1':'+9V_A','2':'AGND'}); add(REF,'C107','C','100n','C(U_RB)-',{'1':'-3V3_A','2':'AGND'})
+add(REF,'C106','C','100n','C(U_RB)+',{'1':'+9V_A_CH1','2':'AGND'}); add(REF,'C107','C','100n','C(U_RB)-',{'1':'-3V3_A_CH1','2':'AGND'})
 # sheet 1
-add(S1,'U201','DAC8830','DAC8830ID','U5',{'1':'DAC_OUT','2':'AGND','3':'VREF_BUF_A','4':'DAC_CS_CH1','5':'SPI_SCLK','6':'SPI_SDI','7':'AGND','8':'+5V_A'})
-add(S1,'C201','C','100n','C_DAC',{'1':'+5V_A','2':'AGND'}); add(S1,'C202','C','100n','C_VREF',{'1':'VREF_BUF_A','2':'AGND'})
+add(S1,'U201','DAC8830','DAC8830ID','U5',{'1':'DAC_OUT','2':'AGND','3':'VREF_BUF_A','4':'DAC_CS_CH1','5':'SPI_SCLK','6':'SPI_SDI','7':'AGND','8':'+5V_A_CH1'})
+add(S1,'C201','C','100n','C_DAC',{'1':'+5V_A_CH1','2':'AGND'}); add(S1,'C202','C','100n','C_VREF',{'1':'VREF_BUF_A','2':'AGND'})
 add(S1,'C203','C','1n C0G','C_F',{'1':'DAC_OUT','2':'AGND'})
-add(S1,'U202','OPA189','OPA189ID','U3',{'1':'NC','2':'LOOP_FB','3':'DAC_OUT','4':'-3V3_A','5':'NC','6':'DRV_CH1','7':'+9V_A','8':'NC'})
-add(S1,'C204','C','100n','C(U3)+',{'1':'+9V_A','2':'AGND'}); add(S1,'C205','C','100n','C(U3)-',{'1':'-3V3_A','2':'AGND'})
+add(S1,'U202','OPA189','OPA189ID','U3',{'1':'NC','2':'LOOP_FB','3':'DAC_OUT','4':'-3V3_A_CH1','5':'NC','6':'DRV_CH1','7':'+9V_A_CH1','8':'NC'})
+add(S1,'C204','C','100n','C(U3)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S1,'C205','C','100n','C(U3)-',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S1,'C206','C','1n C0G','Cc',{'1':'DRV_CH1','2':'LOOP_FB'},note='tune 1-10nF with cable')
 add(S1,'R201','R','10k 0.1%','Rg',{'1':'LOOP_FB','2':'AGND'})
 add(S1,'R202','R','2.5k 0.1%','Rf',{'1':'V_SENSE_CH1','2':'LOOP_FB'})
@@ -90,10 +102,10 @@ add(S1,'C207','C','1n C0G','C_HF',{'1':'NODE_P_CH1','2':'LOOP_FB'},note='tune')
 add(S1,'D201','D','BAS116','D5',{'2':'DAC_OUT','1':'ILIM_CL'})
 add(S1,'R203','R','1k','R_CL',{'1':'ILIM_CL','2':'ILIM_CH1'})
 # sheet 2
-add(S2,'U301','INA181A1','INA181A1IDBV','U6',{'3':'CS_HI_CH1','4':'NODE_P_CH1','6':'+5V_A','2':'AGND','5':'AGND','1':'I_MON'})
-add(S2,'C301','C','100n','C_INA',{'1':'+5V_A','2':'AGND'})
-add(S2,'U302','OPA189','OPA189ID','U7',{'1':'NC','2':'ILIM_INT','3':'V_LIM','4':'-3V3_A','5':'NC','6':'ILIM_CH1','7':'+9V_A','8':'NC'})
-add(S2,'C302','C','100n','C(U7)+',{'1':'+9V_A','2':'AGND'}); add(S2,'C303','C','100n','C(U7)-',{'1':'-3V3_A','2':'AGND'})
+add(S2,'U301','INA181A1','INA181A1IDBV','U6',{'3':'CS_HI_CH1','4':'NODE_P_CH1','6':'+5V_A_CH1','2':'AGND','5':'AGND','1':'I_MON'})
+add(S2,'C301','C','100n','C_INA',{'1':'+5V_A_CH1','2':'AGND'})
+add(S2,'U302','OPA189','OPA189ID','U7',{'1':'NC','2':'ILIM_INT','3':'V_LIM','4':'-3V3_A_CH1','5':'NC','6':'ILIM_CH1','7':'+9V_A_CH1','8':'NC'})
+add(S2,'C302','C','100n','C(U7)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S2,'C303','C','100n','C(U7)-',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S2,'R301','R','6.04k 0.1%','R1',{'1':'VREF_BUF_A','2':'V_LIM'}); add(S2,'R302','R','9.53k 0.1%','R2',{'1':'V_LIM','2':'AGND'})
 add(S2,'R303','R','10k','R3',{'1':'I_MON','2':'ILIM_INT'}); add(S2,'C304','C','10n','C_I',{'1':'ILIM_INT','2':'ILIM_CH1'})
 add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'})
@@ -118,16 +130,42 @@ add(S31,'R501','R','1k','R_SL+',{'1':'SNS_P','2':'FORCE_OUT_CH1'}); add(S31,'R50
 add(S31,'R503','R','1k 1206','R_S1',{'1':'SNS_P','2':'SP_F'}); add(S31,'R504','R','1k 1206','R_S2',{'1':'SNS_N','2':'SN_F'})
 add(S31,'C501','C','100p C0G 1%','C_cm1',{'1':'SP_F','2':'AGND'}); add(S31,'C502','C','100p C0G 1%','C_cm2',{'1':'SN_F','2':'AGND'})
 add(S31,'C503','C','1n C0G','C_diff',{'1':'SP_F','2':'SN_F'})
-add(S31,'D503','BAV199','BAV199','D_C1',{'1':'-3V3_A','2':'+9V_A','3':'SP_F'}); add(S31,'D504','BAV199','BAV199','D_C2',{'1':'-3V3_A','2':'+9V_A','3':'SN_F'})
-add(S31,'U501','INA188','INA188ID','U_S',{'1':'NC','8':'NC','3':'SP_F','2':'SN_F','5':'AGND','6':'V_SENSE_CH1','7':'+9V_A','4':'-3V3_A'},note='G=1, RG open')
-add(S31,'C504','C','100n','C(U_S)+',{'1':'+9V_A','2':'AGND'}); add(S31,'C505','C','100n','C(U_S)-',{'1':'-3V3_A','2':'AGND'})
+add(S31,'D503','BAV199','BAV199','D_C1',{'1':'-3V3_A_CH1','2':'+9V_A_CH1','3':'SP_F'}); add(S31,'D504','BAV199','BAV199','D_C2',{'1':'-3V3_A_CH1','2':'+9V_A_CH1','3':'SN_F'})
+add(S31,'U501','INA188','INA188ID','U_S',{'1':'NC','8':'NC','3':'SP_F','2':'SN_F','5':'AGND','6':'V_SENSE_CH1','7':'+9V_A_CH1','4':'-3V3_A_CH1'},note='G=1, RG open')
+add(S31,'C504','C','100n','C(U_S)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S31,'C505','C','100n','C(U_S)-',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S31,'R505','R','10k 0.1%','R_MON1',{'1':'NODE_P_CH1','2':'V_P_MON_CH1'},dnp=True); add(S31,'R506','R','20k 0.1%','R_MON2',{'1':'V_P_MON_CH1','2':'AGND'},dnp=True)
+
+S4='ldo_ch'; S5='power'
+# sheet 4: per-channel +9V LDO (channel 1)
+add(S4,'FB601','FerriteBead','600R@100MHz','FB_IN',{'1':'+12V_ISO','2':'LDO_IN'},note='optional, 0R if not needed')
+add(S4,'C601','C','10u 25V','C_IN1',{'1':'LDO_IN','2':'GND_PWR'}); add(S4,'C602','C','100n','C_IN2',{'1':'LDO_IN','2':'GND_PWR'})
+add(S4,'U601','TLV76701','TLV76701DGNR','U8a',{'8':'LDO_IN','5':'LDO_IN','1':'LDO_OUT','2':'LDO_FB','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN tied to IN (always on)')
+add(S4,'R601','R','205k 1%','R1',{'1':'LDO_OUT','2':'LDO_FB'}); add(S4,'R602','R','20.0k 1%','R2',{'1':'LDO_FB','2':'GND_PWR'})
+add(S4,'C603','C','100p C0G','CFF',{'1':'LDO_OUT','2':'LDO_FB'})
+add(S4,'C604','C','10u 16V','C_OUT1',{'1':'LDO_OUT','2':'GND_PWR'}); add(S4,'C605','C','100n','C_OUT2',{'1':'LDO_OUT','2':'GND_PWR'})
+add(S4,'FB602','FerriteBead','600R@100MHz','FB_OUT',{'1':'LDO_OUT','2':'+9V_CH1'})
+add(S4,'C606','C','10u','C_LOC',{'1':'+9V_CH1','2':'GND_PWR'},note='next to BUF634A V+'); add(S4,'C607','C','100n','C_LOC2',{'1':'+9V_CH1','2':'GND_PWR'})
+# sheet 5: power distribution (board-level parts + channel 1 filters)
+add(S5,'FB701','FerriteBead','600R@100MHz','FB1 (+5V_A)',{'1':'+5V_A_LDO','2':'+5V_A'})
+add(S5,'C701','C','10u','C (+5V_A)',{'1':'+5V_A','2':'AGND'}); add(S5,'C702','C','100n','C (+5V_A) 0.1',{'1':'+5V_A','2':'AGND'})
+add(S5,'R701','R','10R 1%','R_F1 (5-3)',{'1':'+9V_A','2':'+9V_A_CH1'})
+add(S5,'C703','C','22u','C_F1 (5-3)',{'1':'+9V_A_CH1','2':'AGND'}); add(S5,'C704','C','100n','C_F2 (5-3)',{'1':'+9V_A_CH1','2':'AGND'})
+add(S5,'R702','R','10R 1%','R_F3',{'1':'+5V_A','2':'+5V_A_CH1'}); add(S5,'C705','C','10u','C (R_F3)',{'1':'+5V_A_CH1','2':'AGND'})
+add(S5,'R703','R','10R 1%','R_F2',{'1':'-3V3','2':'-3V3_A_CH1'}); add(S5,'C706','C','10u','C (R_F2)',{'1':'-3V3_A_CH1','2':'AGND'})
+add(S5,'R704','R','47R 1% 1W 2512','R_P',{'1':'+12V_PRI','2':'P3V3_IN'},note='approx. 0.23W at 70mA')
+add(S5,'C707','C','10u 25V','C (U15) in',{'1':'P3V3_IN','2':'PGND'}); add(S5,'C708','C','100n','C (U15) in 0.1',{'1':'P3V3_IN','2':'PGND'})
+add(S5,'U701','TPS7A4901','TPS7A4901DGNR','U15',{'8':'P3V3_IN','5':'P3V3_IN','1':'+3V3_P','2':'P3V3_FB','6':'NC','4':'PGND','9':'PGND'},note='EN = IN; NR/SS open (no cap in BOM)')
+add(S5,'R705','R','17.8k 1%','R1 (U15)',{'1':'+3V3_P','2':'P3V3_FB'}); add(S5,'R706','R','10.0k 1%','R2 (U15)',{'1':'P3V3_FB','2':'PGND'})
+add(S5,'C709','C','10u','C (U15) out',{'1':'+3V3_P','2':'PGND'}); add(S5,'C710','C','100n','C (U15) out 0.1',{'1':'+3V3_P','2':'PGND'})
+add(S5,'C711','C','1n Y1','C_Y',{'1':'PGND','2':'GND_PWR'},dnp=True,note='option, Y-class across isolation barrier')
 
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
         (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = approx. 251 mA; I_MON = 10 V/A'),
         (S3,'3 Output buffer and protection','BUF634A current buffer, R_CS 0.5 ohm, protection D401/R404/D402/F401, GND_PWR-AGND single-point tie NT401'),
-        (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE')]
+        (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE'),
+        (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 205k/20.0k) = 9.0 V -> FB_OUT -> +9V_CH1 (BUF634A V+); one per channel'),
+        (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 detailed on sheets 5-1 to 5-5')]
 # net classification
 from collections import defaultdict
 net_sheets=defaultdict(set)
@@ -188,7 +226,7 @@ def place_sheet(sh):
             k=kind(net)
             if k=='power':
                 rot={(0,-1):0,(0,1):180,(-1,0):90,(1,0):270}[(dx,dy)]
-                items.append(f'(symbol (lib_id "BMS:{pwrname(net)}") (at {fmt(ex)} {fmt(ey)} {rot}) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid {U()})\n  (property "Reference" "#PWR?" (at {fmt(ex)} {fmt(ey)} 0) (effects (font (size 1.27 1.27)) hide))\n  (property "Value" "{net}" (at {fmt(ex+dx*2.54)} {fmt(ey+dy*3.81 if dy else ey-1.27)} 0) (effects (font (size 1.0 1.0))))\n  (property "Footprint" "" (at {fmt(ex)} {fmt(ey)} 0) (effects (font (size 1.27 1.27)) hide))\n  (property "Datasheet" "" (at {fmt(ex)} {fmt(ey)} 0) (effects (font (size 1.27 1.27)) hide))\n  (pin "1" (uuid {U()}))\n  (instances (project "{PROJ}" (path "/{ROOT_UUID}/{SHEET_UUID[sh]}" (reference "#PWR0{len(used)+1:03d}") (unit 1)))))')
+                items.append(f'(symbol (lib_id "BMS:{pwrname(net)}") (at {fmt(ex)} {fmt(ey)} {rot}) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid {U()})\n  (property "Reference" "#PWR?" (at {fmt(ex)} {fmt(ey)} 0) (effects (font (size 1.27 1.27)) hide))\n  (property "Value" "{net}" (at {fmt(ex+dx*(len(net)*0.55+3.5))} {fmt(ey+dy*3.81)} {90 if dx else 0}) (effects (font (size 1.0 1.0))))\n  (property "Footprint" "" (at {fmt(ex)} {fmt(ey)} 0) (effects (font (size 1.27 1.27)) hide))\n  (property "Datasheet" "" (at {fmt(ex)} {fmt(ey)} 0) (effects (font (size 1.27 1.27)) hide))\n  (pin "1" (uuid {U()}))\n  (instances (project "{PROJ}" (path "/{ROOT_UUID}/{SHEET_UUID[sh]}" (reference "#PWR0{len(used)+1:03d}") (unit 1)))))')
                 used.add(len(used))
             else:
                 a={(-1,0):180,(1,0):0,(0,1):270,(0,-1):90}[(dx,dy)]
@@ -212,13 +250,13 @@ for idx,(sh,title,desc) in enumerate(SHEETS):
 # root
 blocks=[]
 for i,(sh,title,desc) in enumerate(SHEETS):
-    x=30.48+(i%3)*76.2; y=50.8+(i//3)*50.8
+    x=30.48+(i%3)*76.2; y=50.8+(i//3)*40.64
     blocks.append(f'(sheet (at {fmt(x)} {fmt(y)}) (size 60.96 25.4) (fields_autoplaced) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid {SHEET_UUID[sh]})\n'
       f'  (property "Sheetname" "{title}" (at {fmt(x)} {fmt(y-0.71)} 0) (effects (font (size 1.27 1.27)) (justify left bottom)))\n'
       f'  (property "Sheetfile" "{sh}.kicad_sch" (at {fmt(x)} {fmt(y+26.0)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
       f'  (instances (project "{PROJ}" (path "/{ROOT_UUID}" (page "{i+2}")))))')
-root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} — 8-channel precision output board, channel 1 precision output") (rev "0.1") (comment 1 "Sheets 1-1, 1, 2, 3, 3-1; inter-sheet nets via global labels and power symbols"))\n(lib_symbols)\n'
-      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1)\\nSupplies +9V_A, +5V_A, -3V3_A, +9V_CH1, -3V3, +3V3_D come from sheets 4 and 5 (not in this project)\\nMCU nets: DAC_CS_CH1, SPI_SCLK, SPI_SDI, I_MON_CH1, V_P_MON_CH1 (option)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
+root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} — 8-channel precision output board, channel 1 precision output") (rev "0.1") (comment 1 "Sheets 1-1, 1, 2, 3, 3-1, 4, 5; inter-sheet nets via global labels and power symbols"))\n(lib_symbols)\n'
+      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 4, 5)\\nBoard rails +12V_ISO, +12V_PRI, +9V_A, +5V_A_LDO, -3V3, +3V3_D come from sheets 5-1 to 5-5 (not in this project)\\nMCU nets: DAC_CS_CH1, SPI_SCLK, SPI_SDI, I_MON_CH1, V_P_MON_CH1 (option)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
       +'\n'.join(blocks)+f'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{PROJ}.kicad_sch','w',encoding='utf-8').write(root)
 # project-local symbol library + table + project file

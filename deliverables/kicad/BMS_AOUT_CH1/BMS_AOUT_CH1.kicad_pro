@@ -10,28 +10,36 @@
   },
   "sheets": [
     [
-      "aa719535-866a-4121-8a47-992be55adf1a",
+      "6292d7d4-8fba-4d9f-ab29-f615de7a6bc5",
       ""
     ],
     [
-      "46558c38-ff4c-401b-be69-c8c177df5158",
+      "e27db174-b80b-42bf-87d9-f0f4d586f740",
       "1-1 Reference and buffer"
     ],
     [
-      "b62ff8df-0967-4f1c-b369-c71b6bcd747a",
+      "7b69fc6b-7206-4f17-9c67-9945f758cc47",
       "1 DAC and precision loop"
     ],
     [
-      "4f3021b6-738a-443d-b09d-967da3e7bae3",
+      "fd9b5ad7-8ee4-4541-a630-11303b8c4a16",
       "2 Precision current limit"
     ],
     [
-      "d6572b91-79e8-4574-ad92-5b846ad92df3",
+      "52b9314e-cb0e-4b81-b100-6d468215a698",
       "3 Output buffer and protection"
     ],
     [
-      "ab7de045-0f92-4a5f-8d36-d0f59e3b98a7",
+      "d8918a7d-32e8-4f09-8484-009ed6309aff",
       "3-1 4-wire sense input"
+    ],
+    [
+      "fcaaa0c0-36b4-48c8-97f1-2d74d5ddac10",
+      "4 Channel +9V LDO"
+    ],
+    [
+      "3d4d23d2-6a60-4f19-8dd5-cda2fd8ef0cd",
+      "5 Power distribution"
     ]
   ]
 }
