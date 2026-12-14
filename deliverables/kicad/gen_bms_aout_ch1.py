@@ -22,7 +22,7 @@ def add_lib(new,lib,name):
 for new,lib,name in [('R','Device','R'),('C','Device','C'),('D','Device','D'),('D_Schottky','Device','D_Schottky'),('D_Zener','Device','D_Zener'),
     ('D_TVS','Device','D_TVS'),('Polyfuse','Device','Polyfuse'),('NetTie_2','Device','NetTie_2'),('Conn_01x04','Connector_Generic','Conn_01x04'),
     ('OPA189','Amplifier_Operational','OPA188xxD'),('INA188','Amplifier_Instrumentation','INA128'),('INA181A1','Amplifier_Current','INA181'),
-    ('REF5040','Reference_Voltage','REF5040ID'),('BAT54S','Diode','BAT54S'),('BAV199','Diode','BAT54S'),('FerriteBead','Device','FerriteBead')]:
+    ('REF5040','Reference_Voltage','REF5040ID'),('BAT54S','Diode','BAT54S'),('BAV199','Diode','BAT54S'),('FerriteBead','Device','FerriteBead'),('Q_PMOS_GDS','Device','Q_PMOS_GDS'),('Fuse','Device','Fuse'),('C_Polarized','Device','C_Polarized'),('L','Device','L'),('L_CM','Device','L_Coupled')]:
     add_lib(new,lib,name)
 def pin(t,x,y,a,name,num,L=2.54,hide=False):
     return f'(pin {t} line (at {x} {y} {a}) (length {L}){" hide" if hide else ""} (name "{name}" (effects (font (size 1.27 1.27)))) (number "{num}" (effects (font (size 1.27 1.27)))))'
@@ -57,11 +57,43 @@ SYMS['TPS7A4901']=custom('TPS7A4901','U',10.16,7.62,[
   pin('passive',-5.08,-10.16,90,'NR/SS',6),pin('power_in',0,-10.16,90,'GND',4),pin('passive',5.08,-10.16,90,'PAD',9),
   pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'DNC',7,hide=True)],
   '150mA 36V low-noise adjustable LDO, MSOP-8 DGN (pinout to verify against TI SBVS121)')
+# TPS7A3001 DGN (MSOP-8 PowerPAD), negative LDO: 1 OUT 2 FB 3 NC 4 GND 5 EN 6 NR/SS 7 DNC 8 IN, PAD
+SYMS['TPS7A3001']=custom('TPS7A3001','U',10.16,7.62,[
+  pin('power_in',-12.7,2.54,0,'IN',8),pin('input',-12.7,-2.54,0,'EN',5),pin('power_out',12.7,2.54,180,'OUT',1),pin('input',12.7,-2.54,180,'FB',2),
+  pin('passive',-5.08,-10.16,90,'NR/SS',6),pin('power_in',0,-10.16,90,'GND',4),pin('passive',5.08,-10.16,90,'PAD',9),
+  pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'DNC',7,hide=True)],
+  '-200mA -36V low-noise negative LDO, MSOP-8 DGN (pinout to verify against TI SBVS125)')
+# TLV76733 DGN fixed 3.3V: 1 OUT 2 SNS 3 NC 4 GND 5 EN 6 GND 7 NC 8 IN, PAD
+SYMS['TLV76733']=custom('TLV76733','U',10.16,7.62,[
+  pin('power_in',-12.7,2.54,0,'IN',8),pin('input',-12.7,-2.54,0,'EN',5),pin('power_out',12.7,2.54,180,'OUT',1),pin('input',12.7,-2.54,180,'SNS',2),
+  pin('power_in',-5.08,-10.16,90,'GND',4),pin('passive',0,-10.16,90,'GND',6),pin('passive',5.08,-10.16,90,'PAD',9),
+  pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'NC',7,hide=True)],
+  '1A fixed 3.3V LDO, HVSSOP-8 DGN (pinout to verify against TI SLVSE84)')
+# TPS62933F SOT-583 (DRL): 1 RT 2 EN 3 VIN 4 GND 5 SW 6 BST 7 SS 8 FB
+SYMS['TPS62933F']=custom('TPS62933F','U',10.16,7.62,[
+  pin('power_in',-12.7,5.08,0,'VIN',3),pin('input',-12.7,0,0,'EN',2),pin('passive',-12.7,-5.08,0,'RT',1),
+  pin('passive',12.7,5.08,180,'BST',6),pin('power_out',12.7,0,180,'SW',5),pin('input',12.7,-5.08,180,'FB',8),
+  pin('passive',-2.54,-10.16,90,'SS',7),pin('power_in',2.54,-10.16,90,'GND',4)],
+  '3.8-30V 3A sync buck, FCCM, SOT-583 DRL (pinout to verify against TI SLUSEA4)')
+# Murata NMA1205SC SIP: 1 -VIN 2 +VIN 5 -VOUT 6 0V 7 +VOUT
+SYMS['NMA1205SC']=custom('NMA1205SC','PS',10.16,7.62,[
+  pin('power_in',-12.7,5.08,0,'+VIN',2),pin('power_in',-12.7,-5.08,0,'-VIN',1),
+  pin('power_out',12.7,5.08,180,'+VOUT',7),pin('power_out',12.7,0,180,'0V',6),pin('power_out',12.7,-5.08,180,'-VOUT',5)],
+  '1W isolated +-5V DC-DC, SIP (pinout to verify against Murata NMA datasheet)')
+# TRACO TEN 40-1212: 1 +VIN 2 -VIN 3 ON/OFF 4 +VOUT 5 -VOUT 6 TRIM (from TEN 40E table)
+SYMS['TEN40-1212']=custom('TEN40-1212','PS',10.16,7.62,[
+  pin('power_in',-12.7,5.08,0,'+VIN',1),pin('power_in',-12.7,-5.08,0,'-VIN',2),pin('input',-12.7,0,0,'ON/OFF',3),
+  pin('power_out',12.7,5.08,180,'+VOUT',4),pin('power_out',12.7,-5.08,180,'-VOUT',5),pin('input',12.7,0,180,'TRIM',6)],
+  '40W 12V 3.3A isolated DC-DC 1.5kVDC (pinout to verify against TRACO TEN 40 datasheet)')
+# REF3330 SOT-23-3 (DBZ): 1 IN 2 OUT 3 GND
+SYMS['REF3330']=custom('REF3330','U',7.62,5.08,[
+  pin('power_in',-10.16,0,0,'IN',1),pin('power_out',10.16,0,180,'OUT',2),pin('power_in',0,-7.62,90,'GND',3)],
+  'Series voltage reference, SOT-23-3 DBZ')
 PWR_TPL=('(symbol "BMS:{n}" (power) (pin_names (offset 0)) (in_bom yes) (on_board yes)\n (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Value" "{n}" (at 0 3.556 0) (effects (font (size 1.27 1.27))))\n (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n (symbol "{n}_0_1" (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none))))\n'
  ' (symbol "{n}_1_1" (pin power_in line (at 0 0 90) (length 0) hide (name "{n}" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))))')
-POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+9V_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND']
+POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+9V_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND','+12V_IN','+3V3_DA','VDDA']
 def pwrname(n): return 'PWR_'+n.replace('+','P').replace('-','N')
 for n in POWER: SYMS[pwrname(n)]=PWR_TPL.replace('{n}',n).replace(f'(symbol "BMS:{n}"',f'(symbol "BMS:{pwrname(n)}"').replace(f'(symbol "{n}_0_1"',f'(symbol "{pwrname(n)}_0_1"').replace(f'(symbol "{n}_1_1"',f'(symbol "{pwrname(n)}_1_1"')
 # fix: power pin name must be net name; value carries net name
@@ -157,7 +189,73 @@ add(S5,'C707','C','10u 25V','C (U15) in',{'1':'P3V3_IN','2':'PGND'}); add(S5,'C7
 add(S5,'U701','TPS7A4901','TPS7A4901DGNR','U15',{'8':'P3V3_IN','5':'P3V3_IN','1':'+3V3_P','2':'P3V3_FB','6':'NC','4':'PGND','9':'PGND'},note='EN = IN; NR/SS open (no cap in BOM)')
 add(S5,'R705','R','17.8k 1%','R1 (U15)',{'1':'+3V3_P','2':'P3V3_FB'}); add(S5,'R706','R','10.0k 1%','R2 (U15)',{'1':'P3V3_FB','2':'PGND'})
 add(S5,'C709','C','10u','C (U15) out',{'1':'+3V3_P','2':'PGND'}); add(S5,'C710','C','100n','C (U15) out 0.1',{'1':'+3V3_P','2':'PGND'})
-add(S5,'C711','C','1n Y1','C_Y',{'1':'PGND','2':'GND_PWR'},dnp=True,note='option, Y-class across isolation barrier')
+
+
+S51='pwr_in'; S52='iso'; S53='ldo_a'; S54='neg'; S55='p3v3'
+# 5-1 +12V input protection
+add(S51,'F801','Fuse','0454004.MR 4A slow','F_IN',{'1':'+12V_IN','2':'Q1_D'})
+add(S51,'Q801','Q_PMOS_GDS','AOD4185','Q1',{'1':'Q1_G','2':'Q1_D','3':'+12V_PRI'},note='drain = input side, source = load side (reverse protection)')
+add(S51,'D801','D_Zener','MMSZ5242B 12V','D_Z',{'1':'+12V_PRI','2':'Q1_G'},note='cathode at source, clamps VGS')
+add(S51,'R801','R','47k','R_G',{'1':'Q1_G','2':'PGND'})
+add(S51,'C801','C','100n 25V','C_GS',{'1':'+12V_PRI','2':'Q1_G'},note='optional soft start')
+add(S51,'D802','D_TVS','SMBJ15A','D_IN',{'1':'+12V_PRI','2':'PGND'},note='after Q1')
+# 5-2 isolated module and filters
+add(S52,'L901','L_CM','ACM7060-301-2PL','L_CM_IN',{'1':'+12V_PRI','2':'P12_CM','3':'PGND','4':'PGND_M'},note='map symbol pins to footprint per TDK datasheet')
+add(S52,'C901','C_Polarized','100u 25V Al','C_B',{'1':'P12_CM','2':'PGND_M'})
+add(S52,'L902','L','10u Isat>4A','L1',{'1':'P12_CM','2':'P12_MOD'})
+add(S52,'C902','C','10u 50V','C1a',{'1':'P12_MOD','2':'PGND_M'}); add(S52,'C903','C','10u 50V','C1b',{'1':'P12_MOD','2':'PGND_M'})
+add(S52,'C904','C','4.7u 50V','C2',{'1':'P12_MOD','2':'PGND_M'}); add(S52,'C905','C','100n','C2b',{'1':'P12_MOD','2':'PGND_M'})
+add(S52,'PS901','TEN40-1212','TEN 40-1212','U12',{'1':'P12_MOD','2':'PGND_M','3':'NC','4':'ISO_P','5':'ISO_N','6':'NC'},note='ON/OFF and TRIM open')
+add(S52,'C906','C','1n Y1','C_Y',{'1':'PGND_M','2':'ISO_N'},dnp=True,note='option, Y-class next to module')
+add(S52,'C907','C','10u 25V','C3a',{'1':'ISO_P','2':'ISO_N'}); add(S52,'C908','C','10u 25V','C3b',{'1':'ISO_P','2':'ISO_N'})
+add(S52,'C909','C','100n','C3c',{'1':'ISO_P','2':'ISO_N'})
+add(S52,'L903','L','2.2u Isat>4A','L2',{'1':'ISO_P','2':'ISO_F'})
+add(S52,'C910','C','22u 25V','C4a',{'1':'ISO_F','2':'ISO_N'}); add(S52,'C911','C','22u 25V','C4b',{'1':'ISO_F','2':'ISO_N'})
+add(S52,'L904','L_CM','ACM7060-301-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='map symbol pins to footprint per TDK datasheet')
+add(S52,'C912','C_Polarized','100u 25V Al','C5',{'1':'+12V_ISO','2':'GND_PWR'})
+# 5-3 +9V_A / +5V_A low-noise LDOs
+for i,(u,val,r1,out) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A'),('U10','+5V_A','31.6k 0.1%','+5V_A_LDO')]):
+    b=1001+i*20; n=f'{u}'
+    add(S53,f'FB{b}','FerriteBead','600R@100MHz',f'FB_IN ({u})',{'1':'+12V_ISO','2':f'{n}_IN'})
+    add(S53,f'C{b}','C','10u 25V',f'C_IN ({u})',{'1':f'{n}_IN','2':'AGND'}); add(S53,f'C{b+1}','C','100n',f'C_IN2 ({u})',{'1':f'{n}_IN','2':'AGND'})
+    add(S53,f'U{b}','TPS7A4901','TPS7A4901DGNR',u,{'8':f'{n}_IN','5':f'{n}_IN','1':out,'2':f'{n}_FB','6':f'{n}_NR','4':'AGND','9':'AGND'},note='EN = IN')
+    add(S53,f'C{b+2}','C','10n C0G',f'C_NR ({u})',{'1':f'{n}_NR','2':'AGND'})
+    add(S53,f'R{b}','R',r1,f'R1 ({u})',{'1':out,'2':f'{n}_FB'},note='Kelvin from C_OUT pad'); add(S53,f'R{b+1}','R','10.0k 0.1%',f'R2 ({u})',{'1':f'{n}_FB','2':'AGND'})
+    add(S53,f'C{b+3}','C','10n C0G',f'C_FF ({u})',{'1':out,'2':f'{n}_FB'})
+    add(S53,f'C{b+4}','C','10u',f'C_OUT ({u})',{'1':out,'2':'AGND'}); add(S53,f'C{b+5}','C','100n',f'C_OUT2 ({u})',{'1':out,'2':'AGND'})
+# 5-4 negative supply
+add(S54,'FB1101','FerriteBead','600R@100MHz','FB1',{'1':'+12V_ISO','2':'NMA_IN'})
+add(S54,'C1101','C','4.7u 25V','C1',{'1':'NMA_IN','2':'GND_PWR'}); add(S54,'C1102','C','100n','C2',{'1':'NMA_IN','2':'GND_PWR'})
+add(S54,'PS1101','NMA1205SC','NMA1205SC','U13',{'2':'NMA_IN','1':'GND_PWR','7':'NMA_P5','6':'GND_PWR','5':'NMA_N5'},note='-VIN and 0V single-point to GND')
+add(S54,'C1103','C','1u','C3',{'1':'NMA_P5','2':'GND_PWR'}); add(S54,'R1101','R','470R 0805','R_DUMMY',{'1':'NMA_P5','2':'GND_PWR'},note='approx. 10.6 mA minimum load')
+add(S54,'C1104','C','1u','C4',{'1':'NMA_N5','2':'GND_PWR'})
+add(S54,'FB1102','FerriteBead','600R@100MHz','FB2',{'1':'NMA_N5','2':'NEG_IN'})
+add(S54,'C1105','C','10u','C5',{'1':'NEG_IN','2':'GND_PWR'}); add(S54,'C1106','C','100n','C6',{'1':'NEG_IN','2':'GND_PWR'})
+add(S54,'R1102','R','0R','R_EN',{'1':'NEG_IN','2':'NEG_EN'})
+add(S54,'U1101','TPS7A3001','TPS7A3001DGNR','U2',{'8':'NEG_IN','5':'NEG_EN','1':'-3V3','2':'NEG_FB','6':'NEG_NR','4':'GND_PWR','9':'NEG_IN'},note='PowerPAD to IN per datasheet (verify)')
+add(S54,'C1107','C','10n C0G','C_NR',{'1':'NEG_NR','2':'GND_PWR'})
+add(S54,'R1103','R','18.2k 0.1%','R1',{'1':'-3V3','2':'NEG_FB'}); add(S54,'R1104','R','10.0k 0.1%','R2',{'1':'NEG_FB','2':'GND_PWR'})
+add(S54,'C1108','C','10n C0G','C_FF',{'1':'-3V3','2':'NEG_FB'})
+add(S54,'C1109','C','10u','C7',{'1':'-3V3','2':'GND_PWR'}); add(S54,'C1110','C','100n','C7b',{'1':'-3V3','2':'GND_PWR'})
+# 5-5 secondary 3.3V (buck + LDO)
+add(S55,'FB1201','FerriteBead','low DCR >=1A','FB_IN',{'1':'+12V_ISO','2':'BUCK_IN'})
+add(S55,'C1201','C','10u 25V 1206','C_IN1a',{'1':'BUCK_IN','2':'GND_PWR'}); add(S55,'C1202','C','10u 25V 1206','C_IN1b',{'1':'BUCK_IN','2':'GND_PWR'})
+add(S55,'C1203','C','100n 25V','C_IN2',{'1':'BUCK_IN','2':'GND_PWR'})
+add(S55,'R1201','R','100k','R_EN',{'1':'BUCK_IN','2':'BUCK_EN'})
+add(S55,'U1201','TPS62933F','TPS62933FDRLR','U16',{'3':'BUCK_IN','2':'BUCK_EN','1':'BUCK_RT','6':'BUCK_BST','5':'BUCK_SW','8':'BUCK_FB','7':'BUCK_SS','4':'GND_PWR'})
+add(S55,'R1202','R','TBD (1.2MHz)','R_RT',{'1':'BUCK_RT','2':'GND_PWR'}); add(S55,'C1204','C','10n','C_SS',{'1':'BUCK_SS','2':'GND_PWR'})
+add(S55,'C1205','C','100n','C_BST',{'1':'BUCK_BST','2':'BUCK_SW'})
+add(S55,'L1201','L','6.8u Isat>=3A','L1',{'1':'BUCK_SW','2':'+4V0_SW'})
+add(S55,'C1206','C','22u 10V 1206','C_O1a',{'1':'+4V0_SW','2':'GND_PWR'}); add(S55,'C1207','C','22u 10V 1206','C_O1b',{'1':'+4V0_SW','2':'GND_PWR'})
+add(S55,'R1203','R','40.2k 1%','R_FBT',{'1':'+4V0_SW','2':'BUCK_FB'}); add(S55,'R1204','R','10.0k 1%','R_FBB',{'1':'BUCK_FB','2':'GND_PWR'})
+add(S55,'FB1202','FerriteBead','600R@100MHz >=1A','FB_POST',{'1':'+4V0_SW','2':'LDOD_IN'})
+add(S55,'C1208','C','22u 10V','C_POST',{'1':'LDOD_IN','2':'GND_PWR'})
+add(S55,'U1202','TLV76733','TLV76733DGNR','U11',{'8':'LDOD_IN','5':'LDOD_IN','1':'+3V3_D','2':'+3V3_D','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN = IN, SNS to OUT')
+add(S55,'C1209','C','10u','C (U11 out)',{'1':'+3V3_D','2':'GND_PWR'}); add(S55,'C1210','C','100n','C (U11 out) 0.1',{'1':'+3V3_D','2':'GND_PWR'})
+add(S55,'FB1203','FerriteBead','600R@100MHz','FB_D',{'1':'+3V3_D','2':'+3V3_DA'}); add(S55,'C1211','C','10u','C (+3.3V_DA)',{'1':'+3V3_DA','2':'GND_PWR'})
+add(S55,'FB1204','FerriteBead','600R@100MHz','FB_A',{'1':'+3V3_D','2':'VDDA'})
+add(S55,'C1212','C','1u','C (VDDA)',{'1':'VDDA','2':'GND_PWR'}); add(S55,'C1213','C','100n','C (VDDA) 0.1',{'1':'VDDA','2':'GND_PWR'})
+add(S55,'U1203','REF3330','REF3330AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU','3':'GND_PWR'},note='3.0V intended: REF3330 is 3.3V, see README')
 
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
@@ -165,14 +263,19 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S3,'3 Output buffer and protection','BUF634A current buffer, R_CS 0.5 ohm, protection D401/R404/D402/F401, GND_PWR-AGND single-point tie NT401'),
         (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE'),
         (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 205k/20.0k) = 9.0 V -> FB_OUT -> +9V_CH1 (BUF634A V+); one per channel'),
-        (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 detailed on sheets 5-1 to 5-5')]
+        (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
+        (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
+        (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
+        (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901: VOUT = 1.194 x (1 + R1/R2); U9 65.3k -> 8.99 V, U10 31.6k -> 4.97 V (VFB to verify)'),
+        (S54,'5-4 Negative supply','+12V_ISO -> FB1 -> U13 NMA1205SC -5V -> FB2 -> U2 TPS7A3001 -> -3V3 (VOUT = -1.18 x (1 + 18.2k/10.0k) = -3.33 V, VFB to verify)'),
+        (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 40.2k/10.0k) = 4.02 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
 from collections import defaultdict
 net_sheets=defaultdict(set)
 for sh,ref,sym,val,dn,pins,dnp,note in C:
     for n in pins.values():
         if n!='NC': net_sheets[n].add(sh)
-EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','I_MON_CH1','V_P_MON_CH1'}
+EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','I_MON_CH1','V_P_MON_CH1','VREF_MCU'}
 def kind(n):
     if n in POWER: return 'power'
     if len(net_sheets[n])>1 or n in EXTERNAL: return 'global'
@@ -250,13 +353,13 @@ for idx,(sh,title,desc) in enumerate(SHEETS):
 # root
 blocks=[]
 for i,(sh,title,desc) in enumerate(SHEETS):
-    x=30.48+(i%3)*76.2; y=50.8+(i//3)*40.64
-    blocks.append(f'(sheet (at {fmt(x)} {fmt(y)}) (size 60.96 25.4) (fields_autoplaced) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid {SHEET_UUID[sh]})\n'
+    x=25.4+(i%4)*66.04; y=45.72+(i//4)*40.64
+    blocks.append(f'(sheet (at {fmt(x)} {fmt(y)}) (size 55.88 25.4) (fields_autoplaced) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid {SHEET_UUID[sh]})\n'
       f'  (property "Sheetname" "{title}" (at {fmt(x)} {fmt(y-0.71)} 0) (effects (font (size 1.27 1.27)) (justify left bottom)))\n'
       f'  (property "Sheetfile" "{sh}.kicad_sch" (at {fmt(x)} {fmt(y+26.0)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
       f'  (instances (project "{PROJ}" (path "/{ROOT_UUID}" (page "{i+2}")))))')
-root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} — 8-channel precision output board, channel 1 precision output") (rev "0.1") (comment 1 "Sheets 1-1, 1, 2, 3, 3-1, 4, 5; inter-sheet nets via global labels and power symbols"))\n(lib_symbols)\n'
-      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 4, 5)\\nBoard rails +12V_ISO, +12V_PRI, +9V_A, +5V_A_LDO, -3V3, +3V3_D come from sheets 5-1 to 5-5 (not in this project)\\nMCU nets: DAC_CS_CH1, SPI_SCLK, SPI_SDI, I_MON_CH1, V_P_MON_CH1 (option)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
+root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} - channel 1 and board power") (rev "0.1") (comment 1 "Inter-sheet nets: global labels and power symbols"))\n(lib_symbols)\n'
+      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, SPI_SCLK, SPI_SDI, I_MON_CH1, V_P_MON_CH1 (option)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
       +'\n'.join(blocks)+f'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{PROJ}.kicad_sch','w',encoding='utf-8').write(root)
 # project-local symbol library + table + project file
