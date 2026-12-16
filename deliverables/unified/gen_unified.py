@@ -1,0 +1,465 @@
+"""Unified wired schematic of channel 1 (HTML sheets 1-1, 1, 2, 3, 3-1).
+Draws one SVG and checks its connectivity against the KiCad expected netlist."""
+import json, sys, html
+from collections import defaultdict
+
+EXP = sys.argv[1]; OUT = sys.argv[2]
+segs = []          # ((x1,y1),(x2,y2))
+pins = {}          # (ref,num) -> (x,y)
+names = []         # ((x,y), netname)  power / ground / off-page
+svg = []           # body svg strings (drawn after wires)
+lab = []           # text svg strings
+dn_of = {}
+
+def esc(s): return html.escape(s, quote=True)
+def T(x, y, s, cls='t', anchor='start', extra=''):
+    lab.append(f'<text class="{cls}" x="{x}" y="{y}" text-anchor="{anchor}"{extra}>{esc(s)}</text>')
+def disp(n): return n.replace('-', '−', 1) if n.startswith('-') else n
+
+def W(*pts):
+    for a, b in zip(pts, pts[1:]):
+        assert a[0] == b[0] or a[1] == b[1], (a, b)
+        if a != b: segs.append((a, b))
+
+def P(ref, num, pt): pins[(ref, str(num))] = pt
+
+def label3(x, y, dn, val, ref, anchor='start'):
+    T(x, y, dn, 'tn', anchor); T(x, y + 13, val, 'tv', anchor); T(x, y + 25, ref, 'tr', anchor)
+
+# ---------- two-terminal parts ----------
+def two(ref, p1, p2, dn, val, kind, at=None, dnp=False):
+    """kind: R C F (polyfuse) NT; pin 1 at p1, pin 2 at p2."""
+    dn_of[ref] = dn
+    (x1, y1), (x2, y2) = p1, p2
+    vert = x1 == x2
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    cls = 'pt dnp' if dnp else 'pt'
+    L = 20 if kind in ('R', 'F') else 4
+    if vert:
+        s = 1 if y2 > y1 else -1
+        svg.append(f'<path class="{cls}" d="M{x1} {y1}V{my - s*L} M{x1} {my + s*L}V{y2}"/>')
+        if kind in ('R', 'F'):
+            svg.append(f'<rect class="{cls} body" x="{mx-7}" y="{my-20}" width="14" height="40"/>')
+            if kind == 'F': svg.append(f'<path class="{cls}" d="M{mx-12} {my+14}L{mx+12} {my-14}"/>')
+        elif kind == 'C':
+            svg.append(f'<path class="{cls} plate" d="M{mx-13} {my-4}H{mx+13} M{mx-13} {my+4}H{mx+13}"/>')
+        elif kind == 'NT':
+            svg.append(f'<path class="{cls} plate" d="M{mx-8} {my-4}H{mx+8}V{my+4}H{mx-8}Z"/>')
+        tx, ty, anc = mx + 16, my - 10, 'start'
+    else:
+        s = 1 if x2 > x1 else -1
+        svg.append(f'<path class="{cls}" d="M{x1} {y1}H{mx - s*L} M{mx + s*L} {y1}H{x2}"/>')
+        if kind in ('R', 'F'):
+            svg.append(f'<rect class="{cls} body" x="{mx-20}" y="{my-7}" width="40" height="14"/>')
+            if kind == 'F': svg.append(f'<path class="{cls}" d="M{mx-14} {my+12}L{mx+14} {my-12}"/>')
+        elif kind == 'C':
+            svg.append(f'<path class="{cls} plate" d="M{mx-4} {my-13}V{my+13} M{mx+4} {my-13}V{my+13}"/>')
+        elif kind == 'NT':
+            svg.append(f'<path class="{cls} plate" d="M{mx-4} {my-8}V{my+8}H{mx+4}V{my-8}Z"/>')
+        tx, ty, anc = mx, my - 44, 'middle'
+    if at: tx, ty, anc = at
+    label3(tx, ty, dn, val + (' · DNP' if dnp else ''), ref, anc)
+    if dnp:
+        svg.append(f'<path class="x" d="M{mx-10} {my-10}L{mx+10} {my+10}M{mx+10} {my-10}L{mx-10} {my+10}"/>')
+    P(ref, 1, p1); P(ref, 2, p2)
+
+def R(ref, p1, p2, dn, val, **k): two(ref, p1, p2, dn, val, 'R', **k)
+def C(ref, p1, p2, dn, val, **k): two(ref, p1, p2, dn, val, 'C', **k)
+
+def tri(cx, cy, d, s=9):
+    """triangle pointing in direction d ('u','d','l','r') with tip at distance s from centre."""
+    if d == 'd': return f'M{cx-s} {cy-s}H{cx+s}L{cx} {cy+s}Z', f'M{cx-s} {cy+s}H{cx+s}'
+    if d == 'u': return f'M{cx-s} {cy+s}H{cx+s}L{cx} {cy-s}Z', f'M{cx-s} {cy-s}H{cx+s}'
+    if d == 'r': return f'M{cx-s} {cy-s}V{cy+s}L{cx+s} {cy}Z', f'M{cx+s} {cy-s}V{cy+s}'
+    return f'M{cx+s} {cy-s}V{cy+s}L{cx-s} {cy}Z', f'M{cx-s} {cy-s}V{cy+s}'
+
+def diode(ref, a, k, dn, val, kind='std', pa=2, pk=1, at=None):
+    """a=anode point, k=cathode point; KiCad D symbols: pin1 K, pin2 A."""
+    dn_of[ref] = dn
+    (x1, y1), (x2, y2) = a, k
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    vert = x1 == x2
+    d = ('d' if y2 > y1 else 'u') if vert else ('r' if x2 > x1 else 'l')
+    if vert: svg.append(f'<path class="pt" d="M{x1} {y1}V{y2}"/>')
+    else: svg.append(f'<path class="pt" d="M{x1} {y1}H{x2}"/>')
+    t, bar = tri(mx, my, d)
+    svg.append(f'<path class="pt fillw" d="{t}"/>')
+    if kind == 'tvs':     # bidirectional: second triangle opposite
+        opp = {'d': 'u', 'u': 'd', 'l': 'r', 'r': 'l'}[d]
+        off = 9
+        c2 = (mx, my + (off if d == 'd' else -off)) if vert else (mx + (off if d == 'r' else -off), my)
+        c1 = (mx, my - (off if d == 'd' else -off)) if vert else (mx - (off if d == 'r' else -off), my)
+        svg.pop()
+        t1, _ = tri(c1[0], c1[1], d, 8); t2, _ = tri(c2[0], c2[1], opp, 8)
+        svg.append(f'<path class="pt fillw" d="{t1} {t2}"/>')
+        bar = f'M{mx-9} {my}H{mx+9}' if vert else f'M{mx} {my-9}V{my+9}'
+    svg.append(f'<path class="pt" d="{bar}"/>')
+    if kind == 'schottky':
+        if vert:
+            yb = my + (9 if d == 'd' else -9)
+            svg.append(f'<path class="pt" d="M{mx-9} {yb}v-4 M{mx+9} {yb}v4"/>')
+        else:
+            xb = mx + (9 if d == 'r' else -9)
+            svg.append(f'<path class="pt" d="M{xb} {my-9}h4 M{xb} {my+9}h-4"/>')
+    if kind == 'zener':
+        if vert:
+            yb = my + (9 if d == 'd' else -9)
+            svg.append(f'<path class="pt" d="M{mx-9} {yb}l-4 -4 M{mx+9} {yb}l4 4"/>')
+    tx, ty, anc = (mx + 16, my - 10, 'start') if vert else (mx, my - 34, 'middle')
+    if at: tx, ty, anc = at
+    label3(tx, ty, dn, val, ref, anc)
+    P(ref, pa, a); P(ref, pk, k)
+
+def dual(ref, top, mid, bot, dn, val, at=None):
+    """BAT54S / BAV199 series pair, both diodes pointing up: pin1 bottom anode, pin2 top cathode, pin3 common."""
+    dn_of[ref] = dn
+    x = top[0]
+    svg.append(f'<path class="pt" d="M{x} {top[1]}V{bot[1]}"/>')
+    for cy in ((top[1] + mid[1]) / 2, (mid[1] + bot[1]) / 2):
+        t, bar = tri(x, cy, 'u', 7)
+        svg.append(f'<path class="pt fillw" d="{t}"/><path class="pt" d="{bar}"/>')
+    tx, ty, anc = at or (x + 14, top[1] + 10, 'start')
+    label3(tx, ty, dn, val, ref, anc)
+    P(ref, 1, bot); P(ref, 2, top); P(ref, 3, mid)
+
+# ---------- ICs ----------
+def box(ref, x, y, w, h, title, sub, dn, pinlist, nc_note=''):
+    """pinlist: (num, name, side, offset) side in L R T B, offset along the side from its start."""
+    dn_of[ref] = dn
+    svg.append(f'<rect class="ic" x="{x}" y="{y}" width="{w}" height="{h}" rx="3"/>')
+    T(x + w / 2, y + h / 2 - 4, dn, 'ti', 'middle'); T(x + w / 2, y + h / 2 + 11, title, 'tv', 'middle')
+    T(x + w / 2, y + h / 2 + 23, ref, 'tr', 'middle')
+    if nc_note: T(x + w / 2, y + h / 2 + 37, nc_note, 'tr', 'middle')
+    for num, name, side, off in pinlist:
+        if side == 'L': pt = (x, y + off); T(x + 5, y + off + 4, name, 'tp'); T(x - 4, y + off - 4, str(num), 'tpn', 'end')
+        if side == 'R': pt = (x + w, y + off); T(x + w - 5, y + off + 4, name, 'tp', 'end'); T(x + w + 4, y + off - 4, str(num), 'tpn')
+        if side == 'T': pt = (x + off, y); T(x + off, y + 14, name, 'tp', 'middle'); T(x + off + 4, y - 4, str(num), 'tpn')
+        if side == 'B': pt = (x + off, y + h); T(x + off, y + h - 6, name, 'tp', 'middle'); T(x + off + 4, y + h + 12, str(num), 'tpn')
+        P(ref, num, pt)
+
+def opamp(ref, x0, yc, dn, val, face='r', top='-', at=None):
+    """OPA189 SOIC-8: 2 -IN, 3 +IN, 6 OUT, 7 V+, 4 V-. x0 = input side."""
+    dn_of[ref] = dn
+    s = 1 if face == 'r' else -1
+    xa = x0 + s * 100
+    svg.append(f'<path class="ic" d="M{x0} {yc-50}V{yc+50}L{xa} {yc}Z"/>')
+    yt, yb = yc - 25, yc + 25
+    pm = {'-': 2, '+': 3}
+    other = '+' if top == '-' else '-'
+    for sign, yy in ((top, yt), (other, yb)):
+        P(ref, pm[sign], (x0, yy)); T(x0 + s * 8, yy + 5, '−' if sign == '-' else '+', 'tps', 'middle')
+        T(x0 - s * 4, yy - 4, str(pm[sign]), 'tpn', 'end' if s == 1 else 'start')
+    P(ref, 6, (xa, yc)); T(xa + s * 4, yc - 5, '6', 'tpn', 'start' if s == 1 else 'end')
+    xp = x0 + s * 40
+    P(ref, 7, (xp, yc - 30)); P(ref, 4, (xp, yc + 30))
+    T(xp + 5, yc - 33, '7', 'tpn'); T(xp + 5, yc + 41, '4', 'tpn')
+    tx, ty, anc = at or (x0 + s * 30, yc - 72, 'middle')
+    T(tx, ty, dn, 'tn', anc); T(tx, ty + 13, val, 'tv', anc); T(tx, ty + 25, ref, 'tr', anc)
+
+# ---------- power / ground / off-page ----------
+def rail(pt, name, d='u', side='c'):
+    x, y = pt
+    s = -1 if d == 'u' else 1
+    yb = y + s * 16
+    svg.append(f'<path class="rail" d="M{x} {y}V{yb} M{x-10} {yb}H{x+10}"/>')
+    if side == 'c': T(x, yb - 5 if d == 'u' else yb + 13, disp(name), 'trl', 'middle')
+    elif side == 'r': T(x + 13, yb + 4, disp(name), 'trl')
+    else: T(x - 13, yb + 4, disp(name), 'trl', 'end')
+    names.append((pt, name))
+
+def gnd(pt, kind='A'):
+    x, y = pt
+    if kind == 'A':
+        svg.append(f'<path class="gnd" d="M{x} {y}V{y+12} M{x-11} {y+12}H{x+11} M{x-7} {y+17}H{x+7} M{x-3} {y+22}H{x+3}"/>')
+        names.append((pt, 'AGND'))
+    else:
+        svg.append(f'<path class="gndp" d="M{x} {y}V{y+12}"/><path class="gndp fillp" d="M{x-11} {y+12}H{x+11}L{x} {y+24}Z"/>')
+        names.append((pt, 'GND_PWR'))
+
+def flag(pt, name, d='l', text=None):
+    x, y = pt
+    t = text or name
+    w = 7.0 * len(t) + 16
+    if d == 'l':
+        svg.append(f'<path class="flag" d="M{x} {y}l-8 -9h-{w}v18h{w}z"/>'); T(x - 12, y + 4, t, 'tf', 'end')
+    elif d == 'r':
+        svg.append(f'<path class="flag" d="M{x} {y}l8 -9h{w}v18h-{w}z"/>'); T(x + 12, y + 4, t, 'tf')
+    elif d == 'u':
+        svg.append(f'<path class="flag" d="M{x} {y}l-9 -8v-16h18v16z"/>'); T(x, y - 30, t, 'tf', 'middle')
+    names.append((pt, name))
+
+# ======================= circuit =======================
+# --- sheet 1-1: reference and buffer ---
+box('U101', 110, 100, 140, 120, 'REF5040', '', 'U4', [(2, 'VIN', 'L', 30), (6, 'VOUT', 'R', 30), (4, 'GND', 'B', 40), (5, 'NR', 'B', 100)], '1·3·7·8 NC')
+W((110, 130), (70, 130), (70, 110)); rail((70, 110), '+9V_A_CH1')
+gnd((150, 220))
+W((210, 220), (210, 240)); C('C103', (210, 240), (210, 300), 'C6 (NR)', '1µF'); gnd((210, 300))
+W((250, 130), (440, 130))
+R('R101', (300, 130), (300, 200), 'R_ESR', '1Ω'); C('C104', (300, 200), (300, 260), 'C5', '10µF'); gnd((300, 260))
+opamp('U102', 440, 155, 'U_RB', 'OPA189', top='+', at=(490, 78, 'middle'))
+rail((480, 125), '+9V_A_CH1', 'u', 'r'); rail((480, 185), '-3V3_A_CH1', 'd', 'r')
+W((540, 155), (570, 155)); R('R102', (570, 155), (630, 155), 'R_ISO', '10Ω', at=(600, 112, 'middle'))
+W((630, 155), (690, 155))
+W((440, 180), (420, 180), (420, 280))
+W((570, 155), (570, 245), (530, 245)); C('C105', (530, 245), (470, 245), 'CF', '1nF C0G', at=(500, 270, 'middle'))
+W((470, 245), (420, 245))
+W((660, 155), (660, 300), (640, 300)); R('R103', (640, 300), (560, 300), 'RF', '1kΩ', at=(600, 322, 'middle'))
+W((560, 300), (420, 300)); W((420, 280), (420, 300))
+# VREF_BUF_A bus
+W((690, 155), (740, 155), (740, 220), (830, 220))
+W((740, 155), (740, 120)); flag((740, 120), 'VREF_BUF_A', 'u', 'VREF_BUF_A → CH2–CH4')
+W((690, 155), (690, 470), (1290, 470))
+
+# --- sheet 1: DAC and precision loop ---
+box('U201', 830, 200, 140, 140, 'DAC8830', '', 'U5', [(3, 'VREF', 'L', 20), (4, '/CS', 'L', 60), (5, 'SCLK', 'L', 85), (6, 'SDI', 'L', 110), (1, 'VOUT', 'R', 115), (8, 'VDD', 'T', 70), (2, 'AGND', 'B', 40), (7, 'DGND', 'B', 100)])
+rail((900, 200), '+5V_A_CH1')
+gnd((870, 340)); gnd((930, 340))
+for yy, n in ((260, 'DAC_CS_CH1'), (285, 'SPI_SCLK'), (310, 'SPI_SDI')):
+    W((830, yy), (812, yy)); flag((812, yy), n, 'l')
+W((970, 315), (1080, 315))
+C('C203', (990, 315), (990, 375), 'C_F', '1nF C0G', at=(985, 418, 'middle')); gnd((990, 375))
+diode('D201', (1030, 315), (1030, 385), 'D5', 'BAS116')
+W((1030, 385), (1030, 500)); R('R203', (1030, 500), (1030, 570), 'R_CL', '1kΩ'); W((1030, 570), (1030, 660))
+opamp('U202', 1080, 290, 'U3', 'OPA189', top='-', at=(1165, 372, 'start'))
+rail((1120, 260), '+9V_A_CH1', 'u', 'r'); rail((1120, 320), '-3V3_A_CH1', 'd', 'r')
+# LOOP_FB column above U3
+W((1080, 265), (1060, 265), (1060, 70))
+W((1060, 110), (1040, 110)); R('R201', (1040, 110), (980, 110), 'Rg', '10kΩ 0.1%', at=(1010, 136, 'middle'))
+W((980, 110), (965, 110), (965, 125)); gnd((965, 125))
+W((1060, 165), (1100, 165)); C('C207', (1100, 165), (1160, 165), 'C_HF', '1nF C0G', at=(1130, 116, 'middle'))
+W((1160, 165), (1560, 165), (1560, 290))
+W((1060, 215), (1110, 215)); C('C206', (1110, 215), (1170, 215), 'Cc', '1nF C0G', at=(1052, 232, 'end'))
+W((1170, 215), (1210, 215), (1210, 290))
+W((1060, 70), (1100, 70)); R('R202', (1100, 70), (1170, 70), 'Rf', '2.5kΩ 0.1%', at=(1135, 28, 'middle'))
+W((1170, 70), (1640, 70), (1640, 710), (1650, 710))   # V_SENSE return
+T(1400, 62, 'V_SENSE_CH1 (4선식 Sense 귀환)', 'tnet', 'middle')
+
+# --- sheet 3: output buffer and protection ---
+W((1180, 290), (1230, 290)); R('R402', (1230, 290), (1290, 290), 'R_IN', '100Ω', at=(1260, 252, 'middle'))
+W((1290, 290), (1320, 290))
+T(1215, 306, 'DRV', 'tnet', 'middle')
+box('U401', 1320, 250, 120, 80, 'BUF634A', '', 'U1', [(3, 'VIN', 'L', 40), (6, 'VO', 'R', 40), (7, 'V+', 'T', 60), (4, 'V−', 'B', 40), (1, 'BW', 'B', 90)])
+rail((1380, 250), '+9V_CH1', 'u', 'r')
+rail((1360, 330), '-3V3', 'd', 'l')
+R('R401', (1410, 330), (1410, 390), 'R_BW', '0Ω', dnp=True, at=(1425, 352, 'start')); rail((1410, 390), '-3V3', 'd', 'r')
+W((1440, 290), (1480, 290)); W((1460, 290), (1460, 480))
+T(1462, 282, 'CS_HI', 'tnet')
+R('R403', (1480, 290), (1540, 290), 'R_CS', '0.5Ω 1% 0.5W', at=(1510, 248, 'middle'))
+W((1540, 290), (1880, 290)); W((1580, 290), (1580, 480))
+T(1600, 282, 'NODE_P', 'tnet')
+diode('D401', (1690, 350), (1690, 290), 'D1', 'BAT54', kind='schottky', at=(1690, 380, 'middle'))
+gnd((1690, 350), 'P')
+R('R404', (1740, 290), (1740, 350), 'R_PD', '10kΩ', at=(1740, 380, 'middle')); gnd((1740, 350), 'P')
+diode('D402', (1790, 350), (1790, 290), 'D2', 'SMAJ5.0A', kind='zener', at=(1790, 380, 'middle')); gnd((1790, 350), 'P')
+R('R505', (1840, 290), (1840, 350), 'R_MON1', '10kΩ', dnp=True, at=(1882, 312, 'start'))
+R('R506', (1840, 350), (1840, 410), 'R_MON2', '20kΩ', dnp=True, at=(1882, 380, 'start')); gnd((1840, 410))
+W((1840, 350), (1870, 350), (1870, 455)); flag((1870, 455), 'V_P_MON_CH1', 'l', 'V_P_MON_CH1 (선택)')
+two('F401', (1880, 290), (1940, 290), 'F1', 'MF-NSMF050-2', 'F', at=(1910, 248, 'middle'))
+W((1940, 290), (2240, 290))
+T(2060, 282, 'FORCE_OUT', 'tnet', 'middle')
+C('C405', (2010, 290), (2010, 350), 'C_OUT', '100nF', dnp=True, at=(2025, 312, 'start')); gnd((2010, 350), 'P')
+
+# --- sheet 3-1: 4-wire sense input ---
+box('J501', 2240, 270, 50, 270, '4핀', '', 'J1', [(1, 'F+', 'L', 20), (2, 'S+', 'L', 90), (3, 'S−', 'L', 170), (4, 'F−', 'L', 250)])
+R('R501', (2120, 290), (2120, 360), 'R_SL+', '1kΩ', at=(2132, 318, 'start'))
+W((2120, 360), (2240, 360)); W((2160, 360), (2160, 620), (2090, 620))
+W((2240, 440), (2190, 440), (2190, 800), (2090, 800))
+W((2240, 520), (2220, 520), (2220, 560)); gnd((2220, 560), 'P')
+diode('D501', (2130, 620), (2130, 670), 'D_E1', 'TPD1E10B06', kind='tvs', pa=1, pk=2, at=(2120, 705, 'end')); gnd((2130, 670), 'P')
+R('R503', (2090, 620), (2030, 620), 'R_S1', '1kΩ 1206', at=(2060, 580, 'middle'))
+T(2150, 612, 'SNS_P', 'tnet', 'end')
+diode('D502', (2160, 800), (2160, 850), 'D_E2', 'TPD1E10B06', kind='tvs', pa=1, pk=2, at=(2170, 895, 'middle')); gnd((2160, 850), 'P')
+R('R502', (2115, 800), (2115, 860), 'R_SL−', '1kΩ', at=(2100, 830, 'end')); gnd((2115, 860), 'P')
+R('R504', (2090, 800), (2030, 800), 'R_S2', '1kΩ 1206', at=(2060, 760, 'middle'))
+T(2183, 792, 'SNS_N', 'tnet', 'end')
+W((2030, 620), (1760, 620)); W((2030, 800), (1760, 800))
+C('C501', (2010, 620), (2010, 680), 'C_cm1', '100pF C0G', at=(1998, 650, 'end')); gnd((2010, 680))
+C('C503', (1960, 620), (1960, 800), 'C_diff', '1nF C0G', at=(1968, 735, 'start'))
+C('C502', (2010, 800), (2010, 860), 'C_cm2', '100pF C0G', at=(1998, 830, 'end')); gnd((2010, 860))
+dual('D503', (1910, 570), (1910, 620), (1910, 670), 'D_C1', 'BAV199', at=(1898, 578, 'end'))
+rail((1910, 570), '+9V_A_CH1'); rail((1910, 670), '-3V3_A_CH1', 'd')
+dual('D504', (1830, 750), (1830, 800), (1830, 850), 'D_C2', 'BAV199', at=(1844, 835, 'start'))
+rail((1830, 750), '+9V_A_CH1'); rail((1830, 850), '-3V3_A_CH1', 'd')
+T(1790, 612, 'SP_F', 'tnet'); T(1790, 792, 'SN_F', 'tnet', 'end')
+box('U501', 1650, 590, 110, 240, 'INA188', '', 'U_S', [(3, 'IN+', 'R', 30), (2, 'IN−', 'R', 210), (6, 'OUT', 'L', 120), (7, 'V+', 'T', 55), (4, 'V−', 'B', 35), (5, 'REF', 'B', 80)], 'G=1 (RG 1·8 개방)')
+rail((1705, 590), '+9V_A_CH1'); rail((1685, 830), '-3V3_A_CH1', 'd', 'l'); gnd((1730, 830))
+# load and cable (drawn only, not part of the PCB netlist)
+cab = []
+cab.append('<path class="cable" d="M2290 290H2440V305 M2290 360H2410V305H2440 M2290 440H2410V505H2440 M2290 520H2440V505"/>')
+cab.append('<rect class="load" x="2425" y="305" width="30" height="200" rx="3"/>')
+cab.append('<circle class="term" cx="2440" cy="305" r="4"/><circle class="term" cx="2440" cy="505" r="4"/>')
+T(2470, 300, '부하 +', 'tn'); T(2470, 515, '부하 −', 'tn'); T(2470, 405, 'BMS 셀 입력', 'tv')
+T(2350, 278, 'F+/F− 꼬임', 'tr', 'middle'); T(2350, 350, 'S+/S− 꼬임', 'tr', 'middle')
+T(2350, 560, '케이블 (PCB 밖)', 'tr', 'middle')
+# single-point tie
+two('NT401', (2270, 640), (2330, 640), '한 점 접지', 'GND_PWR ↔ AGND', 'NT', at=(2300, 600, 'middle'))
+W((2270, 640), (2270, 655)); gnd((2270, 655), 'P'); W((2330, 640), (2330, 655)); gnd((2330, 655))
+
+# --- sheet 2: precision current limit ---
+box('U301', 1430, 480, 170, 90, 'INA181A1', '', 'U6', [(3, 'IN+', 'T', 30), (4, 'IN−', 'T', 150), (6, 'VS', 'T', 90), (1, 'OUT', 'L', 50), (2, 'GND', 'B', 50), (5, 'REF', 'B', 110)])
+rail((1520, 480), '+5V_A_CH1'); gnd((1480, 570)); gnd((1540, 570))
+W((1430, 530), (1415, 530), (1415, 800))
+T(1408, 545, 'I_MON (10 V/A)', 'tnet', 'end')
+W((1415, 685), (1360, 685)); R('R303', (1360, 685), (1300, 685), 'R3', '10kΩ', at=(1330, 710, 'middle'))
+W((1300, 685), (1240, 685))
+opamp('U302', 1240, 660, 'U7', 'OPA189 적분기', face='l', top='+', at=(1095, 605, 'end'))
+rail((1200, 630), '+9V_A_CH1', 'u', 'c'); rail((1200, 690), '-3V3_A_CH1', 'd', 'l')
+W((1255, 685), (1255, 750), (1220, 750)); C('C304', (1220, 750), (1160, 750), 'C_I', '10nF', at=(1190, 773, 'middle'))
+W((1160, 750), (1110, 750), (1110, 660))
+W((1140, 660), (1030, 660))
+T(1085, 652, 'ILIM', 'tnet', 'middle')
+R('R301', (1290, 470), (1290, 530), 'R1', '6.04kΩ 0.1%', at=(1278, 498, 'end'))
+W((1290, 530), (1290, 635), (1240, 635))
+W((1290, 575), (1320, 575)); R('R302', (1320, 575), (1320, 635), 'R2', '9.53kΩ 0.1%', at=(1332, 600, 'start')); gnd((1320, 635))
+T(1286, 562, 'V_LIM ≈ 2.51V', 'tnet', 'end')
+T(850, 462, 'VREF_BUF_A = 4.096 V', 'tnet', 'middle')
+R('R304', (1415, 800), (1475, 800), 'R_IM', '1kΩ', at=(1445, 830, 'middle'))
+W((1475, 800), (1545, 800), (1545, 905)); flag((1545, 905), 'I_MON_CH1', 'r', 'I_MON_CH1 → MCU ADC')
+dual('D301', (1510, 740), (1510, 800), (1510, 860), 'D_IM', 'BAT54S', at=(1555, 760, 'start'))
+rail((1510, 740), '+3V3_D'); gnd((1510, 860))
+
+# --- decoupling strip ---
+dec = [('C101', '+9V_A_CH1', 'A', 'C_IN', '1µF', 'U4 VIN'), ('C102', '+9V_A_CH1', 'A', 'C_IN2', '100nF', 'U4 VIN'),
+       ('C106', '+9V_A_CH1', 'A', 'C(U_RB)+', '100nF', 'U_RB V+'), ('C107', '-3V3_A_CH1', 'A', 'C(U_RB)−', '100nF', 'U_RB V−'),
+       ('C201', '+5V_A_CH1', 'A', 'C_DAC', '100nF', 'U5 VDD'), ('C202', 'VREF_BUF_A', 'A', 'C_VREF', '100nF', 'U5 VREF 핀'),
+       ('C204', '+9V_A_CH1', 'A', 'C(U3)+', '100nF', 'U3 V+'), ('C205', '-3V3_A_CH1', 'A', 'C(U3)−', '100nF', 'U3 V−'),
+       ('C301', '+5V_A_CH1', 'A', 'C_INA', '100nF', 'U6 VS'), ('C302', '+9V_A_CH1', 'A', 'C(U7)+', '100nF', 'U7 V+'),
+       ('C303', '-3V3_A_CH1', 'A', 'C(U7)−', '100nF', 'U7 V−'), ('C504', '+9V_A_CH1', 'A', 'C(U_S)+', '100nF', 'U_S V+'),
+       ('C505', '-3V3_A_CH1', 'A', 'C(U_S)−', '100nF', 'U_S V−'),
+       ('C401', '+9V_CH1', 'P', 'C1', '100nF', 'U1 V+'), ('C402', '+9V_CH1', 'P', 'C2', '10µF', 'U1 V+'),
+       ('C403', '-3V3', 'P', 'C3', '100nF', 'U1 V−'), ('C404', '-3V3', 'P', 'C4', '10µF', 'U1 V−')]
+y0 = 1040
+T(60, y0 - 50, '전원 디커플링 — 각 IC 전원 핀 바로 옆에 배치 (아날로그 IC는 AGND, BUF634A U1은 GND_PWR)', 'th')
+for i, (ref, rn, g, dn, val, where) in enumerate(dec):
+    x = 80 + i * 128
+    if rn == 'VREF_BUF_A':
+        W((x, y0), (x, y0 - 10)); flag((x, y0 - 10), 'VREF_BUF_A', 'u')
+    else:
+        rail((x, y0), rn, 'u' if not rn.startswith('-') else 'u')
+    C(ref, (x, y0), (x, y0 + 60), dn, val, at=(x + 16, y0 + 18, 'start'))
+    T(x + 16, y0 + 56, where, 'tr')
+    gnd((x, y0 + 60), g)
+
+# ======================= connectivity check =======================
+def on_seg(p, s):
+    (x1, y1), (x2, y2) = s
+    if x1 == x2 == p[0]: return min(y1, y2) <= p[1] <= max(y1, y2)
+    if y1 == y2 == p[1]: return min(x1, x2) <= p[0] <= max(x1, x2)
+    return False
+def build():
+    par = {}
+    def f(a):
+        while par.setdefault(a, a) != a:
+            par[a] = par[par[a]]; a = par[a]
+        return a
+    def u(a, b): par[f(a)] = f(b)
+    for i, s in enumerate(segs):
+        for e in s:
+            for j, t in enumerate(segs):
+                if j != i and on_seg(e, t): u(('s', i), ('s', j))
+    for key, p in pins.items():
+        f(('p', key))
+        for j, t in enumerate(segs):
+            if on_seg(p, t): u(('p', key), ('s', j))
+        for k2, p2 in pins.items():
+            if k2 != key and p2 == p: u(('p', key), ('p', k2))
+    for p, n in names:
+        u(('n', p, n), ('name', n))
+        for j, t in enumerate(segs):
+            if on_seg(p, t): u(('n', p, n), ('s', j))
+        for key, p2 in pins.items():
+            if p2 == p: u(('n', p, n), ('p', key))
+    return f
+exp = json.load(open(EXP))
+SHEETS = {'ref', 'dac_loop', 'ilim', 'output', 'sense'}
+NONPOLAR = {'R', 'C', 'Polyfuse', 'NetTie_2', 'D_TVS'}
+comps = [c for c in exp['comps'] if c[0] in SHEETS]
+netpins = defaultdict(list)
+for sh, ref, sym, val, dn, pmap, dnp in comps:
+    for num, net in pmap.items():
+        if net != 'NC': netpins[net].append((ref, num))
+# pass 1: orient non-polar parts (drawing pin numbering is arbitrary for them)
+f = build()
+swapped = []
+for sh, ref, sym, val, dn, pmap, dnp in comps:
+    if sym in NONPOLAR and (ref, '1') in pins and (ref, '2') in pins:
+        r1, r2 = f(('p', (ref, '1'))), f(('p', (ref, '2')))
+        o1 = [k for k in netpins[pmap['1']] if k[0] != ref and k in pins]
+        o2 = [k for k in netpins[pmap['2']] if k[0] != ref and k in pins]
+        good = sum(f(('p', k)) == r1 for k in o1) + sum(f(('p', k)) == r2 for k in o2)
+        swap = sum(f(('p', k)) == r2 for k in o1) + sum(f(('p', k)) == r1 for k in o2)
+        if swap > good:
+            pins[(ref, '1')], pins[(ref, '2')] = pins[(ref, '2')], pins[(ref, '1')]; swapped.append(ref)
+# pass 2: check from scratch
+f = build()
+errs = []; total = 0
+for sh, ref, sym, val, dn, pmap, dnp in comps:
+    if ref not in dn_of: errs.append(f'missing part {ref}'); continue
+    for num, net in pmap.items():
+        if net == 'NC': continue
+        total += 1
+        if (ref, num) not in pins: errs.append(f'missing pin {ref}.{num}')
+cl_net = {}
+for net, lst in netpins.items():
+    roots = {f(('p', k)) for k in lst if k in pins}
+    if len(roots) != 1: errs.append(f'net {net} split into {len(roots)} pieces')
+    for r in roots:
+        if r in cl_net and cl_net[r] != net: errs.append(f'nets {net} and {cl_net[r]} shorted')
+        cl_net[r] = net
+for p, n in names:
+    r = f(('n', p, n))
+    if r not in cl_net: errs.append(f'label {n} at {p} touches no expected net')
+    elif cl_net[r] != n: errs.append(f'label {n} at {p} sits on net {cl_net[r]}')
+allexp = {k for v in netpins.values() for k in v}
+for k in pins:
+    if k not in allexp: errs.append(f'drawn pin not in netlist {k}')
+for i, s in enumerate(segs):
+    for e in s:
+        cnt = sum(1 for j, t in enumerate(segs) if j != i and on_seg(e, t)) + sum(1 for p in pins.values() if p == e) + sum(1 for p, n in names if p == e)
+        if cnt == 0: errs.append(f'dangling wire end {e}')
+print('parts', len(dn_of), 'pins checked', total, 'nets', len(netpins), 'errors', len(errs), 'orientation-swapped', len(swapped))
+for e in errs: print('  ', e)
+
+# ======================= render =======================
+def junctions():
+    out = set()
+    allpts = [e for s in segs for e in s] + list(pins.values())
+    for p in set(allpts):
+        n = 0
+        for s in segs:
+            if on_seg(p, s): n += 1 if p in s else 2
+        if any(pp == p for pp in pins.values()): n += 1
+        if n >= 3: out.add(p)
+    return out
+def crossings():
+    hs = [s for s in segs if s[0][1] == s[1][1]]; vs = [s for s in segs if s[0][0] == s[1][0]]
+    out = defaultdict(list)
+    for h in hs:
+        y = h[0][1]; xa, xb = sorted((h[0][0], h[1][0]))
+        for v in vs:
+            x = v[0][0]; ya, yb = sorted((v[0][1], v[1][1]))
+            if xa < x < xb and ya < y < yb: out[h].append(x)
+    return out
+cr = crossings()
+wires = []
+for s in segs:
+    (x1, y1), (x2, y2) = s
+    if s in cr:
+        xs = sorted(cr[s], reverse=x1 > x2)
+        d = f'M{x1} {y1}'
+        sg = 1 if x2 > x1 else -1
+        for x in xs: d += f'H{x - sg*7}a7 7 0 0 {1 if sg > 0 else 0} {sg*14} 0'
+        d += f'H{x2}'
+        wires.append(f'<path class="w" d="{d}"/>')
+    else:
+        wires.append(f'<path class="w" d="M{x1} {y1}L{x2} {y2}"/>')
+dots = ''.join(f'<circle class="dot" cx="{x}" cy="{y}" r="3.6"/>' for x, y in junctions())
+regions = [(40, 40, 760, 350, '시트 1-1 기준전압·버퍼'), (790, 0, 1300, 450, '시트 1 DAC·정밀 루프'),
+           (1300, 200, 2240, 470, '시트 3 출력 버퍼·보호'), (960, 485, 1620, 960, '시트 2 정밀 전류 제한'),
+           (1630, 510, 2380, 960, '시트 3-1 4선식 Sense 입력')]
+reg = ''.join(f'<rect class="reg" x="{a}" y="{b}" width="{c-a}" height="{d-b}" rx="6"/><text class="treg" x="{a+10}" y="{b+18}">{esc(t)}</text>' for a, b, c, d, t in regions)
+W_, H_ = 2560, 1190
+body = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W_} {H_}" id="sch" role="img" aria-label="채널 1 통합 회로도">'
+        + reg + ''.join(cab) + ''.join(wires) + ''.join(svg) + dots + ''.join(lab) + '</svg>')
+open(OUT, 'w').write(body)
+json.dump({'errors': errs, 'pins': total}, open(OUT + '.json', 'w'))
