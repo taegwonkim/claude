@@ -2,7 +2,7 @@ import json, sys
 svg = open(sys.argv[1]).read(); out = sys.argv[2]
 res = json.load(open(sys.argv[1] + '.json'))
 html = f'''<title>채널 1 통합 회로도</title>
-<meta name="claude:search" content="One continuous wired schematic of channel 1 of an 8-channel precision analog output board, combining the reference buffer, DAC and precision loop, current limit, output buffer with protection, and 4-wire sense input. Every signal is drawn as a real wire instead of sheet-to-sheet labels, with power rails, grounds and decoupling shown as symbols. A wide engineering drawing that can be zoomed and scrolled.">
+<meta name="claude:search" content="One continuous wired schematic of channel 1 of an 8-channel precision analog output board, combining the reference buffer, DAC and precision loop, current limit, output buffer with protection, 4-wire sense input and the AD4115 readback ADC. Every signal is drawn as a real wire instead of sheet-to-sheet labels, with power rails, grounds and decoupling shown as symbols. A wide engineering drawing that can be zoomed and scrolled.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -69,12 +69,12 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 </style>
 <header class="band">
 <h1>채널 1 통합 회로도</h1>
-<p>시트 1-1, 1, 2, 3, 3-1을 한 장으로 이어 그렸습니다. 신호는 모두 실제 선으로 연결했고, 전원과 접지만 기호로 표시했습니다. 부품 이름은 HTML 회로도·BOM 기호, 회색 글자는 KiCad 부품 번호입니다.</p>
+<p>시트 1-1, 1, 2, 3, 3-1과 리드백 ADC 시트 3-2를 한 장으로 이어 그렸습니다. 신호는 모두 실제 선으로 연결했고, 전원과 접지만 기호로 표시했습니다. 부품 이름은 HTML 회로도·BOM 기호, 회색 글자는 KiCad 부품 번호입니다.</p>
 </header>
 <main class="band">
 <div class="bar">
 <button id="zoom" type="button" aria-pressed="false">실제 크기로 보기</button>
-<span class="stat">연결 검사: 부품 71개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
+<span class="stat">연결 검사: 부품 81개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
 </div>
 <div class="frame" id="frame">{svg}</div>
 <div class="leg">
