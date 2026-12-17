@@ -101,6 +101,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li>Rf, Rg, Cc, C_HF는 U3 −입력 핀 바로 옆에 둡니다. V_SENSE는 R_CS·BUF634A 출력 동박에서 떨어뜨려 배선합니다.</li>
 <li>INA181 입력은 R_CS 양단에서 켈빈으로 따로 뽑습니다.</li>
 <li>J1 배선은 F+/F−, S+/S−를 각각 꼬은 2쌍으로 합니다.</li>
+<li>F−는 채널마다 따로 보내 DUT GND 단자에서 묶고(단자 앞 5 cm 이내), S−는 같은 볼트에 별도 링 단자로 체결합니다. 보드 쪽은 F− 핀마다 받아 커넥터 옆에서 GND_PWR 평면에 묶고 AGND와는 연결하지 않습니다.</li>
 </ul></div>
 <div class="card"><h2>이어 그리며 확인한 점</h2><ul>
 <li><b>BUF634A 발열:</b> V+ 9 V에서 출력 2.5 V·200 mA면 약 1.3 W입니다. SOIC-8(D)로는 너무 뜨거우니 PowerPAD(DDA) 패키지를 쓰고 패드를 동박에 넓게 붙이세요.</li>
