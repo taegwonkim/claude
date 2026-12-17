@@ -74,7 +74,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <main class="band">
 <div class="bar">
 <button id="zoom" type="button" aria-pressed="false">실제 크기로 보기</button>
-<span class="stat">연결 검사: 부품 81개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
+<span class="stat">연결 검사: 부품 80개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
 </div>
 <div class="frame" id="frame">{svg}</div>
 <div class="leg">
@@ -97,7 +97,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. I_MON이 V_LIM 2.51 V를 넘으면(약 251 mA) U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림</li>
 </ul></div>
 <div class="card"><h2>배치할 때 지킬 점</h2><ul>
-<li>GND_PWR와 AGND는 NT401 한 점에서만 만납니다 (J1 F− 근처).</li>
+<li>GND_PWR와 AGND는 보드 전체에서 NT1001(시트 5-3, U9·U10 입력 커패시터 접지 옆) 한 점에서만 만납니다. 채널마다 묶지 않습니다.</li>
 <li>Rf, Rg, Cc, C_HF는 U3 −입력 핀 바로 옆에 둡니다. V_SENSE는 R_CS·BUF634A 출력 동박에서 떨어뜨려 배선합니다.</li>
 <li>INA181 입력은 R_CS 양단에서 켈빈으로 따로 뽑습니다.</li>
 <li>J1 배선은 F+/F−, S+/S−를 각각 꼬은 2쌍으로 합니다.</li>

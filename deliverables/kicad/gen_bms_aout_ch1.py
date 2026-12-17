@@ -167,7 +167,6 @@ add(S3,'R404','R','10k','R_PD',{'1':'NODE_P_CH1','2':'GND_PWR'})
 add(S3,'D402','D_Zener','SMAJ5.0A','D2',{'1':'NODE_P_CH1','2':'GND_PWR'},note='unidirectional TVS')
 add(S3,'F401','Polyfuse','MF-NSMF050-2','F1',{'1':'NODE_P_CH1','2':'FORCE_OUT_CH1'})
 add(S3,'C405','C','100n','C_OUT',{'1':'FORCE_OUT_CH1','2':'GND_PWR'},dnp=True)
-add(S3,'NT401','NetTie_2','NetTie','single-point GND tie',{'1':'GND_PWR','2':'AGND'})
 # sheet 3-1
 add(S31,'J501','Conn_01x04','F+ S+ S- F-','J1',{'1':'FORCE_OUT_CH1','2':'SNS_P','3':'SNS_N','4':'GND_PWR'})
 add(S31,'D501','D_TVS','TPD1E10B06','D_E1',{'1':'SNS_P','2':'GND_PWR'}); add(S31,'D502','D_TVS','TPD1E10B06','D_E2',{'1':'SNS_N','2':'GND_PWR'})
@@ -252,6 +251,7 @@ for i,(u,val,r1,out) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A'),('U10','+
     add(S53,f'R{b}','R',r1,f'R1 ({u})',{'1':out,'2':f'{n}_FB'},note='Kelvin from C_OUT pad'); add(S53,f'R{b+1}','R','10.0k 0.1%',f'R2 ({u})',{'1':f'{n}_FB','2':'AGND'})
     add(S53,f'C{b+3}','C','10n C0G',f'C_FF ({u})',{'1':out,'2':f'{n}_FB'})
     add(S53,f'C{b+4}','C','10u',f'C_OUT ({u})',{'1':out,'2':'AGND'}); add(S53,f'C{b+5}','C','100n',f'C_OUT2 ({u})',{'1':out,'2':'AGND'})
+add(S53,'NT1001','NetTie_2','NetTie','single-point GND tie',{'1':'GND_PWR','2':'AGND'},note='only AGND-GND_PWR link on the board (x1, not per channel); place at U9/U10 C_IN ground next to C5 return of U12')
 # 5-4 negative supply
 add(S54,'FB1101','FerriteBead','600R@100MHz','FB1',{'1':'+12V_ISO','2':'NMA_IN'})
 add(S54,'C1101','C','4.7u 25V','C1',{'1':'NMA_IN','2':'GND_PWR'}); add(S54,'C1102','C','100n','C2',{'1':'NMA_IN','2':'GND_PWR'})
@@ -289,14 +289,14 @@ add(S55,'U1203','REF3330','REF3330AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU',
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
         (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = approx. 251 mA; I_MON = 10 V/A'),
-        (S3,'3 Output buffer and protection','BUF634A current buffer, R_CS 0.5 ohm, protection D401/R404/D402/F401, GND_PWR-AGND single-point tie NT401'),
+        (S3,'3 Output buffer and protection','BUF634A current buffer, R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
         (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback tap R_RB1/R_RB2/C_RB -> RB_P/RB_N_CH1; V_P_MON = V_P / 2.5'),
         (S32,'3-2 Readback ADC','AD4115: V_LOAD(CHn) = VIN(2n-2) - VIN(2n-1) = S+ - S- of channel n; one per board, internal 2.5V reference'),
         (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 205k/20.0k) = 9.0 V -> FB_OUT -> +9V_CH1 (BUF634A V+); one per channel'),
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
-        (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901: VOUT = 1.194 x (1 + R1/R2); U9 65.3k -> 8.99 V, U10 31.6k -> 4.97 V (VFB to verify)'),
+        (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901: VOUT = 1.194 x (1 + R1/R2); U9 65.3k -> 8.99 V, U10 31.6k -> 4.97 V (VFB to verify); NT1001 = board single-point AGND-GND_PWR tie'),
         (S54,'5-4 Negative supply','+12V_ISO -> FB1 -> U13 NMA1205SC -5V -> FB2 -> U2 TPS7A3001 -> -3V3 (VOUT = -1.18 x (1 + 18.2k/10.0k) = -3.33 V, VFB to verify)'),
         (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 40.2k/10.0k) = 4.02 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
