@@ -74,7 +74,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <main class="band">
 <div class="bar">
 <button id="zoom" type="button" aria-pressed="false">실제 크기로 보기</button>
-<span class="stat">연결 검사: 부품 67개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
+<span class="stat">연결 검사: 부품 71개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
 </div>
 <div class="frame" id="frame">{svg}</div>
 <div class="leg">
@@ -93,6 +93,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li>REF5040 → U_RB 버퍼 → <code>VREF_BUF_A</code> 4.096 V → DAC8830 VREF, V_LIM 분압기, 다른 3채널</li>
 <li>DAC_OUT → U3 (+입력). U3 출력 DRV → R_IN → BUF634A → R_CS 0.5 Ω → NODE_P → F1 → J1 F+</li>
 <li>부하 단자 S± → 보호·필터 → INA188 (G = 1) → <code>V_SENSE</code> → Rf 2.5 kΩ → U3 (−입력). V_SENSE = 1.25 × V_DAC</li>
+<li>부하 단자 S± → R_RB1·R_RB2·C_RB → <code>RB_P/RB_N_CH1</code> → AD4115 (시트 3-2): 부하 전압을 루프와 따로 측정. NODE_P → R_MON ÷2.5 → <code>V_P_MON_CH1</code> → STM32 ADC</li>
 <li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. I_MON이 V_LIM 2.51 V를 넘으면(약 251 mA) U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림</li>
 </ul></div>
 <div class="card"><h2>배치할 때 지킬 점</h2><ul>
