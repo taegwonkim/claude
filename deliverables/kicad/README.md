@@ -12,8 +12,8 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 | `BMS_AOUT_CH1/dac_loop.kicad_sch` | 시트 1 DAC와 정밀 루프 (2xx) |
 | `BMS_AOUT_CH1/ilim.kicad_sch` | 시트 2 정밀 전류 제한 (3xx) |
 | `BMS_AOUT_CH1/output.kicad_sch` | 시트 3 출력 버퍼와 보호 (4xx) |
-| `BMS_AOUT_CH1/sense.kicad_sch` | 시트 3-1 4선식 Sense 입력과 리드백 탭 R_RB1/R_RB2/C_RB, V_P_MON 분압 (5xx) |
-| `BMS_AOUT_CH1/readback.kicad_sch` | 시트 3-2 리드백 ADC, AD4115 (13xx, 보드 1장에 1개) |
+| `BMS_AOUT_CH1/sense.kicad_sch` | 시트 3-1 4선식 Sense 입력과 리드백 ÷2 네트워크 RN_RB(R507–R510)/C_RB, V_P_MON 분압 (5xx) |
+| `BMS_AOUT_CH1/readback.kicad_sch` | 시트 3-2 리드백 ADC, TI ADS1258 + OPA388 버퍼·REF5040 독립 기준 (13xx, 보드 1장에 1개, A2 용지) |
 | `BMS_AOUT_CH1/ldo_ch.kicad_sch` | 시트 4 채널별 +9V LDO, TLV76701 (6xx) |
 | `BMS_AOUT_CH1/power.kicad_sch` | 시트 5 전원 분배 (7xx) |
 | `BMS_AOUT_CH1/pwr_in.kicad_sch` | 시트 5-1 +12V 입력 보호 (8xx) |
@@ -46,7 +46,7 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 | `+12V_PRI` → `+3V3_P` | 시트 5-1 → R704 R_P 47Ω → U701 TPS7A4901 (U15) | 절연기 VCC1 (시트 5-6) |
 | `+4V0_SW` → `+3V3_D` | U1201 U16 TPS62933F 벅 4.0 V → FB_POST → U1202 U11 TLV76733 (시트 5-5) | STM32H7, 절연기 VCC2, D301 클램프 |
 | `+3V3_DA`, `VDDA` | `+3V3_D` → FB_D / FB_A (시트 5-5) | 정밀부 로직, STM32H7 VDDA |
-| `+5V_A`, `+3V3_D` | 시트 5 / 5-5 | U1301 AD4115 AVDD / IOVDD (시트 3-2) |
+| `+5V_A`, `+3V3_D` | 시트 5 / 5-5 | U1301 ADS1258 AVDD / DVDD, U1302·U1303·U1305 OPA388 (시트 3-2) |
 | `PGND` / `PGND_M` / `GND_PWR` | 1차측 접지 / 입력 초크 뒤 모듈 −Vin / 2차측 전력 접지 | 1차–2차는 C906 C_Y(옵션)로만 연결 |
 
 - 시트 1–3의 아날로그 전원 넷 이름을 채널 필터 뒤 넷으로 바꿨습니다: `+9V_A`, `+5V_A`, `-3V3_A`가 각각 `+9V_A_CH1`, `+5V_A_CH1`, `-3V3_A_CH1`이 되었습니다.
@@ -78,17 +78,20 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 - 잡음이 심한 환경은 차폐 트위스트 페어를 쓰고 차폐는 보드 쪽 한 끝만 접지합니다.
 - S+·S−는 부하 단자에서 force 선과 따로 물립니다(켈빈 연결).
 
-## 리드백 (시트 3-1 탭 + 시트 3-2 AD4115)
+## 리드백 (시트 3-1 ÷2 네트워크 + 시트 3-2 ADS1258)
 
-- 부하 전압은 J1 S+/S−(`SNS_P`/`SNS_N`)에서 R507 R_RB1·R508 R_RB2(1 kΩ 0.1 %)와 C507 C_RB(10 nF)를 거쳐 `RB_P_CH1`/`RB_N_CH1` → U1301 AD4115 VIN0/VIN1로 측정합니다. INA188 출력(V_SENSE)은 루프 안쪽 값이라 리드백에 쓰지 않습니다.
-- 채널 n은 VIN(2n−2)/VIN(2n−1)에 연결합니다. 채널 2–8의 `RB_P/RB_N_CH2..8`은 이 프로젝트 밖(채널 시트 반복)에서 들어옵니다.
+- AD4115(ADI)는 구매가 어려워 TI **ADS1258**로 바꿨습니다. ADS1258 입력은 AVSS–AVDD(0–5 V) 안이어야 하므로 아래 부품이 함께 들어갑니다.
+- 시트 3-1: J1 S+/S−(`SNS_P`/`SNS_N`)를 R507–R510 RN_RB(100 kΩ × 4, 한 패키지 정합 네트워크, 예: Vishay ORNTA1003 — 품번·패키지 확인)로 `RB_BIAS`(2.048 V) 주위에서 ÷2 합니다. `RB_P − RB_N = (S+ − S−) / 2`이고 RB_BIAS는 공통 모드라 결과에 들어가지 않습니다. C507 C_RB(10 nF)가 차동 필터입니다. INA188 출력(V_SENSE)은 루프 안쪽 값이라 리드백에 쓰지 않습니다.
+- 시트 3-2: U1301 ADS1258의 고정 차동 쌍 DIFFn = AIN(2n) − AIN(2n+1), 즉 채널 n은 AIN(2n−2)/AIN(2n−1)입니다. AINCOM은 RB_BIAS. MUXOUTP/N → U1302/U1303 OPA388 팔로어 → R1303/R1304 49.9 Ω + C1308 10 nF → ADCINP/N. 기준 VREFP = `REF_RB` 4.096 V(U1304 REF5040, DAC 기준 U101과 독립), VREFN = AGND. `RB_BIAS`는 REF_RB를 R1305/R1306(10 kΩ 0.1 %)로 ÷2 해 U1305 OPA388로 버퍼합니다. 클럭은 Y1301 15.729 MHz 수정(C1306/C1307), PLLCAP C1305, PWDN·RESET 풀업 R1301/R1302.
+- V_LOAD = 2 × DIFFn. 네트워크 두 다리 비 불일치(0.05 %)는 약 0.5 mV 고정 오프셋이라 채널별 2점 보정에서 없어집니다.
+- MCU 넷: `ADC_CS`, `SPI_SCLK/SDI/SDO`, `ADC_START`, `ADC_DRDY`(EXTI), `ADC_PWDN`, `ADC_RST`. 채널 2–8의 `RB_P/RB_N_CH2..8`은 이 프로젝트 밖(채널 시트 반복)에서 들어오고, `RB_BIAS`는 8채널 공용입니다.
 - 보드 쪽 출력 전압 `V_P_MON_CH1` = V_P ÷ 2.5 (R505 15 kΩ / R506 10 kΩ, C506 10 nF) → STM32 ADC. 배선 저항과 감지선 끊김 진단용입니다.
 - 근거와 진단·보정 절차: `deliverables/readback/output_voltage_readback.html`.
 
 ## 검증
 
-- `kicad-cli 7.0.11`로 넷리스트를 내보내 의도한 연결 501개(부품 197개)와 비교했습니다. 불일치 0건입니다.
-- 한 핀만 연결된 넷은 MCU로 나가는 `DAC_CS_CH1`, `ADC_CS`, `SPI_SDO`, `VREF_MCU`, 다른 채널에서 들어올 `RB_P/RB_N_CH2..8`, 입력 커넥터에서 들어올 `+12V_IN`뿐이며 의도된 것입니다.
+- `kicad-cli 7.0.11`로 넷리스트를 내보내 의도한 연결 561개(부품 217개)와 비교했습니다. 불일치 0건입니다.
+- 한 핀만 연결된 넷은 MCU로 나가는 `DAC_CS_CH1`, `ADC_CS`, `ADC_START`, `ADC_DRDY`, `SPI_SDO`, `VREF_MCU`, 다른 채널에서 들어올 `RB_P/RB_N_CH2..8`, 입력 커넥터에서 들어올 `+12V_IN`뿐이며 의도된 것입니다.
 - KiCad 7 CLI에는 ERC가 없어 ERC는 돌리지 못했습니다. KiCad 8 이상이나 Altium에서 ERC를 돌려 주세요. 전원 넷에는 PWR_FLAG가 없어 ERC가 "전원 핀 구동 없음" 경고를 낼 수 있습니다.
 
 ## 핀 배치 확인이 필요한 부품
@@ -110,7 +113,8 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 | TEN 40-1212 | **TEN 40E 표를 차용.** 1 +VIN, 2 −VIN, 3 ON/OFF, 4 +VOUT, 5 −VOUT, 6 TRIM — 반드시 TRACO 데이터시트로 확인 (ON/OFF·TRIM은 개방) |
 | AOD4185 (TO-252) | KiCad `Q_PMOS_GDS`: 1 G, 2 D(탭), 3 S |
 | REF3330 (SOT-23-3 DBZ) | 검색 결과: 1 IN, 2 OUT, 3 GND |
-| AD4115 (LFCSP-40) | **일부만 확인.** 검색 결과의 데이터시트 발췌: 1 VINCOM, 2 VIN0, 3 VIN1, 4 VIN2, 5 VIN3, 6 REFOUT, 7 REGCAPA, 12 XTAL1, 14 DOUT/RDY. 나머지 핀은 번호 자리에 핀 이름(예: `VIN8`, `AVDD`)을 넣어 두었습니다 — **Analog Devices 데이터시트 핀 표로 번호를 채우고 노출 패드 연결도 확인하세요.** REFOUT·REGCAPA·REGCAPD 커패시터 값, 내부 발진기 사용 시 XTAL 핀 처리도 확인 필요 |
+| ADS1258 (VQFN-48) | **일부만 확인.** 검색 결과의 TI 핀 표 발췌(텍스트 추출이 깨져 있어 재확인 필요): 1 AIN3, 5 AVSS, 6 AVDD, 7 PLLCAP, 8 XTAL1, 9 XTAL2, 12 CLKSEL, 13 CLKIO, 30 VREFN, 31 VREFP, 32 AINCOM, 45 ADCINP, 46 ADCINN, 47 MUXOUTP. 나머지 핀은 번호 자리에 핀 이름(예: `AIN8`, `DVDD`, `MUXOUTN`)을 넣어 두었습니다 — **TI 데이터시트 핀 표로 번호를 채우고 노출 패드 연결도 확인하세요.** CLKSEL 레벨(수정 모드), PLLCAP 값, 수정 부하 용량, MUXOUT–ADCIN 권장 RC도 확인 필요 |
+| OPA388 (SOIC-8) | OPA189과 같은 핀 배치(2 −IN, 3 +IN, 4 V−, 6 OUT, 7 V+, 1·5·8 NC)로 그렸습니다. TI 데이터시트로 확인하세요 |
 
 ## Altium Designer로 가져오기
 

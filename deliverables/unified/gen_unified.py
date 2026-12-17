@@ -34,7 +34,7 @@ def two(ref, p1, p2, dn, val, kind, at=None, dnp=False):
     vert = x1 == x2
     mx, my = (x1 + x2) / 2, (y1 + y2) / 2
     cls = 'pt dnp' if dnp else 'pt'
-    L = 20 if kind in ('R', 'F') else 4
+    L = 20 if kind in ('R', 'F') else 12 if kind == 'X' else 4
     if vert:
         s = 1 if y2 > y1 else -1
         svg.append(f'<path class="{cls}" d="M{x1} {y1}V{my - s*L} M{x1} {my + s*L}V{y2}"/>')
@@ -56,6 +56,8 @@ def two(ref, p1, p2, dn, val, kind, at=None, dnp=False):
             svg.append(f'<path class="{cls} plate" d="M{mx-4} {my-13}V{my+13} M{mx+4} {my-13}V{my+13}"/>')
         elif kind == 'NT':
             svg.append(f'<path class="{cls} plate" d="M{mx-4} {my-8}V{my+8}H{mx+4}V{my-8}Z"/>')
+        elif kind == 'X':
+            svg.append(f'<path class="{cls} plate" d="M{mx-12} {my-12}V{my+12} M{mx+12} {my-12}V{my+12}"/><rect class="{cls} body" x="{mx-6}" y="{my-14}" width="12" height="28"/>')
         tx, ty, anc = mx, my - 44, 'middle'
     if at: tx, ty, anc = at
     label3(tx, ty, dn, val + (' · DNP' if dnp else ''), ref, anc)
@@ -270,59 +272,92 @@ diode('D501', (2120, 620), (2120, 670), 'D_E1', 'TPD1E10B06', kind='tvs', pa=1, 
 R('R503', (2090, 620), (2030, 620), 'R_S1', '1kΩ 1206', at=(2060, 580, 'middle'))
 T(2150, 612, 'SNS_P', 'tnet', 'end')
 diode('D502', (2170, 800), (2170, 850), 'D_E2', 'TPD1E10B06', kind='tvs', pa=1, pk=2, at=(2195, 830, 'start')); gnd((2170, 850), 'P')
-# readback tap -> sheet 3-2 AD4115
+# readback /2 network -> sheet 3-2 ADS1258
 W((2140, 620), (2140, 980)); W((2150, 800), (2150, 1020))
-W((2140, 980), (2050, 980)); R('R507', (2050, 980), (1990, 980), 'R_RB1', '1kΩ 0.1% 25ppm', at=(2020, 938, 'middle'))
-W((2150, 1020), (2050, 1020)); R('R508', (2050, 1020), (1990, 1020), 'R_RB2', '1kΩ 0.1% 25ppm', at=(2058, 1046, 'start'))
+W((2140, 980), (2050, 980)); R('R507', (2050, 980), (1990, 980), 'RN_RB-A', '100kΩ ORNTA 1/4', at=(2020, 938, 'middle'))
+W((2150, 1020), (2050, 1020)); R('R509', (2050, 1020), (1990, 1020), 'RN_RB-C', '100kΩ ORNTA 3/4', at=(2058, 1046, 'start'))
 W((1990, 980), (1900, 980), (1900, 1240), (1820, 1240)); W((1990, 1020), (1930, 1020), (1930, 1268), (1820, 1268))
 C('C507', (1950, 980), (1950, 1020), 'C_RB', '10nF C0G', at=(1956, 1046, 'start'))
-T(1895, 1170, 'RB_P_CH1', 'tnet', 'end'); T(1937, 1200, 'RB_N_CH1', 'tnet')
-# --- sheet 3-2: readback ADC (one per board) ---
-XA, YA, WA, HA = 1460, 1200, 360, 660
-_vn = {0: '2', 1: '3', 2: '4', 3: '5'}
-adc_r = [(_vn.get(i, f'VIN{i}'), f'VIN{i}', 40 + i * 28) for i in range(16)] + [('1', 'VINCOM', 510), ('REF+', 'REF+', 550), ('REF-', 'REF−', 580), ('AVSS', 'AVSS', 620)]
-adc_l = [('SCLK', 'SCLK', 40), ('DIN', 'DIN', 70), ('14', 'DOUT/RDY', 100), ('CS', 'CS', 130), ('SYNC', 'SYNC', 190), ('ERROR', 'ERROR', 250),
-         ('12', 'XTAL1', 320), ('XTAL2/CLKIO', 'XTAL2/CLKIO', 350), ('DGND', 'DGND', 620)]
-box('U1301', XA, YA, WA, HA, 'AD4115BCPZ · LFCSP-40', '', 'U_ADC',
+R('R508', (1900, 1130), (1840, 1130), 'RN_RB-B', '100kΩ 2/4', at=(1893, 1158, 'end')); flag((1840, 1130), 'RB_BIAS', 'l')
+R('R510', (1930, 1150), (1990, 1150), 'RN_RB-D', '100kΩ 4/4', at=(1960, 1108, 'middle')); flag((1990, 1150), 'RB_BIAS', 'r')
+T(1895, 1215, 'RB_P_CH1', 'tnet', 'end'); T(1937, 1230, 'RB_N_CH1', 'tnet')
+# --- sheet 3-2: readback ADC ADS1258 (one per board) ---
+XA, YA, WA, HA = 1460, 1200, 360, 760
+_an = {3: '1'}
+adc_r = [(_an.get(i, f'AIN{i}'), f'AIN{i}', 40 + i * 28) for i in range(16)] + [('32', 'AINCOM', 510)]
+adc_l = [('SCLK', 'SCLK', 40), ('DIN', 'DIN', 70), ('DOUT', 'DOUT', 100), ('CS', 'CS', 130), ('START', 'START', 180), ('DRDY', 'DRDY', 210),
+         ('PWDN', 'PWDN', 260), ('RESET', 'RESET', 290), ('12', 'CLKSEL', 340), ('13', 'CLKIO', 370), ('8', 'XTAL1', 410), ('9', 'XTAL2', 440),
+         ('7', 'PLLCAP', 490), ('47', 'MUXOUTP', 540), ('MUXOUTN', 'MUXOUTN', 570), ('45', 'ADCINP', 610), ('46', 'ADCINN', 640),
+         ('31', 'VREFP', 690), ('30', 'VREFN', 720)]
+box('U1301', XA, YA, WA, HA, 'ADS1258IRTCR · VQFN-48', '', 'U_ADC',
     [(n, nm, 'R', o) for n, nm, o in adc_r] + [(n, nm, 'L', o) for n, nm, o in adc_l]
-    + [('AVDD', 'AVDD', 'T', 60), ('IOVDD', 'IOVDD', 'T', 320), ('6', 'REFOUT', 'B', 60), ('7', 'REGCAPA', 'B', 160), ('REGCAPD', 'REGCAPD', 'B', 260)])
+    + [('6', 'AVDD', 'T', 60), ('DVDD', 'DVDD', 'T', 200), ('5', 'AVSS', 'B', 100), ('DGND', 'DGND', 'B', 260)])
 import re as _re
-lab[:] = [t for t in lab if not (_re.search(r'class="tpn"[^>]*>([^<]*)</text>', t) and not _re.search(r'class="tpn"[^>]*>(\d+)</text>', t) and _re.search(r'>(VIN\d+|AVDD|IOVDD|SCLK|DIN|CS|SYNC|ERROR|XTAL2/CLKIO|REF\+|REF-|AVSS|DGND|REGCAPD)</text>', t))]
-T(XA + WA / 2, YA + HA / 2 + 50, 'V_LOAD(CHn) = VIN(2n−2) − VIN(2n−1)', 'tnet', 'middle')
-T(XA + WA / 2, YA + HA / 2 + 66, '내부 2.5 V 기준 · 내부 발진기 · 미확인 핀 번호는 이름으로 표기', 'tr', 'middle')
+lab[:] = [t for t in lab if not (_re.search(r'class="tpn"', t) and _re.search(r'>(AIN\d+|DVDD|SCLK|DIN|DOUT|CS|START|DRDY|PWDN|RESET|MUXOUTN|DGND)</text>', t))]
+svg[:] = [t for t in svg if not (_re.search(r'class="tpn"', t) and _re.search(r'>(AIN\d+|DVDD|SCLK|DIN|DOUT|CS|START|DRDY|PWDN|RESET|MUXOUTN|DGND)</text>', t))]
+T(XA + WA / 2, YA + HA / 2 + 50, 'V_LOAD(CHn) = 2 × (AIN(2n−2) − AIN(2n−1))', 'tnet', 'middle')
+T(XA + WA / 2, YA + HA / 2 + 66, 'DIFF0–7 고정 쌍 · 외부 기준 REF_RB 4.096 V', 'tr', 'middle')
+T(XA + WA / 2, YA + HA / 2 + 80, 'GPIO0–7 미사용 · 미확인 핀 번호는 이름으로 표기', 'tr', 'middle')
 XR = XA + WA
 for i in range(2, 16):
     o = 40 + i * 28; net = f"RB_{'P' if i % 2 == 0 else 'N'}_CH{i // 2 + 1}"
     W((XR, YA + o), (1960, YA + o)); flag((1960, YA + o), net, 'r', net + ' ← CH' + str(i // 2 + 1) + ' 탭')
-W((XR, YA + 510), (1860, YA + 510), (1860, YA + 525)); gnd((1860, YA + 525))
-W((XR, YA + 620), (1860, YA + 620), (1860, YA + 635)); gnd((1860, YA + 635))
-for o in (550, 580):
-    lab.append(f'<path class="x" d="M{XR+9} {YA+o-5}l10 10M{XR+19} {YA+o-5}l-10 10"/>')
-    for k in list(pins):
-        if k[0] == 'U1301' and pins[k] == (XR, YA + o): del pins[k]
-T(XR + 26, YA + 570, '미사용 (내부 기준)', 'tr')
-for o in (320, 350):
-    lab.append(f'<path class="x" d="M{XA-19} {YA+o-5}l10 10M{XA-9} {YA+o-5}l-10 10"/>')
-    for k in list(pins):
-        if k[0] == 'U1301' and pins[k] == (XA, YA + o): del pins[k]
-T(XA - 26, YA + 340, '내부 발진기 사용', 'tr', 'end')
-for o, net, txt in ((40, 'SPI_SCLK', 'SPI_SCLK ← MCU'), (70, 'SPI_SDI', 'SPI_SDI ← MCU'), (100, 'SPI_SDO', 'SPI_SDO → MCU'), (130, 'ADC_CS', 'ADC_CS ← MCU')):
+W((XR, YA + 510), (1960, YA + 510)); flag((1960, YA + 510), 'RB_BIAS', 'r', 'RB_BIAS (2.048 V)')
+for o, net, txt in ((40, 'SPI_SCLK', 'SPI_SCLK ← MCU'), (70, 'SPI_SDI', 'SPI_SDI ← MCU'), (100, 'SPI_SDO', 'SPI_SDO → MCU'), (130, 'ADC_CS', 'ADC_CS ← MCU'),
+                    (180, 'ADC_START', 'ADC_START ← MCU'), (210, 'ADC_DRDY', 'ADC_DRDY → MCU'), (260, 'ADC_PWDN', None), (290, 'ADC_RST', None),
+                    (410, 'ADC_X1', None), (440, 'ADC_X2', None), (490, 'ADC_PLLCAP', None), (540, 'MUX_P', None), (570, 'MUX_N', None),
+                    (610, 'ADC_INP', None), (640, 'ADC_INN', None), (690, 'REF_RB', None)):
     W((XA, YA + o), (1400, YA + o)); flag((1400, YA + o), net, 'l', txt)
-W((XA, YA + 190), (1150, YA + 190)); flag((1150, YA + 190), 'ADC_SYNC', 'l', 'ADC_SYNC ← MCU')
-R('R1301', (1220, YA + 190), (1220, YA + 130), 'R_SY', '10kΩ', at=(1234, YA + 152, 'start')); rail((1220, YA + 130), '+3V3_D')
-W((XA, YA + 250), (1150, YA + 250)); flag((1150, YA + 250), 'ADC_ERR', 'l', 'ADC_ERR → MCU')
-R('R1302', (1250, YA + 250), (1250, YA + 310), 'R_ER', '10kΩ', at=(1264, YA + 282, 'start')); rail((1250, YA + 310), '+3V3_D', 'd')
-W((XA, YA + 620), (1420, YA + 620), (1420, YA + 635)); gnd((1420, YA + 635))
+W((XA, YA + 340), (1420, YA + 340)); gnd((1420, YA + 340)); T(1395, YA + 345, '수정 발진 모드 (레벨은 데이터시트 확인)', 'tr', 'end')
+lab.append(f'<path class="x" d="M{XA-19} {YA+365}l10 10M{XA-9} {YA+365}l-10 10"/>')
+for k in list(pins):
+    if k[0] == 'U1301' and pins[k] == (XA, YA + 370): del pins[k]
+W((XA, YA + 720), (1420, YA + 720)); gnd((1420, YA + 720))
+gnd((XA + 100, YA + HA)); gnd((XA + 260, YA + HA))
+# supplies
 W((XA + 60, YA), (XA + 60, YA - 70)); rail((XA + 60, YA - 70), '+5V_A')
 W((XA + 60, YA - 40), (1340, YA - 40))
 C('C1301', (1440, YA - 40), (1440, YA), 'C_AV1', '10µF', at=(1428, YA - 28, 'end')); gnd((1440, YA))
 C('C1302', (1340, YA - 40), (1340, YA), 'C_AV2', '0.1µF', at=(1328, YA - 28, 'end')); gnd((1340, YA))
-W((XA + 320, YA), (XA + 320, YA - 70)); rail((XA + 320, YA - 70), '+3V3_D')
-W((XA + 320, YA - 40), (1600, YA - 40))
-C('C1303', (1690, YA - 40), (1690, YA), 'C_IO1', '0.1µF', at=(1706, YA - 28, 'start')); gnd((1690, YA))
-C('C1304', (1600, YA - 40), (1600, YA), 'C_IO2', '1µF', at=(1616, YA - 28, 'start')); gnd((1600, YA))
-for o, ref, dn, val in ((60, 'C1305', 'C_RO', '0.1µF'), (160, 'C1306', 'C_RA', '1µF'), (260, 'C1307', 'C_RD', '1µF')):
-    x = XA + o; C(ref, (x, YA + HA), (x, YA + HA + 60), dn, val, at=(x + 16, YA + HA + 30, 'start')); gnd((x, YA + HA + 60))
+W((XA + 200, YA), (XA + 200, YA - 70)); rail((XA + 200, YA - 70), '+3V3_D')
+# pull-ups, crystal, PLL cap (left)
+R('R1301', (1060, 1470), (1060, 1410), 'R_PD', '10kΩ', at=(1074, 1432, 'start')); rail((1060, 1410), '+3V3_D')
+W((1060, 1470), (1060, 1490), (1075, 1490)); flag((1075, 1490), 'ADC_PWDN', 'r')
+R('R1302', (1185, 1470), (1185, 1410), 'R_RS', '10kΩ', at=(1199, 1432, 'start')); rail((1185, 1410), '+3V3_D')
+W((1185, 1470), (1185, 1490), (1200, 1490)); flag((1200, 1490), 'ADC_RST', 'r')
+W((1095, 1630), (1120, 1630)); two('Y1301', (1120, 1630), (1200, 1630), 'Y_ADC', '15.729 MHz', 'X', at=(1160, 1590, 'middle'))
+W((1200, 1630), (1225, 1630)); flag((1095, 1630), 'ADC_X1', 'l'); flag((1225, 1630), 'ADC_X2', 'r')
+C('C1306', (1110, 1630), (1110, 1690), 'C_X1', '18pF C0G', at=(1094, 1660, 'end')); gnd((1110, 1690))
+C('C1307', (1210, 1630), (1210, 1690), 'C_X2', '18pF C0G', at=(1226, 1660, 'start')); gnd((1210, 1690))
+C('C1305', (1100, 1770), (1100, 1830), 'C_PLL', '데이터시트 값', at=(1114, 1800, 'start')); gnd((1100, 1830))
+W((1100, 1770), (1125, 1770)); flag((1125, 1770), 'ADC_PLLCAP', 'r')
+# --- bottom zone: independent reference, MUXOUT buffers, RB_BIAS ---
+box('U1304', 1130, 2010, 120, 120, 'REF5040', '', 'U_RREF', [(2, 'VIN', 'L', 25), (6, 'VOUT', 'R', 25), (4, 'GND', 'B', 40), (5, 'NR', 'B', 95)], '1·3·7·8 NC')
+W((1130, 2035), (1080, 2035)); rail((1080, 2035), '+9V_A'); C('C1311', (1080, 2035), (1080, 2095), 'C_RI', '1µF', at=(1062, 2070, 'end')); gnd((1080, 2095))
+gnd((1170, 2130)); C('C1312', (1225, 2130), (1225, 2190), 'C_RN', '1µF', at=(1237, 2165, 'start')); gnd((1225, 2190))
+W((1250, 2035), (1400, 2035)); flag((1400, 2035), 'REF_RB', 'r', 'REF_RB 4.096 V')
+C('C1313', (1290, 2035), (1290, 2095), 'C_RR1', '10µF', at=(1302, 2070, 'start')); gnd((1290, 2095))
+C('C1314', (1365, 2035), (1365, 2095), 'C_RR2', '0.1µF', at=(1377, 2070, 'start')); gnd((1365, 2095))
+def rbbuf(ref, dn, x0, yc, nin, nout, rr, rdn):
+    opamp(ref, x0, yc, dn, 'OPA388', top='-', at=(x0 + 50, yc - 92, 'middle'))
+    rail((x0 + 40, yc - 30), '+5V_A', 'u', 'r'); gnd((x0 + 40, yc + 30))
+    W((x0, yc + 25), (x0 - 20, yc + 25)); flag((x0 - 20, yc + 25), nin, 'l')
+    W((x0 + 100, yc), (x0 + 120, yc))
+    W((x0 + 110, yc), (x0 + 110, yc - 60), (x0 - 12, yc - 60), (x0 - 12, yc - 25), (x0, yc - 25))
+    R(rr, (x0 + 120, yc), (x0 + 120, yc + 60), rdn, '49.9Ω', at=(x0 + 134, yc + 16, 'start'))
+    W((x0 + 120, yc + 60), (x0 + 130, yc + 60)); flag((x0 + 130, yc + 60), nout, 'r')
+rbbuf('U1302', 'U_BP', 1500, 2110, 'MUX_P', 'ADC_INP', 'R1303', 'R_AP')
+rbbuf('U1303', 'U_BN', 1810, 2110, 'MUX_N', 'ADC_INN', 'R1304', 'R_AN')
+C('C1308', (2060, 2110), (2120, 2110), 'C_AD', '10nF C0G', at=(2090, 2140, 'middle')); flag((2060, 2110), 'ADC_INP', 'l'); flag((2120, 2110), 'ADC_INN', 'r')
+W((2240, 2040), (2255, 2040)); flag((2240, 2040), 'REF_RB', 'l')
+R('R1305', (2255, 2040), (2255, 2100), 'R_BS1', '10kΩ 0.1%', at=(2243, 2062, 'end'))
+R('R1306', (2255, 2100), (2255, 2160), 'R_BS2', '10kΩ 0.1%', at=(2243, 2130, 'end')); gnd((2255, 2160))
+opamp('U1305', 2290, 2100, 'U_BIAS', 'OPA388', top='-', at=(2340, 2004, 'middle'))
+W((2255, 2100), (2272, 2100), (2272, 2125), (2290, 2125))
+W((2390, 2100), (2405, 2100), (2405, 2045), (2278, 2045), (2278, 2075), (2290, 2075))
+rail((2330, 2070), '+5V_A', 'u', 'r'); gnd((2330, 2130))
+W((2405, 2100), (2450, 2100)); C('C1315', (2430, 2100), (2430, 2160), 'C_BIAS', '1µF', at=(2442, 2140, 'start')); gnd((2430, 2160))
+flag((2450, 2100), 'RB_BIAS', 'r')
 
 R('R502', (2115, 800), (2115, 860), 'R_SL−', '1kΩ', at=(2100, 830, 'end')); gnd((2115, 860), 'P')
 R('R504', (2090, 800), (2030, 800), 'R_S2', '1kΩ 1206', at=(2060, 760, 'middle'))
@@ -383,11 +418,14 @@ dec = [('C101', '+9V_A_CH1', 'A', 'C_IN', '1µF', 'U4 VIN'), ('C102', '+9V_A_CH1
        ('C303', '-3V3_A_CH1', 'A', 'C(U7)−', '100nF', 'U7 V−'), ('C504', '+9V_A_CH1', 'A', 'C(U_S)+', '100nF', 'U_S V+'),
        ('C505', '-3V3_A_CH1', 'A', 'C(U_S)−', '100nF', 'U_S V−'),
        ('C401', '+9V_CH1', 'P', 'C1', '100nF', 'U1 V+'), ('C402', '+9V_CH1', 'P', 'C2', '10µF', 'U1 V+'),
-       ('C403', '-3V3', 'P', 'C3', '100nF', 'U1 V−'), ('C404', '-3V3', 'P', 'C4', '10µF', 'U1 V−')]
-y0 = 2060
+       ('C403', '-3V3', 'P', 'C3', '100nF', 'U1 V−'), ('C404', '-3V3', 'P', 'C4', '10µF', 'U1 V−'),
+       ('C1303', '+3V3_D', 'A', 'C_DV1', '100nF', 'U_ADC DVDD'), ('C1304', '+3V3_D', 'A', 'C_DV2', '1µF', 'U_ADC DVDD'),
+       ('C1309', '+5V_A', 'A', 'C(U_BP)', '100nF', 'U_BP V+'), ('C1310', '+5V_A', 'A', 'C(U_BN)', '100nF', 'U_BN V+'), ('C1316', '+5V_A', 'A', 'C(U_BIAS)', '100nF', 'U_BIAS V+')]
+y0 = Y0D = 2330
 T(60, y0 - 50, '전원 디커플링 — 각 IC 전원 핀 바로 옆에 배치 (아날로그 IC는 AGND, BUF634A U1은 GND_PWR)', 'th')
 for i, (ref, rn, g, dn, val, where) in enumerate(dec):
-    x = 80 + i * 128
+    x = 80 + (i % 19) * 128
+    y0 = Y0D + (i // 19) * 150
     if rn == 'VREF_BUF_A':
         W((x, y0), (x, y0 - 10)); flag((x, y0 - 10), 'VREF_BUF_A', 'u')
     else:
@@ -428,7 +466,7 @@ def build():
     return f
 exp = json.load(open(EXP))
 SHEETS = {'ref', 'dac_loop', 'ilim', 'output', 'sense', 'readback'}
-NONPOLAR = {'R', 'C', 'Polyfuse', 'NetTie_2', 'D_TVS'}
+NONPOLAR = {'R', 'C', 'Polyfuse', 'NetTie_2', 'D_TVS', 'Crystal'}
 comps = [c for c in exp['comps'] if c[0] in SHEETS]
 netpins = defaultdict(list)
 for sh, ref, sym, val, dn, pmap, dnp in comps:
@@ -512,9 +550,9 @@ for s in segs:
 dots = ''.join(f'<circle class="dot" cx="{x}" cy="{y}" r="3.6"/>' for x, y in junctions())
 regions = [(40, 40, 760, 350, '시트 1-1 기준전압·버퍼'), (790, 0, 1300, 450, '시트 1 DAC·정밀 루프'),
            (1300, 200, 2240, 470, '시트 3 출력 버퍼·보호'), (960, 485, 1620, 960, '시트 2 정밀 전류 제한'),
-           (1630, 510, 2380, 1090, '시트 3-1 4선식 Sense 입력'), (1020, 1100, 2380, 1990, '시트 3-2 정밀 리드백 ADC (보드 1장에 1개)')]
+           (1630, 510, 2380, 1090, '시트 3-1 4선식 Sense 입력'), (1020, 1100, 2530, 2250, '시트 3-2 정밀 리드백 ADC — ADS1258 (보드 1장에 1개)')]
 reg = ''.join(f'<rect class="reg" x="{a}" y="{b}" width="{c-a}" height="{d-b}" rx="6"/><text class="treg" x="{a+10}" y="{b+18}">{esc(t)}</text>' for a, b, c, d, t in regions)
-W_, H_ = 2560, 2210
+W_, H_ = 2560, 2630
 body = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W_} {H_}" id="sch" role="img" aria-label="채널 1 통합 회로도">'
         + reg + ''.join(cab) + ''.join(wires) + ''.join(svg) + dots + ''.join(lab) + '</svg>')
 open(OUT, 'w').write(body)

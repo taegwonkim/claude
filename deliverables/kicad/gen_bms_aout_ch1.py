@@ -22,7 +22,7 @@ def add_lib(new,lib,name):
 for new,lib,name in [('R','Device','R'),('C','Device','C'),('D','Device','D'),('D_Schottky','Device','D_Schottky'),('D_Zener','Device','D_Zener'),
     ('D_TVS','Device','D_TVS'),('Polyfuse','Device','Polyfuse'),('NetTie_2','Device','NetTie_2'),('Conn_01x04','Connector_Generic','Conn_01x04'),
     ('OPA189','Amplifier_Operational','OPA188xxD'),('INA188','Amplifier_Instrumentation','INA128'),('INA181A1','Amplifier_Current','INA181'),
-    ('REF5040','Reference_Voltage','REF5040ID'),('BAT54S','Diode','BAT54S'),('BAV199','Diode','BAT54S'),('FerriteBead','Device','FerriteBead'),('Q_PMOS_GDS','Device','Q_PMOS_GDS'),('Fuse','Device','Fuse'),('C_Polarized','Device','C_Polarized'),('L','Device','L'),('L_CM','Device','L_Coupled')]:
+    ('REF5040','Reference_Voltage','REF5040ID'),('BAT54S','Diode','BAT54S'),('BAV199','Diode','BAT54S'),('FerriteBead','Device','FerriteBead'),('Q_PMOS_GDS','Device','Q_PMOS_GDS'),('Fuse','Device','Fuse'),('C_Polarized','Device','C_Polarized'),('L','Device','L'),('L_CM','Device','L_Coupled'),('Crystal','Device','Crystal')]:
     add_lib(new,lib,name)
 def pin(t,x,y,a,name,num,L=2.54,hide=False):
     return f'(pin {t} line (at {x} {y} {a}) (length {L}){" hide" if hide else ""} (name "{name}" (effects (font (size 1.27 1.27)))) (number "{num}" (effects (font (size 1.27 1.27)))))'
@@ -89,19 +89,25 @@ SYMS['TEN40-1212']=custom('TEN40-1212','PS',10.16,7.62,[
 SYMS['REF3330']=custom('REF3330','U',7.62,5.08,[
   pin('power_in',-10.16,0,0,'IN',1),pin('power_out',10.16,0,180,'OUT',2),pin('power_in',0,-7.62,90,'GND',3)],
   'Series voltage reference, SOT-23-3 DBZ')
-# AD4115 LFCSP-40. Pin numbers: AD4115_PINNUM (datasheet pin table). Names not in the table use the name as number (to be mapped).
-AD4115_PINNUM={'VINCOM':'1','VIN0':'2','VIN1':'3','VIN2':'4','VIN3':'5','REFOUT':'6','REGCAPA':'7','XTAL1':'12','DOUT/RDY':'14'}
-def _an(n): return AD4115_PINNUM.get(n,n)
+# ADS1258 VQFN-48 (RTC). Pin numbers in ADS1258_PINNUM come from a search excerpt of the TI pin table (verify);
+# names not in the table use the name as number (to be mapped to the TI ADS1258 datasheet).
+ADS1258_PINNUM={'AIN3':'1','AVSS':'5','AVDD':'6','PLLCAP':'7','XTAL1':'8','XTAL2':'9','CLKSEL':'12','CLKIO':'13',
+                'VREFN':'30','VREFP':'31','AINCOM':'32','ADCINP':'45','ADCINN':'46','MUXOUTP':'47'}
+def _an(n): return ADS1258_PINNUM.get(n,n)
 _ad=[]
-for i in range(16): _ad.append(pin('input',-17.78,round(22.86-i*2.54-(2.54 if i>=8 else 0),2),0,f'VIN{i}',_an(f'VIN{i}')))
-_ad+= [pin('input',-17.78,-22.86,0,'VINCOM',_an('VINCOM')),pin('input',-17.78,-27.94,0,'REF+',_an('REF+')),pin('input',-17.78,-30.48,0,'REF-',_an('REF-'))]
-_ad+= [pin('input',17.78,22.86,180,'SCLK',_an('SCLK')),pin('input',17.78,20.32,180,'DIN',_an('DIN')),pin('output',17.78,17.78,180,'DOUT/RDY',_an('DOUT/RDY')),
-       pin('input',17.78,15.24,180,'~{CS}',_an('CS')),pin('input',17.78,10.16,180,'~{SYNC}',_an('SYNC')),pin('output',17.78,5.08,180,'~{ERROR}',_an('ERROR')),
-       pin('input',17.78,-2.54,180,'XTAL1',_an('XTAL1')),pin('passive',17.78,-5.08,180,'XTAL2/CLKIO',_an('XTAL2/CLKIO')),
-       pin('passive',17.78,-12.7,180,'REFOUT',_an('REFOUT')),pin('passive',17.78,-15.24,180,'REGCAPA',_an('REGCAPA')),pin('passive',17.78,-17.78,180,'REGCAPD',_an('REGCAPD')),
-       pin('power_in',-7.62,35.56,270,'AVDD',_an('AVDD')),pin('power_in',7.62,35.56,270,'IOVDD',_an('IOVDD')),
-       pin('power_in',-7.62,-35.56,90,'AVSS',_an('AVSS')),pin('power_in',7.62,-35.56,90,'DGND',_an('DGND'))]
-SYMS['AD4115']=custom('AD4115','U',15.24,33.02,_ad,'24-bit sigma-delta ADC, +-10V inputs, 8 differential pairs, LFCSP-40 (map pin numbers to Analog Devices AD4115 datasheet)')
+for i in range(16): _ad.append(pin('input',-20.32,round(27.94-i*2.54-(2.54 if i>=8 else 0),2),0,f'AIN{i}',_an(f'AIN{i}')))
+_ad+= [pin('input',-20.32,-17.78,0,'AINCOM',_an('AINCOM')),pin('input',-20.32,-22.86,0,'VREFP',_an('VREFP')),pin('input',-20.32,-25.4,0,'VREFN',_an('VREFN')),
+       pin('output',-20.32,-30.48,0,'MUXOUTP',_an('MUXOUTP')),pin('output',-20.32,-33.02,0,'MUXOUTN',_an('MUXOUTN')),
+       pin('input',-20.32,-35.56,0,'ADCINP',_an('ADCINP')),pin('input',-20.32,-38.1,0,'ADCINN',_an('ADCINN'))]
+_ad+= [pin('input',20.32,27.94,180,'SCLK',_an('SCLK')),pin('input',20.32,25.4,180,'DIN',_an('DIN')),pin('output',20.32,22.86,180,'DOUT',_an('DOUT')),
+       pin('input',20.32,20.32,180,'~{CS}',_an('CS')),pin('input',20.32,15.24,180,'START',_an('START')),pin('output',20.32,12.7,180,'~{DRDY}',_an('DRDY')),
+       pin('input',20.32,7.62,180,'~{PWDN}',_an('PWDN')),pin('input',20.32,5.08,180,'~{RESET}',_an('RESET')),
+       pin('input',20.32,0,180,'CLKSEL',_an('CLKSEL')),pin('bidirectional',20.32,-2.54,180,'CLKIO',_an('CLKIO')),
+       pin('input',20.32,-7.62,180,'XTAL1',_an('XTAL1')),pin('passive',20.32,-10.16,180,'XTAL2',_an('XTAL2')),pin('passive',20.32,-15.24,180,'PLLCAP',_an('PLLCAP'))]
+for g in range(8): _ad.append(pin('bidirectional',20.32,round(-20.32-g*2.54,2),180,f'GPIO{g}',_an(f'GPIO{g}')))
+_ad+= [pin('power_in',-7.62,40.64,270,'AVDD',_an('AVDD')),pin('power_in',7.62,40.64,270,'DVDD',_an('DVDD')),
+       pin('power_in',-7.62,-43.18,90,'AVSS',_an('AVSS')),pin('power_in',7.62,-43.18,90,'DGND',_an('DGND'))]
+SYMS['ADS1258']=custom('ADS1258','U',17.78,38.1,_ad,'24-bit sigma-delta ADC, 16 single-ended / 8 differential inputs, MUXOUT/ADCIN for external buffer, VQFN-48 (map pin numbers to TI ADS1258 datasheet)')
 PWR_TPL=('(symbol "BMS:{n}" (power) (pin_names (offset 0)) (in_bom yes) (on_board yes)\n (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Value" "{n}" (at 0 3.556 0) (effects (font (size 1.27 1.27))))\n (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n (symbol "{n}_0_1" (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none))))\n'
@@ -179,22 +185,40 @@ add(S31,'U501','INA188','INA188ID','U_S',{'1':'NC','8':'NC','3':'SP_F','2':'SN_F
 add(S31,'C504','C','100n','C(U_S)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S31,'C505','C','100n','C(U_S)-',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S31,'R505','R','15k 0.1%','R_MON1',{'1':'NODE_P_CH1','2':'V_P_MON_CH1'}); add(S31,'R506','R','10k 0.1%','R_MON2',{'1':'V_P_MON_CH1','2':'AGND'})
 add(S31,'C506','C','10n C0G','C_MON',{'1':'V_P_MON_CH1','2':'AGND'},note='V_P_MON = V_P / 2.5 -> STM32 ADC')
-add(S31,'R507','R','1k 0.1% 25ppm','R_RB1',{'1':'SNS_P','2':'RB_P_CH1'},note='readback tap, same lot as R_RB2')
-add(S31,'R508','R','1k 0.1% 25ppm','R_RB2',{'1':'SNS_N','2':'RB_N_CH1'})
-add(S31,'C507','C','10n C0G','C_RB',{'1':'RB_P_CH1','2':'RB_N_CH1'},note='place next to U_ADC VIN0/VIN1')
+add(S31,'R507','R','100k ORNTA (1/4)','RN_RB-A',{'1':'SNS_P','2':'RB_P_CH1'},note='R507-R510 = one Vishay ORNTA1003 4-resistor matched network (ratio 0.05 %, tracking 5 ppm/C, verify)')
+add(S31,'R508','R','100k ORNTA (2/4)','RN_RB-B',{'1':'RB_P_CH1','2':'RB_BIAS'})
+add(S31,'R509','R','100k ORNTA (3/4)','RN_RB-C',{'1':'SNS_N','2':'RB_N_CH1'})
+add(S31,'R510','R','100k ORNTA (4/4)','RN_RB-D',{'1':'RB_N_CH1','2':'RB_BIAS'},note='divide by 2 around RB_BIAS (2.048 V): RB_P - RB_N = (S+ - S-) / 2')
+add(S31,'C507','C','10n C0G','C_RB',{'1':'RB_P_CH1','2':'RB_N_CH1'},note='place next to U_ADC AIN0/AIN1')
 
 S32='readback'
-_rb={'VINCOM':'AGND','VIN0':'RB_P_CH1','VIN1':'RB_N_CH1','REF+':'NC','REF-':'NC','SCLK':'SPI_SCLK','DIN':'SPI_SDI','DOUT/RDY':'SPI_SDO','CS':'ADC_CS',
-     'SYNC':'ADC_SYNC','ERROR':'ADC_ERR','XTAL1':'NC','XTAL2/CLKIO':'NC','REFOUT':'ADC_REFOUT','REGCAPA':'ADC_REGCAPA','REGCAPD':'ADC_REGCAPD',
-     'AVDD':'+5V_A','IOVDD':'+3V3_D','AVSS':'AGND','DGND':'AGND'}
-for _c in range(2,9):
-    _rb[f'VIN{2*_c-2}']=f'RB_P_CH{_c}'; _rb[f'VIN{2*_c-1}']=f'RB_N_CH{_c}'
-add(S32,'U1301','AD4115','AD4115BCPZ','U_ADC',{_an(k):v for k,v in _rb.items()},note='internal 2.5V reference and oscillator; exposed pad per datasheet')
+_rb={'AINCOM':'RB_BIAS','VREFP':'REF_RB','VREFN':'AGND','MUXOUTP':'MUX_P','MUXOUTN':'MUX_N','ADCINP':'ADC_INP','ADCINN':'ADC_INN',
+     'SCLK':'SPI_SCLK','DIN':'SPI_SDI','DOUT':'SPI_SDO','CS':'ADC_CS','START':'ADC_START','DRDY':'ADC_DRDY','PWDN':'ADC_PWDN','RESET':'ADC_RST',
+     'CLKSEL':'AGND','CLKIO':'NC','XTAL1':'ADC_X1','XTAL2':'ADC_X2','PLLCAP':'ADC_PLLCAP',
+     'AVDD':'+5V_A','DVDD':'+3V3_D','AVSS':'AGND','DGND':'AGND'}
+for _g in range(8): _rb[f'GPIO{_g}']='NC'
+for _c in range(1,9):
+    _rb[f'AIN{2*_c-2}']=f'RB_P_CH{_c}'; _rb[f'AIN{2*_c-1}']=f'RB_N_CH{_c}'
+add(S32,'U1301','ADS1258','ADS1258IRTCR','U_ADC',{_an(k):v for k,v in _rb.items()},note='DIFFn = AIN(2n) - AIN(2n+1); CLKSEL level for crystal mode per datasheet; exposed pad per datasheet')
 add(S32,'C1301','C','10u 10V 0805','C_AV1',{'1':'+5V_A','2':'AGND'}); add(S32,'C1302','C','100n','C_AV2',{'1':'+5V_A','2':'AGND'})
-add(S32,'C1303','C','100n','C_IO1',{'1':'+3V3_D','2':'AGND'}); add(S32,'C1304','C','1u','C_IO2',{'1':'+3V3_D','2':'AGND'})
-add(S32,'C1305','C','100n','C_RO',{'1':'ADC_REFOUT','2':'AGND'},note='value per datasheet')
-add(S32,'C1306','C','1u','C_RA',{'1':'ADC_REGCAPA','2':'AGND'},note='value per datasheet'); add(S32,'C1307','C','1u','C_RD',{'1':'ADC_REGCAPD','2':'AGND'},note='value per datasheet')
-add(S32,'R1301','R','10k','R_SY',{'1':'+3V3_D','2':'ADC_SYNC'}); add(S32,'R1302','R','10k','R_ER',{'1':'+3V3_D','2':'ADC_ERR'})
+add(S32,'C1303','C','100n','C_DV1',{'1':'+3V3_D','2':'AGND'}); add(S32,'C1304','C','1u','C_DV2',{'1':'+3V3_D','2':'AGND'})
+add(S32,'C1305','C','value per datasheet','C_PLL',{'1':'ADC_PLLCAP','2':'AGND'},note='PLLCAP capacitor per TI datasheet')
+add(S32,'Y1301','Crystal','15.729 MHz','Y_ADC',{'1':'ADC_X1','2':'ADC_X2'},note='nominal ADS1258 fCLK; verify')
+add(S32,'C1306','C','18p C0G','C_X1',{'1':'ADC_X1','2':'AGND'},note='load caps per crystal'); add(S32,'C1307','C','18p C0G','C_X2',{'1':'ADC_X2','2':'AGND'})
+# external buffer MUXOUT -> ADCIN
+add(S32,'U1302','OPA189','OPA388IDR','U_BP',{'1':'NC','2':'ADC_BP','3':'MUX_P','4':'AGND','5':'NC','6':'ADC_BP','7':'+5V_A','8':'NC'},note='zero-drift RRIO follower')
+add(S32,'U1303','OPA189','OPA388IDR','U_BN',{'1':'NC','2':'ADC_BN','3':'MUX_N','4':'AGND','5':'NC','6':'ADC_BN','7':'+5V_A','8':'NC'})
+add(S32,'R1303','R','49.9R','R_AP',{'1':'ADC_BP','2':'ADC_INP'}); add(S32,'R1304','R','49.9R','R_AN',{'1':'ADC_BN','2':'ADC_INN'})
+add(S32,'C1308','C','10n C0G','C_AD',{'1':'ADC_INP','2':'ADC_INN'},note='RC values per datasheet')
+add(S32,'C1309','C','100n','C(U_BP)',{'1':'+5V_A','2':'AGND'}); add(S32,'C1310','C','100n','C(U_BN)',{'1':'+5V_A','2':'AGND'})
+# independent reference and divider bias
+add(S32,'U1304','REF5040','REF5040ID','U_RREF',{'1':'NC','2':'+9V_A','3':'NC','4':'AGND','5':'RREF_NR','6':'REF_RB','7':'NC','8':'NC'},note='independent of the DAC reference')
+add(S32,'C1311','C','1u','C_RI',{'1':'+9V_A','2':'AGND'}); add(S32,'C1312','C','1u','C_RN',{'1':'RREF_NR','2':'AGND'})
+add(S32,'C1313','C','10u','C_RR1',{'1':'REF_RB','2':'AGND'}); add(S32,'C1314','C','100n','C_RR2',{'1':'REF_RB','2':'AGND'},note='next to VREFP')
+add(S32,'R1305','R','10k 0.1%','R_BS1',{'1':'REF_RB','2':'RB_BDIV'}); add(S32,'R1306','R','10k 0.1%','R_BS2',{'1':'RB_BDIV','2':'AGND'})
+add(S32,'U1305','OPA189','OPA388IDR','U_BIAS',{'1':'NC','2':'RB_BIAS','3':'RB_BDIV','4':'AGND','5':'NC','6':'RB_BIAS','7':'+5V_A','8':'NC'},note='RB_BIAS = 2.048 V, common-mode only')
+add(S32,'C1315','C','1u','C_BIAS',{'1':'RB_BIAS','2':'AGND'}); add(S32,'C1316','C','100n','C(U_BIAS)',{'1':'+5V_A','2':'AGND'})
+add(S32,'R1301','R','10k','R_PD',{'1':'+3V3_D','2':'ADC_PWDN'}); add(S32,'R1302','R','10k','R_RS',{'1':'+3V3_D','2':'ADC_RST'})
 S4='ldo_ch'; S5='power'
 # sheet 4: per-channel +9V LDO (channel 1)
 add(S4,'FB601','FerriteBead','600R@100MHz','FB_IN',{'1':'+12V_ISO','2':'LDO_IN'},note='optional, 0R if not needed')
@@ -290,8 +314,8 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
         (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = approx. 251 mA; I_MON = 10 V/A'),
         (S3,'3 Output buffer and protection','BUF634A current buffer, R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
-        (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback tap R_RB1/R_RB2/C_RB -> RB_P/RB_N_CH1; V_P_MON = V_P / 2.5'),
-        (S32,'3-2 Readback ADC','AD4115: V_LOAD(CHn) = VIN(2n-2) - VIN(2n-1) = S+ - S- of channel n; one per board, internal 2.5V reference'),
+        (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510) + C_RB -> RB_P/RB_N_CH1; V_P_MON = V_P / 2.5'),
+        (S32,'3-2 Readback ADC','ADS1258: V_LOAD(CHn) = 2 x (AIN(2n-2) - AIN(2n-1)); /2 network around RB_BIAS 2.048 V; OPA388 MUXOUT buffers; own REF5040 4.096 V; one per board'),
         (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 205k/20.0k) = 9.0 V -> FB_OUT -> +9V_CH1 (BUF634A V+); one per channel'),
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
@@ -305,7 +329,7 @@ net_sheets=defaultdict(set)
 for sh,ref,sym,val,dn,pins,dnp,note in C:
     for n in pins.values():
         if n!='NC': net_sheets[n].add(sh)
-EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CS','ADC_SYNC','ADC_ERR','I_MON_CH1','V_P_MON_CH1','VREF_MCU'}|{f'RB_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
+EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CS','ADC_START','ADC_DRDY','ADC_PWDN','ADC_RST','I_MON_CH1','V_P_MON_CH1','VREF_MCU'}|{f'RB_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
 def kind(n):
     if n in POWER: return 'power'
     if len(net_sheets[n])>1 or n in EXTERNAL: return 'global'
@@ -316,7 +340,7 @@ def fmt(v): return f'{v:.2f}'.rstrip('0').rstrip('.')
 def place_sheet(sh):
     comps=[c for c in C if c[0]==sh]
     items=[]; used=set()
-    x0,y0=30.48,40.64; x,y=x0,y0; rowh=0; maxw=380
+    x0,y0=30.48,40.64; x,y=x0,y0; rowh=0; maxw=(550 if sh==S32 else 380)
     for (s,ref,sym,val,dn,pins,dnp,note) in comps:
         P=PINS[sym]
         xs=[p[0] for p in P.values()]; ys=[p[1] for p in P.values()]
@@ -379,7 +403,7 @@ for idx,(sh,title,desc) in enumerate(SHEETS):
          f'(text "Italic text under each part (Design_Name) is the designator used in the HTML schematics and BOM. Connections are made with net labels and power symbols." (at 20.32 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid {U()}))']
     if sh==S31:
         txt.append(f'(text "J501 (J1) cabling to the load:\\n- Use twisted pairs, not straight parallel wires. Twist F+ with F- and S+ with S- (2 pairs). Do not pair F+ with S+.\\n- Twisting cuts loop area: less magnetic noise pickup and lower force-loop inductance (approx. 0.4-0.5 uH/m vs 1.3 uH/m for wires 1 cm apart), better loop phase margin. Re-tune Cc (sheet 1, 1-10 nF) when the cable changes.\\n- One 2-pair cable per channel, 20-40 twists/m, different twist pitch per pair if possible. Never mix force and sense in one pair.\\n- F- return: each channel keeps its own F- wire twisted with its F+. Do not merge F- into one common wire along the cable.\\n- DUT with one common GND: run all 8 F- wires to the DUT GND terminal and join them there (ring lug or terminal block, merge only within 5 cm of the terminal). Land the 8 S- wires on a separate lug on the same GND bolt (Kelvin).\\n- Board end: one J1 F- pin per wire (never crimp several wires into one pin); tie all F- pins to the GND_PWR plane with several vias right at the connector; return path under/next to the F+ trace. No AGND link here (AGND-GND_PWR tie is NT1001 on sheet 5-3 only).\\n- An open F- wire is not detected by firmware (current returns via other channels F-): check F- continuity in cable inspection.\\n- Noisy environment: shielded twisted pair, shield grounded at the board end only.\\n- Kelvin: land S+/S- at the load terminals separately from the force wires." (at 20.32 236.22 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))')
-    content=(header()+f'(uuid {SHEET_UUID[sh]})\n(paper "A3")\n(title_block (title "{PROJ} - sheet {title}") (company "") (rev "0.1"))\n'
+    content=(header()+f'(uuid {SHEET_UUID[sh]})\n(paper "{"A2" if sh==S32 else "A3"}")\n(title_block (title "{PROJ} - sheet {title}") (company "") (rev "0.1"))\n'
              +libsyms(used)+'\n'+'\n'.join(txt+items)+'\n)\n')
     open(f'{OUT}/{sh}.kicad_sch','w',encoding='utf-8').write(content)
 # root
@@ -391,7 +415,7 @@ for i,(sh,title,desc) in enumerate(SHEETS):
       f'  (property "Sheetfile" "{sh}.kicad_sch" (at {fmt(x)} {fmt(y+26.0)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
       f'  (instances (project "{PROJ}" (path "/{ROOT_UUID}" (page "{i+2}")))))')
 root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} - channel 1 and board power") (rev "0.1") (comment 1 "Inter-sheet nets: global labels and power symbols"))\n(lib_symbols)\n'
-      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CS, SPI_SCLK, SPI_SDI, SPI_SDO, ADC_SYNC, ADC_ERR, I_MON_CH1, V_P_MON_CH1\\nRB_P/RB_N_CH2..CH8 come from channels 2-8 (same sense sheet)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
+      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CS, SPI_SCLK, SPI_SDI, SPI_SDO, ADC_START, ADC_DRDY, ADC_PWDN, ADC_RST, I_MON_CH1, V_P_MON_CH1\\nRB_P/RB_N_CH2..CH8 come from channels 2-8 (same sense sheet)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
       +'\n'.join(blocks)+f'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{PROJ}.kicad_sch','w',encoding='utf-8').write(root)
 # project-local symbol library + table + project file

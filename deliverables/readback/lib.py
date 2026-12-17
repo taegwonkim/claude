@@ -30,7 +30,7 @@ def two(ref, p1, p2, dn, val, kind, at=None, dnp=False):
     vert = x1 == x2
     mx, my = (x1 + x2) / 2, (y1 + y2) / 2
     cls = 'pt dnp' if dnp else 'pt'
-    L = 20 if kind in ('R', 'F') else 4
+    L = 20 if kind in ('R', 'F') else 12 if kind == 'X' else 4
     if vert:
         s = 1 if y2 > y1 else -1
         svg.append(f'<path class="{cls}" d="M{x1} {y1}V{my - s*L} M{x1} {my + s*L}V{y2}"/>')
@@ -52,6 +52,8 @@ def two(ref, p1, p2, dn, val, kind, at=None, dnp=False):
             svg.append(f'<path class="{cls} plate" d="M{mx-4} {my-13}V{my+13} M{mx+4} {my-13}V{my+13}"/>')
         elif kind == 'NT':
             svg.append(f'<path class="{cls} plate" d="M{mx-4} {my-8}V{my+8}H{mx+4}V{my-8}Z"/>')
+        elif kind == 'X':
+            svg.append(f'<path class="{cls} plate" d="M{mx-12} {my-12}V{my+12} M{mx+12} {my-12}V{my+12}"/><rect class="{cls} body" x="{mx-6}" y="{my-14}" width="12" height="28"/>')
         tx, ty, anc = mx, my - 44, 'middle'
     if at: tx, ty, anc = at
     label3(tx, ty, dn, val + (' · DNP' if dnp else ''), ref, anc)
