@@ -216,7 +216,7 @@ add(S31,'R503','R','1k 1206','R_S1',{'1':'SNS_P','2':'SP_F'}); add(S31,'R504','R
 add(S31,'C501','C','100p C0G 1%','C_cm1',{'1':'SP_F','2':'AGND'}); add(S31,'C502','C','100p C0G 1%','C_cm2',{'1':'SN_F','2':'AGND'})
 add(S31,'C503','C','1n C0G','C_diff',{'1':'SP_F','2':'SN_F'})
 add(S31,'D503','BAV199','BAV199','D_C1',{'1':'-3V3_A_CH1','2':'+9V_A_CH1','3':'SP_F'}); add(S31,'D504','BAV199','BAV199','D_C2',{'1':'-3V3_A_CH1','2':'+9V_A_CH1','3':'SN_F'})
-add(S31,'U501','INA188','INA188IDR','U_S',{'1':'NC','8':'NC','3':'SP_F','2':'SN_F','5':'AGND','6':'V_SENSE_CH1','7':'+9V_A_CH1','4':'-3V3_A_CH1'},note='G=1, RG open; REF to AGND with a short trace (REF input 40 kohm)'
+add(S31,'U501','INA188','INA188IDR','U_S',{'1':'NC','8':'NC','3':'SP_F','2':'SN_F','5':'AGND','6':'V_SENSE_CH1','7':'+9V_A_CH1','4':'-3V3_A_CH1'},note='G=1, RG open; REF to AGND with a short trace (REF input 40 kohm)')
 add(S31,'C504','C','100n','C(U_S)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S31,'C505','C','100n','C(U_S)-',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S31,'R505','R','15k 0.1%','R_MON1',{'1':'NODE_P_CH1','2':'V_P_MON_CH1'}); add(S31,'R506','R','10k 0.1%','R_MON2',{'1':'V_P_MON_CH1','2':'AGND'})
 add(S31,'C506','C','10n C0G','C_MON',{'1':'V_P_MON_CH1','2':'AGND'},note='V_P_MON = V_P / 2.5 -> STM32 ADC')
