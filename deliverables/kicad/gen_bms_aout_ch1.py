@@ -180,7 +180,7 @@ add(S1,'R204','R','1k','R_HF',{'1':'HF_RC','2':'LOOP_FB'},note='in series with C
 add(S1,'D201','D','BAS116','D5',{'2':'DAC_OUT','1':'ILIM_CL'})
 add(S1,'R203','R','1k','R_CL',{'1':'ILIM_CL','2':'ILIM_CH1'})
 # sheet 2
-add(S2,'U301','INA181A1','INA181A1IDBV','U6',{'3':'CS_HI_CH1','4':'NODE_P_CH1','6':'+5V_A_CH1','2':'AGND','5':'AGND','1':'I_MON'})
+add(S2,'U301','INA181A1','INA181A1IDBVR','U6',{'3':'CS_HI_CH1','4':'NODE_P_CH1','6':'+5V_A_CH1','2':'AGND','5':'AGND','1':'I_MON'})
 add(S2,'C301','C','100n','C_INA',{'1':'+5V_A_CH1','2':'AGND'})
 add(S2,'U302','OPA189','OPA189ID','U7',{'1':'NC','2':'ILIM_INT','3':'V_LIM','4':'-3V3_A_CH1','5':'NC','6':'ILIM_CH1','7':'+9V_A_CH1','8':'NC'})
 add(S2,'C302','C','100n','C(U7)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S2,'C303','C','100n','C(U7)-',{'1':'-3V3_A_CH1','2':'AGND'})
@@ -194,7 +194,7 @@ add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'})
 add(S2,'D301','BAT54S','BAT54S','D_IM',{'1':'AGND','2':'+3V3_D','3':'I_MON_CH1'})
 # sheet 3
 add(S3,'U401','LMH6321','LMH6321MRX/NOPB','U1',{'3':'BUF_IN','6':'CS_HI_CH1','7':'+10V5_CH1','4':'-3V3','2':'BUF_CL','1':'BUF_EF_N','5':'GND_PWR','8':'NC'},note='SO PowerPAD-8 (DDA), pad = V- -> -3V3 pour with thermal vias; RthJA 37.8 C/W')
-add(S3,'R401','R','15.0k 1%','R_CL',{'1':'+10V5_CH1','2':'BUF_CL'},note='ISC = 400 x 10.5 V / 15.0k = 280 mA (above 240 mA loop limit)')
+add(S3,'R401','R','15.0k 1%','R_CL',{'1':'+10V5_CH1','2':'BUF_CL'},note='ISC = 400 x 10.5 V / 15.0k = 280 mA (above 251 mA loop limit)')
 add(S3,'R405','R','10k','R_EF',{'1':'+3V3_D','2':'BUF_EF_N'},note='one per board: EF of all 8 channels wired-OR -> MCU EXTI, low = thermal shutdown')
 add(S3,'R402','R','2.2k','R_IN',{'1':'DRV_CH1','2':'BUF_FF'},note='limits input clamp current to < 2 mA when output is off (SNOSAL8D 6.5)')
 add(S3,'C406','C','2.2n C0G','C_FF',{'1':'DRV_CH1','2':'BUF_FF'},note='feed-forward across R_IN, >= 5 x RIN/R_IN x CIN = 2.0 nF (SNOSAL8D 6.6)')
