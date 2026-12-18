@@ -46,7 +46,7 @@ COMMON = [
  ('C_DVB, C_RFB (C1304·06, C1314·16)', 'MLCC X5R 0603 10 V', '10 µF', 4, 'DVDD·REFIN+ 벌크', ''),
  ('C_AVB (C1302, C1312)', 'MLCC X7R 0402', '1 µF', 2, 'AVDD 벌크', ''),
  ('R_MCLKA, R_MCLKB (R1301, R1302)', '저항 0402 1%', '10 kΩ', 2, 'MCLK 풀다운 (설정 전 기본 CLK_SEL = 00은 외부 클록 입력)', ''),
- ('U_RREF (U1303)', 'TI REF5030AIDR', '3.0 V, 3 ppm/°C', 1, '리드백 전용 기준 (DAC 기준과 독립), 두 ADC 공용. 출력 용량 약 30 µF: 데이터시트 범위 1–50 µF 안', ''),
+ ('U_RREF (U1303)', 'TI REF5030IDR', '3.0 V, 고정밀 ±0.05 %, 최대 3 ppm/°C', 1, '리드백 전용 기준 (DAC 기준과 독립), 두 ADC 공용. 출력 용량 약 30 µF: 데이터시트 범위 1–50 µF 안', ''),
  ('C_RI, C_RN (C1321, C1322)', 'MLCC X7R 0603', '1 µF', 2, 'U_RREF VIN, NR', ''),
  ('C_RR1, C_RR2 (C1323, C1324)', 'MLCC X7R', '10 µF, 0.1 µF', 2, 'REF_ADC 분배점', ''),
  ('R_RR1 (R1305)', '저항 0603 1%', '1 Ω', 1, 'C_RR1과 직렬 (옵션, 0 Ω도 안정). REF5030 권장 출력 커패시터 ESR 1–1.5 Ω', ''),
@@ -158,7 +158,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <tr><td>잡음 (OSR 4096, 이득 ×1)</td><td class="n">2.98 µVrms → 6.0 µVrms</td><td>여러 번 평균하면 더 줄어듦</td></tr>
 <tr><td>오프셋 (AZ_MUX)</td><td class="n">±(0.05 + 0.8) µV → 약 ±2 µV</td><td>드리프트 16 nV/°C 이하</td></tr>
 <tr><td>이득 오차</td><td class="n">±3 %</td><td>출하 2점 보정으로 제거 (필수)</td></tr>
-<tr><td>이득 드리프트</td><td class="n">최대 2 ppm/°C → 5 V에서 10 µV/°C</td><td>REF5030 3 ppm/°C와 합쳐 최대 약 25 µV/°C</td></tr>
+<tr><td>이득 드리프트</td><td class="n">최대 2 ppm/°C → 5 V에서 10 µV/°C</td><td>REF5030IDR 최대 3 ppm/°C와 합쳐 최대 약 25 µV/°C</td></tr>
 <tr><td>INL</td><td class="n">±7 ppm FSR → 약 ±84 µV</td><td>필요하면 다점 보정</td></tr>
 <tr><td>입력 RC의 평균 전류 강하 (R_AP + R_AN = 200 Ω, ADC 입력 260 kΩ)</td><td class="n">약 −770 ppm → 5 V에서 약 −3.8 mV 고정</td><td>2점 보정에서 제거. 내부 RC 클록이 1 % 움직이면 약 38 µV 변함</td></tr>
 <tr><td>RN_RB 두 다리 불일치</td><td class="n">비 0.05 % → 약 0.5 mV 고정</td><td>2점 보정에서 제거, 트래킹 5 ppm/°C</td></tr>

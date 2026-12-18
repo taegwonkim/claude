@@ -248,7 +248,7 @@ for i,(u,x) in enumerate((('A','1301'),('B','1302'))):
     add(S32,f'C{b+4}','C','100n','C_RF'+u,{'1':'REF_ADC','2':'AGND'},note='at REFIN+/OUT pin 4; datasheet: 0.1 uF + 10 uF')
     add(S32,f'C{b+5}','C','10u','C_RFB'+u,{'1':'REF_ADC','2':'AGND'})
     add(S32,f'R{1301+i}','R','10k','R_MCLK'+u,{'1':f'ADC_MCLK{u}','2':'AGND'},note='MCLK is an input until CLK_SEL is written (default 00 = external clock); keep it from floating')
-add(S32,'U1303','REF5040','REF5030AIDR','U_RREF',{'1':'NC','2':'+9V_A','3':'NC','4':'AGND','5':'RREF_NR','6':'REF_ADC','7':'NC','8':'NC'},note='REF5030 3.0 V, same pinout as REF5040; drives both REFIN+ directly (no internal ref buffer when VREF_SEL = 0); total output C approx. 30 uF, within REF5030 datasheet range 1-50 uF, ESR <= 1.5 ohm (checked)')
+add(S32,'U1303','REF5040','REF5030IDR','U_RREF',{'1':'NC','2':'+9V_A','3':'NC','4':'AGND','5':'RREF_NR','6':'REF_ADC','7':'NC','8':'NC'},note='REF5030 3.0 V, same pinout as REF5040; drives both REFIN+ directly (no internal ref buffer when VREF_SEL = 0); total output C approx. 30 uF, within REF5030 datasheet range 1-50 uF, ESR <= 1.5 ohm (checked)')
 add(S32,'C1321','C','1u','C_RI',{'1':'+9V_A','2':'AGND'}); add(S32,'C1322','C','1u','C_RN',{'1':'RREF_NR','2':'AGND'})
 add(S32,'R1305','R','1','R_RR1',{'1':'REF_ADC','2':'REF_ADC_ESR'},note='1 ohm in series with C_RR1 only (not in the signal path): REF5030 datasheet recommends output-cap ESR 1-1.5 ohm for lowest noise; 0 ohm also stable (ESR <= 1.5 ohm)'); add(S32,'C1323','C','10u','C_RR1',{'1':'REF_ADC_ESR','2':'AGND'}); add(S32,'C1324','C','100n','C_RR2',{'1':'REF_ADC','2':'AGND'})
 add(S32,'R1303','R','15k 0.1%','R_BS1',{'1':'REF_ADC','2':'RB_BDIV'}); add(S32,'R1304','R','10k 0.1%','R_BS2',{'1':'RB_BDIV','2':'AGND'})
