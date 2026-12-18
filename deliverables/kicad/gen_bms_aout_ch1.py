@@ -276,7 +276,7 @@ add(S5,'R702','R','10R 1%','R_F3',{'1':'+5V_A','2':'+5V_A_CH1'}); add(S5,'C705',
 add(S5,'R703','R','10R 1%','R_F2',{'1':'-3V3','2':'-3V3_A_CH1'}); add(S5,'C706','C','10u','C (R_F2)',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S5,'R704','R','47R 1% 1W 2512','R_P',{'1':'+12V_PRI','2':'P3V3_IN'},note='approx. 0.23W at 70mA')
 add(S5,'C707','C','10u 25V','C (U15) in',{'1':'P3V3_IN','2':'PGND'}); add(S5,'C708','C','100n','C (U15) in 0.1',{'1':'P3V3_IN','2':'PGND'})
-add(S5,'U701','TPS7A4901','TPS7A4901DGNR','U15',{'8':'P3V3_IN','5':'P3V3_IN','1':'+3V3_P','2':'P3V3_FB','6':'NC','4':'PGND','9':'PGND'},note='EN = IN; NR/SS open (no cap in BOM)')
+add(S5,'U701','TPS7A4901','TPS7A4901DGNR','U15',{'8':'P3V3_IN','5':'P3V3_IN','1':'+3V3_P','2':'P3V3_FB','6':'NC','4':'PGND','9':'PGND'},note='EN = IN; NR/SS open (CNR 0 nF allowed); VOUT = 1.185 x (1 + 17.8k/10.0k) = 3.29 V; pin 7 DNC left open')
 add(S5,'R705','R','17.8k 1%','R1 (U15)',{'1':'+3V3_P','2':'P3V3_FB'}); add(S5,'R706','R','10.0k 1%','R2 (U15)',{'1':'P3V3_FB','2':'PGND'})
 add(S5,'C709','C','10u','C (U15) out',{'1':'+3V3_P','2':'PGND'}); add(S5,'C710','C','100n','C (U15) out 0.1',{'1':'+3V3_P','2':'PGND'})
 
@@ -358,7 +358,7 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
-        (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901: VOUT = 1.194 x (1 + R1/R2); U9 65.3k -> 8.99 V, U10 31.6k -> 4.97 V (VFB to verify); NT1001 = board single-point AGND-GND_PWR tie'),
+        (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR; NT1001 = board single-point AGND-GND_PWR tie'),
         (S54,'5-4 Negative supply','+12V_ISO -> FB1 -> U13 NMA1205SC -5V -> FB2 -> U2 TPS7A3001 -> -3V3 (VOUT = -1.18 x (1 + 18.2k/10.0k) = -3.33 V, VFB to verify)'),
         (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 40.2k/10.0k) = 4.02 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
