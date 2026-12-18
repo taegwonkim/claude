@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "filename": "BMS_AOUT_CH1_ADS1158.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "drawing": {
+      "default_line_thickness": 6.0
+    }
+  },
+  "sheets": [
+    [
+      "063a766c-ea7b-4c69-aec5-3e01bc522a2f",
+      ""
+    ],
+    [
+      "573b195a-a750-46db-ae62-083d5e9bfe4a",
+      "1-1 Reference and buffer"
+    ],
+    [
+      "0e26205a-700f-4fa8-bd06-585ff47524e5",
+      "1 DAC and precision loop"
+    ],
+    [
+      "8de54bb5-5c23-40d5-9764-66fb6d1553e4",
+      "2 Precision current limit"
+    ],
+    [
+      "e9f3ec1d-d508-4e90-8d70-a1b78b4a99b9",
+      "3 Output buffer and protection"
+    ],
+    [
+      "9ee99ff7-925e-42a4-8bf3-d81022b1ecbf",
+      "3-1 4-wire sense input"
+    ],
+    [
+      "50c6385c-aa74-4a27-97d3-a88d6abe9f43",
+      "3-2 Readback ADC (ADS1158 alternate)"
+    ],
+    [
+      "60bb6dc3-7ca7-4baf-b452-7b0391c6f7ec",
+      "4 Channel +9V LDO"
+    ],
+    [
+      "1eba9e42-6534-4759-8606-dea2a2cbfb14",
+      "5 Power distribution"
+    ],
+    [
+      "ff19e943-7d73-49cb-8d54-c675bd7b2bfa",
+      "5-1 +12V input protection"
+    ],
+    [
+      "36c20178-8467-4add-8218-4c087a3bf8f7",
+      "5-2 Isolated module and filters"
+    ],
+    [
+      "3f99e835-540e-4e00-95bb-c461f42fb3cc",
+      "5-3 +9V_A and +5V_A low-noise LDOs"
+    ],
+    [
+      "6e3d8d00-2409-4d83-9e3e-5c87a20664de",
+      "5-4 Negative supply"
+    ],
+    [
+      "52bec2ab-cda7-4653-8103-eaf0527fd6da",
+      "5-5 Secondary 3.3V (buck + LDO)"
+    ]
+  ]
+}
