@@ -167,7 +167,7 @@ add(REF,'R103','R','1k','RF',{'1':'VREF_BUF_A','2':'RB_FB'},note='Kelvin at VREF
 add(REF,'C105','C','1n C0G','CF',{'1':'RB_OUT','2':'RB_FB'})
 add(REF,'C106','C','100n','C(U_RB)+',{'1':'+9V_A_CH1','2':'AGND'}); add(REF,'C107','C','100n','C(U_RB)-',{'1':'-3V3_A_CH1','2':'AGND'})
 # sheet 1
-add(S1,'U201','DAC8830','DAC8830ID','U5',{'1':'DAC_OUT','2':'AGND','3':'VREF_BUF_A','4':'DAC_CS_CH1','5':'SPI_SCLK','6':'SPI_SDI','7':'AGND','8':'+5V_A_CH1'})
+add(S1,'U201','DAC8830','DAC8830IDR','U5',{'1':'DAC_OUT','2':'AGND','3':'VREF_BUF_A','4':'DAC_CS_CH1','5':'SPI_SCLK','6':'SPI_SDI','7':'AGND','8':'+5V_A_CH1'})
 add(S1,'C201','C','100n','C_DAC',{'1':'+5V_A_CH1','2':'AGND'}); add(S1,'C202','C','100n','C_VREF',{'1':'VREF_BUF_A','2':'AGND'})
 add(S1,'C203','C','1n C0G','C_F',{'1':'DAC_OUT','2':'AGND'})
 add(S1,'U202','OPA189','OPA189ID','U3',{'1':'NC','2':'LOOP_FB','3':'DAC_OUT','4':'-3V3_A_CH1','5':'NC','6':'DRV_CH1','7':'+9V_A_CH1','8':'NC'})
