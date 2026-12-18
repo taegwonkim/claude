@@ -138,7 +138,7 @@ PWR_TPL=('(symbol "BMS:{n}" (power) (pin_names (offset 0)) (in_bom yes) (on_boar
  ' (property "Value" "{n}" (at 0 3.556 0) (effects (font (size 1.27 1.27))))\n (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n (symbol "{n}_0_1" (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none))))\n'
  ' (symbol "{n}_1_1" (pin power_in line (at 0 0 90) (length 0) hide (name "{n}" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))))')
-POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+10V5_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND','+12V_IN','+3V3_DA','VDDA','+3V3_ADC']
+POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','-3V3_A','+10V5_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND','+12V_IN','+3V3_DA','VDDA','+3V3_ADC']
 def pwrname(n): return 'PWR_'+n.replace('+','P').replace('-','N')
 for n in POWER: SYMS[pwrname(n)]=PWR_TPL.replace('{n}',n).replace(f'(symbol "BMS:{n}"',f'(symbol "BMS:{pwrname(n)}"').replace(f'(symbol "{n}_0_1"',f'(symbol "{pwrname(n)}_0_1"').replace(f'(symbol "{n}_1_1"',f'(symbol "{pwrname(n)}_1_1"')
 # fix: power pin name must be net name; value carries net name
@@ -273,7 +273,7 @@ add(S5,'C701','C','10u','C (+5V_A)',{'1':'+5V_A','2':'AGND'}); add(S5,'C702','C'
 add(S5,'R701','R','10R 1%','R_F1 (5-3)',{'1':'+9V_A','2':'+9V_A_CH1'})
 add(S5,'C703','C','22u','C_F1 (5-3)',{'1':'+9V_A_CH1','2':'AGND'}); add(S5,'C704','C','100n','C_F2 (5-3)',{'1':'+9V_A_CH1','2':'AGND'})
 add(S5,'R702','R','10R 1%','R_F3',{'1':'+5V_A','2':'+5V_A_CH1'}); add(S5,'C705','C','10u','C (R_F3)',{'1':'+5V_A_CH1','2':'AGND'})
-add(S5,'R703','R','10R 1%','R_F2',{'1':'-3V3','2':'-3V3_A_CH1'}); add(S5,'C706','C','10u','C (R_F2)',{'1':'-3V3_A_CH1','2':'AGND'})
+add(S5,'R703','R','10R 1%','R_F2',{'1':'-3V3_A','2':'-3V3_A_CH1'}); add(S5,'C706','C','10u','C (R_F2)',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S5,'R704','R','47R 1% 1W 2512','R_P',{'1':'+12V_PRI','2':'P3V3_IN'},note='approx. 0.23W at 70mA')
 add(S5,'C707','C','10u 25V','C (U15) in',{'1':'P3V3_IN','2':'PGND'}); add(S5,'C708','C','100n','C (U15) in 0.1',{'1':'P3V3_IN','2':'PGND'})
 add(S5,'U701','TPS7A4901','TPS7A4901DGNR','U15',{'8':'P3V3_IN','5':'P3V3_IN','1':'+3V3_P','2':'P3V3_FB','6':'NC','4':'PGND','9':'PGND'},note='EN = IN; NR/SS open (CNR 0 nF allowed); VOUT = 1.185 x (1 + 17.8k/10.0k) = 3.29 V; pin 7 DNC left open')
@@ -323,11 +323,17 @@ add(S54,'C1104','C','1u','C4',{'1':'NMA_N5','2':'GND_PWR'})
 add(S54,'FB1102','FerriteBead','600R@100MHz','FB2',{'1':'NMA_N5','2':'NEG_IN'})
 add(S54,'C1105','C','10u','C5',{'1':'NEG_IN','2':'GND_PWR'}); add(S54,'C1106','C','100n','C6',{'1':'NEG_IN','2':'GND_PWR'})
 add(S54,'R1102','R','0R','R_EN',{'1':'NEG_IN','2':'NEG_EN'})
-add(S54,'U1101','TPS7A3001','TPS7A3001DGNR','U2',{'8':'NEG_IN','5':'NEG_EN','1':'-3V3','2':'NEG_FB','6':'NEG_NR','4':'GND_PWR','9':'NEG_IN'},note='PowerPAD to IN per datasheet (verify)')
+add(S54,'U1101','TPS7A3001','TPS7A3001DGNR','U2',{'8':'NEG_IN','5':'NEG_EN','1':'-3V3','2':'NEG_FB','6':'NEG_NR','4':'GND_PWR','9':'GND_PWR'},note='-3V3 = 8 x LMH6321 V- only (about 112 mA typ, 156 mA max); PowerPAD open or GND per SBVS174 -> GND_PWR')
 add(S54,'C1107','C','10n C0G','C_NR',{'1':'NEG_NR','2':'GND_PWR'})
 add(S54,'R1103','R','18.2k 0.1%','R1',{'1':'-3V3','2':'NEG_FB'}); add(S54,'R1104','R','10.0k 0.1%','R2',{'1':'NEG_FB','2':'GND_PWR'})
 add(S54,'C1108','C','10n C0G','C_FF',{'1':'-3V3','2':'NEG_FB'})
 add(S54,'C1109','C','10u','C7',{'1':'-3V3','2':'GND_PWR'}); add(S54,'C1110','C','100n','C7b',{'1':'-3V3','2':'GND_PWR'})
+add(S54,'C1125','C','10u','C_IN (U2b)',{'1':'NEG_IN','2':'GND_PWR'},note='next to U2b IN')
+add(S54,'U1121','TPS7A3001','TPS7A3001DGNR','U2b',{'8':'NEG_IN','5':'NEG_EN','1':'-3V3_A','2':'NEGA_FB','6':'NEGA_NR','4':'GND_PWR','9':'GND_PWR'},note='-3V3_A = analog V- (OPA189 / INA188, about 35 mA typ, 45 mA max), separate from LMH6321 current; PowerPAD to GND_PWR')
+add(S54,'C1121','C','10n C0G','C_NR (U2b)',{'1':'NEGA_NR','2':'GND_PWR'})
+add(S54,'R1123','R','18.2k 0.1%','R1 (U2b)',{'1':'-3V3_A','2':'NEGA_FB'}); add(S54,'R1124','R','10.0k 0.1%','R2 (U2b)',{'1':'NEGA_FB','2':'GND_PWR'})
+add(S54,'C1122','C','10n C0G','C_FF (U2b)',{'1':'-3V3_A','2':'NEGA_FB'})
+add(S54,'C1123','C','10u','C_OUT (U2b)',{'1':'-3V3_A','2':'GND_PWR'}); add(S54,'C1124','C','100n','C_OUT2 (U2b)',{'1':'-3V3_A','2':'GND_PWR'})
 # 5-5 secondary 3.3V (buck + LDO)
 add(S55,'FB1201','FerriteBead','low DCR >=1A','FB_IN',{'1':'+12V_ISO','2':'BUCK_IN'})
 add(S55,'C1201','C','10u 25V 1206','C_IN1a',{'1':'BUCK_IN','2':'GND_PWR'}); add(S55,'C1202','C','10u 25V 1206','C_IN1b',{'1':'BUCK_IN','2':'GND_PWR'})
@@ -359,7 +365,7 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
         (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR: U9 10 nF 14 ms, U10 1 nF 1.4 ms (DAC VDD before VREF); NT1001 = board single-point AGND-GND_PWR tie'),
-        (S54,'5-4 Negative supply','+12V_ISO -> FB1 -> U13 NMA1205SC -5V -> FB2 -> U2 TPS7A3001 -> -3V3 (VOUT = -1.18 x (1 + 18.2k/10.0k) = -3.33 V, VFB to verify)'),
+        (S54,'5-4 Negative supply','U13 -5V (NMA1205SC overloaded, TPS63710 planned) -> U2 -3V3 (LMH6321 x8), U2b -3V3_A (analog); -1.184 x (1 + 18.2k/10.0k) = -3.34 V'),
         (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 40.2k/10.0k) = 4.02 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
 from collections import defaultdict
