@@ -172,10 +172,11 @@ add(S1,'C201','C','100n','C_DAC',{'1':'+5V_A_CH1','2':'AGND'}); add(S1,'C202','C
 add(S1,'C203','C','1n C0G','C_F',{'1':'DAC_OUT','2':'AGND'})
 add(S1,'U202','OPA189','OPA189ID','U3',{'1':'NC','2':'LOOP_FB','3':'DAC_OUT','4':'-3V3_A_CH1','5':'NC','6':'DRV_CH1','7':'+9V_A_CH1','8':'NC'})
 add(S1,'C204','C','100n','C(U3)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S1,'C205','C','100n','C(U3)-',{'1':'-3V3_A_CH1','2':'AGND'})
-add(S1,'C206','C','1n C0G','Cc',{'1':'DRV_CH1','2':'LOOP_FB'},note='tune 1-10nF with cable')
+add(S1,'C206','C','1n C0G','Cc',{'1':'DRV_CH1','2':'LOOP_FB'},note='1 nF checked by AC model; consider 10 nF only for >= 10 uF ceramic load')
 add(S1,'R201','R','10k 0.1%','Rg',{'1':'LOOP_FB','2':'AGND'})
 add(S1,'R202','R','2.5k 0.1%','Rf',{'1':'V_SENSE_CH1','2':'LOOP_FB'})
-add(S1,'C207','C','1n C0G','C_HF',{'1':'NODE_P_CH1','2':'LOOP_FB'},note='tune')
+add(S1,'C207','C','1n C0G','C_HF',{'1':'NODE_P_CH1','2':'HF_RC'})
+add(S1,'R204','R','1k','R_HF',{'1':'HF_RC','2':'LOOP_FB'},note='in series with C_HF: keeps node-P pole out of the HF loop; PM 60 deg worst case (AC model, OPA189 SBOS830I Zo)')
 add(S1,'D201','D','BAS116','D5',{'2':'DAC_OUT','1':'ILIM_CL'})
 add(S1,'R203','R','1k','R_CL',{'1':'ILIM_CL','2':'ILIM_CH1'})
 # sheet 2
@@ -191,8 +192,9 @@ add(S2,'D301','BAT54S','BAT54S','D_IM',{'1':'AGND','2':'+3V3_D','3':'I_MON_CH1'}
 add(S3,'U401','LMH6321','LMH6321MRX/NOPB','U1',{'3':'BUF_IN','6':'CS_HI_CH1','7':'+10V5_CH1','4':'-3V3','2':'BUF_CL','1':'BUF_EF_N','5':'GND_PWR','8':'NC'},note='SO PowerPAD-8 (DDA), pad = V- -> -3V3 pour with thermal vias; RthJA 37.8 C/W')
 add(S3,'R401','R','15.0k 1%','R_CL',{'1':'+10V5_CH1','2':'BUF_CL'},note='ISC = 400 x 10.5 V / 15.0k = 280 mA (above 240 mA loop limit)')
 add(S3,'R405','R','10k','R_EF',{'1':'+3V3_D','2':'BUF_EF_N'},note='one per board: EF of all 8 channels wired-OR -> MCU EXTI, low = thermal shutdown')
-add(S3,'R402','R','2.2k','R_IN',{'1':'DRV_CH1','2':'BUF_IN'},note='limits input clamp current to < 2 mA when output is off (SNOSAL8D 6.5)')
-add(S3,'C406','C','2.2n C0G','C_FF',{'1':'DRV_CH1','2':'BUF_IN'},note='feed-forward across R_IN, >= 5 x RIN/R_IN x CIN = 2.0 nF (SNOSAL8D 6.6)')
+add(S3,'R402','R','2.2k','R_IN',{'1':'DRV_CH1','2':'BUF_FF'},note='limits input clamp current to < 2 mA when output is off (SNOSAL8D 6.5)')
+add(S3,'C406','C','2.2n C0G','C_FF',{'1':'DRV_CH1','2':'BUF_FF'},note='feed-forward across R_IN, >= 5 x RIN/R_IN x CIN = 2.0 nF (SNOSAL8D 6.6)')
+add(S3,'R406','R','100R','R_VIN',{'1':'BUF_FF','2':'BUF_IN'},note='at LMH6321 VIN pin: damps source inductance (SNOSAL8D 6.4)')
 add(S3,'R403','R','0R5 1% 0.5W','R_CS',{'1':'CS_HI_CH1','2':'NODE_P_CH1'})
 add(S3,'C401','C','100n','C1',{'1':'+10V5_CH1','2':'GND_PWR'}); add(S3,'C402','C','10u','C2',{'1':'+10V5_CH1','2':'GND_PWR'})
 add(S3,'C403','C','100n','C3',{'1':'-3V3','2':'GND_PWR'}); add(S3,'C404','C','10u','C4',{'1':'-3V3','2':'GND_PWR'})
@@ -342,9 +344,9 @@ add(S55,'C1212','C','1u','C (VDDA)',{'1':'VDDA','2':'GND_PWR'}); add(S55,'C1213'
 add(S55,'U1203','REF3330','REF3330AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU','3':'GND_PWR'},note='3.0V intended: REF3330 is 3.3V, see README')
 
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
-        (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
+        (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire); HF feedback Cc (DRV) + C_HF in series with R_HF 1k (node P), PM about 60 deg'),
         (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = approx. 251 mA; I_MON = 10 V/A'),
-        (S3,'3 Output buffer and protection','LMH6321 current buffer (V+ 10.5 V, R_CL 280 mA, EF wired-OR, R_IN 2.2k || C_FF 2.2n), R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
+        (S3,'3 Output buffer and protection','LMH6321 current buffer (V+ 10.5 V, R_CL 280 mA, EF wired-OR, R_IN 2.2k || C_FF 2.2n, R_VIN 100R at VIN pin), R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
         (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510, RB_BIAS 1.2 V) + C_RB -> OPA2333 buffer U502 -> 100R/10nF -> ADC_P/ADC_N_CH1; V_P_MON = V_P / 2.5'),
         (S32,'3-2 Readback ADC (2 x MCP3564R)','U_ADCA = channels 1-4, U_ADCB = channels 5-8, one differential pair per channel: V_LOAD = 2 x VIN; REF5030 3.0 V shared, RB_BIAS 1.2 V, +3V3_ADC LDO; CS and IRQ per ADC to MCU GPIO'),
         (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 243k/20.0k) = 10.5 V -> FB_OUT -> +10V5_CH1 (LMH6321 V+, R_CL); one per channel'),

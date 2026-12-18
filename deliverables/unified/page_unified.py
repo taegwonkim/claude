@@ -91,14 +91,14 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <div class="grid">
 <div class="card"><h2>신호 흐름</h2><ul>
 <li>REF5040 → U_RB 버퍼 → <code>VREF_BUF_A</code> 4.096 V → DAC8830 VREF, V_LIM 분압기, 다른 3채널</li>
-<li>DAC_OUT → U3 (+입력). U3 출력 DRV → R_IN(2.2 kΩ ∥ C_FF 2.2 nF) → LMH6321 → R_CS 0.5 Ω → NODE_P → F1 → J1 F+</li>
+<li>DAC_OUT → U3 (+입력). U3 출력 DRV → R_IN(2.2 kΩ ∥ C_FF 2.2 nF) → R_VIN 100 Ω → LMH6321 → R_CS 0.5 Ω → NODE_P → F1 → J1 F+</li>
 <li>부하 단자 S± → 보호·필터 → INA188 (G = 1) → <code>V_SENSE</code> → Rf 2.5 kΩ → U3 (−입력). V_SENSE = 1.25 × V_DAC</li>
 <li>부하 단자 S± → RN_RB(100 kΩ×4, RB_BIAS 1.2 V 주위 ÷2)·C_RB → <code>RB_P/RB_N_CH1</code> → U502 OPA2333 버퍼 2개 → 100 Ω·10 nF → <code>ADC_P/ADC_N_CH1</code> → U_ADCA(MCP3564R) CH0/CH1 차동 (시트 3-2): 부하 전압을 루프와 따로 측정, V_LOAD = 2 × V<sub>CH0−CH1</sub>. 채널 1–4는 U_ADCA, 5–8은 U_ADCB가 읽고, 기준은 DAC와 별개인 REF5030(REF_ADC 3.0 V), 전원은 TLV76733(+3V3_ADC)입니다. NODE_P → R_MON ÷2.5 → <code>V_P_MON_CH1</code> → STM32 ADC</li>
 <li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. I_MON이 V_LIM 2.51 V를 넘으면(약 251 mA) U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림</li>
 </ul></div>
 <div class="card"><h2>배치할 때 지킬 점</h2><ul>
 <li>GND_PWR와 AGND는 보드 전체에서 NT1001(시트 5-3, U9·U10 입력 커패시터 접지 옆) 한 점에서만 만납니다. 채널마다 묶지 않습니다.</li>
-<li>Rf, Rg, Cc, C_HF는 U3 −입력 핀 바로 옆에 둡니다. V_SENSE는 R_CS·LMH6321 출력 동박에서 떨어뜨려 배선합니다.</li>
+<li>Rf, Rg, Cc, R_HF, C_HF는 U3 −입력 핀 바로 옆에 둡니다. R_VIN은 LMH6321 VIN 핀 바로 옆에 둡니다. V_SENSE는 R_CS·LMH6321 출력 동박에서 떨어뜨려 배선합니다.</li>
 <li>INA181 입력은 R_CS 양단에서 켈빈으로 따로 뽑습니다.</li>
 <li>J1 배선은 F+/F−, S+/S−를 각각 꼬은 2쌍으로 합니다.</li>
 <li>F−는 채널마다 따로 보내 DUT GND 단자에서 묶고(단자 앞 5 cm 이내), S−는 같은 볼트에 별도 링 단자로 체결합니다. 보드 쪽은 F− 핀마다 받아 커넥터 옆에서 GND_PWR 평면에 묶고 AGND와는 연결하지 않습니다.</li>
@@ -106,6 +106,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <div class="card"><h2>이어 그리며 확인한 점</h2><ul>
 <li><b>출력 버퍼 LMH6321(BUF634A 대체):</b> SO PowerPAD-8(DDA), 노출 패드는 V−(−3.3 V)라 GND가 아닌 −3.3 V 동박에 열 비아(0.3 mm, 3×3 이상)로 붙입니다. RθJA 37.8 °C/W(실장 동박 넓히면 약 30 °C/W). 300 mA에서 출력이 V+보다 최대 4.1 V 낮아 V+를 9 V → 10.5 V(+10V5_CH1)로 올렸습니다. 200 mA·출력 0–2.5 V에서 1.75–2.2 W, TA 50 °C면 TJ 약 102–133 °C입니다.</li>
 <li><b>LMH6321 보호:</b> CL 핀 R_CL 15.0 kΩ(+10V5_CH1) → 하드웨어 제한 약 280 mA(루프 제한 240 mA보다 위). EF(열 차단 시 Low)는 8채널을 BUF_EF_N 하나로 묶어 R_EF 10 kΩ로 +3V3_D에 풀업, MCU EXTI로 받습니다. R_IN 2.2 kΩ은 출력이 꺼졌을 때 입력 클램프 전류를 2 mA 이하로 막고, C_FF 2.2 nF는 입력 용량 3.5 pF와의 극점을 없앱니다.</li>
+<li><b>루프 안정성:</b> C_HF를 노드 P에 직결하면 OPA189 개방 출력 임피던스(1 MHz 380 Ω)·Cc와 노드 P 극점(버퍼 출력 5 Ω + R_CS, TVS 용량)이 고주파 루프에 함께 들어가 교류 해석에서 위상 여유가 음수였습니다(BUF634A도 같음). C_HF에 R_HF 1 kΩ을 직렬로 넣어 최악 조건에서 위상 여유 60°, 교차 약 7 MHz입니다. 0.1 % 정착 약 40 µs(부하 25 Ω, 100 nF), 부하에 10 µF 세라믹이 직결되면 오버슈트가 커지므로(약 70 %) 시제품에서 부하별 스텝 응답을 확인합니다.</li>
 <li><b>D2 SMAJ5.0A:</b> 4선식 보정으로 NODE_P가 5.12 V보다 높아질 수 있습니다(케이블·F1 전압강하). 5.0 V 정격 근처부터 누설이 커지니 SMAJ6.0A 이상이 안전합니다.</li>
 <li>INA181은 단방향이라 출력이 전류를 끌어들이는(싱크) 동안 I_MON은 0으로 읽힙니다. 싱크 전류는 이 회로가 제한하지 않습니다.</li>
 </ul></div>
