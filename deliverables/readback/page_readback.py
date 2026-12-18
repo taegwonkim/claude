@@ -37,19 +37,19 @@ PERCH = [  # ref, part, spec, per ch, note, check
  ('C_MON', 'MLCC C0G 0603', '10 nF', 1, 'V_P_MON → STM32 ADC 샘플링 전하 공급', ''),
 ]
 COMMON = [
- ('U_ADC', 'TI ADS1258IRTCR', '24비트 ΔΣ ADC, 16 입력 = 8 고정 차동 쌍, VQFN-48', 1, 'AD4115(구매 어려움) 대체', 'Y'),
+ ('U_ADC', 'TI ADS1258IRTCR', '24비트 ΔΣ ADC, 16 입력 = 8 고정 차동 쌍, VQFN-48', 1, 'AD4115(구매 어려움) 대체. 노출 패드는 AVSS', ''),
  ('U_BP, U_BN', 'TI OPA388IDR', '제로 드리프트 RRIO 연산증폭기', 2, 'MUXOUT → ADCIN 버퍼', ''),
  ('R_AP, R_AN', '저항 0603 1%', '49.9 Ω', 2, 'ADCIN 직렬, 값은 데이터시트 권장값으로', 'Y'),
- ('C_AD', 'MLCC C0G 0603', '10 nF', 1, 'ADCINP–ADCINN', 'Y'),
+ ('C_AD', 'MLCC C0G 0603', '10 nF', 1, 'ADCINP–ADCINN (데이터시트: 1 nF 이상)', ''),
  ('U_RREF', 'TI REF5040IDR', '4.096 V, 3 ppm/°C', 1, '리드백 전용 기준 (DAC 기준과 독립)', ''),
  ('C_RI, C_RN', 'MLCC X7R 0603', '1 µF', 2, 'U_RREF VIN, NR', ''),
  ('C_RR1, C_RR2', 'MLCC X7R', '10 µF, 0.1 µF', 2, 'REF_RB, VREFP 핀 옆', ''),
  ('R_BS1, R_BS2', '박막 저항 0603', '10 kΩ 0.1%', 2, 'REF_RB ÷ 2 → 2.048 V', ''),
  ('U_BIAS', 'TI OPA388IDR', '제로 드리프트 RRIO 연산증폭기', 1, 'RB_BIAS 버퍼', ''),
  ('C_BIAS', 'MLCC X7R 0603', '1 µF', 1, 'RB_BIAS', ''),
- ('Y_ADC', '수정 진동자', '15.729 MHz', 1, 'ADS1258 클럭, 부하 용량 확인', 'Y'),
- ('C_X1, C_X2', 'MLCC C0G 0402', '18 pF', 2, '수정 부하 용량', 'Y'),
- ('C_PLL', 'MLCC', '데이터시트 값', 1, 'PLLCAP', 'Y'),
+ ('Y_ADC', '32.768 kHz 수정 (예: ECS-.327-12.5-17-TR, Epson FC-135)', '병렬 공진, CL 12.5 pF, ESR 35 kΩ 이하', 1, '내부 PLL로 fCLK 15.729 MHz. XTAL1/2 핀 바로 옆', ''),
+ ('C_X1, C_X2', 'MLCC C0G 0402', '4.7 pF', 2, '수정 부하 용량 (데이터시트 그림 39)', ''),
+ ('C_PLL', 'MLCC C0G 0603', '22 nF', 1, 'PLLCAP → AVSS', ''),
  ('C_AV1, C_AV2', 'MLCC X7R', '10 µF, 0.1 µF', 2, 'AVDD (+5V_A)', ''),
  ('C_DV1, C_DV2', 'MLCC X7R', '0.1 µF, 1 µF', 2, 'DVDD (+3V3_D)', ''),
  ('C(U_BP), C(U_BN), C(U_BIAS)', 'MLCC X7R 0402', '0.1 µF', 3, '연산증폭기 V+', ''),
@@ -127,7 +127,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <h2 class="sec">회로도</h2>
 <p class="lead">파란색이 새로 넣거나 값을 바꾸는 부품입니다. 나머지(빨간색)는 기존 시트 3·3-1 부품입니다.</p>
 {fig(1, '그림 1 · 채널 1 리드백 탭 (8채널 동일)', figA, 'S+/S−는 J1 바로 안쪽(SNS_P/SNS_N)에서 따서 기존 R_S → INA188 경로와 나란히 ADS1258로 보냅니다. RN_RB 네 소자는 한 패키지의 정합 네트워크라 두 다리 비가 같이 움직입니다. RB_P − RB_N = (S+ − S−) ÷ 2이고, RB_BIAS(2.048 V)는 두 다리에 똑같이 더해지는 공통 모드라 값이 조금 달라도 결과에 들어가지 않습니다. RB_P는 약 1.0–3.6 V로 ADS1258 입력 범위 안에 있습니다. 네트워크 전류(약 15 µA)가 감지선 저항 0.1–0.5 Ω에 흘러도 오차는 8 µV 이하입니다. V_P 분압을 15 k/10 k(÷2.5)로 바꾸는 것은 출력 5.3 V일 때도 STM32 ADC 범위(3.3 V) 안에 들게 하기 위해서입니다.', 1480)}
-{fig(2, '그림 2 · ADS1258 8채널 리드백 ADC (시트 3-2)', figB, 'RB_P_CHn/RB_N_CHn은 그림 1의 C_RB 양단입니다. ADS1258은 DIFF0 = AIN0 − AIN1 … DIFF7 = AIN14 − AIN15의 고정 차동 쌍을 자동 스캔합니다. 멀티플렉서 출력(MUXOUTP/N)을 OPA388 팔로어로 버퍼해 ADCINP/N에 넣으므로 100 kΩ 네트워크의 소스 임피던스가 변환 정확도에 영향을 주지 않습니다. 기준은 DAC 기준(U4)과 별개인 REF5040(U_RREF)이고, 같은 기준을 ÷2 해 RB_BIAS를 만듭니다. 클럭은 15.729 MHz 수정, DRDY는 MCU 외부 인터럽트로 받습니다. AVSS·DGND는 ADC 아래 AGND 플레인에 연결합니다.', 1520)}
+{fig(2, '그림 2 · ADS1258 8채널 리드백 ADC (시트 3-2)', figB, 'RB_P_CHn/RB_N_CHn은 그림 1의 C_RB 양단입니다. ADS1258은 DIFF0 = AIN0 − AIN1 … DIFF7 = AIN14 − AIN15의 고정 차동 쌍을 자동 스캔합니다. 멀티플렉서 출력(MUXOUTP/N)을 OPA388 팔로어로 버퍼해 ADCINP/N에 넣으므로 100 kΩ 네트워크의 소스 임피던스가 변환 정확도에 영향을 주지 않습니다. 기준은 DAC 기준(U4)과 별개인 REF5040(U_RREF)이고, 같은 기준을 ÷2 해 RB_BIAS를 만듭니다. 클럭은 32.768 kHz 수정과 내부 PLL로 만듭니다(fCLK 15.729 MHz, CLKSEL = Low). DRDY는 MCU 외부 인터럽트로 받습니다. AVSS·DGND는 ADC 아래 AGND 플레인에 연결합니다.', 1520)}
 </section>
 
 <section class="band" style="padding-top:0">
@@ -174,12 +174,17 @@ html = f'''<title>출력 전압 리드백 방안</title>
 </section>
 
 <section class="band" style="padding-top:0">
-<div class="card"><h2>데이터시트로 확인할 것</h2><ul>
-<li>ADS1258 핀 번호(검색으로 확인한 14개 외), CLKSEL 레벨(수정 모드), PLLCAP 값, 수정 부하 용량, MUXOUT–ADCIN 사이 권장 RC</li>
-<li>데이터율별 노이즈와 8채널 자동 스캔 시간 (÷2 후 기준이므로 1 mV 검증에는 입력 환산 수십 µV 이하가 목표), 이득 오차·드리프트</li>
-<li>AIN 절대 최대 정격(AVSS − 0.3 V ~ AVDD + 0.3 V 수준)과 감지선 과전압: 100 kΩ 네트워크가 전류를 제한하지만 ESD 다이오드 전류 한도 확인</li>
-<li>KiCad 프로젝트(시트 3-1 RN_RB R507–R510, 시트 3-2 U1301–U1305), 채널 1 통합 회로도, 패키지 페이지 시트 3-2에 반영했습니다. KiCad의 ADS1258 심볼은 검색으로 확인한 핀 14개만 번호가 있고 나머지는 핀 이름으로 남아 있습니다.</li>
+<div class="card"><h2>TI 데이터시트(SBAS297G)로 확인해 반영한 것</h2><ul>
+<li>핀 48개 전체와 노출 패드: 패드는 내부에서 AVSS에 연결되어 있고 AVSS(AGND)에 납땜합니다. KiCad 심볼에서 49번 핀입니다.</li>
+<li>클럭: CLKSEL = Low이면 32.768 kHz 수정(병렬 공진, CL 12.5 pF, ESR 35 kΩ 이하)과 PLL로 15.729 MHz를 만듭니다. 부하 커패시터는 4.7 pF 두 개, PLLCAP는 22 nF를 AVSS로. CLKIO는 기본으로 15.729 MHz를 내보내므로, 쓰지 않으면 CLKENB 비트를 꺼서 전력과 잡음을 줄입니다.</li>
+<li>입력: MUXOUT–ADCIN 사이는 버퍼로 차동 구동을 권장하고, ADC 입력 양단에 1 nF 이상을 둡니다(C_AD 10 nF). 채널 전환 후 정착은 CONFIG1의 DLY 비트(스위치 지연)로 맞춥니다.</li>
+<li>기준: VREFP–VREFN 양단에 10 µF + 0.1 µF(C_RR1, C_RR2), 저임피던스 구동. 정격 성능에는 기준 광대역 잡음 3 µVrms 미만이 필요해, REF5040 잡음이 이보다 크면 RC 필터를 추가해야 합니다.</li>
+<li>입력 절대 최대: AVSS − 0.3 V ~ AVDD + 0.3 V, 입력 전류 10 mA(연속). 100 kΩ 네트워크가 감지선 과전압 때 전류를 충분히 제한합니다.</li>
 </ul></div>
+<div class="card" style="margin-top:16px"><h2>남은 확인</h2><ul>
+<li>REF5040 광대역 잡음과 기준 필터 필요 여부, 데이터율별 노이즈(÷2 후 기준이므로 입력 환산 수십 µV 이하가 목표)</li>
+<li>디지털 선 50 Ω 직렬 저항(구동 쪽에 배치) 권장: MCU 쪽 SPI·START에 넣을지 배치 때 결정</li>
+<li>RN_RB 정합 네트워크 품번·패키지, OPA388 핀 배치(OPA189와 같은 SOIC-8로 그림)</ul></div>
 </section>
 </main>
 <script>{{

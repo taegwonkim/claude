@@ -283,21 +283,19 @@ R('R510', (1930, 1150), (1990, 1150), 'RN_RB-D', '100kΩ 4/4', at=(1960, 1108, '
 T(1895, 1215, 'RB_P_CH1', 'tnet', 'end'); T(1937, 1230, 'RB_N_CH1', 'tnet')
 # --- sheet 3-2: readback ADC ADS1258 (one per board) ---
 XA, YA, WA, HA = 1460, 1200, 360, 760
-_an = {3: '1'}
-adc_r = [(_an.get(i, f'AIN{i}'), f'AIN{i}', 40 + i * 28) for i in range(16)] + [('32', 'AINCOM', 510)]
-adc_l = [('SCLK', 'SCLK', 40), ('DIN', 'DIN', 70), ('DOUT', 'DOUT', 100), ('CS', 'CS', 130), ('START', 'START', 180), ('DRDY', 'DRDY', 210),
-         ('PWDN', 'PWDN', 260), ('RESET', 'RESET', 290), ('12', 'CLKSEL', 340), ('13', 'CLKIO', 370), ('8', 'XTAL1', 410), ('9', 'XTAL2', 440),
-         ('7', 'PLLCAP', 490), ('47', 'MUXOUTP', 540), ('MUXOUTN', 'MUXOUTN', 570), ('45', 'ADCINP', 610), ('46', 'ADCINN', 640),
+from collections import defaultdict as _dd
+_PN = {'AIN3':'1','AIN2':'2','AIN1':'3','AIN0':'4','AIN15':'33','AIN14':'34','AIN13':'35','AIN12':'36','AIN11':'37','AIN10':'38','AIN9':'39','AIN8':'40','AIN7':'45','AIN6':'46','AIN5':'47','AIN4':'48'}
+adc_r = [(_PN[f'AIN{i}'], f'AIN{i}', 40 + i * 28) for i in range(16)] + [('32', 'AINCOM', 510)]
+adc_l = [('22', 'SCLK', 40), ('23', 'DIN', 70), ('24', 'DOUT', 100), ('27', 'CS', 130), ('26', 'START', 180), ('25', 'DRDY', 210),
+         ('10', 'PWDN', 260), ('11', 'RESET', 290), ('12', 'CLKSEL', 340), ('13', 'CLKIO', 370), ('8', 'XTAL1', 410), ('9', 'XTAL2', 440),
+         ('7', 'PLLCAP', 490), ('44', 'MUXOUTP', 540), ('43', 'MUXOUTN', 570), ('42', 'ADCINP', 610), ('41', 'ADCINN', 640),
          ('31', 'VREFP', 690), ('30', 'VREFN', 720)]
 box('U1301', XA, YA, WA, HA, 'ADS1258IRTCR · VQFN-48', '', 'U_ADC',
     [(n, nm, 'R', o) for n, nm, o in adc_r] + [(n, nm, 'L', o) for n, nm, o in adc_l]
-    + [('6', 'AVDD', 'T', 60), ('DVDD', 'DVDD', 'T', 200), ('5', 'AVSS', 'B', 100), ('DGND', 'DGND', 'B', 260)])
-import re as _re
-lab[:] = [t for t in lab if not (_re.search(r'class="tpn"', t) and _re.search(r'>(AIN\d+|DVDD|SCLK|DIN|DOUT|CS|START|DRDY|PWDN|RESET|MUXOUTN|DGND)</text>', t))]
-svg[:] = [t for t in svg if not (_re.search(r'class="tpn"', t) and _re.search(r'>(AIN\d+|DVDD|SCLK|DIN|DOUT|CS|START|DRDY|PWDN|RESET|MUXOUTN|DGND)</text>', t))]
+    + [('6', 'AVDD', 'T', 60), ('28', 'DVDD', 'T', 200), ('5', 'AVSS', 'B', 100), ('49', 'EP', 'B', 180), ('29', 'DGND', 'B', 260)])
 T(XA + WA / 2, YA + HA / 2 + 50, 'V_LOAD(CHn) = 2 × (AIN(2n−2) − AIN(2n−1))', 'tnet', 'middle')
 T(XA + WA / 2, YA + HA / 2 + 66, 'DIFF0–7 고정 쌍 · 외부 기준 REF_RB 4.096 V', 'tr', 'middle')
-T(XA + WA / 2, YA + HA / 2 + 80, 'GPIO0–7 미사용 · 미확인 핀 번호는 이름으로 표기', 'tr', 'middle')
+T(XA + WA / 2, YA + HA / 2 + 80, 'GPIO0–7(14–21) 미사용 · 노출 패드 49 = AVSS', 'tr', 'middle')
 XR = XA + WA
 for i in range(2, 16):
     o = 40 + i * 28; net = f"RB_{'P' if i % 2 == 0 else 'N'}_CH{i // 2 + 1}"
@@ -308,12 +306,12 @@ for o, net, txt in ((40, 'SPI_SCLK', 'SPI_SCLK ← MCU'), (70, 'SPI_SDI', 'SPI_S
                     (410, 'ADC_X1', None), (440, 'ADC_X2', None), (490, 'ADC_PLLCAP', None), (540, 'MUX_P', None), (570, 'MUX_N', None),
                     (610, 'ADC_INP', None), (640, 'ADC_INN', None), (690, 'REF_RB', None)):
     W((XA, YA + o), (1400, YA + o)); flag((1400, YA + o), net, 'l', txt)
-W((XA, YA + 340), (1420, YA + 340)); gnd((1420, YA + 340)); T(1395, YA + 345, '수정 발진 모드 (레벨은 데이터시트 확인)', 'tr', 'end')
+W((XA, YA + 340), (1420, YA + 340)); gnd((1420, YA + 340)); T(1395, YA + 345, 'Low = 32.768 kHz 수정 + PLL (fCLK 15.729 MHz)', 'tr', 'end')
 lab.append(f'<path class="x" d="M{XA-19} {YA+365}l10 10M{XA-9} {YA+365}l-10 10"/>')
 for k in list(pins):
     if k[0] == 'U1301' and pins[k] == (XA, YA + 370): del pins[k]
 W((XA, YA + 720), (1420, YA + 720)); gnd((1420, YA + 720))
-gnd((XA + 100, YA + HA)); gnd((XA + 260, YA + HA))
+gnd((XA + 100, YA + HA)); gnd((XA + 180, YA + HA)); gnd((XA + 260, YA + HA))
 # supplies
 W((XA + 60, YA), (XA + 60, YA - 70)); rail((XA + 60, YA - 70), '+5V_A')
 W((XA + 60, YA - 40), (1340, YA - 40))
@@ -325,11 +323,11 @@ R('R1301', (1060, 1470), (1060, 1410), 'R_PD', '10kΩ', at=(1074, 1432, 'start')
 W((1060, 1470), (1060, 1490), (1075, 1490)); flag((1075, 1490), 'ADC_PWDN', 'r')
 R('R1302', (1185, 1470), (1185, 1410), 'R_RS', '10kΩ', at=(1199, 1432, 'start')); rail((1185, 1410), '+3V3_D')
 W((1185, 1470), (1185, 1490), (1200, 1490)); flag((1200, 1490), 'ADC_RST', 'r')
-W((1095, 1630), (1120, 1630)); two('Y1301', (1120, 1630), (1200, 1630), 'Y_ADC', '15.729 MHz', 'X', at=(1160, 1590, 'middle'))
+W((1095, 1630), (1120, 1630)); two('Y1301', (1120, 1630), (1200, 1630), 'Y_ADC', '32.768 kHz', 'X', at=(1160, 1590, 'middle'))
 W((1200, 1630), (1225, 1630)); flag((1095, 1630), 'ADC_X1', 'l'); flag((1225, 1630), 'ADC_X2', 'r')
-C('C1306', (1110, 1630), (1110, 1690), 'C_X1', '18pF C0G', at=(1094, 1660, 'end')); gnd((1110, 1690))
-C('C1307', (1210, 1630), (1210, 1690), 'C_X2', '18pF C0G', at=(1226, 1660, 'start')); gnd((1210, 1690))
-C('C1305', (1100, 1770), (1100, 1830), 'C_PLL', '데이터시트 값', at=(1114, 1800, 'start')); gnd((1100, 1830))
+C('C1306', (1110, 1630), (1110, 1690), 'C_X1', '4.7pF C0G', at=(1094, 1660, 'end')); gnd((1110, 1690))
+C('C1307', (1210, 1630), (1210, 1690), 'C_X2', '4.7pF C0G', at=(1226, 1660, 'start')); gnd((1210, 1690))
+C('C1305', (1100, 1770), (1100, 1830), 'C_PLL', '22nF C0G', at=(1114, 1800, 'start')); gnd((1100, 1830))
 W((1100, 1770), (1125, 1770)); flag((1125, 1770), 'ADC_PLLCAP', 'r')
 # --- bottom zone: independent reference, MUXOUT buffers, RB_BIAS ---
 box('U1304', 1130, 2010, 120, 120, 'REF5040', '', 'U_RREF', [(2, 'VIN', 'L', 25), (6, 'VOUT', 'R', 25), (4, 'GND', 'B', 40), (5, 'NR', 'B', 95)], '1·3·7·8 NC')

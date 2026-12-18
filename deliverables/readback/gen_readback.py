@@ -65,19 +65,20 @@ reset()
 left = [('AIN0', 40, 'RB_P_CH1'), ('AIN1', 70, 'RB_N_CH1'), ('AIN2', 110, 'RB_P_CH2'), ('AIN3', 140, 'RB_N_CH2'),
         ('AIN14', 210, 'RB_P_CH8'), ('AIN15', 240, 'RB_N_CH8'), ('AINCOM', 290, 'RB_BIAS'), ('VREFP', 330, 'REF_RB'),
         ('MUXOUTP', 400, 'MUX_P'), ('MUXOUTN', 430, 'MUX_N'), ('ADCINP', 460, 'ADC_INP'), ('ADCINN', 490, 'ADC_INN')]
-pl = [('', n, 'L', o) for n, o, _ in left] + [('', 'VREFN', 'L', 360)]
-pr = [('', 'SCLK', 'R', 40), ('', 'DIN', 'R', 70), ('', 'DOUT', 'R', 100), ('', 'CS', 'R', 130), ('', 'START', 'R', 170), ('', 'DRDY', 'R', 200),
-      ('', 'PWDN', 'R', 240), ('', 'RESET', 'R', 270), ('', 'CLKSEL', 'R', 310), ('', 'XTAL1', 'R', 350), ('', 'XTAL2', 'R', 380), ('', 'PLLCAP', 'R', 430)]
+PN = {'AIN3': '1', 'AIN2': '2', 'AIN1': '3', 'AIN0': '4', 'AVSS': '5', 'AVDD': '6', 'PLLCAP': '7', 'XTAL1': '8', 'XTAL2': '9', 'PWDN': '10', 'RESET': '11', 'CLKSEL': '12', 'CLKIO': '13', 'SCLK': '22', 'DIN': '23', 'DOUT': '24', 'DRDY': '25', 'START': '26', 'CS': '27', 'DVDD': '28', 'DGND': '29', 'VREFN': '30', 'VREFP': '31', 'AINCOM': '32', 'AIN15': '33', 'AIN14': '34', 'ADCINN': '41', 'ADCINP': '42', 'MUXOUTN': '43', 'MUXOUTP': '44', 'EP': '49'}
+pl = [(PN[n], n, 'L', o) for n, o, _ in left] + [('30', 'VREFN', 'L', 360)]
+pr = [(PN[n], n, sd, o) for _, n, sd, o in [('', 'SCLK', 'R', 40), ('', 'DIN', 'R', 70), ('', 'DOUT', 'R', 100), ('', 'CS', 'R', 130), ('', 'START', 'R', 170), ('', 'DRDY', 'R', 200),
+      ('', 'PWDN', 'R', 240), ('', 'RESET', 'R', 270), ('', 'CLKSEL', 'R', 310), ('', 'XTAL1', 'R', 350), ('', 'XTAL2', 'R', 380), ('', 'PLLCAP', 'R', 430)]]
 X0, Y0, BW, BH = 640, 170, 320, 530
-new(box, 'U_ADC', X0, Y0, BW, BH, 'ADS1258IRTCR · VQFN-48', '', 'U_ADC', pl + pr + [('', 'AVDD', 'T', 60), ('', 'DVDD', 'T', 260), ('', 'AVSS', 'B', 80), ('', 'DGND', 'B', 240)])
-T(X0 + BW / 2, Y0 + BH / 2 + 52, '24비트 ΔΣ, 16 입력 = 8 고정 차동 쌍', 'tr', 'middle')
-T(X0 + BW / 2, Y0 + BH / 2 + 66, 'DIFF0 = AIN0 − AIN1 … DIFF7 = AIN14 − AIN15', 'tr', 'middle')
-T(X0 + BW / 2, Y0 + BH / 2 + 80, 'MUXOUT → 외부 버퍼 → ADCIN, GPIO0–7 미사용', 'tr', 'middle')
+new(box, 'U_ADC', X0, Y0, BW, BH, 'ADS1258IRTCR · VQFN-48', '', 'U_ADC', pl + pr + [('6', 'AVDD', 'T', 60), ('28', 'DVDD', 'T', 260), ('5', 'AVSS', 'B', 80), ('49', 'EP', 'B', 160), ('29', 'DGND', 'B', 240)])
+T(X0 + BW / 2, Y0 + BH / 2 + 52, '16 입력 = 8 고정 차동 쌍', 'tr', 'middle')
+T(X0 + BW / 2, Y0 + BH / 2 + 66, 'DIFFn = AIN(2n) − AIN(2n+1)', 'tr', 'middle')
+T(X0 + BW / 2, Y0 + BH / 2 + 80, 'EP 49 = AVSS · GPIO 미사용', 'tr', 'middle')
 for n, o, net in left:
     y = Y0 + o; W((600, y), (X0, y)); flag((600, y), net, 'l')
 T(540, Y0 + 182, '⋮  CH3–CH7 → AIN4–AIN13', 'tr', 'end')
 W((X0, Y0 + 360), (615, Y0 + 360), (615, Y0 + 372)); gnd((615, Y0 + 372))
-gnd((X0 + 80, Y0 + BH)); gnd((X0 + 240, Y0 + BH))
+gnd((X0 + 80, Y0 + BH)); gnd((X0 + 160, Y0 + BH)); gnd((X0 + 240, Y0 + BH))
 XR = X0 + BW
 for o, nm, txt in ((40, 'SPI_SCLK', 'SPI_SCLK ← MCU'), (70, 'SPI_SDI', 'SPI_SDI ← MCU'), (100, 'SPI_SDO', 'SPI_SDO → MCU'), (130, 'ADC_CS', 'ADC_CS ← MCU'),
                    (170, 'ADC_START', 'ADC_START ← MCU'), (200, 'ADC_DRDY', 'ADC_DRDY → MCU'),
@@ -87,12 +88,12 @@ W((XR, Y0 + 240), (1320, Y0 + 240)); flag((1320, Y0 + 240), 'ADC_PWDN', 'r', 'AD
 new(R, 'R_PD', (1220, Y0 + 240), (1220, Y0 + 180), 'R_PD', '10kΩ', at=(1234, Y0 + 200, 'start')); rail((1220, Y0 + 180), '+3V3_D')
 W((XR, Y0 + 270), (1320, Y0 + 270)); flag((1320, Y0 + 270), 'ADC_RST', 'r', 'ADC_RST ← MCU (선택)')
 new(R, 'R_RS', (1270, Y0 + 270), (1270, Y0 + 330), 'R_RS', '10kΩ', at=(1284, Y0 + 300, 'start')); rail((1270, Y0 + 330), '+3V3_D', 'd')
-W((XR, Y0 + 310), (1000, Y0 + 310), (1000, Y0 + 322)); gnd((1000, Y0 + 322)); T(1014, Y0 + 318, '수정 발진 모드', 'tr')
-W((1180, Y0 + 470), (1200, Y0 + 470)); new(two, 'Y_ADC', (1200, Y0 + 470), (1280, Y0 + 470), 'Y_ADC', '15.729 MHz', 'X', at=(1240, Y0 + 428, 'middle'))
+W((XR, Y0 + 310), (1000, Y0 + 310), (1000, Y0 + 322)); gnd((1000, Y0 + 322)); T(1014, Y0 + 318, 'Low = 수정 + PLL', 'tr')
+W((1180, Y0 + 470), (1200, Y0 + 470)); new(two, 'Y_ADC', (1200, Y0 + 470), (1280, Y0 + 470), 'Y_ADC', '32.768 kHz', 'X', at=(1240, Y0 + 428, 'middle'))
 W((1280, Y0 + 470), (1300, Y0 + 470)); flag((1180, Y0 + 470), 'ADC_X1', 'l'); flag((1300, Y0 + 470), 'ADC_X2', 'r')
-new(C, 'C_X1', (1190, Y0 + 470), (1190, Y0 + 530), 'C_X1', '18pF C0G', at=(1178, Y0 + 500, 'end')); gnd((1190, Y0 + 530))
-new(C, 'C_X2', (1290, Y0 + 470), (1290, Y0 + 530), 'C_X2', '18pF C0G', at=(1302, Y0 + 500, 'start')); gnd((1290, Y0 + 530))
-W((XR, Y0 + 430), (1000, Y0 + 430)); new(C, 'C_PLL', (1000, Y0 + 430), (1000, Y0 + 490), 'C_PLL', '데이터시트 값', at=(1014, Y0 + 466, 'start')); gnd((1000, Y0 + 490))
+new(C, 'C_X1', (1190, Y0 + 470), (1190, Y0 + 530), 'C_X1', '4.7pF C0G', at=(1178, Y0 + 500, 'end')); gnd((1190, Y0 + 530))
+new(C, 'C_X2', (1290, Y0 + 470), (1290, Y0 + 530), 'C_X2', '4.7pF C0G', at=(1302, Y0 + 500, 'start')); gnd((1290, Y0 + 530))
+W((XR, Y0 + 430), (1000, Y0 + 430)); new(C, 'C_PLL', (1000, Y0 + 430), (1000, Y0 + 490), 'C_PLL', '22nF C0G', at=(1014, Y0 + 466, 'start')); gnd((1000, Y0 + 490))
 # power
 W((X0 + 60, Y0), (X0 + 60, 70)); rail((X0 + 60, 70), '+5V_A')
 W((X0 + 60, 100), (500, 100))

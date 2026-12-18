@@ -39,9 +39,9 @@ KEEP = [
 ]
 DEL = [
  ('U1301', 'TI ADS1258IRTCR', '16 입력 ΔΣ ADC, VQFN-48', 1),
- ('Y1301', '수정 진동자', '15.729 MHz', 1),
- ('C1306, C1307', 'MLCC C0G', '18 pF', 2),
- ('C1305', 'MLCC', 'PLLCAP', 1),
+ ('Y1301', '수정 진동자', '32.768 kHz', 1),
+ ('C1306, C1307', 'MLCC C0G', '4.7 pF', 2),
+ ('C1305', 'MLCC C0G', '22 nF (PLLCAP)', 1),
 ]
 chk = lambda c: '<span class=chk>확인</span>' if c else ''
 arows = ''.join(f'<tr><td><b>{r}</b></td><td>{p}</td><td>{s}</td><td class="n">{n}</td><td>{note}</td><td>{chk(c)}</td></tr>' for r, p, s, n, note, c in ADD)
@@ -93,7 +93,7 @@ html = f'''<title>외부 MUX 리드백 검토</title>
 <tr><td><b>ADC 디지털 필터 정착</b></td><td>연속 변환 중에 채널을 바꾸면 처음 몇 개 결과가 섞인 값</td><td>단일 변환 모드에서 START로 변환 시작, 정착된 첫 결과만 사용</td></tr>
 <tr><td><b>÷2 네트워크·기준·이득</b></td><td>ADS1258 안과 같음 (두 다리 비 불일치 약 0.5 mV 고정 오프셋)</td><td>채널별 2점 보정</td></tr>
 </tbody></table></div>
-<p class="cap">ADS1258도 내부 MUX가 채널을 바꿀 때 같은 전하 공유가 생기고, 칩의 전환 지연 설정으로 처리합니다. 그래서 위 표의 오차는 외부 MUX 방식만의 약점이라기보다, 지연 시간을 펌웨어가 직접 정해야 한다는 차이입니다.</p>
+<p class="cap">ADS1258도 내부 MUX가 채널을 바꿀 때 같은 전하 공유가 생기고, 데이터시트의 스위치 지연 기능(CONFIG1 DLY 비트)으로 처리합니다. 그래서 위 표의 오차는 외부 MUX 방식만의 약점이라기보다, 지연 시간을 펌웨어가 직접 정해야 한다는 차이입니다.</p>
 </section>
 
 <section class="band" style="padding-top:0">

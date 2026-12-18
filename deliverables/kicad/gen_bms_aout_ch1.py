@@ -89,10 +89,14 @@ SYMS['TEN40-1212']=custom('TEN40-1212','PS',10.16,7.62,[
 SYMS['REF3330']=custom('REF3330','U',7.62,5.08,[
   pin('power_in',-10.16,0,0,'IN',1),pin('power_out',10.16,0,180,'OUT',2),pin('power_in',0,-7.62,90,'GND',3)],
   'Series voltage reference, SOT-23-3 DBZ')
-# ADS1258 VQFN-48 (RTC). Pin numbers in ADS1258_PINNUM come from a search excerpt of the TI pin table (verify);
-# names not in the table use the name as number (to be mapped to the TI ADS1258 datasheet).
-ADS1258_PINNUM={'AIN3':'1','AVSS':'5','AVDD':'6','PLLCAP':'7','XTAL1':'8','XTAL2':'9','CLKSEL':'12','CLKIO':'13',
-                'VREFN':'30','VREFP':'31','AINCOM':'32','ADCINP':'45','ADCINN':'46','MUXOUTP':'47'}
+# ADS1258 VQFN-48 (RTC). Pin numbers from the TI ADS1258 datasheet SBAS297G pin assignment table.
+# Pin 49 = exposed thermal pad, internally connected to AVSS; connect to AVSS (AGND).
+ADS1258_PINNUM={'AIN3':'1','AIN2':'2','AIN1':'3','AIN0':'4','AVSS':'5','AVDD':'6','PLLCAP':'7','XTAL1':'8','XTAL2':'9',
+                'PWDN':'10','RESET':'11','CLKSEL':'12','CLKIO':'13',**{f'GPIO{g}':str(14+g) for g in range(8)},
+                'SCLK':'22','DIN':'23','DOUT':'24','DRDY':'25','START':'26','CS':'27','DVDD':'28','DGND':'29',
+                'VREFN':'30','VREFP':'31','AINCOM':'32','AIN15':'33','AIN14':'34','AIN13':'35','AIN12':'36','AIN11':'37','AIN10':'38',
+                'AIN9':'39','AIN8':'40','ADCINN':'41','ADCINP':'42','MUXOUTN':'43','MUXOUTP':'44','AIN7':'45','AIN6':'46','AIN5':'47','AIN4':'48','EP':'49'}
+assert sorted(int(v) for v in ADS1258_PINNUM.values())==list(range(1,50))
 def _an(n): return ADS1258_PINNUM.get(n,n)
 _ad=[]
 for i in range(16): _ad.append(pin('input',-20.32,round(27.94-i*2.54-(2.54 if i>=8 else 0),2),0,f'AIN{i}',_an(f'AIN{i}')))
@@ -106,8 +110,8 @@ _ad+= [pin('input',20.32,27.94,180,'SCLK',_an('SCLK')),pin('input',20.32,25.4,18
        pin('input',20.32,-7.62,180,'XTAL1',_an('XTAL1')),pin('passive',20.32,-10.16,180,'XTAL2',_an('XTAL2')),pin('passive',20.32,-15.24,180,'PLLCAP',_an('PLLCAP'))]
 for g in range(8): _ad.append(pin('bidirectional',20.32,round(-20.32-g*2.54,2),180,f'GPIO{g}',_an(f'GPIO{g}')))
 _ad+= [pin('power_in',-7.62,40.64,270,'AVDD',_an('AVDD')),pin('power_in',7.62,40.64,270,'DVDD',_an('DVDD')),
-       pin('power_in',-7.62,-43.18,90,'AVSS',_an('AVSS')),pin('power_in',7.62,-43.18,90,'DGND',_an('DGND'))]
-SYMS['ADS1258']=custom('ADS1258','U',17.78,38.1,_ad,'24-bit sigma-delta ADC, 16 single-ended / 8 differential inputs, MUXOUT/ADCIN for external buffer, VQFN-48 (map pin numbers to TI ADS1258 datasheet)')
+       pin('power_in',-7.62,-43.18,90,'AVSS',_an('AVSS')),pin('power_in',7.62,-43.18,90,'DGND',_an('DGND')),pin('passive',0,-43.18,90,'EP',_an('EP'))]
+SYMS['ADS1258']=custom('ADS1258','U',17.78,38.1,_ad,'24-bit sigma-delta ADC, 16 single-ended / 8 differential inputs, MUXOUT/ADCIN for external buffer, VQFN-48 RTC, pin 49 = exposed pad (AVSS)')
 PWR_TPL=('(symbol "BMS:{n}" (power) (pin_names (offset 0)) (in_bom yes) (on_board yes)\n (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Value" "{n}" (at 0 3.556 0) (effects (font (size 1.27 1.27))))\n (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n (symbol "{n}_0_1" (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none))))\n'
@@ -195,16 +199,16 @@ S32='readback'
 _rb={'AINCOM':'RB_BIAS','VREFP':'REF_RB','VREFN':'AGND','MUXOUTP':'MUX_P','MUXOUTN':'MUX_N','ADCINP':'ADC_INP','ADCINN':'ADC_INN',
      'SCLK':'SPI_SCLK','DIN':'SPI_SDI','DOUT':'SPI_SDO','CS':'ADC_CS','START':'ADC_START','DRDY':'ADC_DRDY','PWDN':'ADC_PWDN','RESET':'ADC_RST',
      'CLKSEL':'AGND','CLKIO':'NC','XTAL1':'ADC_X1','XTAL2':'ADC_X2','PLLCAP':'ADC_PLLCAP',
-     'AVDD':'+5V_A','DVDD':'+3V3_D','AVSS':'AGND','DGND':'AGND'}
+     'AVDD':'+5V_A','DVDD':'+3V3_D','AVSS':'AGND','DGND':'AGND','EP':'AGND'}
 for _g in range(8): _rb[f'GPIO{_g}']='NC'
 for _c in range(1,9):
     _rb[f'AIN{2*_c-2}']=f'RB_P_CH{_c}'; _rb[f'AIN{2*_c-1}']=f'RB_N_CH{_c}'
-add(S32,'U1301','ADS1258','ADS1258IRTCR','U_ADC',{_an(k):v for k,v in _rb.items()},note='DIFFn = AIN(2n) - AIN(2n+1); CLKSEL level for crystal mode per datasheet; exposed pad per datasheet')
+add(S32,'U1301','ADS1258','ADS1258IRTCR','U_ADC',{_an(k):v for k,v in _rb.items()},note='DIFFn = AIN(2n) - AIN(2n+1); CLKSEL low = 32.768 kHz crystal + PLL (fCLK 15.729 MHz); clear CLKENB to turn off CLKIO output; exposed pad 49 to AVSS')
 add(S32,'C1301','C','10u 10V 0805','C_AV1',{'1':'+5V_A','2':'AGND'}); add(S32,'C1302','C','100n','C_AV2',{'1':'+5V_A','2':'AGND'})
 add(S32,'C1303','C','100n','C_DV1',{'1':'+3V3_D','2':'AGND'}); add(S32,'C1304','C','1u','C_DV2',{'1':'+3V3_D','2':'AGND'})
-add(S32,'C1305','C','value per datasheet','C_PLL',{'1':'ADC_PLLCAP','2':'AGND'},note='PLLCAP capacitor per TI datasheet')
-add(S32,'Y1301','Crystal','15.729 MHz','Y_ADC',{'1':'ADC_X1','2':'ADC_X2'},note='nominal ADS1258 fCLK; verify')
-add(S32,'C1306','C','18p C0G','C_X1',{'1':'ADC_X1','2':'AGND'},note='load caps per crystal'); add(S32,'C1307','C','18p C0G','C_X2',{'1':'ADC_X2','2':'AGND'})
+add(S32,'C1305','C','22n C0G','C_PLL',{'1':'ADC_PLLCAP','2':'AGND'},note='PLL filter cap, PLLCAP to AVSS (datasheet)')
+add(S32,'Y1301','Crystal','32.768 kHz','Y_ADC',{'1':'ADC_X1','2':'ADC_X2'},note='parallel resonant, CL 12.5 pF, ESR 35k max (e.g. ECS-.327-12.5-17-TR, Epson FC-135); place at pins')
+add(S32,'C1306','C','4.7p C0G','C_X1',{'1':'ADC_X1','2':'AGND'},note='load caps per datasheet Fig. 39'); add(S32,'C1307','C','4.7p C0G','C_X2',{'1':'ADC_X2','2':'AGND'})
 # external buffer MUXOUT -> ADCIN
 add(S32,'U1302','OPA189','OPA388IDR','U_BP',{'1':'NC','2':'ADC_BP','3':'MUX_P','4':'AGND','5':'NC','6':'ADC_BP','7':'+5V_A','8':'NC'},note='zero-drift RRIO follower')
 add(S32,'U1303','OPA189','OPA388IDR','U_BN',{'1':'NC','2':'ADC_BN','3':'MUX_N','4':'AGND','5':'NC','6':'ADC_BN','7':'+5V_A','8':'NC'})

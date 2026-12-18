@@ -127,7 +127,7 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
 <tr><td><b>ADC 디지털 필터 정착</b></td><td>연속 변환 중에 채널을 바꾸면 처음 몇 개 결과가 섞인 값</td><td>단일 변환 모드에서 START로 변환 시작, 정착된 첫 결과만 사용</td></tr>
 <tr><td><b>÷2 네트워크·기준·이득</b></td><td>ADS1258 안과 같음 (두 다리 비 불일치 약 0.5 mV 고정 오프셋)</td><td>채널별 2점 보정</td></tr>
 </tbody></table></div>
-<p class="cap">ADS1258도 내부 MUX가 채널을 바꿀 때 같은 전하 공유가 생기고, 칩의 전환 지연 설정으로 처리합니다. 그래서 위 표의 오차는 외부 MUX 방식만의 약점이라기보다, 지연 시간을 펌웨어가 직접 정해야 한다는 차이입니다.</p>
+<p class="cap">ADS1258도 내부 MUX가 채널을 바꿀 때 같은 전하 공유가 생기고, 데이터시트의 스위치 지연 기능(CONFIG1 DLY 비트)으로 처리합니다. 그래서 위 표의 오차는 외부 MUX 방식만의 약점이라기보다, 지연 시간을 펌웨어가 직접 정해야 한다는 차이입니다.</p>
 </section>
 
 <section class="band" style="padding-top:0">
@@ -167,7 +167,7 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
 <h3 style="font:600 17px Space Grotesk,Inter,sans-serif;margin:22px 0 8px">삭제</h3>
 <div class="tw"><table>
 <thead><tr><th>기호</th><th>부품</th><th>값</th><th>보드당</th></tr></thead>
-<tbody><tr class="del"><td>U1301</td><td>TI ADS1258IRTCR</td><td>16 입력 ΔΣ ADC, VQFN-48</td><td class="n">1</td></tr><tr class="del"><td>Y1301</td><td>수정 진동자</td><td>15.729 MHz</td><td class="n">1</td></tr><tr class="del"><td>C1306, C1307</td><td>MLCC C0G</td><td>18 pF</td><td class="n">2</td></tr><tr class="del"><td>C1305</td><td>MLCC</td><td>PLLCAP</td><td class="n">1</td></tr></tbody></table></div>
+<tbody><tr class="del"><td>U1301</td><td>TI ADS1258IRTCR</td><td>16 입력 ΔΣ ADC, VQFN-48</td><td class="n">1</td></tr><tr class="del"><td>Y1301</td><td>수정 진동자</td><td>32.768 kHz</td><td class="n">1</td></tr><tr class="del"><td>C1306, C1307</td><td>MLCC C0G</td><td>4.7 pF</td><td class="n">2</td></tr><tr class="del"><td>C1305</td><td>MLCC C0G</td><td>22 nF (PLLCAP)</td><td class="n">1</td></tr></tbody></table></div>
 <p class="cap">엑셀 BOM은 바꾸지 않았습니다. 이 안을 채택하면 BOM 시트와 KiCad 시트 3-2에 반영하겠습니다.</p>
 </section>
 
