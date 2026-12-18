@@ -33,7 +33,7 @@ PERCH = [  # ref, part, spec, per ch, note, check
  ('RN_RB (R507–R510)', '4소자 정합 박막 저항 네트워크 (예: Vishay ORNTA1003AT1)', '100 kΩ × 4, 비 0.05 %, 트래킹 5 ppm/°C', 1, 'S+/S−를 RB_BIAS 1.2 V 주위로 ÷2, 패키지·품번 확인', 'Y'),
  ('C_RB (C507)', 'MLCC C0G 0603 50 V', '10 nF', 1, 'RB_P–RB_N 차동 필터 (약 160 Hz)', ''),
  ('U_BUF (U502)', 'TI OPA2333AIDGKR', '제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC', 1, 'RB_P/RB_N 팔로어. ADC 입력(차동 260 kΩ, 스위치드 커패시터)을 100 kΩ 네트워크에 직접 물리지 않기 위해', ''),
- ('R_AP, R_AN (R511, R512)', '저항 0402 1%', '100 Ω', 2, 'ADC 입력 직렬', 'Y'),
+ ('R_AP, R_AN (R511, R512)', '저항 0402 1%', '100 Ω', 2, 'ADC 입력 직렬. 정착 34 µs, 평균 입력 전류로 이득 오차 약 −770 ppm (보정으로 제거)', ''),
  ('C_AD (C508)', 'MLCC C0G 0402', '10 nF', 1, 'ADC_P–ADC_N, MUX 전환 때 전하 공급', ''),
  ('C_OP (C509)', 'MLCC X7R 0402', '0.1 µF', 1, 'U502 V+ 핀 옆', ''),
  ('R_MON1 (R505)', '박막 저항 0603', '15 kΩ 0.1% 25 ppm/°C', 1, '기존 10 kΩ 미실장 → 값 변경·실장', ''),
@@ -160,6 +160,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <tr><td>이득 오차</td><td class="n">±3 %</td><td>출하 2점 보정으로 제거 (필수)</td></tr>
 <tr><td>이득 드리프트</td><td class="n">최대 2 ppm/°C → 5 V에서 10 µV/°C</td><td>REF5030 3 ppm/°C와 합쳐 최대 약 25 µV/°C</td></tr>
 <tr><td>INL</td><td class="n">±7 ppm FSR → 약 ±84 µV</td><td>필요하면 다점 보정</td></tr>
+<tr><td>입력 RC의 평균 전류 강하 (R_AP + R_AN = 200 Ω, ADC 입력 260 kΩ)</td><td class="n">약 −770 ppm → 5 V에서 약 −3.8 mV 고정</td><td>2점 보정에서 제거. 내부 RC 클록이 1 % 움직이면 약 38 µV 변함</td></tr>
 <tr><td>RN_RB 두 다리 불일치</td><td class="n">비 0.05 % → 약 0.5 mV 고정</td><td>2점 보정에서 제거, 트래킹 5 ppm/°C</td></tr>
 </tbody></table></div>
 <p class="cap">보정 뒤 ±25 °C 변화에서도 리드백 오차는 수백 µV 이하로, 1 mV 출력 정확도를 검증하기에 충분합니다.</p>
@@ -167,7 +168,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 
 <section class="band" style="padding-top:0">
 <h2 class="sec">펌웨어에서 비교할 값</h2>
-<p class="lead">V_SET = 1.25 × V_DAC(코드에서 계산), V_LOAD = 2 × MCP3564R 차동값(CHn 쌍), V_P = STM32 ADC × 2.5, I = I_MON ÷ 10 V/A.</p>
+<p class="lead">V_SET = 1.25 × V_DAC(코드에서 계산), V_LOAD = 2 × MCP3564R 차동값(CHn 쌍), V_P = STM32 ADC × 2.5, I = I_MON ÷ 10 V/A. 출력을 바꾼 뒤에는 C_RB 정착(약 15 ms)을 기다려, 20 ms 뒤에 시작한 변환부터 비교합니다.</p>
 <div class="tw"><table>
 <thead><tr><th>비교</th><th>정상</th><th>벗어나면</th></tr></thead>
 <tbody>
@@ -222,8 +223,15 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <li>DC 부하는 RB_BIAS 분압기(25 kΩ, 약 120 µA)와 REFIN+ 입력 전류뿐이라 출력 정격 ±10 mA에 비해 작습니다.</li>
 <li>기동: 30 µF를 단락 전류 약 25 mA로 3 V까지 충전하면 약 4 ms. 전원 투입 후 10 ms 이상 기다렸다가 ADC를 설정합니다.</li>
 <li>R_RR1 1 Ω은 C_RR1에만 직렬(신호 경로 아님). 0 Ω으로 바꿔도 ESR 조건을 만족해 안정합니다.</li></ul></div>
+<div class="card" style="margin-top:16px"><h2>R_AP/R_AN 100 Ω · C_AD 10 nF 정착 확인 (DS20006391C 표 1-1, 5.2절, 표 5-16)</h2><ul>
+<li><b>입력 RC:</b> 차동 시정수 (100 + 100) Ω × 10 nF = 2 µs. 24비트 정착(약 17τ)도 34 µs로, 변환 한 번(OSR 4096 + AZ_MUX, 약 8 ms)에 비해 무시할 수 있습니다.</li>
+<li><b>실제 정착을 정하는 곳은 앞단 C_RB:</b> RN_RB 다리마다 테브난 50 kΩ → 차동 100 kΩ × 10 nF = 1 ms. 부하 기준 1 µV 이내까지 약 15 ms. 출력을 바꾼 뒤 20 ms가 지나 시작한 변환부터 씁니다(스캔 한 바퀴 약 33 ms이므로 변경 후 두 번째 스캔 결과).</li>
+<li><b>SCAN 채널 전환:</b> 채널마다 버퍼·RC가 따로 있어 C_AD는 항상 자기 채널 전압으로 충전되어 있습니다. MUX 전환 때 외부 RC가 다시 정착할 필요가 없고, DLY = 011(32 DMCLK, 약 20–40 µs)이면 충분합니다.</li>
+<li><b>평균 입력 전류:</b> 입력 임피던스 260 kΩ(이득 ×1, AMCLK 4.9152 MHz, 1/AMCLK에 비례)는 등가 샘플링 커패시터 약 3 pF에 해당합니다. 샘플 간격(약 0.8 µs)이 RC 시정수보다 짧아 고정 전압 강하로 나타나고, 이득 오차 = 200 Ω / 260 kΩ ≈ −770 ppm(내부 RC 3.3–6.6 MHz 범위에서 약 −520 ~ −1030 ppm)입니다. 출력에 비례하고 AZ_MUX로 오프셋은 생기지 않아 2점 보정으로 없어집니다.</li>
+<li><b>남는 드리프트:</b> 내부 RC 온도 드리프트는 데이터시트에 규격이 없습니다. MCLK 1 % 변화 → 약 7.7 ppm → 5 V에서 약 38 µV. 더 줄이려면 MCU에서 고정 MCLK를 넣습니다(CLK_SEL = 00, ADC_MCLKA/B 핀, MCU 타이머 출력 1개).</li>
+<li><b>값:</b> 데이터시트 권장(작은 R, 큰 C)과 맞아 100 Ω / 10 nF를 유지합니다. 49.9 Ω으로 줄이면 오차가 절반이 되지만 OPA2333 위상 여유가 줄어듭니다.</li></ul></div>
 <div class="card" style="margin-top:16px"><h2>남은 확인</h2><ul>
-<li>R_AP/R_AN 100 Ω·C_AD 10 nF 값과 SCAN 지연(DLY) 조합에서의 정착 확인</li>
+<li>R_AP/R_AN을 100 Ω보다 줄이려면 OPA2333이 10 nF를 구동할 때의 위상 여유를 SPICE 모델로 확인</li>
 <li>RN_RB 정합 네트워크 품번·패키지</li></ul></div>
 </section>
 </main>
