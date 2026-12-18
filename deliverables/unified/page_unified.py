@@ -96,6 +96,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li><b>DAC8830 데이터시트 확인:</b> 핀 배치 확인. 1 LSB = 출력 78 µV, ID 등급 INL ±4 LSB(출력 ±0.31 mV). 출력 임피던스 6.25 kΩ은 코드와 무관하며 ±30 %여도 전류 제한 루프 여유는 그대로입니다. 기준 입력은 최소 9 kΩ이고 코드에 따라 바뀌므로 <code>VREF_BUF_A</code>는 스타 지점에서 DAC마다 따로 배선하고, VREF 핀 옆에 C_VREF 100 nF와 C_VREF2 10 µF(데이터시트 권장, U_RB 위상 여유 약 80°)를 둡니다.</li>
 <li>DAC_OUT → U3 (+입력). U3 출력 DRV → R_IN(2.2 kΩ ∥ C_FF 2.2 nF) → R_VIN 100 Ω → LMH6321 → R_CS 0.5 Ω → NODE_P → F1 → J1 F+</li>
 <li>부하 단자 S± → 보호·필터 → INA188 (G = 1) → <code>V_SENSE</code> → Rf 2.5 kΩ → U3 (−입력). V_SENSE = 1.25 × V_DAC</li>
+<li><b>INA188 데이터시트 점검:</b> 입력 공통모드 −3.2–7.5 V 안(이득 1이라 내부 노드 제약 없음). 보정 뒤 남는 오차는 이득 드리프트 최대 5 ppm/°C(5 V에서 25 µV/°C)와 비선형성 8 ppm. 그림 15의 1.5–2 MHz 피킹을 넣어도 루프 위상 여유 60°로 같음. REF는 AGND에 짧게, 입력 직렬 1 kΩ은 초퍼 펄스 필터와 입력 보호를 겸합니다.</li>
 <li>부하 단자 S± → RN_RB(100 kΩ×4, RB_BIAS 1.2 V 주위 ÷2)·C_RB → <code>RB_P/RB_N_CH1</code> → U502 OPA2333 버퍼 2개 → 100 Ω·10 nF → <code>ADC_P/ADC_N_CH1</code> → U_ADCA(MCP3564R) CH0/CH1 차동 (시트 3-2): 부하 전압을 루프와 따로 측정, V_LOAD = 2 × V<sub>CH0−CH1</sub>. 채널 1–4는 U_ADCA, 5–8은 U_ADCB가 읽고, 기준은 DAC와 별개인 REF5030(REF_ADC 3.0 V), 전원은 TLV76733(+3V3_ADC)입니다. NODE_P → R_MON ÷2.5 → <code>V_P_MON_CH1</code> → STM32 ADC</li>
 <li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. I_MON이 V_LIM 2.51 V를 넘으면(약 251 mA) U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림</li>
 </ul></div>
