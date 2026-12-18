@@ -304,12 +304,12 @@ add(S52,'C910','C','22u 25V','C4a',{'1':'ISO_F','2':'ISO_N'}); add(S52,'C911','C
 add(S52,'L904','L_CM','ACM7060-301-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='map symbol pins to footprint per TDK datasheet')
 add(S52,'C912','C_Polarized','100u 25V Al','C5',{'1':'+12V_ISO','2':'GND_PWR'})
 # 5-3 +9V_A / +5V_A low-noise LDOs
-for i,(u,val,r1,out) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A'),('U10','+5V_A','31.6k 0.1%','+5V_A_LDO')]):
+for i,(u,val,r1,out,cnr) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A','10n C0G'),('U10','+5V_A','31.6k 0.1%','+5V_A_LDO','1n C0G')]):
     b=1001+i*20; n=f'{u}'
     add(S53,f'FB{b}','FerriteBead','600R@100MHz',f'FB_IN ({u})',{'1':'+12V_ISO','2':f'{n}_IN'})
     add(S53,f'C{b}','C','10u 25V',f'C_IN ({u})',{'1':f'{n}_IN','2':'AGND'}); add(S53,f'C{b+1}','C','100n',f'C_IN2 ({u})',{'1':f'{n}_IN','2':'AGND'})
     add(S53,f'U{b}','TPS7A4901','TPS7A4901DGNR',u,{'8':f'{n}_IN','5':f'{n}_IN','1':out,'2':f'{n}_FB','6':f'{n}_NR','4':'AGND','9':'AGND'},note='EN = IN')
-    add(S53,f'C{b+2}','C','10n C0G',f'C_NR ({u})',{'1':f'{n}_NR','2':'AGND'})
+    add(S53,f'C{b+2}','C',cnr,f'C_NR ({u})',{'1':f'{n}_NR','2':'AGND'},note=('tSS = 1.4 ms/nF x C_NR = 1.4 ms: +5V_A (DAC VDD) up before REF5040/VREF_BUF_A' if u=='U10' else 'tSS = 14 ms'))
     add(S53,f'R{b}','R',r1,f'R1 ({u})',{'1':out,'2':f'{n}_FB'},note='Kelvin from C_OUT pad'); add(S53,f'R{b+1}','R','10.0k 0.1%',f'R2 ({u})',{'1':f'{n}_FB','2':'AGND'})
     add(S53,f'C{b+3}','C','10n C0G',f'C_FF ({u})',{'1':out,'2':f'{n}_FB'})
     add(S53,f'C{b+4}','C','10u',f'C_OUT ({u})',{'1':out,'2':'AGND'}); add(S53,f'C{b+5}','C','100n',f'C_OUT2 ({u})',{'1':out,'2':'AGND'})
@@ -358,7 +358,7 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
-        (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR; NT1001 = board single-point AGND-GND_PWR tie'),
+        (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR: U9 10 nF 14 ms, U10 1 nF 1.4 ms (DAC VDD before VREF); NT1001 = board single-point AGND-GND_PWR tie'),
         (S54,'5-4 Negative supply','+12V_ISO -> FB1 -> U13 NMA1205SC -5V -> FB2 -> U2 TPS7A3001 -> -3V3 (VOUT = -1.18 x (1 + 18.2k/10.0k) = -3.33 V, VFB to verify)'),
         (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 40.2k/10.0k) = 4.02 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
