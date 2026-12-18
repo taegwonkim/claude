@@ -64,39 +64,39 @@ fig1 = render(1500, 690, '그림 1: 채널마다 ÷2 네트워크 + 버퍼 (×8)
 reset()
 AX, AY, AW, AH = 520, 90, 280, 470
 chn = ['CH0', 'CH1', 'CH2', 'CH3', 'CH4', 'CH5', 'CH6', 'CH7']
-pins = [('', n, 'L', 40 + i * 40) for i, n in enumerate(chn)] + [('', 'REFIN+/OUT', 'L', 380), ('', 'REFIN−', 'L', 430),
-        ('', 'SCK', 'R', 40), ('', 'SDI', 'R', 80), ('', 'SDO', 'R', 120), ('', 'CS', 'R', 170), ('', 'IRQ/MDAT', 'R', 220), ('', 'MCLK', 'R', 280),
-        ('', 'AVDD', 'T', 70), ('', 'DVDD', 'T', 210), ('', 'AGND', 'B', 70), ('', 'DGND', 'B', 210)]
+pins = [(str(5 + i), n, 'L', 40 + i * 40) for i, n in enumerate(chn)] + [('4', 'REFIN+/OUT', 'L', 380), ('3', 'REFIN−', 'L', 430),
+        ('14', 'SCK', 'R', 40), ('15', 'SDI', 'R', 80), ('16', 'SDO', 'R', 120), ('13', 'CS', 'R', 170), ('17', 'IRQ/MDAT', 'R', 220), ('18', 'MCLK', 'R', 280),
+        ('1', 'AVDD', 'T', 70), ('20', 'DVDD', 'T', 210), ('2', 'AGND', 'B', 70), ('19', 'DGND', 'B', 210)]
 new(box, 'U_ADCA', AX, AY, AW, AH, 'MCP3564R-E/ST', '', 'U_ADCA', pins)
 T(AX + AW / 2, AY + AH / 2 + 52, '24비트 ΔΣ · TSSOP-20', 'tr', 'middle')
-T(AX + AW / 2, AY + AH / 2 + 66, '핀 번호는 데이터시트로 확정', 'tr', 'middle')
+T(AX + AW / 2, AY + AH / 2 + 66, '핀 번호: DS20006391C 표 3-1', 'tr', 'middle')
 for k in range(4):
     for j, pn in enumerate('PN'):
         y = AY + 40 + (2 * k + j) * 40
         W((AX, y), (AX - 40, y)); flag((AX - 40, y), f'ADC_{pn}_CH{k+1}', 'l', f'ADC_{pn}_CH{k+1}')
     T(AX - 140, AY + 64 + 2 * k * 40, f'채널 {k+1}', 'tr', 'end')
 W((AX, AY + 380), (AX - 40, AY + 380)); flag((AX - 40, AY + 380), 'REF_ADC', 'l', 'REF_ADC 3.0 V')
-new(C, 'C_RF', (AX - 60, AY + 380), (AX - 60, AY + 440), 'C_RF', '0.1µF', at=(AX - 72, AY + 416, 'end')) if False else None
 W((AX, AY + 430), (AX - 20, AY + 430), (AX - 20, AY + 450)); gnd((AX - 20, AY + 450))
 T(AX - 30, AY + 425, 'REFIN− → AGND', 'tr', 'end')
 XR = AX + AW
 for o, nm, txt in ((40, 'SPI_SCLK', 'SPI_SCLK ← MCU'), (80, 'SPI_SDI', 'SPI_SDI ← MCU'), (120, 'SPI_SDO', 'SPI_SDO → MCU'), (170, 'ADC_CSA', 'ADC_CSA ← MCU GPIO')):
     W((XR, AY + o), (XR + 30, AY + o)); flag((XR + 30, AY + o), nm, 'r', txt)
-W((XR, AY + 220), (XR + 90, AY + 220)); flag((XR + 90, AY + 220), 'ADC_IRQA', 'r', 'ADC_IRQA → MCU (데이터 준비)')
-new(R, 'R_IRQ', (XR + 50, AY + 220), (XR + 50, AY + 160 + 0), 'R_IRQA', '10kΩ', at=(XR + 62, AY + 196, 'start')) if False else None
-new(R, 'R_IRQA', (XR + 50, AY + 220), (XR + 50, AY + 280), 'R_IRQA', '10kΩ', at=(XR + 62, AY + 256, 'start'))
-W((XR + 50, AY + 280), (XR + 50, AY + 300)); rail((XR + 50, AY + 300), '+3V3_ADC', 'd', 'r')
-W((XR, AY + 280), (XR + 20, AY + 280)); svg.append(f'<path class="x" d="M{XR+15} {AY+275}l10 10M{XR+25} {AY+275}l-10 10"/>')
-T(XR + 74, AY + 300, 'MCLK 미연결 (내부 클록)', 'tr')
+W((XR, AY + 220), (XR + 30, AY + 220)); flag((XR + 30, AY + 220), 'ADC_IRQA', 'r', 'ADC_IRQA → MCU (푸시풀)')
+W((XR, AY + 280), (XR + 50, AY + 280))
+new(R, 'R_MCLKA', (XR + 50, AY + 280), (XR + 50, AY + 340), 'R_MCLKA', '10kΩ', at=(XR + 62, AY + 316, 'start')); gnd((XR + 50, AY + 340))
+T(XR + 20, AY + 395, 'CLK_SEL = 10: 내부 RC 클록', 'tr')
+T(XR + 20, AY + 409, '설정 전(기본 00)에는 입력이라', 'tr')
+T(XR + 20, AY + 423, 'MCLK가 떠 있지 않게 풀다운', 'tr')
 gnd((AX + 70, AY + AH)); gnd((AX + 210, AY + AH))
 W((AX + 70, AY), (AX + 70, AY - 30)); rail((AX + 70, AY - 30), '+3V3_ADC')
 W((AX + 210, AY), (AX + 210, AY - 30)); rail((AX + 210, AY - 30), '+3V3_ADC')
-YD = 160
-for i, (r, v, w) in enumerate((('C_AV', '0.1µF', 'AVDD'), ('C_AVB', '1µF', 'AVDD'), ('C_DV', '0.1µF', 'DVDD'), ('C_RF', '0.1µF', 'REFIN+'))):
-    x = 1180 + (i % 2) * 150; y = YD + (i // 2) * 200
-    new(C, r, (x, y), (x, y + 60), r, v, at=(x + 12, y + 26, 'start')); rail((x, y), '+3V3_ADC' if r != 'C_RF' else 'REF_ADC'); gnd((x, y + 60)); T(x, y + 100, w, 'tr', 'middle')
-T(820, 620, 'U_ADCB는 같은 회로: 채널 5–8, ADC_CSB, ADC_IRQB, R_IRQB', 'tn', 'middle')
-fig2 = render(1500, 650, '그림 2: U_ADCA (채널 1–4), U_ADCB 동일', regions=[(60, 30, 1100, 600, 'U_ADCA · 차동 4쌍'), (1120, 30, 1480, 600, '디커플링 (ADC마다, 핀 옆)')])
+caps = (('C_AVA', '0.1µF', 'AVDD 1번 핀', '+3V3_ADC'), ('C_AVBA', '1µF', 'AVDD', '+3V3_ADC'), ('C_DVA', '0.1µF', 'DVDD 20번 핀', '+3V3_ADC'),
+        ('C_DVBA', '10µF', 'DVDD', '+3V3_ADC'), ('C_RFA', '0.1µF', 'REFIN+ 4번 핀', 'REF_ADC'), ('C_RFBA', '10µF', 'REFIN+', 'REF_ADC'))
+for i, (r, v, w, rl) in enumerate(caps):
+    x = 1190 + (i % 2) * 150; y = 100 + (i // 2) * 165
+    new(C, r, (x, y), (x, y + 60), r, v, at=(x + 12, y + 26, 'start')); rail((x, y), rl); gnd((x, y + 60)); T(x, y + 98, w, 'tr', 'middle')
+T(820, 620, 'U_ADCB는 같은 회로: 채널 5–8, ADC_CSB, ADC_IRQB, R_MCLKB, 디커플링 같음', 'tn', 'middle')
+fig2 = render(1500, 650, '그림 2: U_ADCA (채널 1–4), U_ADCB 동일', regions=[(60, 30, 1100, 600, 'U_ADCA · 차동 4쌍 (SCAN = 0x0F00)'), (1120, 30, 1480, 600, '디커플링 (ADC마다, 데이터시트 권장)')])
 
 # ===================== Figure 3: shared =====================
 reset()
@@ -127,7 +127,7 @@ W((360, Y3), (560, Y3)); W((360, Y3 + 35), (380, Y3 + 35), (380, Y3))
 flag((560, Y3), '+3V3_ADC', 'r', '+3V3_ADC → ADC·버퍼')
 new(C, 'C_LO', (420, Y3), (420, Y3 + 60), 'C_LO', '1µF', at=(432, Y3 + 36, 'start')); gnd((420, Y3 + 60))
 new(C, 'C_LB', (490, Y3), (490, Y3 + 60), 'C_LB', '10µF', at=(502, Y3 + 36, 'start')); gnd((490, Y3 + 60))
-for i, t in enumerate(('ADC_CSA ← MCU GPIO → U_ADCA CS', 'ADC_CSB ← MCU GPIO → U_ADCB CS', 'ADC_IRQA/B → MCU (데이터 준비, 10 kΩ 풀업)', 'SPI_SCLK·SDI·SDO는 두 ADC 공용', 'MCP3465RT안의 74LVC138 디코더는 필요 없음')):
+for i, t in enumerate(('ADC_CSA ← MCU GPIO → U_ADCA CS', 'ADC_CSB ← MCU GPIO → U_ADCB CS', 'ADC_IRQA/B → MCU (IRQ_MODE = 01 푸시풀, 풀업 없음)', 'SPI_SCLK·SDI·SDO는 두 ADC 공용', 'MCP3465RT안의 74LVC138 디코더는 필요 없음')):
     T(760, 400 + i * 26, t, 'tn' if i < 3 else 'tr')
 fig3 = render(1500, 680, '그림 3: 공용 회로', regions=[(60, 30, 700, 320, '공용 외부 기준 3.0 V'), (720, 30, 1480, 320, 'RB_BIAS 1.2 V (8채널 ÷2 네트워크 공용)'),
              (60, 340, 700, 670, '+3V3_ADC (ADC·버퍼 전원)'), (720, 340, 1480, 670, 'CS: MCU GPIO 2개로 직접 (디코더 없음)')])

@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "filename": "BMS_AOUT_CH1_MCP3564R.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "drawing": {
+      "default_line_thickness": 6.0
+    }
+  },
+  "sheets": [
+    [
+      "903aa95e-b48e-40ff-8f44-2a3852d7f8ae",
+      ""
+    ],
+    [
+      "c00c7b5a-3f2a-4913-9ed6-fb6ad9fd40cc",
+      "1-1 Reference and buffer"
+    ],
+    [
+      "9af5c048-2b23-420b-a18f-e4a61ed5f197",
+      "1 DAC and precision loop"
+    ],
+    [
+      "ee16a708-c404-46f1-9501-0d17660a25b5",
+      "2 Precision current limit"
+    ],
+    [
+      "c8761783-0f62-474e-9a97-c0af6c2489c6",
+      "3 Output buffer and protection"
+    ],
+    [
+      "ff848ef0-5f12-4d41-b198-1d74f119bf33",
+      "3-1 4-wire sense input"
+    ],
+    [
+      "56a336ab-f967-4c7c-a210-cd7b52a6dd75",
+      "3-2 Readback ADC (2 x MCP3564R)"
+    ],
+    [
+      "f17a4923-1566-49a1-bebe-00d0d4a0a2c8",
+      "4 Channel +9V LDO"
+    ],
+    [
+      "231e6456-8b95-4404-a9a9-6495d1b4220f",
+      "5 Power distribution"
+    ],
+    [
+      "cf8507d8-f751-4e1f-b246-f73f4e077a50",
+      "5-1 +12V input protection"
+    ],
+    [
+      "4d0b82ed-370a-40e3-8c21-59fe56c8a9d9",
+      "5-2 Isolated module and filters"
+    ],
+    [
+      "c352477f-e86a-4b06-b755-9e2612911160",
+      "5-3 +9V_A and +5V_A low-noise LDOs"
+    ],
+    [
+      "0346498b-55eb-4beb-838f-1ffdb00e587d",
+      "5-4 Negative supply"
+    ],
+    [
+      "b3c6fcb7-5959-4513-bcc1-97c21c4b1a46",
+      "5-5 Secondary 3.3V (buck + LDO)"
+    ]
+  ]
+}
