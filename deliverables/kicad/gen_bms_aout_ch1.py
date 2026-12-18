@@ -194,7 +194,7 @@ add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'})
 add(S2,'D301','BAT54S','BAT54S','D_IM',{'1':'AGND','2':'+3V3_D','3':'I_MON_CH1'})
 # sheet 3
 add(S3,'U401','LMH6321','LMH6321MRX/NOPB','U1',{'3':'BUF_IN','6':'CS_HI_CH1','7':'+10V5_CH1','4':'-3V3','2':'BUF_CL','1':'BUF_EF_N','5':'GND_PWR','8':'NC'},note='SO PowerPAD-8 (DDA), pad = V- -> -3V3 pour with thermal vias; RthJA 37.8 C/W')
-add(S3,'R401','R','15.0k 1%','R_CL',{'1':'+10V5_CH1','2':'BUF_CL'},note='ISC = 400 x 10.5 V / 15.0k = 280 mA (above 251 mA loop limit)')
+add(S3,'R401','R','14.7k 1%','R_CL',{'1':'+10V5_CH1','2':'BUF_CL'},note='ISC = 400 x 10.52 V / 14.7k = 286 mA, min 267 mA (+-5 mA +-5%), above 257 mA worst loop limit')
 add(S3,'R405','R','10k','R_EF',{'1':'+3V3_D','2':'BUF_EF_N'},note='one per board: EF of all 8 channels wired-OR -> MCU EXTI, low = thermal shutdown')
 add(S3,'R402','R','2.2k','R_IN',{'1':'DRV_CH1','2':'BUF_FF'},note='limits input clamp current to < 2 mA when output is off (SNOSAL8D 6.5)')
 add(S3,'C406','C','2.2n C0G','C_FF',{'1':'DRV_CH1','2':'BUF_FF'},note='feed-forward across R_IN, >= 5 x RIN/R_IN x CIN = 2.0 nF (SNOSAL8D 6.6)')
@@ -350,7 +350,7 @@ add(S55,'U1203','REF3330','REF3330AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU',
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire); HF feedback Cc (DRV) + C_HF in series with R_HF 1k (node P), PM about 60 deg'),
         (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = approx. 251 mA; I_MON = 10 V/A; PI integrator R3 10k, R_I 2.2k + C_I 10n; anti-windup clamp D_CP + R_CP1/R_CP2 holds ILIM at approx. 4.4-5.7 V'),
-        (S3,'3 Output buffer and protection','LMH6321 current buffer (V+ 10.5 V, R_CL 280 mA, EF wired-OR, R_IN 2.2k || C_FF 2.2n, R_VIN 100R at VIN pin), R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
+        (S3,'3 Output buffer and protection','LMH6321 current buffer (V+ 10.5 V, R_CL 286 mA, EF wired-OR, R_IN 2.2k || C_FF 2.2n, R_VIN 100R at VIN pin), R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
         (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510, RB_BIAS 1.2 V) + C_RB -> OPA2333 buffer U502 -> 100R/10nF -> ADC_P/ADC_N_CH1; V_P_MON = V_P / 2.5'),
         (S32,'3-2 Readback ADC (2 x MCP3564R)','U_ADCA = channels 1-4, U_ADCB = channels 5-8, one differential pair per channel: V_LOAD = 2 x VIN; REF5030 3.0 V shared, RB_BIAS 1.2 V, +3V3_ADC LDO; CS and IRQ per ADC to MCU GPIO'),
         (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 243k/20.0k) = 10.5 V -> FB_OUT -> +10V5_CH1 (LMH6321 V+, R_CL); one per channel'),
