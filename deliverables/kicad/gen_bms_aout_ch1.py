@@ -156,10 +156,10 @@ C=[]  # (sheet, ref, sym, value, design_name, {pin:net}, dnp, note)
 def add(sh,ref,sym,val,dn,pins,dnp=False,note=''): C.append((sh,ref,sym,val,dn,pins,dnp,note))
 REF='ref'; S1='dac_loop'; S2='ilim'; S3='output'; S31='sense'
 # sheet 1-1
-add(REF,'U101','REF5040','REF5040ID','U4',{'1':'NC','2':'+9V_A_CH1','3':'NC','4':'AGND','5':'REF_NR','6':'VREF_RAW','7':'NC','8':'NC'},note='TEMP not connected')
+add(REF,'U101','REF5040','REF5040IDR','U4',{'1':'NC','2':'+9V_A_CH1','3':'NC','4':'AGND','5':'REF_NR','6':'VREF_RAW','7':'NC','8':'NC'},note='high grade (+-0.05 %, 3 ppm/C max); DNC 1/8, TEMP 3, NC 7 left open')
 add(REF,'C101','C','1u','C_IN',{'1':'+9V_A_CH1','2':'AGND'}); add(REF,'C102','C','100n','C_IN2',{'1':'+9V_A_CH1','2':'AGND'})
 add(REF,'C103','C','1u','C6 (NR)',{'1':'REF_NR','2':'AGND'})
-add(REF,'R101','R','1R','R_ESR',{'1':'VREF_RAW','2':'REF_ESR'},note='0R if C5 is tantalum')
+add(REF,'R101','R','1R','R_ESR',{'1':'VREF_RAW','2':'REF_ESR'},note='keeps C5 ESR at 1-1.5 ohm (datasheet: <= 1.5 ohm for stability, 1-1.5 ohm for lowest noise); 0R only if C5 itself has 1-1.5 ohm ESR'
 add(REF,'C104','C','10u','C5',{'1':'REF_ESR','2':'AGND'})
 add(REF,'U102','OPA189','OPA189ID','U_RB',{'1':'NC','2':'RB_FB','3':'VREF_RAW','4':'-3V3_A_CH1','5':'NC','6':'RB_OUT','7':'+9V_A_CH1','8':'NC'})
 add(REF,'R102','R','10R','R_ISO',{'1':'RB_OUT','2':'VREF_BUF_A'})
