@@ -43,11 +43,11 @@ SYMS['DAC8830']=custom('DAC8830','U',7.62,7.62,[
   pin('input',-10.16,5.08,0,'VREF',3),pin('input',-10.16,0,0,'~{CS}',4),pin('input',-10.16,-2.54,0,'SCLK',5),pin('input',-10.16,-5.08,0,'SDI',6),
   pin('output',10.16,0,180,'VOUT',1),pin('power_in',0,10.16,270,'VDD',8),pin('power_in',-2.54,-10.16,90,'AGND',2),pin('power_in',2.54,-10.16,90,'DGND',7)],
   '16-bit unbuffered DAC, SOIC-8 (pinout to verify against TI datasheet)')
-# BUF634A SOIC-8 (D): 1 BW 2 NC 3 VIN 4 V- 5 NC 6 VO 7 V+ 8 NC
-SYMS['BUF634A']=custom('BUF634A','U',7.62,7.62,[
-  pin('input',-10.16,0,0,'VIN',3),pin('output',10.16,0,180,'VO',6),pin('power_in',0,10.16,270,'V+',7),pin('power_in',0,-10.16,90,'V-',4),
-  pin('passive',-10.16,-5.08,0,'BW',1),pin('no_connect',-7.62,5.08,0,'NC',2,hide=True),pin('no_connect',7.62,5.08,180,'NC',5,hide=True),pin('no_connect',7.62,-5.08,180,'NC',8,hide=True)],
-  '250mA buffer, SOIC-8 D; BW to V- = wide BW, open = low-IQ')
+# LMH6321 SO PowerPAD-8 (DDA): 1 EF 2 CL 3 VIN 4 V- 5 GND 6 VOUT 7 V+ 8 NC, exposed pad = V- (TI SNOSAL8D)
+SYMS['LMH6321']=custom('LMH6321','U',7.62,7.62,[
+  pin('input',-10.16,0,0,'VIN',3),pin('output',10.16,0,180,'VOUT',6),pin('power_in',0,10.16,270,'V+',7),pin('power_in',0,-10.16,90,'V-',4),
+  pin('input',-10.16,-5.08,0,'CL',2),pin('open_collector',10.16,-5.08,180,'EF',1),pin('power_in',2.54,-10.16,90,'GND',5),pin('no_connect',7.62,5.08,180,'NC',8,hide=True)],
+  '300mA buffer, SO PowerPAD-8 DDA; ISC = 400 x VPROG/REXT; EF low on thermal shutdown; pad = V-')
 # TLV76701 DGN (HVSSOP-8), adjustable: 1 OUT 2 FB 3 NC 4 GND 5 EN 6 GND 7 NC 8 IN, PAD GND
 SYMS['TLV76701']=custom('TLV76701','U',10.16,7.62,[
   pin('power_in',-12.7,2.54,0,'IN',8),pin('input',-12.7,-2.54,0,'EN',5),pin('power_out',12.7,2.54,180,'OUT',1),pin('input',12.7,-2.54,180,'FB',2),
@@ -138,7 +138,7 @@ PWR_TPL=('(symbol "BMS:{n}" (power) (pin_names (offset 0)) (in_bom yes) (on_boar
  ' (property "Value" "{n}" (at 0 3.556 0) (effects (font (size 1.27 1.27))))\n (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n (symbol "{n}_0_1" (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none))))\n'
  ' (symbol "{n}_1_1" (pin power_in line (at 0 0 90) (length 0) hide (name "{n}" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))))')
-POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+9V_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND','+12V_IN','+3V3_DA','VDDA','+3V3_ADC']
+POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+10V5_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND','+12V_IN','+3V3_DA','VDDA','+3V3_ADC']
 def pwrname(n): return 'PWR_'+n.replace('+','P').replace('-','N')
 for n in POWER: SYMS[pwrname(n)]=PWR_TPL.replace('{n}',n).replace(f'(symbol "BMS:{n}"',f'(symbol "BMS:{pwrname(n)}"').replace(f'(symbol "{n}_0_1"',f'(symbol "{pwrname(n)}_0_1"').replace(f'(symbol "{n}_1_1"',f'(symbol "{pwrname(n)}_1_1"')
 # fix: power pin name must be net name; value carries net name
@@ -188,11 +188,13 @@ add(S2,'R303','R','10k','R3',{'1':'I_MON','2':'ILIM_INT'}); add(S2,'C304','C','1
 add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'})
 add(S2,'D301','BAT54S','BAT54S','D_IM',{'1':'AGND','2':'+3V3_D','3':'I_MON_CH1'})
 # sheet 3
-add(S3,'U401','BUF634A','BUF634AID','U1',{'3':'BUF_IN','6':'CS_HI_CH1','7':'+9V_CH1','4':'-3V3','1':'BUF_BW','2':'NC','5':'NC','8':'NC'},note='DDA PowerPAD package recommended')
-add(S3,'R401','R','0R','R_BW',{'1':'BUF_BW','2':'-3V3'},dnp=True,note='fitted = wide BW, DNP = low-IQ mode')
-add(S3,'R402','R','100R','R_IN',{'1':'DRV_CH1','2':'BUF_IN'})
+add(S3,'U401','LMH6321','LMH6321MRX/NOPB','U1',{'3':'BUF_IN','6':'CS_HI_CH1','7':'+10V5_CH1','4':'-3V3','2':'BUF_CL','1':'BUF_EF_N','5':'GND_PWR','8':'NC'},note='SO PowerPAD-8 (DDA), pad = V- -> -3V3 pour with thermal vias; RthJA 37.8 C/W')
+add(S3,'R401','R','15.0k 1%','R_CL',{'1':'+10V5_CH1','2':'BUF_CL'},note='ISC = 400 x 10.5 V / 15.0k = 280 mA (above 240 mA loop limit)')
+add(S3,'R405','R','10k','R_EF',{'1':'+3V3_D','2':'BUF_EF_N'},note='one per board: EF of all 8 channels wired-OR -> MCU EXTI, low = thermal shutdown')
+add(S3,'R402','R','2.2k','R_IN',{'1':'DRV_CH1','2':'BUF_IN'},note='limits input clamp current to < 2 mA when output is off (SNOSAL8D 6.5)')
+add(S3,'C406','C','2.2n C0G','C_FF',{'1':'DRV_CH1','2':'BUF_IN'},note='feed-forward across R_IN, >= 5 x RIN/R_IN x CIN = 2.0 nF (SNOSAL8D 6.6)')
 add(S3,'R403','R','0R5 1% 0.5W','R_CS',{'1':'CS_HI_CH1','2':'NODE_P_CH1'})
-add(S3,'C401','C','100n','C1',{'1':'+9V_CH1','2':'GND_PWR'}); add(S3,'C402','C','10u','C2',{'1':'+9V_CH1','2':'GND_PWR'})
+add(S3,'C401','C','100n','C1',{'1':'+10V5_CH1','2':'GND_PWR'}); add(S3,'C402','C','10u','C2',{'1':'+10V5_CH1','2':'GND_PWR'})
 add(S3,'C403','C','100n','C3',{'1':'-3V3','2':'GND_PWR'}); add(S3,'C404','C','10u','C4',{'1':'-3V3','2':'GND_PWR'})
 add(S3,'D401','D_Schottky','BAT54','D1',{'1':'NODE_P_CH1','2':'GND_PWR'})
 add(S3,'R404','R','10k','R_PD',{'1':'NODE_P_CH1','2':'GND_PWR'})
@@ -253,11 +255,11 @@ S4='ldo_ch'; S5='power'
 add(S4,'FB601','FerriteBead','600R@100MHz','FB_IN',{'1':'+12V_ISO','2':'LDO_IN'},note='optional, 0R if not needed')
 add(S4,'C601','C','10u 25V','C_IN1',{'1':'LDO_IN','2':'GND_PWR'}); add(S4,'C602','C','100n','C_IN2',{'1':'LDO_IN','2':'GND_PWR'})
 add(S4,'U601','TLV76701','TLV76701DGNR','U8a',{'8':'LDO_IN','5':'LDO_IN','1':'LDO_OUT','2':'LDO_FB','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN tied to IN (always on)')
-add(S4,'R601','R','205k 1%','R1',{'1':'LDO_OUT','2':'LDO_FB'}); add(S4,'R602','R','20.0k 1%','R2',{'1':'LDO_FB','2':'GND_PWR'})
+add(S4,'R601','R','243k 1%','R1',{'1':'LDO_OUT','2':'LDO_FB'}); add(S4,'R602','R','20.0k 1%','R2',{'1':'LDO_FB','2':'GND_PWR'})
 add(S4,'C603','C','100p C0G','CFF',{'1':'LDO_OUT','2':'LDO_FB'})
 add(S4,'C604','C','10u 16V','C_OUT1',{'1':'LDO_OUT','2':'GND_PWR'}); add(S4,'C605','C','100n','C_OUT2',{'1':'LDO_OUT','2':'GND_PWR'})
-add(S4,'FB602','FerriteBead','600R@100MHz','FB_OUT',{'1':'LDO_OUT','2':'+9V_CH1'})
-add(S4,'C606','C','10u','C_LOC',{'1':'+9V_CH1','2':'GND_PWR'},note='next to BUF634A V+'); add(S4,'C607','C','100n','C_LOC2',{'1':'+9V_CH1','2':'GND_PWR'})
+add(S4,'FB602','FerriteBead','600R@100MHz','FB_OUT',{'1':'LDO_OUT','2':'+10V5_CH1'})
+add(S4,'C606','C','10u','C_LOC',{'1':'+10V5_CH1','2':'GND_PWR'},note='next to LMH6321 V+'); add(S4,'C607','C','100n','C_LOC2',{'1':'+10V5_CH1','2':'GND_PWR'})
 # sheet 5: power distribution (board-level parts + channel 1 filters)
 add(S5,'FB701','FerriteBead','600R@100MHz','FB1 (+5V_A)',{'1':'+5V_A_LDO','2':'+5V_A'})
 add(S5,'C701','C','10u','C (+5V_A)',{'1':'+5V_A','2':'AGND'}); add(S5,'C702','C','100n','C (+5V_A) 0.1',{'1':'+5V_A','2':'AGND'})
@@ -342,10 +344,10 @@ add(S55,'U1203','REF3330','REF3330AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU',
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
         (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = approx. 251 mA; I_MON = 10 V/A'),
-        (S3,'3 Output buffer and protection','BUF634A current buffer, R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
+        (S3,'3 Output buffer and protection','LMH6321 current buffer (V+ 10.5 V, R_CL 280 mA, EF wired-OR, R_IN 2.2k || C_FF 2.2n), R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
         (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510, RB_BIAS 1.2 V) + C_RB -> OPA2333 buffer U502 -> 100R/10nF -> ADC_P/ADC_N_CH1; V_P_MON = V_P / 2.5'),
         (S32,'3-2 Readback ADC (2 x MCP3564R)','U_ADCA = channels 1-4, U_ADCB = channels 5-8, one differential pair per channel: V_LOAD = 2 x VIN; REF5030 3.0 V shared, RB_BIAS 1.2 V, +3V3_ADC LDO; CS and IRQ per ADC to MCU GPIO'),
-        (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 205k/20.0k) = 9.0 V -> FB_OUT -> +9V_CH1 (BUF634A V+); one per channel'),
+        (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 243k/20.0k) = 10.5 V -> FB_OUT -> +10V5_CH1 (LMH6321 V+, R_CL); one per channel'),
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
@@ -358,7 +360,7 @@ net_sheets=defaultdict(set)
 for sh,ref,sym,val,dn,pins,dnp,note in C:
     for n in pins.values():
         if n!='NC': net_sheets[n].add(sh)
-EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
+EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU','BUF_EF_N'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
 def kind(n):
     if n in POWER: return 'power'
     if len(net_sheets[n])>1 or n in EXTERNAL: return 'global'
