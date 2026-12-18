@@ -10,59 +10,59 @@
   },
   "sheets": [
     [
-      "01061604-88ad-4f26-a860-1efea004fb72",
+      "fb8e14d0-6e84-4871-8fb7-d0e5f6f31c38",
       ""
     ],
     [
-      "b71a82b5-338b-4e6c-a5ee-39d2044d39ba",
+      "38ffa972-5ab1-4144-bc23-9127d58f74eb",
       "1-1 Reference and buffer"
     ],
     [
-      "ef184e50-c055-4040-b2d1-63e513934284",
+      "9efffb80-97ea-48bf-9fdb-fae37fb25a6c",
       "1 DAC and precision loop"
     ],
     [
-      "2798ccbb-ed6f-4a98-b78d-3f0b82eca0f0",
+      "5b4c3464-cebe-4080-a179-72e0603b268a",
       "2 Precision current limit"
     ],
     [
-      "104163fc-4d4f-4c48-b191-b9a8c0510695",
+      "b43bf1e1-5697-460d-b04b-0923effa8d69",
       "3 Output buffer and protection"
     ],
     [
-      "dc339993-02f2-4fef-a141-b0063f28001d",
+      "616b853f-19de-4b6a-ad29-289b8bb279d6",
       "3-1 4-wire sense input"
     ],
     [
-      "0d2fcd50-55e2-4e85-a9ae-bdd9e3c90cb0",
-      "3-2 Readback ADC"
+      "a5cb09a9-a901-4a09-9bc6-48cc356dd8a2",
+      "3-2 Readback ADC (2 x MCP3564R)"
     ],
     [
-      "5082fd4e-14aa-42de-b8a0-ea618b6a6089",
+      "5d461207-a71a-4636-a3c5-767edd425ff5",
       "4 Channel +9V LDO"
     ],
     [
-      "5d394df3-0ada-4f75-bafc-f8887df379de",
+      "120c1088-7f98-4a36-9894-116170170620",
       "5 Power distribution"
     ],
     [
-      "7fadd1ce-5907-485c-92de-e98be6758243",
+      "002bcf64-91c4-4c70-bd8b-a7486f4f0689",
       "5-1 +12V input protection"
     ],
     [
-      "c2b27e99-a617-4b1a-a426-57e05285ade4",
+      "8ed36d4e-d066-48f1-859d-251ce2215c81",
       "5-2 Isolated module and filters"
     ],
     [
-      "5691fb97-04a5-4296-8250-0490d1b7b74e",
+      "51d163c6-85d7-4c64-8c68-e4f1410db463",
       "5-3 +9V_A and +5V_A low-noise LDOs"
     ],
     [
-      "9124a4d2-0c1a-4c9e-a0ae-b7c1cd77d955",
+      "ed4b131d-ede5-40c0-aa19-e9be92e7c7bf",
       "5-4 Negative supply"
     ],
     [
-      "b652f893-4cbb-4810-8109-a41460ae9c76",
+      "97f6754e-7557-4719-8b64-97f518e6f19c",
       "5-5 Secondary 3.3V (buck + LDO)"
     ]
   ]

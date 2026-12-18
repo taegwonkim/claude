@@ -2,7 +2,7 @@ import json, sys
 svg = open(sys.argv[1]).read(); out = sys.argv[2]
 res = json.load(open(sys.argv[1] + '.json'))
 html = f'''<title>채널 1 통합 회로도</title>
-<meta name="claude:search" content="One continuous wired schematic of channel 1 of an 8-channel precision analog output board, combining the reference buffer, DAC and precision loop, current limit, output buffer with protection, 4-wire sense input and the TI ADS1258 readback ADC with its buffers and independent reference. Every signal is drawn as a real wire instead of sheet-to-sheet labels, with power rails, grounds and decoupling shown as symbols. A wide engineering drawing that can be zoomed and scrolled.">
+<meta name="claude:search" content="One continuous wired schematic of channel 1 of an 8-channel precision analog output board, combining the reference buffer, DAC and precision loop, current limit, output buffer with protection, 4-wire sense input and the readback path with per-channel OPA2333 buffers into two Microchip MCP3564R delta-sigma ADCs with an independent REF5030 reference. Every signal is drawn as a real wire instead of sheet-to-sheet labels, with power rails, grounds and decoupling shown as symbols. A wide engineering drawing that can be zoomed and scrolled.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -93,7 +93,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li>REF5040 → U_RB 버퍼 → <code>VREF_BUF_A</code> 4.096 V → DAC8830 VREF, V_LIM 분압기, 다른 3채널</li>
 <li>DAC_OUT → U3 (+입력). U3 출력 DRV → R_IN → BUF634A → R_CS 0.5 Ω → NODE_P → F1 → J1 F+</li>
 <li>부하 단자 S± → 보호·필터 → INA188 (G = 1) → <code>V_SENSE</code> → Rf 2.5 kΩ → U3 (−입력). V_SENSE = 1.25 × V_DAC</li>
-<li>부하 단자 S± → RN_RB(100 kΩ×4, RB_BIAS 2.048 V 주위 ÷2)·C_RB → <code>RB_P/RB_N_CH1</code> → ADS1258 AIN0/AIN1 → MUXOUT → OPA388 버퍼 → ADCIN (시트 3-2): 부하 전압을 루프와 따로 측정, V_LOAD = 2 × DIFF0. 기준은 DAC와 별개인 REF5040(REF_RB). NODE_P → R_MON ÷2.5 → <code>V_P_MON_CH1</code> → STM32 ADC</li>
+<li>부하 단자 S± → RN_RB(100 kΩ×4, RB_BIAS 1.2 V 주위 ÷2)·C_RB → <code>RB_P/RB_N_CH1</code> → U502 OPA2333 버퍼 2개 → 100 Ω·10 nF → <code>ADC_P/ADC_N_CH1</code> → U_ADCA(MCP3564R) CH0/CH1 차동 (시트 3-2): 부하 전압을 루프와 따로 측정, V_LOAD = 2 × V<sub>CH0−CH1</sub>. 채널 1–4는 U_ADCA, 5–8은 U_ADCB가 읽고, 기준은 DAC와 별개인 REF5030(REF_ADC 3.0 V), 전원은 TLV76733(+3V3_ADC)입니다. NODE_P → R_MON ÷2.5 → <code>V_P_MON_CH1</code> → STM32 ADC</li>
 <li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. I_MON이 V_LIM 2.51 V를 넘으면(약 251 mA) U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림</li>
 </ul></div>
 <div class="card"><h2>배치할 때 지킬 점</h2><ul>

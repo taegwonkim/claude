@@ -1,6 +1,9 @@
 import uuid, re, os, sys, json
 from kiutils.symbol import SymbolLib
 OUT=sys.argv[1]; PROJ='BMS_AOUT_CH1'
+# Readback = two Microchip MCP3564R-E/ST (24-bit, 8 inputs = 4 differential pairs); replaced the single ADS1258.
+# Sheet 3-1 gets the per-channel OPA2333 buffer; sheet 3-2 holds U_ADCA/U_ADCB, REF5030, RB_BIAS 1.2 V and the +3V3_ADC LDO.
+# MCP3564R TSSOP-20 pin numbers from Microchip DS20006391C, Table 3-1.
 os.makedirs(OUT,exist_ok=True)
 U=lambda: str(uuid.uuid4())
 LIB='/usr/share/kicad/symbols/'
@@ -111,12 +114,31 @@ _ad+= [pin('input',20.32,27.94,180,'SCLK',_an('SCLK')),pin('input',20.32,25.4,18
 for g in range(8): _ad.append(pin('bidirectional',20.32,round(-20.32-g*2.54,2),180,f'GPIO{g}',_an(f'GPIO{g}')))
 _ad+= [pin('power_in',-7.62,40.64,270,'AVDD',_an('AVDD')),pin('power_in',7.62,40.64,270,'DVDD',_an('DVDD')),
        pin('power_in',-7.62,-43.18,90,'AVSS',_an('AVSS')),pin('power_in',7.62,-43.18,90,'DGND',_an('DGND')),pin('passive',0,-43.18,90,'EP',_an('EP'))]
+SYMS['ADS1158']=custom('ADS1158','U',17.78,38.1,_ad,'16-bit sigma-delta ADC, ADS1258 pinout and register map (ID4 = 1), 16 single-ended / 8 differential inputs, MUXOUT/ADCIN for external buffer, VQFN-48 RTC, pin 49 = exposed pad (AVSS)')
 SYMS['ADS1258']=custom('ADS1258','U',17.78,38.1,_ad,'24-bit sigma-delta ADC, 16 single-ended / 8 differential inputs, MUXOUT/ADCIN for external buffer, VQFN-48 RTC, pin 49 = exposed pad (AVSS)')
+
+# MCP3564R TSSOP-20 (DS20006391C Table 3-1): 1 AVDD 2 AGND 3 REFIN- 4 REFIN+/OUT 5-12 CH0-CH7 13 CS 14 SCK 15 SDI 16 SDO 17 IRQ/MDAT 18 MCLK 19 DGND 20 DVDD
+MCP3564R_PINNUM={'AVDD':'1','AGND':'2','REFIN-':'3','REFIN+':'4','CH0':'5','CH1':'6','CH2':'7','CH3':'8','CH4':'9','CH5':'10','CH6':'11','CH7':'12',
+                 'CS':'13','SCK':'14','SDI':'15','SDO':'16','IRQ':'17','MCLK':'18','DGND':'19','DVDD':'20'}
+assert sorted(int(v) for v in MCP3564R_PINNUM.values())==list(range(1,21))
+_m=MCP3564R_PINNUM
+_mp=[pin('input',-15.24,round(12.7-i*2.54,2),0,f'CH{i}',_m[f'CH{i}']) for i in range(8)]
+_mp+=[pin('input',-15.24,-10.16,0,'REFIN+/OUT',_m['REFIN+']),pin('input',-15.24,-12.7,0,'REFIN-',_m['REFIN-']),
+      pin('input',15.24,12.7,180,'SCK',_m['SCK']),pin('input',15.24,10.16,180,'SDI',_m['SDI']),pin('output',15.24,7.62,180,'SDO',_m['SDO']),
+      pin('input',15.24,5.08,180,'~{CS}',_m['CS']),pin('output',15.24,0,180,'~{IRQ}/MDAT',_m['IRQ']),pin('bidirectional',15.24,-5.08,180,'MCLK',_m['MCLK']),
+      pin('power_in',-5.08,17.78,270,'AVDD',_m['AVDD']),pin('power_in',5.08,17.78,270,'DVDD',_m['DVDD']),
+      pin('power_in',-5.08,-17.78,90,'AGND',_m['AGND']),pin('power_in',5.08,-17.78,90,'DGND',_m['DGND'])]
+SYMS['MCP3564R']=custom('MCP3564R','U',12.7,15.24,_mp,'24-bit delta-sigma ADC, 8 single-ended / 4 differential inputs, MUX + SCAN, internal 2.4 V reference (VREF_SEL), TSSOP-20 (Microchip DS20006391C)')
+# OPA2333 VSSOP-8 dual: 1 OUTA 2 -INA 3 +INA 4 V- 5 +INB 6 -INB 7 OUTB 8 V+ (single symbol with both units)
+SYMS['OPA2333']=custom('OPA2333','U',7.62,7.62,[pin('input',-10.16,5.08,0,'+INA','3'),pin('input',-10.16,2.54,0,'-INA','2'),pin('output',10.16,5.08,180,'OUTA','1'),
+  pin('input',-10.16,-2.54,0,'+INB','5'),pin('input',-10.16,-5.08,0,'-INB','6'),pin('output',10.16,-2.54,180,'OUTB','7'),
+  pin('power_in',0,10.16,270,'V+','8'),pin('power_in',0,-10.16,90,'V-','4')],'dual zero-drift RRIO op-amp, VSSOP-8 (DGK)')
+del SYMS['ADS1158'], SYMS['ADS1258']  # not used in this build
 PWR_TPL=('(symbol "BMS:{n}" (power) (pin_names (offset 0)) (in_bom yes) (on_board yes)\n (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Value" "{n}" (at 0 3.556 0) (effects (font (size 1.27 1.27))))\n (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
  ' (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n (symbol "{n}_0_1" (polyline (pts (xy -0.762 1.27) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 2.54) (xy 0.762 1.27)) (stroke (width 0) (type default)) (fill (type none))))\n'
  ' (symbol "{n}_1_1" (pin power_in line (at 0 0 90) (length 0) hide (name "{n}" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))))')
-POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+9V_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND','+12V_IN','+3V3_DA','VDDA']
+POWER=['+9V_A_CH1','+5V_A_CH1','-3V3_A_CH1','+9V_CH1','-3V3','+3V3_D','AGND','GND_PWR','+9V_A','+5V_A','+5V_A_LDO','+12V_ISO','+12V_PRI','+3V3_P','PGND','+12V_IN','+3V3_DA','VDDA','+3V3_ADC']
 def pwrname(n): return 'PWR_'+n.replace('+','P').replace('-','N')
 for n in POWER: SYMS[pwrname(n)]=PWR_TPL.replace('{n}',n).replace(f'(symbol "BMS:{n}"',f'(symbol "BMS:{pwrname(n)}"').replace(f'(symbol "{n}_0_1"',f'(symbol "{pwrname(n)}_0_1"').replace(f'(symbol "{n}_1_1"',f'(symbol "{pwrname(n)}_1_1"')
 # fix: power pin name must be net name; value carries net name
@@ -192,37 +214,40 @@ add(S31,'C506','C','10n C0G','C_MON',{'1':'V_P_MON_CH1','2':'AGND'},note='V_P_MO
 add(S31,'R507','R','100k ORNTA (1/4)','RN_RB-A',{'1':'SNS_P','2':'RB_P_CH1'},note='R507-R510 = one Vishay ORNTA1003 4-resistor matched network (ratio 0.05 %, tracking 5 ppm/C, verify)')
 add(S31,'R508','R','100k ORNTA (2/4)','RN_RB-B',{'1':'RB_P_CH1','2':'RB_BIAS'})
 add(S31,'R509','R','100k ORNTA (3/4)','RN_RB-C',{'1':'SNS_N','2':'RB_N_CH1'})
-add(S31,'R510','R','100k ORNTA (4/4)','RN_RB-D',{'1':'RB_N_CH1','2':'RB_BIAS'},note='divide by 2 around RB_BIAS (2.048 V): RB_P - RB_N = (S+ - S-) / 2')
-add(S31,'C507','C','10n C0G','C_RB',{'1':'RB_P_CH1','2':'RB_N_CH1'},note='place next to U_ADC AIN0/AIN1')
+add(S31,'R510','R','100k ORNTA (4/4)','RN_RB-D',{'1':'RB_N_CH1','2':'RB_BIAS'},note='divide by 2 around RB_BIAS (1.2 V): RB_P - RB_N = (S+ - S-) / 2; RB_P = 0.6-3.15 V inside 0-3.3 V')
+add(S31,'C507','C','10n C0G','C_RB',{'1':'RB_P_CH1','2':'RB_N_CH1'},note='place next to U_BUF inputs')
+add(S31,'U502','OPA2333','OPA2333AIDGKR','U_BUF1',{'3':'RB_P_CH1','2':'BUF_P_CH1','1':'BUF_P_CH1','5':'RB_N_CH1','6':'BUF_N_CH1','7':'BUF_N_CH1','8':'+3V3_ADC','4':'AGND'},note='followers: MCP3564R input is 260 kohm differential (switched cap, gain 1), must not load the 100k network; supply +3V3_ADC keeps outputs inside AGND-0.1..AVDD+0.1')
+add(S31,'R511','R','100R','R_AP',{'1':'BUF_P_CH1','2':'ADC_P_CH1'}); add(S31,'R512','R','100R','R_AN',{'1':'BUF_N_CH1','2':'ADC_N_CH1'})
+add(S31,'C508','C','10n C0G','C_AD',{'1':'ADC_P_CH1','2':'ADC_N_CH1'},note='at U_ADCA CH0/CH1, holds the pair while the MUX scans')
+add(S31,'C509','C','100n','C_OP',{'1':'+3V3_ADC','2':'AGND'})
 
 S32='readback'
-_rb={'AINCOM':'RB_BIAS','VREFP':'REF_RB','VREFN':'AGND','MUXOUTP':'MUX_P','MUXOUTN':'MUX_N','ADCINP':'ADC_INP','ADCINN':'ADC_INN',
-     'SCLK':'SPI_SCLK','DIN':'SPI_SDI','DOUT':'SPI_SDO','CS':'ADC_CS','START':'ADC_START','DRDY':'ADC_DRDY','PWDN':'ADC_PWDN','RESET':'ADC_RST',
-     'CLKSEL':'AGND','CLKIO':'NC','XTAL1':'ADC_X1','XTAL2':'ADC_X2','PLLCAP':'ADC_PLLCAP',
-     'AVDD':'+5V_A','DVDD':'+3V3_D','AVSS':'AGND','DGND':'AGND','EP':'AGND'}
-for _g in range(8): _rb[f'GPIO{_g}']='NC'
-for _c in range(1,9):
-    _rb[f'AIN{2*_c-2}']=f'RB_P_CH{_c}'; _rb[f'AIN{2*_c-1}']=f'RB_N_CH{_c}'
-add(S32,'U1301','ADS1258','ADS1258IRTCR','U_ADC',{_an(k):v for k,v in _rb.items()},note='DIFFn = AIN(2n) - AIN(2n+1); CLKSEL low = 32.768 kHz crystal + PLL (fCLK 15.729 MHz); clear CLKENB to turn off CLKIO output; exposed pad 49 to AVSS')
-add(S32,'C1301','C','10u 10V 0805','C_AV1',{'1':'+5V_A','2':'AGND'}); add(S32,'C1302','C','100n','C_AV2',{'1':'+5V_A','2':'AGND'})
-add(S32,'C1303','C','100n','C_DV1',{'1':'+3V3_D','2':'AGND'}); add(S32,'C1304','C','1u','C_DV2',{'1':'+3V3_D','2':'AGND'})
-add(S32,'C1305','C','22n C0G','C_PLL',{'1':'ADC_PLLCAP','2':'AGND'},note='PLL filter cap, PLLCAP to AVSS (datasheet)')
-add(S32,'Y1301','Crystal','32.768 kHz','Y_ADC',{'1':'ADC_X1','2':'ADC_X2'},note='parallel resonant, CL 12.5 pF, ESR 35k max (e.g. ECS-.327-12.5-17-TR, Epson FC-135); place at pins')
-add(S32,'C1306','C','4.7p C0G','C_X1',{'1':'ADC_X1','2':'AGND'},note='load caps per datasheet Fig. 39'); add(S32,'C1307','C','4.7p C0G','C_X2',{'1':'ADC_X2','2':'AGND'})
-# external buffer MUXOUT -> ADCIN
-add(S32,'U1302','OPA189','OPA388IDR','U_BP',{'1':'NC','2':'ADC_BP','3':'MUX_P','4':'AGND','5':'NC','6':'ADC_BP','7':'+5V_A','8':'NC'},note='zero-drift RRIO follower')
-add(S32,'U1303','OPA189','OPA388IDR','U_BN',{'1':'NC','2':'ADC_BN','3':'MUX_N','4':'AGND','5':'NC','6':'ADC_BN','7':'+5V_A','8':'NC'})
-add(S32,'R1303','R','49.9R','R_AP',{'1':'ADC_BP','2':'ADC_INP'}); add(S32,'R1304','R','49.9R','R_AN',{'1':'ADC_BN','2':'ADC_INN'})
-add(S32,'C1308','C','10n C0G','C_AD',{'1':'ADC_INP','2':'ADC_INN'},note='RC values per datasheet')
-add(S32,'C1309','C','100n','C(U_BP)',{'1':'+5V_A','2':'AGND'}); add(S32,'C1310','C','100n','C(U_BN)',{'1':'+5V_A','2':'AGND'})
-# independent reference and divider bias
-add(S32,'U1304','REF5040','REF5040ID','U_RREF',{'1':'NC','2':'+9V_A','3':'NC','4':'AGND','5':'RREF_NR','6':'REF_RB','7':'NC','8':'NC'},note='independent of the DAC reference')
-add(S32,'C1311','C','1u','C_RI',{'1':'+9V_A','2':'AGND'}); add(S32,'C1312','C','1u','C_RN',{'1':'RREF_NR','2':'AGND'})
-add(S32,'C1313','C','10u','C_RR1',{'1':'REF_RB','2':'AGND'}); add(S32,'C1314','C','100n','C_RR2',{'1':'REF_RB','2':'AGND'},note='next to VREFP')
-add(S32,'R1305','R','10k 0.1%','R_BS1',{'1':'REF_RB','2':'RB_BDIV'}); add(S32,'R1306','R','10k 0.1%','R_BS2',{'1':'RB_BDIV','2':'AGND'})
-add(S32,'U1305','OPA189','OPA388IDR','U_BIAS',{'1':'NC','2':'RB_BIAS','3':'RB_BDIV','4':'AGND','5':'NC','6':'RB_BIAS','7':'+5V_A','8':'NC'},note='RB_BIAS = 2.048 V, common-mode only')
-add(S32,'C1315','C','1u','C_BIAS',{'1':'RB_BIAS','2':'AGND'}); add(S32,'C1316','C','100n','C(U_BIAS)',{'1':'+5V_A','2':'AGND'})
-add(S32,'R1301','R','10k','R_PD',{'1':'+3V3_D','2':'ADC_PWDN'}); add(S32,'R1302','R','10k','R_RS',{'1':'+3V3_D','2':'ADC_RST'})
+def _adc(ref,dn,chs,cs,irq,mclk,note):
+    p={'AVDD':'+3V3_ADC','DVDD':'+3V3_ADC','AGND':'AGND','DGND':'AGND','REFIN+':'REF_ADC','REFIN-':'AGND',
+       'SCK':'SPI_SCLK','SDI':'SPI_SDI','SDO':'SPI_SDO','CS':cs,'IRQ':irq,'MCLK':mclk}
+    for k,c in enumerate(chs): p[f'CH{2*k}']=f'ADC_P_CH{c}'; p[f'CH{2*k+1}']=f'ADC_N_CH{c}'
+    add(S32,ref,'MCP3564R','MCP3564R-E/ST',dn,{MCP3564R_PINNUM[k]:v for k,v in p.items()},note=note)
+_n='SCAN = 0x0F00 (differential A-D = CH0-CH1, CH2-CH3, CH4-CH5, CH6-CH7); VREF_SEL = 0 (external REF_ADC); CLK_SEL = 10 (internal RC, MCLK pin high-Z); IRQ_MODE = 01 (IRQ push-pull); AZ_MUX = 1; SPI device address 01'
+_adc('U1301','U_ADCA',(1,2,3,4),'ADC_CSA','ADC_IRQA','ADC_MCLKA','channels 1-4; '+_n)
+_adc('U1302','U_ADCB',(5,6,7,8),'ADC_CSB','ADC_IRQB','ADC_MCLKB','channels 5-8; same settings as U_ADCA')
+for i,(u,x) in enumerate((('A','1301'),('B','1302'))):
+    b=1301+i*10
+    add(S32,f'C{b}','C','100n','C_AV'+u,{'1':'+3V3_ADC','2':'AGND'},note='at AVDD pin 1')
+    add(S32,f'C{b+1}','C','1u','C_AVB'+u,{'1':'+3V3_ADC','2':'AGND'})
+    add(S32,f'C{b+2}','C','100n','C_DV'+u,{'1':'+3V3_ADC','2':'AGND'},note='at DVDD pin 20; datasheet: 10 uF + 0.1 uF')
+    add(S32,f'C{b+3}','C','10u','C_DVB'+u,{'1':'+3V3_ADC','2':'AGND'})
+    add(S32,f'C{b+4}','C','100n','C_RF'+u,{'1':'REF_ADC','2':'AGND'},note='at REFIN+/OUT pin 4; datasheet: 0.1 uF + 10 uF')
+    add(S32,f'C{b+5}','C','10u','C_RFB'+u,{'1':'REF_ADC','2':'AGND'})
+    add(S32,f'R{1301+i}','R','10k','R_MCLK'+u,{'1':f'ADC_MCLK{u}','2':'AGND'},note='MCLK is an input until CLK_SEL is written (default 00 = external clock); keep it from floating')
+add(S32,'U1303','REF5040','REF5030AIDR','U_RREF',{'1':'NC','2':'+9V_A','3':'NC','4':'AGND','5':'RREF_NR','6':'REF_ADC','7':'NC','8':'NC'},note='REF5030 3.0 V, same pinout as REF5040; drives both REFIN+ directly (no internal ref buffer when VREF_SEL = 0); total output C approx. 30 uF (check REF5030 load-cap range)')
+add(S32,'C1321','C','1u','C_RI',{'1':'+9V_A','2':'AGND'}); add(S32,'C1322','C','1u','C_RN',{'1':'RREF_NR','2':'AGND'})
+add(S32,'C1323','C','10u','C_RR1',{'1':'REF_ADC','2':'AGND'}); add(S32,'C1324','C','100n','C_RR2',{'1':'REF_ADC','2':'AGND'})
+add(S32,'R1303','R','15k 0.1%','R_BS1',{'1':'REF_ADC','2':'RB_BDIV'}); add(S32,'R1304','R','10k 0.1%','R_BS2',{'1':'RB_BDIV','2':'AGND'})
+add(S32,'U1304','OPA189','OPA388IDR','U_BIAS',{'1':'NC','2':'RB_BIAS','3':'RB_BDIV','4':'AGND','5':'NC','6':'RB_BIAS','7':'+3V3_ADC','8':'NC'},note='RB_BIAS = REF_ADC x 0.4 = 1.2 V, common-mode only')
+add(S32,'C1325','C','1u','C_BIAS',{'1':'RB_BIAS','2':'AGND'}); add(S32,'C1326','C','100n','C(U_BIAS)',{'1':'+3V3_ADC','2':'AGND'})
+add(S32,'U1305','TLV76733','TLV76733DGNR','U_LDOA',{'8':'+5V_A','5':'+5V_A','1':'+3V3_ADC','2':'+3V3_ADC','4':'AGND','6':'AGND','9':'AGND'},note='+3V3_ADC for both ADCs (AVDD, DVDD), 8 buffers and U_BIAS; EN = IN, SNS to OUT')
+add(S32,'C1327','C','1u','C_LI',{'1':'+5V_A','2':'AGND'}); add(S32,'C1328','C','1u','C_LO',{'1':'+3V3_ADC','2':'AGND'}); add(S32,'C1329','C','10u','C_LB',{'1':'+3V3_ADC','2':'AGND'})
+
 S4='ldo_ch'; S5='power'
 # sheet 4: per-channel +9V LDO (channel 1)
 add(S4,'FB601','FerriteBead','600R@100MHz','FB_IN',{'1':'+12V_ISO','2':'LDO_IN'},note='optional, 0R if not needed')
@@ -318,8 +343,8 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
         (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = approx. 251 mA; I_MON = 10 V/A'),
         (S3,'3 Output buffer and protection','BUF634A current buffer, R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
-        (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510) + C_RB -> RB_P/RB_N_CH1; V_P_MON = V_P / 2.5'),
-        (S32,'3-2 Readback ADC','ADS1258: V_LOAD(CHn) = 2 x (AIN(2n-2) - AIN(2n-1)); /2 network around RB_BIAS 2.048 V; OPA388 MUXOUT buffers; own REF5040 4.096 V; one per board'),
+        (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510, RB_BIAS 1.2 V) + C_RB -> OPA2333 buffer U502 -> 100R/10nF -> ADC_P/ADC_N_CH1; V_P_MON = V_P / 2.5'),
+        (S32,'3-2 Readback ADC (2 x MCP3564R)','U_ADCA = channels 1-4, U_ADCB = channels 5-8, one differential pair per channel: V_LOAD = 2 x VIN; REF5030 3.0 V shared, RB_BIAS 1.2 V, +3V3_ADC LDO; CS and IRQ per ADC to MCU GPIO'),
         (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 205k/20.0k) = 9.0 V -> FB_OUT -> +9V_CH1 (BUF634A V+); one per channel'),
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
@@ -333,7 +358,7 @@ net_sheets=defaultdict(set)
 for sh,ref,sym,val,dn,pins,dnp,note in C:
     for n in pins.values():
         if n!='NC': net_sheets[n].add(sh)
-EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CS','ADC_START','ADC_DRDY','ADC_PWDN','ADC_RST','I_MON_CH1','V_P_MON_CH1','VREF_MCU'}|{f'RB_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
+EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
 def kind(n):
     if n in POWER: return 'power'
     if len(net_sheets[n])>1 or n in EXTERNAL: return 'global'
@@ -419,7 +444,7 @@ for i,(sh,title,desc) in enumerate(SHEETS):
       f'  (property "Sheetfile" "{sh}.kicad_sch" (at {fmt(x)} {fmt(y+26.0)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
       f'  (instances (project "{PROJ}" (path "/{ROOT_UUID}" (page "{i+2}")))))')
 root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} - channel 1 and board power") (rev "0.1") (comment 1 "Inter-sheet nets: global labels and power symbols"))\n(lib_symbols)\n'
-      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CS, SPI_SCLK, SPI_SDI, SPI_SDO, ADC_START, ADC_DRDY, ADC_PWDN, ADC_RST, I_MON_CH1, V_P_MON_CH1\\nRB_P/RB_N_CH2..CH8 come from channels 2-8 (same sense sheet)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
+      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CSA, ADC_CSB, ADC_IRQA, ADC_IRQB, SPI_SCLK, SPI_SDI, SPI_SDO, I_MON_CH1, V_P_MON_CH1\\nADC_P/ADC_N_CH2..CH8 come from channels 2-8 (same sense sheet with buffer)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
       +'\n'.join(blocks)+f'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{PROJ}.kicad_sch','w',encoding='utf-8').write(root)
 # project-local symbol library + table + project file

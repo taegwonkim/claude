@@ -1,6 +1,6 @@
 import sys
 css = open('css.txt').read()
-figA = open('figA.svg').read(); figB = open('figB.svg').read()
+figA = open('figA.svg').read(); fig2s, fig3s, fig4s = (open(f'fig{n}.svg').read() for n in (2, 3, 4))
 extra = '''
 .sch .pt.nw{stroke:var(--strip)} .sch .fillw.nw,.sch .pt.nw.fillw{fill:var(--strip)} .sch .ic.nw{stroke:var(--strip)}
 .sch .tn.nw,.sch .ti.nw{fill:var(--strip)}
@@ -30,35 +30,36 @@ def fig(i, title, svg, cap, w):
 <div class="frame" id="f{i}">{svg}</div><p class="cap">{cap}</p></div>'''
 
 PERCH = [  # ref, part, spec, per ch, note, check
- ('RN_RB (R507–R510)', '4소자 정합 박막 저항 네트워크 (예: Vishay ORNTA1003AT1)', '100 kΩ × 4, 비 0.05 %, 트래킹 5 ppm/°C', 1, 'S+/S−를 RB_BIAS 주위로 ÷2, 패키지·품번 확인', 'Y'),
- ('C_RB', 'MLCC C0G 0603 50 V', '10 nF', 1, 'RB_P–RB_N 차동 필터 (약 160 Hz), ADC 핀 쪽', ''),
+ ('RN_RB (R507–R510)', '4소자 정합 박막 저항 네트워크 (예: Vishay ORNTA1003AT1)', '100 kΩ × 4, 비 0.05 %, 트래킹 5 ppm/°C', 1, 'S+/S−를 RB_BIAS 1.2 V 주위로 ÷2, 패키지·품번 확인', 'Y'),
+ ('C_RB (C507)', 'MLCC C0G 0603 50 V', '10 nF', 1, 'RB_P–RB_N 차동 필터 (약 160 Hz)', ''),
+ ('U_BUF (U502)', 'TI OPA2333AIDGKR', '제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC', 1, 'RB_P/RB_N 팔로어. ADC 입력(차동 260 kΩ, 스위치드 커패시터)을 100 kΩ 네트워크에 직접 물리지 않기 위해', ''),
+ ('R_AP, R_AN (R511, R512)', '저항 0402 1%', '100 Ω', 2, 'ADC 입력 직렬', 'Y'),
+ ('C_AD (C508)', 'MLCC C0G 0402', '10 nF', 1, 'ADC_P–ADC_N, MUX 전환 때 전하 공급', ''),
+ ('C_OP (C509)', 'MLCC X7R 0402', '0.1 µF', 1, 'U502 V+ 핀 옆', ''),
  ('R_MON1 (R505)', '박막 저항 0603', '15 kΩ 0.1% 25 ppm/°C', 1, '기존 10 kΩ 미실장 → 값 변경·실장', ''),
  ('R_MON2 (R506)', '박막 저항 0603', '10 kΩ 0.1% 25 ppm/°C', 1, '기존 20 kΩ 미실장 → 값 변경·실장 (÷2.5)', ''),
  ('C_MON', 'MLCC C0G 0603', '10 nF', 1, 'V_P_MON → STM32 ADC 샘플링 전하 공급', ''),
 ]
 COMMON = [
- ('U_ADC', 'TI ADS1258IRTCR', '24비트 ΔΣ ADC, 16 입력 = 8 고정 차동 쌍, VQFN-48', 1, 'AD4115(구매 어려움) 대체. 노출 패드는 AVSS', ''),
- ('U_BP, U_BN', 'TI OPA388IDR', '제로 드리프트 RRIO 연산증폭기', 2, 'MUXOUT → ADCIN 버퍼', ''),
- ('R_AP, R_AN', '저항 0603 1%', '49.9 Ω', 2, 'ADCIN 직렬, 값은 데이터시트 권장값으로', 'Y'),
- ('C_AD', 'MLCC C0G 0603', '10 nF', 1, 'ADCINP–ADCINN (데이터시트: 1 nF 이상)', ''),
- ('U_RREF', 'TI REF5040IDR', '4.096 V, 3 ppm/°C', 1, '리드백 전용 기준 (DAC 기준과 독립)', ''),
- ('C_RI, C_RN', 'MLCC X7R 0603', '1 µF', 2, 'U_RREF VIN, NR', ''),
- ('C_RR1, C_RR2', 'MLCC X7R', '10 µF, 0.1 µF', 2, 'REF_RB, VREFP 핀 옆', ''),
- ('R_BS1, R_BS2', '박막 저항 0603', '10 kΩ 0.1%', 2, 'REF_RB ÷ 2 → 2.048 V', ''),
- ('U_BIAS', 'TI OPA388IDR', '제로 드리프트 RRIO 연산증폭기', 1, 'RB_BIAS 버퍼', ''),
- ('C_BIAS', 'MLCC X7R 0603', '1 µF', 1, 'RB_BIAS', ''),
- ('Y_ADC', '32.768 kHz 수정 (예: ECS-.327-12.5-17-TR, Epson FC-135)', '병렬 공진, CL 12.5 pF, ESR 35 kΩ 이하', 1, '내부 PLL로 fCLK 15.729 MHz. XTAL1/2 핀 바로 옆', ''),
- ('C_X1, C_X2', 'MLCC C0G 0402', '4.7 pF', 2, '수정 부하 용량 (데이터시트 그림 39)', ''),
- ('C_PLL', 'MLCC C0G 0603', '22 nF', 1, 'PLLCAP → AVSS', ''),
- ('C_AV1, C_AV2', 'MLCC X7R', '10 µF, 0.1 µF', 2, 'AVDD (+5V_A)', ''),
- ('C_DV1, C_DV2', 'MLCC X7R', '0.1 µF, 1 µF', 2, 'DVDD (+3V3_D)', ''),
- ('C(U_BP), C(U_BN), C(U_BIAS)', 'MLCC X7R 0402', '0.1 µF', 3, '연산증폭기 V+', ''),
- ('R_PD, R_RS', '저항 0402 1%', '10 kΩ', 2, 'PWDN·RESET 풀업', ''),
+ ('U_ADCA, U_ADCB (U1301, U1302)', 'Microchip MCP3564R-E/ST', '24비트 ΔΣ ADC, 8입력 = 차동 4쌍, TSSOP-20', 2, 'A = 채널 1–4, B = 채널 5–8. SCAN 0x0F00', ''),
+ ('C_AV, C_DV, C_RF (C1301·03·05, C1311·13·15)', 'MLCC X7R 0402', '0.1 µF', 6, 'AVDD 1번·DVDD 20번·REFIN+ 4번 핀 옆', ''),
+ ('C_DVB, C_RFB (C1304·06, C1314·16)', 'MLCC X5R 0603 10 V', '10 µF', 4, 'DVDD·REFIN+ 벌크', ''),
+ ('C_AVB (C1302, C1312)', 'MLCC X7R 0402', '1 µF', 2, 'AVDD 벌크', ''),
+ ('R_MCLKA, R_MCLKB (R1301, R1302)', '저항 0402 1%', '10 kΩ', 2, 'MCLK 풀다운 (설정 전 기본 CLK_SEL = 00은 외부 클록 입력)', ''),
+ ('U_RREF (U1303)', 'TI REF5030AIDR', '3.0 V, 3 ppm/°C', 1, '리드백 전용 기준 (DAC 기준과 독립), 두 ADC 공용', 'Y'),
+ ('C_RI, C_RN (C1321, C1322)', 'MLCC X7R 0603', '1 µF', 2, 'U_RREF VIN, NR', ''),
+ ('C_RR1, C_RR2 (C1323, C1324)', 'MLCC X7R', '10 µF, 0.1 µF', 2, 'REF_ADC 분배점', ''),
+ ('R_BS1, R_BS2 (R1303, R1304)', '박막 저항 0603', '15 kΩ, 10 kΩ 0.1%', 2, 'REF_ADC × 0.4 → 1.2 V', ''),
+ ('U_BIAS (U1304)', 'TI OPA388IDR', '제로 드리프트 RRIO 연산증폭기', 1, 'RB_BIAS 버퍼 (+3V3_ADC)', ''),
+ ('C_BIAS, C(U_BIAS) (C1325, C1326)', 'MLCC X7R', '1 µF, 0.1 µF', 2, 'RB_BIAS, U_BIAS V+', ''),
+ ('U_LDOA (U1305)', 'TI TLV76733DGNR', '3.3 V LDO', 1, '+5V_A → +3V3_ADC (ADC·버퍼·바이어스)', ''),
+ ('C_LI, C_LO, C_LB (C1327–C1329)', 'MLCC X7R', '1 µF, 1 µF, 10 µF', 3, 'U_LDOA 입력·출력', ''),
 ]
-DEL = [
- ('U_ADC', 'TI ADS1262', '32비트 ΔΣ ADC', 0, 1), ('R_D1', '매칭 저항 네트워크 0.1%', '15 kΩ', 1, 0), ('R_D2', '매칭 저항 네트워크 0.1%', '10 kΩ', 1, 0),
- ('R_F (ADC)', '저항 0603', '1 kΩ 1%', 1, 0), ('C_F (ADC)', 'MLCC C0G', '47 nF', 1, 0), ('C_REF', 'MLCC', 'REFOUT', 0, 1),
- ('C_AVDD, C_AVDD2', 'MLCC X7R', '10 µF, 0.1 µF', 0, 2), ('C_DVDD, C_DVDD2', 'MLCC X7R', '1 µF, 0.1 µF', 0, 2),
+DEL = [  # ADS1258 version parts removed now
+ ('U_ADC', 'TI ADS1258IRTCR', 'VQFN-48', 0, 1), ('U_BP, U_BN', 'TI OPA388IDR', 'MUXOUT 버퍼', 0, 2), ('R_AP, R_AN (ADCIN)', '저항 0603', '49.9 Ω', 0, 2),
+ ('C_AD (ADCIN)', 'MLCC C0G', '10 nF', 0, 1), ('U_RREF', 'TI REF5040IDR', '4.096 V', 0, 1), ('Y_ADC', '수정', '32.768 kHz', 0, 1),
+ ('C_X1, C_X2', 'MLCC C0G', '4.7 pF', 0, 2), ('C_PLL', 'MLCC C0G', '22 nF', 0, 1), ('C_AV1, C_AV2', 'MLCC X7R', '10 µF, 0.1 µF', 0, 2),
+ ('C_DV1, C_DV2', 'MLCC X7R', '0.1 µF, 1 µF', 0, 2), ('C(U_BP), C(U_BN)', 'MLCC X7R', '0.1 µF', 0, 2), ('R_PD, R_RS', '저항 0402', '10 kΩ', 0, 2),
 ]
 rows = '<tr class="grp"><td colspan="7">채널마다 (× 8)</td></tr>'
 for r, p, s, n, note, c in PERCH:
@@ -66,29 +67,30 @@ for r, p, s, n, note, c in PERCH:
 rows += '<tr class="grp"><td colspan="7">보드 공용 (× 1)</td></tr>'
 for r, p, s, n, note, c in COMMON:
     rows += f'<tr><td><b>{r}</b></td><td>{p}</td><td>{s}</td><td class="n">–</td><td class="n">{n}</td><td>{note}</td><td>{"<span class=chk>확인</span>" if c else ""}</td></tr>'
-add_total = sum(n*8 for *_, n, _a, _b in [(0,0,0,x[3],0,0) for x in PERCH]) + sum(x[3] for x in COMMON)
+add_total = sum(x[3] * 8 for x in PERCH) + sum(x[3] for x in COMMON)
 drows = ''
 for r, p, s, pc, cm in DEL:
     drows += f'<tr class="del"><td>{r}</td><td>{p}</td><td>{s}</td><td class="n">{pc or "–"}</td><td class="n">{pc*8+cm}</td></tr>'
 del_total = sum(pc*8+cm for *_, pc, cm in DEL)
 
 html = f'''<title>출력 전압 리드백 방안</title>
-<meta name="claude:search" content="How to measure the delivered output voltage of an 8-channel precision 0-5 V BMS cell simulator board: comparison of reading the INA188 loop feedback, reading the 4-wire sense terminals directly with an independent ADC, and the board-side force voltage. Recommends a TI ADS1258 readback ADC (8 fixed differential pairs, external buffers, independent 4.096 V reference) fed from J1 S+/S- through a matched divide-by-2 network, with schematics, firmware diagnostics, calibration steps and a BOM of added and removed parts.">
+<meta name="claude:search" content="How to measure the delivered output voltage of an 8-channel precision 0-5 V BMS cell simulator board: comparison of reading the INA188 loop feedback, reading the 4-wire sense terminals directly with an independent ADC, and the board-side force voltage. The adopted design reads J1 S+/S- through a matched divide-by-2 network and per-channel OPA2333 buffers with two Microchip MCP3564R 24-bit delta-sigma ADCs (four differential pairs each) and an independent REF5030 3.0 V reference, with schematics, register settings, firmware diagnostics, calibration steps and a BOM of added and removed parts.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>{css}{extra}</style>
 <header class="band">
 <h1>출력 전압 리드백 방안</h1>
-<p>부하에 실제로 걸린 출력 전압을 보드가 스스로 재는 방법을 비교하고, 권장안의 회로도와 BOM을 정리했습니다. 기준은 채널 1 통합 회로도의 부품 이름입니다.</p>
+<p>부하에 실제로 걸린 출력 전압을 보드가 스스로 재는 방법을 비교하고, 채택한 회로(MCP3564R 2개)의 회로도와 BOM을 정리했습니다. 기준은 채널 1 통합 회로도의 부품 이름입니다.</p>
 </header>
 <main>
 <section class="band">
 <div class="verdict">
-<b>결론: 센싱 라인을 읽는 것이 맞습니다. 다만 지금처럼 INA188 출력(V_SENSE)을 읽으면 안 되고, J1의 S+와 S−를 루프와 별개인 ADC로 직접 읽어야 합니다.</b>
+<b>결론: 센싱 라인을 읽는 것이 맞습니다. 다만 INA188 출력(V_SENSE)이 아니라 J1의 S+와 S−를 루프와 별개인 ADC로 직접 읽어야 합니다.</b>
 <ol>
 <li>V_SENSE는 루프가 1.25 × V_DAC로 맞춰 놓은 노드라, 거기를 재면 항상 "설정값과 같다"고 나옵니다. INA188의 오프셋·이득 오차나 감지 경로 이상은 보이지 않습니다.</li>
-<li>권장안은 J1 S+/S−를 정합 저항 네트워크(100 kΩ × 4)로 RB_BIAS 2.048 V 주위에서 ÷2 한 뒤 <b>TI ADS1258</b>(16 입력 = 8 고정 차동 쌍)로 읽는 것입니다. 처음에는 AD4115를 골랐지만 구매가 어려워 ADS1258로 바꿨습니다. ADS1258은 입력이 0–5 V 레일 안이어야 해서 ÷2 네트워크, MUXOUT 버퍼 2개, 독립 기준 REF5040, RB_BIAS 버퍼가 추가됩니다.</li>
+<li>채택안은 J1 S+/S−를 정합 저항 네트워크(100 kΩ × 4)로 RB_BIAS 1.2 V 주위에서 ÷2 하고, 채널마다 OPA2333 듀얼 버퍼를 거쳐 <b>Microchip MCP3564R 2개</b>(칩마다 차동 4쌍)로 읽는 것입니다. U_ADCA가 채널 1–4, U_ADCB가 채널 5–8을 맡습니다. 기준은 DAC와 별개인 REF5030(3.0 V), 전원은 전용 LDO(+3V3_ADC)입니다.</li>
+<li>AD4115(구매 어려움) → ADS1258 순으로 검토했고, 부품 수·가격과 수정·PLL이 필요 없다는 점에서 MCP3564R 2개로 바꿨습니다. ADS1258안은 git 이전 커밋(9b7b151)에 남아 있습니다.</li>
 <li>보드 쪽 출력 전압 V_P(R_MON 분압, 현재 미실장)는 값만 바꿔 실장해 STM32 ADC로 읽습니다. 부하 전압과의 차이로 케이블 저항과 감지선 끊김을 알아냅니다.</li>
 </ol>
 </div>
@@ -100,8 +102,8 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <div class="tw"><table>
 <thead><tr><th>측정 지점</th><th>실제로 재는 값</th><th>잡아낼 수 있는 것</th><th>보이지 않는 것</th><th>쓰임</th></tr></thead>
 <tbody>
-<tr><td><b>V_SENSE</b><br>(INA188 출력, 현재 시트 3-2)</td><td>루프가 맞춘 피드백 값</td><td>DAC·루프가 돌고 있는지</td><td>INA188 오프셋·이득 오차와 드리프트, R_S·클램프 누설, 감지선 끊김. 모두 측정값에 같이 실려 "정상"으로 보임</td><td>루프 동작 확인 정도</td></tr>
-<tr class="rec"><td><b>S+ − S− 직접</b><span class="tag">권장</span><br>(J1 감지 단자)</td><td>부하 단자 전압</td><td>INA188을 포함한 루프 전체의 최종 오차, 전류 제한 동작</td><td>R_SL 경로로 돌아가는 감지선 끊김은 V_P와 비교해야 보임</td><td>정밀 리드백·기록·느린 자체 보정</td></tr>
+<tr><td><b>V_SENSE</b><br>(INA188 출력)</td><td>루프가 맞춘 피드백 값</td><td>DAC·루프가 돌고 있는지</td><td>INA188 오프셋·이득 오차와 드리프트, R_S·클램프 누설, 감지선 끊김. 모두 측정값에 같이 실려 "정상"으로 보임</td><td>루프 동작 확인 정도</td></tr>
+<tr class="rec"><td><b>S+ − S− 직접</b><span class="tag">채택</span><br>(J1 감지 단자)</td><td>부하 단자 전압</td><td>INA188을 포함한 루프 전체의 최종 오차, 전류 제한 동작</td><td>R_SL 경로로 돌아가는 감지선 끊김은 V_P와 비교해야 보임</td><td>정밀 리드백·기록·느린 자체 보정</td></tr>
 <tr><td><b>V_P</b><br>(NODE_P, R_MON 분압)</td><td>보드 쪽 출력 전압</td><td>출력단 동작, 케이블·F1 전압강하 (V_LOAD와의 차)</td><td>부하 전압 자체 (케이블 강하가 섞임)</td><td>배선 진단, 빠른 이상 감지</td></tr>
 <tr><td><b>외부 DMM</b></td><td>부하 단자 전압</td><td>모든 오차 (기준값)</td><td>상시 측정 불가</td><td>출하·주기 보정</td></tr>
 </tbody></table></div>
@@ -110,15 +112,14 @@ html = f'''<title>출력 전압 리드백 방안</title>
 
 <section class="band" style="padding-top:0">
 <h2 class="sec">독립 측정용 ADC 선택</h2>
-<p class="lead">S+는 최대 약 5.1 V, S−는 0 V 근처라 차동 입력이 8쌍(16핀) 필요합니다.</p>
+<p class="lead">S+는 최대 약 5.1 V, S−는 0 V 근처라 차동 입력이 8쌍 필요합니다.</p>
 <div class="tw"><table>
 <thead><tr><th>구성</th><th>장점</th><th>단점</th></tr></thead>
 <tbody>
-<tr class="rec"><td><b>ADS1258 × 1 + ÷2 네트워크</b><span class="tag">채택</span></td><td>TI 부품, 8 고정 차동 쌍이라 칩 하나로 8채널. MUXOUT–ADCIN 사이 외부 버퍼로 분압 저항의 소스 임피던스 영향 제거. 기준을 DAC와 독립(REF5040)으로 둬 기준 오차도 잡아냄. 감지선 부하 약 15 µA (0.5 Ω에서 8 µV)</td><td>입력이 AVSS–AVDD(0–5 V) 안이어야 해서 ÷2 네트워크·바이어스·버퍼가 필요. 네트워크 두 다리 비 불일치(0.05 %)는 약 0.5 mV 고정 오프셋으로 2점 보정에서 제거. 이득 오차·드리프트는 데이터시트 확인</td></tr>
-<tr><td>AD4115 × 1</td><td>±10 V 입력 분압기 내장, 8 차동 쌍, 부품 최소</td><td>ADI 부품 구매가 어려움 (처음 권장안, 대체됨)</td></tr>
-<tr><td>ADS125H18 × 1</td><td>TI, ±10 V 입력, 8 차동 쌍 (AD4115와 같은 구조)</td><td>2025년 12월 출시 신제품이라 재고·납기 불확실</td></tr>
-<tr><td>ADS1262 × 2 + 분압기 16쌍</td><td>ADC 자체는 매우 정밀</td><td>ADS1262 입력이 10개라 2개 필요. 두 다리 분압기를 매칭해야 하고, 분압기 전류가 감지선으로 흐름</td></tr>
-<tr><td>ADS1262 + 차동 멀티플렉서</td><td>ADC 1개</td><td>멀티플렉서 누설·전하 주입, 채널 전환 후 안정 시간이 김</td></tr>
+<tr class="rec"><td><b>MCP3564R × 2 + 채널 버퍼 + ÷2 네트워크</b><span class="tag">채택</span></td><td>칩마다 차동 4쌍을 SCAN으로 자동 순회, 2개로 8채널. 수정·PLL·MUX 버퍼가 필요 없고 내부 RC 클록으로 동작. AZ_MUX(자동 영점)로 오프셋 ±1 µV 미만, 드리프트 16 nV/°C 이하. 칩당 약 $4</td><td>입력이 이득 ×1에서 차동 260 kΩ(스위치드 커패시터)라 채널마다 버퍼(OPA2333)가 필요. 이득 오차 ±3 %라 보정이 반드시 필요(출하 2점 보정). 입력 범위가 0–3.3 V라 ÷2 네트워크 바이어스를 1.2 V로 낮춤</td></tr>
+<tr><td>ADS1258 × 1</td><td>TI, 16 입력 = 8 고정 차동 쌍, 칩 하나</td><td>VQFN-48, 32.768 kHz 수정·PLL, MUXOUT 버퍼 2개 필요. 부품 수·가격이 더 큼 (이전 채택안)</td></tr>
+<tr><td>MCP3465RT × 8</td><td>채널마다 ADC, 독립 동시 변환</td><td>16비트급, CS 디코더·부품 수 증가</td></tr>
+<tr><td>AD4115 × 1</td><td>±10 V 입력 분압기 내장, 8 차동 쌍, 부품 최소</td><td>ADI 부품 구매가 어려움 (처음 권장안)</td></tr>
 <tr><td>STM32H7 내장 ADC만</td><td>추가 부품 없음</td><td>수 mV 오차 → 1 mV 검증 불가. 감시용으로만</td></tr>
 </tbody></table></div>
 </section>
@@ -126,13 +127,46 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <section class="band" style="padding-top:0">
 <h2 class="sec">회로도</h2>
 <p class="lead">파란색이 새로 넣거나 값을 바꾸는 부품입니다. 나머지(빨간색)는 기존 시트 3·3-1 부품입니다.</p>
-{fig(1, '그림 1 · 채널 1 리드백 탭 (8채널 동일)', figA, 'S+/S−는 J1 바로 안쪽(SNS_P/SNS_N)에서 따서 기존 R_S → INA188 경로와 나란히 ADS1258로 보냅니다. RN_RB 네 소자는 한 패키지의 정합 네트워크라 두 다리 비가 같이 움직입니다. RB_P − RB_N = (S+ − S−) ÷ 2이고, RB_BIAS(2.048 V)는 두 다리에 똑같이 더해지는 공통 모드라 값이 조금 달라도 결과에 들어가지 않습니다. RB_P는 약 1.0–3.6 V로 ADS1258 입력 범위 안에 있습니다. 네트워크 전류(약 15 µA)가 감지선 저항 0.1–0.5 Ω에 흘러도 오차는 8 µV 이하입니다. V_P 분압을 15 k/10 k(÷2.5)로 바꾸는 것은 출력 5.3 V일 때도 STM32 ADC 범위(3.3 V) 안에 들게 하기 위해서입니다.', 1480)}
-{fig(2, '그림 2 · ADS1258 8채널 리드백 ADC (시트 3-2)', figB, 'RB_P_CHn/RB_N_CHn은 그림 1의 C_RB 양단입니다. ADS1258은 DIFF0 = AIN0 − AIN1 … DIFF7 = AIN14 − AIN15의 고정 차동 쌍을 자동 스캔합니다. 멀티플렉서 출력(MUXOUTP/N)을 OPA388 팔로어로 버퍼해 ADCINP/N에 넣으므로 100 kΩ 네트워크의 소스 임피던스가 변환 정확도에 영향을 주지 않습니다. 기준은 DAC 기준(U4)과 별개인 REF5040(U_RREF)이고, 같은 기준을 ÷2 해 RB_BIAS를 만듭니다. 클럭은 32.768 kHz 수정과 내부 PLL로 만듭니다(fCLK 15.729 MHz, CLKSEL = Low). DRDY는 MCU 외부 인터럽트로 받습니다. AVSS·DGND는 ADC 아래 AGND 플레인에 연결합니다.', 1520)}
+{fig(1, '그림 1 · 채널 1 리드백 탭 (8채널 동일)', figA, 'S+/S−는 J1 바로 안쪽(SNS_P/SNS_N)에서 따서 기존 R_S → INA188 경로와 나란히 리드백으로 보냅니다. RN_RB 네 소자는 한 패키지의 정합 네트워크라 두 다리 비가 같이 움직입니다. RB_P − RB_N = (S+ − S−) ÷ 2이고, RB_BIAS(1.2 V)는 두 다리에 똑같이 더해지는 공통 모드라 값이 조금 달라도 결과에 들어가지 않습니다. RB_P는 약 0.6–3.15 V로 MCP3564R 입력 범위(AGND − 0.1 ~ AVDD + 0.1 V) 안에 있습니다. 네트워크 전류(약 15 µA)가 감지선 저항 0.1–0.5 Ω에 흘러도 오차는 8 µV 이하입니다. V_P 분압을 15 k/10 k(÷2.5)로 바꾸는 것은 출력 5.3 V일 때도 STM32 ADC 범위(3.3 V) 안에 들게 하기 위해서입니다.', 1480)}
+{fig(2, '그림 2 · 채널 버퍼 U502 (시트 3-1, 8채널 동일)', fig2s, 'RB_P/RB_N을 OPA2333 두 단위로 버퍼한 뒤 100 Ω·10 nF를 거쳐 ADC 입력 쌍으로 보냅니다. ADC가 MUX로 다른 쌍을 읽는 동안에도 버퍼가 C_AD를 계속 충전하므로 채널 전환 직후 정착 문제가 없습니다. 버퍼 오프셋(최대 10 µV, 드리프트 0.05 µV/°C)은 두 단위가 같은 방향이면 상쇄되고, 남는 차이는 2점 보정에서 빠집니다.', 1500)}
+{fig(3, '그림 3 · U_ADCA (채널 1–4), U_ADCB는 채널 5–8로 동일 (시트 3-2)', fig3s, '핀 번호는 데이터시트 DS20006391C 표 3-1입니다. CH0/CH1 … CH6/CH7이 채널 1–4의 차동 쌍이고 SCAN 레지스터 0x0F00으로 네 쌍을 자동 순회합니다. 외부 기준을 쓰므로 VREF_SEL = 0, REFIN−는 AGND에 연결합니다. 두 칩의 SPI 주소(디바이스 주소 01)가 같아 CS를 따로(ADC_CSA, ADC_CSB) 둡니다. IRQ는 푸시풀(IRQ_MODE = 01)이라 풀업이 필요 없고, MCLK는 설정 전 기본값(CLK_SEL = 00, 외부 클록 입력)일 때 떠 있지 않도록 10 kΩ로 내립니다.', 1500)}
+{fig(4, '그림 4 · 공용 기준 · 바이어스 · 전원 (시트 3-2)', fig4s, 'REF5030은 DAC 기준(U4 REF5040)과 독립이라, 리드백이 DAC 기준의 오차까지 잡아냅니다. 같은 3.0 V를 15 k/10 k로 나눠 RB_BIAS 1.2 V를 만들고 OPA388로 8채널 네트워크에 공급합니다. TLV76733은 +5V_A에서 ADC·버퍼·바이어스용 +3V3_ADC를 만듭니다. REFIN+에는 내부 버퍼가 없어 REF5030이 두 칩 REFIN+와 디커플링(총 약 30 µF)을 직접 구동합니다.', 1500)}
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">레지스터 설정 (두 칩 같음)</h2>
+<div class="tw"><table>
+<thead><tr><th>레지스터</th><th>값</th><th>의미</th></tr></thead>
+<tbody>
+<tr><td>CONFIG1</td><td>0x1C</td><td>OSR 4096</td></tr>
+<tr><td>CONFIG2</td><td>0x8F</td><td>BOOST ×1, GAIN ×1, AZ_MUX = 1 (자동 영점)</td></tr>
+<tr><td>CONFIG3</td><td>0xF0</td><td>연속 변환, 24비트 + 채널 ID 포함 32비트 데이터 형식, CRC·보정 레지스터 사용 안 함</td></tr>
+<tr><td>IRQ</td><td>0x06</td><td>IRQ_MODE = 01 (IRQ 출력, 푸시풀), 빠른 명령 허용</td></tr>
+<tr><td>SCAN</td><td>0x600F00</td><td>차동 CH0-1, CH2-3, CH4-5, CH6-7, 채널 간 지연 설정</td></tr>
+<tr><td>TIMER</td><td>0x000000</td><td>스캔 사이 대기 없음</td></tr>
+<tr class="rec"><td>CONFIG0 (마지막에 씀)</td><td>0x63</td><td>VREF_SEL = 0(외부 기준), CLK_SEL = 10(내부 RC), ADC_MODE = 11(변환 시작)</td></tr>
+</tbody></table></div>
+<p class="cap">내부 RC 클록은 3.3–6.6 MHz(±30 %)라 변환 속도도 그만큼 흔들리지만 정확도에는 영향이 없습니다. OSR 4096 + AZ_MUX에서 채널당 약 30 Hz(4쌍 순회)입니다. OSR 1024는 약 75 Hz, 16384는 약 9 Hz입니다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">정확도 예산 (부하 전압 기준, ÷2 포함)</h2>
+<div class="tw"><table>
+<thead><tr><th>항목</th><th>값</th><th>처리</th></tr></thead>
+<tbody>
+<tr><td>잡음 (OSR 4096, 이득 ×1)</td><td class="n">2.98 µVrms → 6.0 µVrms</td><td>여러 번 평균하면 더 줄어듦</td></tr>
+<tr><td>오프셋 (AZ_MUX)</td><td class="n">±(0.05 + 0.8) µV → 약 ±2 µV</td><td>드리프트 16 nV/°C 이하</td></tr>
+<tr><td>이득 오차</td><td class="n">±3 %</td><td>출하 2점 보정으로 제거 (필수)</td></tr>
+<tr><td>이득 드리프트</td><td class="n">최대 2 ppm/°C → 5 V에서 10 µV/°C</td><td>REF5030 3 ppm/°C와 합쳐 최대 약 25 µV/°C</td></tr>
+<tr><td>INL</td><td class="n">±7 ppm FSR → 약 ±84 µV</td><td>필요하면 다점 보정</td></tr>
+<tr><td>RN_RB 두 다리 불일치</td><td class="n">비 0.05 % → 약 0.5 mV 고정</td><td>2점 보정에서 제거, 트래킹 5 ppm/°C</td></tr>
+</tbody></table></div>
+<p class="cap">보정 뒤 ±25 °C 변화에서도 리드백 오차는 수백 µV 이하로, 1 mV 출력 정확도를 검증하기에 충분합니다.</p>
 </section>
 
 <section class="band" style="padding-top:0">
 <h2 class="sec">펌웨어에서 비교할 값</h2>
-<p class="lead">V_SET = 1.25 × V_DAC(코드에서 계산), V_LOAD = 2 × ADS1258 DIFFn, V_P = STM32 ADC × 2.5, I = I_MON ÷ 10 V/A.</p>
+<p class="lead">V_SET = 1.25 × V_DAC(코드에서 계산), V_LOAD = 2 × MCP3564R 차동값(CHn 쌍), V_P = STM32 ADC × 2.5, I = I_MON ÷ 10 V/A.</p>
 <div class="tw"><table>
 <thead><tr><th>비교</th><th>정상</th><th>벗어나면</th></tr></thead>
 <tbody>
@@ -148,7 +182,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <div class="grid">
 <div class="card"><h2>출하 보정 (채널마다)</h2><ul>
 <li>부하 단자에 6½자리 DMM을 물립니다.</li>
-<li>두 점(예: 0.5 V, 4.5 V)을 출력하고 DMM 값과 ADS1258 값(× 2)으로 리드백 이득·오프셋을 구해 MCU 플래시에 저장합니다.</li>
+<li>두 점(예: 0.5 V, 4.5 V)을 출력하고 DMM 값과 MCP3564R 값(× 2)으로 리드백 이득·오프셋을 구해 MCU 플래시에 저장합니다. MCP3564R 이득 오차가 ±3 %라 이 단계는 빠뜨리면 안 됩니다.</li>
 <li>같은 데이터로 DAC 코드 보정값도 만들어 설정 정확도를 맞춥니다.</li>
 </ul></div>
 <div class="card"><h2>운전 중</h2><ul>
@@ -162,29 +196,29 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <section class="band" style="padding-top:0">
 <h2 class="sec">BOM</h2>
 <p class="lead">엑셀 BOM(정밀출력보드_BOM.xlsx)의 BOM 시트에 반영했고, 변경 기록은 "리드백 변경 내역" 시트에 있습니다.</p>
-<h3 style="font:600 17px Space Grotesk,Inter,sans-serif;margin:0 0 8px">추가·변경 (보드당 {add_total}개)</h3>
+<h3 style="font:600 17px Space Grotesk,Inter,sans-serif;margin:0 0 8px">리드백 부품 (보드당 {add_total}개)</h3>
 <div class="tw"><table>
 <thead><tr><th>기호</th><th>부품 / 품번</th><th>값 · 사양</th><th>채널당</th><th>보드당</th><th>비고</th><th>확인</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
-<h3 style="font:600 17px Space Grotesk,Inter,sans-serif;margin:22px 0 8px">삭제 (원래 설계의 시트 3-2, 보드당 {del_total}개)</h3>
+<h3 style="font:600 17px Space Grotesk,Inter,sans-serif;margin:22px 0 8px">빠진 부품 (이전 ADS1258안, 보드당 {del_total}개)</h3>
 <div class="tw"><table>
 <thead><tr><th>기호</th><th>부품</th><th>값</th><th>채널당</th><th>보드당</th></tr></thead>
 <tbody>{drows}</tbody></table></div>
-<p class="cap">+3V3_D(시트 5-5)의 10 µF는 ADS1258 DVDD 벌크로 그대로 씁니다. 추가 전류는 ADS1258·OPA388 3개·REF5040을 합쳐 +5V_A·+9V_A에서 수 mA 수준이라 전원 예산에 영향이 거의 없습니다(데이터시트로 확인). STM32 ADC 입력은 I_MON 8개와 V_P_MON 8개, 모두 16개가 필요하고, MCU 핀은 ADC_START·ADC_DRDY(EXTI)·ADC_PWDN·ADC_RST가 늘어납니다.</p>
+<p class="cap">추가 전류는 MCP3564R 2개, OPA2333 8개, OPA388, REF5030을 합쳐 +5V_A·+9V_A에서 수 mA 수준이라 전원 예산에 영향이 거의 없습니다. STM32 ADC 입력은 I_MON 8개와 V_P_MON 8개, 모두 16개가 필요하고, MCU 핀은 ADC_CSA·ADC_CSB·ADC_IRQA·ADC_IRQB(EXTI)가 늘어납니다. ADS1258안의 ADC_START·DRDY·PWDN·RST와 +3V3_D 디지털 전원 연결은 없어졌습니다.</p>
 </section>
 
 <section class="band" style="padding-top:0">
-<div class="card"><h2>TI 데이터시트(SBAS297G)로 확인해 반영한 것</h2><ul>
-<li>핀 48개 전체와 노출 패드: 패드는 내부에서 AVSS에 연결되어 있고 AVSS(AGND)에 납땜합니다. KiCad 심볼에서 49번 핀입니다.</li>
-<li>클럭: CLKSEL = Low이면 32.768 kHz 수정(병렬 공진, CL 12.5 pF, ESR 35 kΩ 이하)과 PLL로 15.729 MHz를 만듭니다. 부하 커패시터는 4.7 pF 두 개, PLLCAP는 22 nF를 AVSS로. CLKIO는 기본으로 15.729 MHz를 내보내므로, 쓰지 않으면 CLKENB 비트를 꺼서 전력과 잡음을 줄입니다.</li>
-<li>입력: MUXOUT–ADCIN 사이는 버퍼로 차동 구동을 권장하고, ADC 입력 양단에 1 nF 이상을 둡니다(C_AD 10 nF). 채널 전환 후 정착은 CONFIG1의 DLY 비트(스위치 지연)로 맞춥니다.</li>
-<li>기준: VREFP–VREFN 양단에 10 µF + 0.1 µF(C_RR1, C_RR2), 저임피던스 구동. 정격 성능에는 기준 광대역 잡음 3 µVrms 미만이 필요해, REF5040 잡음이 이보다 크면 RC 필터를 추가해야 합니다.</li>
-<li>입력 절대 최대: AVSS − 0.3 V ~ AVDD + 0.3 V, 입력 전류 10 mA(연속). 100 kΩ 네트워크가 감지선 과전압 때 전류를 충분히 제한합니다.</li>
+<div class="card"><h2>Microchip 데이터시트(DS20006391C)로 확인해 반영한 것</h2><ul>
+<li>핀 20개 전체(TSSOP-20): 1 AVDD, 2 AGND, 3 REFIN−, 4 REFIN+/OUT, 5–12 CH0–CH7, 13 CS, 14 SCK, 15 SDI, 16 SDO, 17 IRQ/MDAT, 18 MCLK, 19 DGND, 20 DVDD.</li>
+<li>입력 임피던스: 이득 ×1에서 차동 260 kΩ(스위치드 커패시터) → 100 kΩ 네트워크 뒤에 버퍼 필요.</li>
+<li>입력 범위: AGND − 0.1 V ~ AVDD + 0.1 V. 기준 범위: 0.6 V ~ AVDD (REF5030 3.0 V 사용).</li>
+<li>잡음(이득 ×1): OSR 1024 5.40 µVrms, 4096 2.98 µVrms, 16384 1.50 µVrms.</li>
+<li>클록: 내부 RC 3.3–6.6 MHz, DMCLK = MCLK/4, 변환 시간 OSR 4096에서 5120/DMCLK, AZ_MUX 켜면 두 배.</li>
 </ul></div>
 <div class="card" style="margin-top:16px"><h2>남은 확인</h2><ul>
-<li>REF5040 광대역 잡음과 기준 필터 필요 여부, 데이터율별 노이즈(÷2 후 기준이므로 입력 환산 수십 µV 이하가 목표)</li>
-<li>디지털 선 50 Ω 직렬 저항(구동 쪽에 배치) 권장: MCU 쪽 SPI·START에 넣을지 배치 때 결정</li>
-<li>RN_RB 정합 네트워크 품번·패키지, OPA388 핀 배치(OPA189와 같은 SOIC-8로 그림)</ul></div>
+<li>REF5030이 총 출력 용량 약 30 µF에서 안정한지(REF5030 데이터시트의 허용 부하 용량)</li>
+<li>R_AP/R_AN 100 Ω·C_AD 10 nF 값과 SCAN 지연(DLY) 조합에서의 정착 확인</li>
+<li>RN_RB 정합 네트워크 품번·패키지</li></ul></div>
 </section>
 </main>
 <script>{{

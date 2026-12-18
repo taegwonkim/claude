@@ -1,6 +1,8 @@
 # MCP3564R 2개 리드백 검토
 
-Microchip MCP3564R(24비트 ΔΣ, 입력 8개 = 차동 4쌍, MUX·SCAN, 내부 클록)을 리드백 ADC로 쓰는 검토안입니다. 채널마다 입력 2개(차동 1쌍)를 전압 측정에만 쓰므로 칩 하나가 4채널, 칩 2개가 8채널을 읽습니다. 값은 Microchip MCP3561/2/4R 데이터시트 DS20006391C로 확인했습니다. 기본 설계 파일은 바꾸지 않았습니다.
+Microchip MCP3564R(24비트 ΔΣ, 입력 8개 = 차동 4쌍, MUX·SCAN, 내부 클록)을 리드백 ADC로 쓰는 검토안입니다. 채널마다 입력 2개(차동 1쌍)를 전압 측정에만 쓰므로 칩 하나가 4채널, 칩 2개가 8채널을 읽습니다. 값은 Microchip MCP3561/2/4R 데이터시트 DS20006391C로 확인했습니다.
+
+> **본 설계에 반영됨:** 이 안을 기본 설계에 채택했습니다. `deliverables/kicad`(KiCad), `deliverables/unified`(통합 회로도), `deliverables/readback`(리드백 설명), `deliverables/정밀출력보드_BOM.xlsx`가 MCP3564R 2개 기준입니다. 이 폴더는 검토 기록으로 남깁니다. 본 BOM에는 U_BIAS 디커플링 C(U_BIAS) 0.1µF(C1326)를 한 줄 더 넣었습니다.
 
 ## 결론
 

@@ -13,7 +13,7 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 | `BMS_AOUT_CH1/ilim.kicad_sch` | 시트 2 정밀 전류 제한 (3xx) |
 | `BMS_AOUT_CH1/output.kicad_sch` | 시트 3 출력 버퍼와 보호 (4xx) |
 | `BMS_AOUT_CH1/sense.kicad_sch` | 시트 3-1 4선식 Sense 입력과 리드백 ÷2 네트워크 RN_RB(R507–R510)/C_RB, V_P_MON 분압 (5xx) |
-| `BMS_AOUT_CH1/readback.kicad_sch` | 시트 3-2 리드백 ADC, TI ADS1258 + OPA388 버퍼·REF5040 독립 기준 (13xx, 보드 1장에 1개, A2 용지) |
+| `BMS_AOUT_CH1/readback.kicad_sch` | 시트 3-2 리드백 ADC, Microchip MCP3564R ×2 (U_ADCA 채널 1–4, U_ADCB 채널 5–8) + REF5030 3.0 V·RB_BIAS 1.2 V·+3V3_ADC LDO (13xx, 보드 1장에 1개, A2 용지) |
 | `BMS_AOUT_CH1/ldo_ch.kicad_sch` | 시트 4 채널별 +9V LDO, TLV76701 (6xx) |
 | `BMS_AOUT_CH1/power.kicad_sch` | 시트 5 전원 분배 (7xx) |
 | `BMS_AOUT_CH1/pwr_in.kicad_sch` | 시트 5-1 +12V 입력 보호 (8xx) |
@@ -46,7 +46,7 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 | `+12V_PRI` → `+3V3_P` | 시트 5-1 → R704 R_P 47Ω → U701 TPS7A4901 (U15) | 절연기 VCC1 (시트 5-6) |
 | `+4V0_SW` → `+3V3_D` | U1201 U16 TPS62933F 벅 4.0 V → FB_POST → U1202 U11 TLV76733 (시트 5-5) | STM32H7, 절연기 VCC2, D301 클램프 |
 | `+3V3_DA`, `VDDA` | `+3V3_D` → FB_D / FB_A (시트 5-5) | 정밀부 로직, STM32H7 VDDA |
-| `+5V_A`, `+3V3_D` | 시트 5 / 5-5 | U1301 ADS1258 AVDD / DVDD, U1302·U1303·U1305 OPA388 (시트 3-2) |
+| `+5V_A` → `+3V3_ADC` | U1305 U_LDOA TLV76733 (시트 3-2) | U1301·U1302 MCP3564R AVDD/DVDD, U1304 OPA388 U_BIAS (시트 3-2), 채널마다 U502 OPA2333 (시트 3-1) |
 | `PGND` / `PGND_M` / `GND_PWR` | 1차측 접지 / 입력 초크 뒤 모듈 −Vin / 2차측 전력 접지 | 1차–2차는 C906 C_Y(옵션)로만 연결 |
 
 - 시트 1–3의 아날로그 전원 넷 이름을 채널 필터 뒤 넷으로 바꿨습니다: `+9V_A`, `+5V_A`, `-3V3_A`가 각각 `+9V_A_CH1`, `+5V_A_CH1`, `-3V3_A_CH1`이 되었습니다.
@@ -78,20 +78,21 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 - 잡음이 심한 환경은 차폐 트위스트 페어를 쓰고 차폐는 보드 쪽 한 끝만 접지합니다.
 - S+·S−는 부하 단자에서 force 선과 따로 물립니다(켈빈 연결).
 
-## 리드백 (시트 3-1 ÷2 네트워크 + 시트 3-2 ADS1258)
+## 리드백 (시트 3-1 ÷2 네트워크 + 버퍼, 시트 3-2 MCP3564R ×2)
 
-- AD4115(ADI)는 구매가 어려워 TI **ADS1258**로 바꿨습니다. ADS1258 입력은 AVSS–AVDD(0–5 V) 안이어야 하므로 아래 부품이 함께 들어갑니다.
-- 시트 3-1: J1 S+/S−(`SNS_P`/`SNS_N`)를 R507–R510 RN_RB(100 kΩ × 4, 한 패키지 정합 네트워크, 예: Vishay ORNTA1003 — 품번·패키지 확인)로 `RB_BIAS`(2.048 V) 주위에서 ÷2 합니다. `RB_P − RB_N = (S+ − S−) / 2`이고 RB_BIAS는 공통 모드라 결과에 들어가지 않습니다. C507 C_RB(10 nF)가 차동 필터입니다. INA188 출력(V_SENSE)은 루프 안쪽 값이라 리드백에 쓰지 않습니다.
-- 시트 3-2: U1301 ADS1258의 고정 차동 쌍 DIFFn = AIN(2n) − AIN(2n+1), 즉 채널 n은 AIN(2n−2)/AIN(2n−1)입니다. AINCOM은 RB_BIAS. MUXOUTP/N → U1302/U1303 OPA388 팔로어 → R1303/R1304 49.9 Ω + C1308 10 nF → ADCINP/N. 기준 VREFP = `REF_RB` 4.096 V(U1304 REF5040, DAC 기준 U101과 독립), VREFN = AGND. `RB_BIAS`는 REF_RB를 R1305/R1306(10 kΩ 0.1 %)로 ÷2 해 U1305 OPA388로 버퍼합니다. 클럭은 CLKSEL = Low(AGND)로 Y1301 32.768 kHz 수정(병렬 공진 CL 12.5 pF, C1306/C1307 4.7 pF) + 내부 PLL → fCLK 15.729 MHz, PLLCAP C1305 22 nF → AVSS. CLKIO는 기본으로 클럭을 내보내므로 펌웨어에서 CLKENB를 끕니다. 노출 패드(49)는 AVSS(AGND). PWDN·RESET 풀업 R1301/R1302.
-- V_LOAD = 2 × DIFFn. 네트워크 두 다리 비 불일치(0.05 %)는 약 0.5 mV 고정 오프셋이라 채널별 2점 보정에서 없어집니다.
-- MCU 넷: `ADC_CS`, `SPI_SCLK/SDI/SDO`, `ADC_START`, `ADC_DRDY`(EXTI), `ADC_PWDN`, `ADC_RST`. 채널 2–8의 `RB_P/RB_N_CH2..8`은 이 프로젝트 밖(채널 시트 반복)에서 들어오고, `RB_BIAS`는 8채널 공용입니다.
+- 리드백 ADC를 ADS1258 1개에서 Microchip **MCP3564R-E/ST 2개**(24비트, 입력 8개 = 차동 4쌍, TSSOP-20)로 바꿨습니다. 칩값이 싸고 수정 발진자·MUX 버퍼가 빠집니다. 비교와 오차 예산은 `deliverables/mcp3564r/`에 있습니다.
+- 시트 3-1: J1 S+/S−(`SNS_P`/`SNS_N`)를 R507–R510 RN_RB(100 kΩ × 4 정합 네트워크, 예: Vishay ORNTA1003 — 품번·패키지 확인)로 `RB_BIAS`(1.2 V) 주위에서 ÷2 합니다. `RB_P − RB_N = (S+ − S−) / 2`, RB_P = 0.6–3.15 V로 3.3 V 전원 안입니다. C507 C_RB 10 nF 뒤에 U502 OPA2333(듀얼 팔로어, +3V3_ADC) → R511/R512 100 Ω → C508 10 nF → `ADC_P_CH1`/`ADC_N_CH1`. MCP3564R 입력이 이득 ×1에서 차동 260 kΩ(스위치드 커패시터)라 버퍼가 채널마다 필요합니다.
+- 시트 3-2: U1301 U_ADCA(채널 1–4), U1302 U_ADCB(채널 5–8). 차동 쌍 CH0/1, CH2/3, CH4/5, CH6/7 = 채널 순서(SCAN = 0x0F00). REFIN+/OUT ← `REF_ADC` 3.0 V(U1303 REF5030, VREF_SEL = 0), REFIN− = AGND. `RB_BIAS`는 REF_ADC × 0.4(R1303 15 kΩ / R1304 10 kΩ 0.1 %)를 U1304 OPA388로 버퍼. 전원 `+3V3_ADC`는 U1305 TLV76733(+5V_A에서). 디커플링은 데이터시트 권장(AVDD 0.1 µF + 1 µF, DVDD·REFIN+ 0.1 µF + 10 µF). MCLK는 R1301/R1302 10 kΩ 풀다운(기본 CLK_SEL = 00이 외부 클록 입력), 펌웨어가 CLK_SEL = 10(내부 RC)으로 바꿉니다. IRQ는 IRQ_MODE = 01(푸시풀)이라 풀업 없음.
+- 레지스터(두 칩 같음): CONFIG1 0x1C(OSR 4096), CONFIG2 0x8F(GAIN ×1, AZ_MUX), CONFIG3 0xF0(연속 SCAN, 채널 ID), IRQ 0x06, SCAN 0x600F00, TIMER 0, 마지막에 CONFIG0 0x63. 채널당 약 30 Hz, 부하 기준 잡음 6 µVrms.
+- V_LOAD = 2 × VIN(차동 쌍). 네트워크 두 다리 비 불일치(0.05 %)는 약 0.5 mV 고정 오프셋이라 채널별 2점 보정에서 없어집니다.
+- MCU 넷: `ADC_CSA`, `ADC_CSB`, `ADC_IRQA`, `ADC_IRQB`(EXTI), `SPI_SCLK/SDI/SDO`. 두 칩 SPI 주소가 모두 01이라 CS를 따로 씁니다. 채널 2–8의 `ADC_P/ADC_N_CH2..8`은 이 프로젝트 밖(채널 시트 반복)에서 들어오고, `RB_BIAS`·`REF_ADC`·`+3V3_ADC`는 8채널 공용입니다.
 - 보드 쪽 출력 전압 `V_P_MON_CH1` = V_P ÷ 2.5 (R505 15 kΩ / R506 10 kΩ, C506 10 nF) → STM32 ADC. 배선 저항과 감지선 끊김 진단용입니다.
 - 근거와 진단·보정 절차: `deliverables/readback/output_voltage_readback.html`.
 
 ## 검증
 
-- `kicad-cli 7.0.11`로 넷리스트를 내보내 의도한 연결 562개(부품 217개)와 비교했습니다. 불일치 0건입니다.
-- 한 핀만 연결된 넷은 MCU로 나가는 `DAC_CS_CH1`, `ADC_CS`, `ADC_START`, `ADC_DRDY`, `SPI_SDO`, `VREF_MCU`, 다른 채널에서 들어올 `RB_P/RB_N_CH2..8`, 입력 커넥터에서 들어올 `+12V_IN`뿐이며 의도된 것입니다.
+- `kicad-cli 7.0.11`로 넷리스트를 내보내 의도한 연결 579개(부품 224개)와 비교했습니다. 불일치 0건입니다.
+- 한 핀만 연결된 넷은 MCU로 나가는 `DAC_CS_CH1`, `ADC_CSA/B`, `ADC_IRQA/B`, `VREF_MCU`, 다른 채널에서 들어올 `ADC_P/ADC_N_CH2..8`, 입력 커넥터에서 들어올 `+12V_IN`뿐이며 의도된 것입니다.
 - KiCad 7 CLI에는 ERC가 없어 ERC는 돌리지 못했습니다. KiCad 8 이상이나 Altium에서 ERC를 돌려 주세요. 전원 넷에는 PWR_FLAG가 없어 ERC가 "전원 핀 구동 없음" 경고를 낼 수 있습니다.
 
 ## 핀 배치 확인이 필요한 부품
@@ -113,8 +114,9 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 | TEN 40-1212 | **TEN 40E 표를 차용.** 1 +VIN, 2 −VIN, 3 ON/OFF, 4 +VOUT, 5 −VOUT, 6 TRIM — 반드시 TRACO 데이터시트로 확인 (ON/OFF·TRIM은 개방) |
 | AOD4185 (TO-252) | KiCad `Q_PMOS_GDS`: 1 G, 2 D(탭), 3 S |
 | REF3330 (SOT-23-3 DBZ) | 검색 결과: 1 IN, 2 OUT, 3 GND |
-| ADS1258 (VQFN-48 RTC) | TI 데이터시트 SBAS297G 핀 표로 확인: 1 AIN3, 2 AIN2, 3 AIN1, 4 AIN0, 5 AVSS, 6 AVDD, 7 PLLCAP, 8 XTAL1, 9 XTAL2, 10 PWDN, 11 RESET, 12 CLKSEL, 13 CLKIO, 14–21 GPIO0–7, 22 SCLK, 23 DIN, 24 DOUT, 25 DRDY, 26 START, 27 CS, 28 DVDD, 29 DGND, 30 VREFN, 31 VREFP, 32 AINCOM, 33 AIN15, 34 AIN14, 35 AIN13, 36 AIN12, 37 AIN11, 38 AIN10, 39 AIN9, 40 AIN8, 41 ADCINN, 42 ADCINP, 43 MUXOUTN, 44 MUXOUTP, 45 AIN7, 46 AIN6, 47 AIN5, 48 AIN4. 노출 패드는 내부에서 AVSS에 연결되어 있어 심볼의 49번 핀 `EP`로 그리고 AGND에 연결했습니다 |
-| OPA388 (SOIC-8) | OPA189과 같은 핀 배치(2 −IN, 3 +IN, 4 V−, 6 OUT, 7 V+, 1·5·8 NC)로 그렸습니다. TI 데이터시트로 확인하세요 |
+| MCP3564R (TSSOP-20) | Microchip 데이터시트 DS20006391C 표 3-1로 확인: 1 AVDD, 2 AGND, 3 REFIN−, 4 REFIN+/OUT, 5–12 CH0–CH7, 13 CS, 14 SCK, 15 SDI, 16 SDO, 17 IRQ/MDAT, 18 MCLK, 19 DGND, 20 DVDD |
+| OPA2333 (VSSOP-8 DGK) | 표준 듀얼 배치 1 OUTA, 2 −INA, 3 +INA, 4 V−, 5 +INB, 6 −INB, 7 OUTB, 8 V+ (KiCad OPA2333xxDGK와 같음). 한 심볼에 두 유닛을 함께 그림 |
+| OPA388 (SOIC-8, U1304 U_BIAS) | OPA189과 같은 핀 배치(2 −IN, 3 +IN, 4 V−, 6 OUT, 7 V+, 1·5·8 NC)로 그렸습니다. TI 데이터시트로 확인하세요 |
 
 ## Altium Designer로 가져오기
 
