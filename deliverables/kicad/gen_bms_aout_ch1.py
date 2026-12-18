@@ -261,7 +261,7 @@ S4='ldo_ch'; S5='power'
 # sheet 4: per-channel +9V LDO (channel 1)
 add(S4,'FB601','FerriteBead','600R@100MHz','FB_IN',{'1':'+12V_ISO','2':'LDO_IN'},note='optional, 0R if not needed')
 add(S4,'C601','C','10u 25V','C_IN1',{'1':'LDO_IN','2':'GND_PWR'}); add(S4,'C602','C','100n','C_IN2',{'1':'LDO_IN','2':'GND_PWR'})
-add(S4,'U601','TLV76701','TLV76701DGNR','U8a',{'8':'LDO_IN','5':'LDO_IN','1':'LDO_OUT','2':'LDO_FB','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN tied to IN (always on)')
+add(S4,'U601','TLV76701','TLV76701DGNR','U8a',{'8':'LDO_IN','5':'LDO_IN','1':'LDO_OUT','2':'LDO_FB','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN tied to IN (always on); pinout per SLVSE84D table 5-1; divider 40 uA, CFF x R1 = 24 us')
 add(S4,'R601','R','243k 1%','R1',{'1':'LDO_OUT','2':'LDO_FB'}); add(S4,'R602','R','20.0k 1%','R2',{'1':'LDO_FB','2':'GND_PWR'})
 add(S4,'C603','C','100p C0G','CFF',{'1':'LDO_OUT','2':'LDO_FB'})
 add(S4,'C604','C','10u 16V','C_OUT1',{'1':'LDO_OUT','2':'GND_PWR'}); add(S4,'C605','C','100n','C_OUT2',{'1':'LDO_OUT','2':'GND_PWR'})
@@ -354,7 +354,7 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S3,'3 Output buffer and protection','LMH6321 current buffer (V+ 10.5 V, R_CL 286 mA, EF wired-OR, R_IN 2.2k || C_FF 2.2n, R_VIN 100R at VIN pin), R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
         (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510, RB_BIAS 1.2 V) + C_RB -> OPA2333 buffer U502 -> 100R/10nF -> ADC_P/ADC_N_CH1; V_P_MON = V_P / 2.5'),
         (S32,'3-2 Readback ADC (2 x MCP3564R)','U_ADCA = channels 1-4, U_ADCB = channels 5-8, one differential pair per channel: V_LOAD = 2 x VIN; REF5030 3.0 V shared, RB_BIAS 1.2 V, +3V3_ADC LDO; CS and IRQ per ADC to MCU GPIO'),
-        (S4,'4 Channel +9V LDO','TLV76701: VOUT = 0.8 x (1 + 243k/20.0k) = 10.5 V -> FB_OUT -> +10V5_CH1 (LMH6321 V+, R_CL); one per channel'),
+        (S4,'4 Channel +10.5V LDO','TLV76701: VOUT = 0.8 x (1 + 243k/20.0k) = 10.5 V -> FB_OUT -> +10V5_CH1 (LMH6321 V+, R_CL); one per channel'),
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),

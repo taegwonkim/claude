@@ -10,59 +10,59 @@
   },
   "sheets": [
     [
-      "63a1c98e-04f4-441c-99d7-bdaeb264bf02",
+      "ce4bb510-3d0f-42fd-bfd0-c4aa8fdf95d7",
       ""
     ],
     [
-      "58454210-d408-4c31-b990-a880ac1e4159",
+      "647fa491-8bc0-402b-b9f1-a07b725db29a",
       "1-1 Reference and buffer"
     ],
     [
-      "bab01c33-1382-4409-be43-77e71870988d",
+      "8deb4144-de66-48c1-9867-d2197c59f22a",
       "1 DAC and precision loop"
     ],
     [
-      "a915a4c1-21fb-4611-9ba4-0c5f4c322416",
+      "7d0b14f3-3ef1-4601-82a5-03e186d92e94",
       "2 Precision current limit"
     ],
     [
-      "fd8f4a24-c9aa-4a77-b42b-784076b41ba7",
+      "a5b4aed2-9914-4a8a-82c1-7c300e57bdd1",
       "3 Output buffer and protection"
     ],
     [
-      "498d6013-64c9-4264-8feb-d781a32bd648",
+      "776e1347-9997-432e-b5c0-aa8d20b7524a",
       "3-1 4-wire sense input"
     ],
     [
-      "1b287989-ef06-4d13-aa0a-ce2549edfbd7",
+      "1afde8f4-a39f-450d-9568-da148c0e7e85",
       "3-2 Readback ADC (2 x MCP3564R)"
     ],
     [
-      "0af92919-8988-4563-861f-17764a9a21bd",
-      "4 Channel +9V LDO"
+      "961d379e-6de4-4bc4-a092-8412c818ac20",
+      "4 Channel +10.5V LDO"
     ],
     [
-      "71436a09-9de4-4dcb-8e22-b96a9980a387",
+      "68d211c8-17c3-44ab-99b4-8ec5a568fc64",
       "5 Power distribution"
     ],
     [
-      "3ebac7e4-51a0-4caf-a9e9-3e5f8c256890",
+      "2534e0b4-9f73-481f-9021-8ffafa34b7ec",
       "5-1 +12V input protection"
     ],
     [
-      "4264c565-208a-43fd-a491-577afca405af",
+      "1f7626e5-ce77-4baf-af32-7f8b90e06e4c",
       "5-2 Isolated module and filters"
     ],
     [
-      "8f4b1acf-d5a8-4128-94b5-374bd0adbdb8",
+      "77060a3f-8d6a-41b8-87e4-7697f38fcc6c",
       "5-3 +9V_A and +5V_A low-noise LDOs"
     ],
     [
-      "ed63a4bf-d796-48a1-80d4-9bd9a1fcacdf",
+      "414719e5-1c7a-444c-a1c4-ffdad972f5a1",
       "5-4 Negative supply"
     ],
     [
-      "a27b2c7c-e488-4ade-84d1-926cb21cce5d",
+      "ebc77b6c-9739-445e-85f5-f2c1d65d1661",
       "5-5 Secondary 3.3V (buck + LDO)"
     ]
   ]

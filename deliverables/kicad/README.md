@@ -14,7 +14,7 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 | `BMS_AOUT_CH1/output.kicad_sch` | 시트 3 출력 버퍼와 보호 (4xx) |
 | `BMS_AOUT_CH1/sense.kicad_sch` | 시트 3-1 4선식 Sense 입력과 리드백 ÷2 네트워크 RN_RB(R507–R510)/C_RB, V_P_MON 분압 (5xx) |
 | `BMS_AOUT_CH1/readback.kicad_sch` | 시트 3-2 리드백 ADC, Microchip MCP3564R ×2 (U_ADCA 채널 1–4, U_ADCB 채널 5–8) + REF5030 3.0 V·RB_BIAS 1.2 V·+3V3_ADC LDO (13xx, 보드 1장에 1개, A2 용지) |
-| `BMS_AOUT_CH1/ldo_ch.kicad_sch` | 시트 4 채널별 +9V LDO, TLV76701 (6xx) |
+| `BMS_AOUT_CH1/ldo_ch.kicad_sch` | 시트 4 채널별 +10.5V LDO, TLV76701 (6xx) |
 | `BMS_AOUT_CH1/power.kicad_sch` | 시트 5 전원 분배 (7xx) |
 | `BMS_AOUT_CH1/pwr_in.kicad_sch` | 시트 5-1 +12V 입력 보호 (8xx) |
 | `BMS_AOUT_CH1/iso.kicad_sch` | 시트 5-2 절연 모듈과 입출력 필터 (9xx) |
@@ -196,6 +196,21 @@ U501 U_S: 이득 1(RG 개방), 전원 `+9V_A_CH1` / `-3V3_A_CH1`(12.3 V), REF = 
 - **초퍼 잡음:** 초핑 주파수 약 750 kHz, 입력 바이어스 전류에 짧은 펄스가 생깁니다. 데이터시트가 권하는 입력 RC(1 kΩ + 1 nF/100 pF)가 이미 있습니다.
 - **입력 보호:** 입력이 전원보다 0.3 V 넘게 벗어나면 10 mA 이하로 제한해야 합니다. 보드 전원이 꺼진 채 S+에 외부 전압이 걸려도 R503 1 kΩ로 약 10 V까지 10 mA 이하입니다.
 
+## TLV76701 LDO 점검 (데이터시트 SLVSE84D)
+
+TLV767 데이터시트로 시트 4의 U601 TLV76701DGNR(채널마다 1개)과 U1305·U1202 TLV76733DGNR을 확인했습니다. 회로는 바꾸지 않았습니다.
+
+- **핀(DGN, 그림 5-3·5-4, 표 5-1):** 가변형은 1 OUT, 2 FB, 3·7 NC, 4·6 GND, 5 EN, 8 IN, 노출 패드(GND 또는 개방)입니다. 고정형은 2번이 SNS이고 나머지는 같습니다. 도면 배치(FB = 2, SNS = 2를 OUT에 연결)와 맞습니다.
+- **출력 전압:** VFB 0.8 V(전 온도 ±1 %) → 0.8 × (1 + 243k/20.0k) = 10.52 V. IFB 최대 50 nA × R601 243 kΩ ≈ 12 mV(0.12 %)라 무시할 만합니다. 저항 1 %까지 넣어도 최소 약 10.3 V로, LMH6321에 필요한 9.4 V보다 높습니다. 권장 출력 범위 0.8–14.6 V 안입니다.
+- **분압 전류와 CFF:** 10.52 V / 263 kΩ ≈ 40 µA라 5 µA 이상 조건을 만족하므로 CFF가 안정성에 꼭 필요하지는 않습니다. C603 100 pF를 그대로 두면 영점 6.5 kHz, 극점 86 kHz이고 CFF × R1 = 24 µs라 기동 시간이 늘지 않는 한도(50 µs 미만) 안입니다.
+- **입력·드롭아웃:** VIN은 +12V_ISO(권장 2.5–16 V, 절대 최대 18 V, EN도 18 V까지라 IN 직결 가능). 여유는 12 − 10.52 = 1.48 V입니다. 드롭아웃은 DGN 1 A에서 최대 1.5 V이고 대략 전류에 비례하므로 0.3 A에서는 약 0.45 V(최대)입니다. +12V_ISO −1 %, FB601 강하를 빼도 여유가 남습니다. FB601·FB602는 정격 0.5 A 이상, DCR 0.3 Ω 이하를 고르거나 0 Ω으로 둡니다.
+- **전류 제한:** 브릭월 ICL 최소 1.1 A, 출력이 50 % 아래로 떨어지면 폴드백(VOUT = 0에서 약 250 mA)입니다. 부하 단락은 루프(251 mA)와 LMH6321 R_CL(최대 306 mA)이 먼저 막아 LDO 출력은 정전압을 유지하므로 폴드백은 동작하지 않습니다. +10V5_CH1 자체가 단락되면 250 mA × 12 V ≈ 3 W로 열 차단(180 °C, 160 °C 복귀)이 반복되며 보호됩니다.
+- **발열:** RθJA 60.1 °C/W(DGN). 200 mA에서 1.48 V × 0.2 A ≈ 0.30 W(약 18 °C 상승), 306 mA에서 약 0.45 W(약 27 °C 상승)라 TA 85 °C에서도 TJ 약 112 °C로 권장 125 °C 안입니다. 노출 패드는 GND_PWR 동박에 붙입니다.
+- **커패시터:** 권장 CIN 1 µF 이상 → C601 10 µF 25 V + C602 100 nF. COUT 1–220 µF, ESR 2–500 mΩ, 유효 용량 최소 0.5 µF → C604 10 µF 16 V(10.5 V DC 바이어스에서도 수 µF) + C605 100 nF, FB602 뒤 C606 10 µF + C607 100 nF. 합계 약 20 µF로 범위 안입니다. 세라믹 ESR이 2 mΩ 아래로 내려가는 일은 드뭅니다.
+- **역전류:** 내부 바디 다이오드로만 흐르고 제한이 없습니다(VOUT ≤ VIN + 0.3 V). +12V_ISO가 꺼질 때 출력 쪽 약 20 µF는 LMH6321 대기 전류로 빠르게 방전되므로 별도 다이오드는 넣지 않았습니다. 다른 전원이 +10V5_CH1로 되먹임되는 경로는 없습니다.
+- **기동:** 내부 소프트스타트 500 µs, 폴드백이 돌입 전류를 줄입니다. 전원 순서(VREF_BUF_A와 +5V_A_CH1)는 시제품에서 확인할 항목에 그대로 남깁니다.
+- **TLV76733:** U1305(+5V_A → +3V3_ADC, 부하 약 10 mA 이하, 손실 20 mW 미만), U1202(LDOD_IN 4.0 V → +3V3_D). 둘 다 SNS를 OUT에 연결했고 CIN 1 µF / 22 µF, COUT 1 µF + 10 µF / 10 µF + 100 nF로 조건을 만족합니다. 출력 정확도는 전 온도 ±1 %입니다.
+
 ## 핀 배치 확인이 필요한 부품
 
 | 부품 | 근거 |
@@ -207,10 +222,10 @@ U501 U_S: 이득 1(RG 개방), 전원 `+9V_A_CH1` / `-3V3_A_CH1`(12.3 V), REF = 
 | REF5040 / REF5030 (SOIC-8) | TI 데이터시트 SBOS410O 표 5-1로 확인(I·AI 등급): 1 DNC, 2 VIN, 3 TEMP, 4 GND, 5 TRIM/NR, 6 VOUT, 7 NC, 8 DNC. 1·3·7·8번은 비워 둠. KiCad REF5040ID 심볼 |
 | INA181A1 (SOT-23-6 DBV) | TI 데이터시트 SBOS793H 표 5-1로 확인: 1 OUT, 2 GND, 3 IN+, 4 IN−, 5 REF, 6 VS (KiCad INA181 심볼과 같음). SC70(DCK)은 배치가 달라 쓰지 않음. 주문 번호 INA181A1IDBVR |
 | BAV199 | BAT54S 심볼 재사용 (1 A, 2 K, 3 COM, SOT-23 직렬 쌍) |
-| TLV76701 (HVSSOP-8 DGN) | 검색 결과: 1 OUT, 2 FB, 3·7 NC, 4·6 GND, 5 EN, 8 IN, 패드 GND — FB=2번은 도면에서 추정, 데이터시트 SLVSE84 확인 |
+| TLV76701 (HVSSOP-8 DGN) | TI 데이터시트 SLVSE84D 표 5-1로 확인: 1 OUT, 2 FB, 3·7 NC, 4·6 GND, 5 EN, 8 IN, 노출 패드 GND(또는 개방) |
 | TPS7A4901 (MSOP-8 DGN) | 검색 결과: 1 OUT, 2 FB, 3 NC, 4 GND, 5 EN, 6 NR/SS, 7 DNC, 8 IN, 패드 GND — NR/SS=6번은 도면에서 추정, 확인 필요 |
 | TPS7A3001 (MSOP-8 DGN) | 검색 결과: TPS7A4901과 같은 배치 (1 OUT, 2 FB, 4 GND, 5 EN, 6 NR/SS, 7 DNC, 8 IN) |
-| TLV76733 (HVSSOP-8 DGN) | TLV76701과 같은 배치, 2번이 SNS (OUT에 연결) |
+| TLV76733 (HVSSOP-8 DGN) | SLVSE84D 그림 5-4로 확인: TLV76701과 같은 배치, 2번이 SNS (OUT에 연결) |
 | TPS62933F (SOT-583 DRL) | 검색 결과: 1 RT, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST, 7 SS, 8 FB — 데이터시트 SLUSEA4 표 7-1로 확인 |
 | NMA1205SC (SIP) | **검색으로 확인 못 함.** 1 −VIN, 2 +VIN, 5 −VOUT, 6 0V, 7 +VOUT으로 그림 — 반드시 Murata 데이터시트로 확인 |
 | TEN 40-1212 | **TEN 40E 표를 차용.** 1 +VIN, 2 −VIN, 3 ON/OFF, 4 +VOUT, 5 −VOUT, 6 TRIM — 반드시 TRACO 데이터시트로 확인 (ON/OFF·TRIM은 개방) |
