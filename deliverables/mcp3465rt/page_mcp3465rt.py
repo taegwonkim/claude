@@ -21,6 +21,15 @@ html = f'''<title>MCP3465RT 채널별 ADC</title>
 <main>
 <section class="band">
 <div class="verdict">
+<b>검토 기록: 이 안은 채택하지 않았습니다.</b>
+<ol>
+<li>리드백 ADC는 이 검토 뒤 MCP3564R ×2(칩 하나가 4채널)로 정해 기본 설계에 반영했습니다. 현재 회로와 부품은 <code>kicad/</code>, <code>unified/</code>, <code>정밀출력보드_BOM.xlsx</code>를 보세요. 비교는 <code>mcp3564r/</code> 페이지에 있습니다.</li>
+<li>아래 표의 "ADS1258"은 이 검토 당시의 기본 설계입니다.</li>
+</ol>
+</div>
+</section>
+<section class="band">
+<div class="verdict">
 <b>방식 1(차동)을 권장합니다. 다만 칩값만큼 싸지지는 않고, 정확도는 ADS1258보다 낮습니다.</b>
 <ol>
 <li>ADC 8개 값은 약 $11–16입니다. 그런데 채널마다 버퍼(OPA2333)가 필요하고 REF5030, +3V3_ADC LDO, CS 디코더가 더해져 절감 폭이 작습니다. 수정 발진자와 MUX 버퍼는 빠집니다.</li>
@@ -33,7 +42,7 @@ html = f'''<title>MCP3465RT 채널별 ADC</title>
 <section class="band" style="padding-top:0">
 <h2 class="sec">두 방식 비교</h2>
 <div class="tw"><table>
-<thead><tr><th></th><th>ADS1258 (현재)</th><th>방식 1: 차동 (권장)</th><th>방식 2: 단일종단 V + I</th></tr></thead>
+<thead><tr><th></th><th>ADS1258 (이전 설계)</th><th>방식 1: 차동 (권장)</th><th>방식 2: 단일종단 V + I</th></tr></thead>
 <tbody>
 <tr><td><b>ADC 입력</b></td><td>MUX 8쌍 순차</td><td>CH0 = RB_P, CH1 = RB_N, CH0−CH1</td><td>CH0−AGND = S+/2, CH1−AGND = I_MON (교대)</td></tr>
 <tr><td><b>부하 전압 1 LSB</b></td><td>약 0.5 µV</td><td>183 µV (±3.0 V, ×2)</td><td>183 µV (양의 절반만 사용)</td></tr>
