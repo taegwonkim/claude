@@ -608,4 +608,4 @@ W_, H_ = 2560, 2630
 body = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W_} {H_}" id="sch" role="img" aria-label="채널 1 통합 회로도">'
         + reg + ''.join(cab) + ''.join(wires) + ''.join(svg) + dots + ''.join(lab) + '</svg>')
 open(OUT, 'w').write(body)
-json.dump({'errors': errs, 'pins': total}, open(OUT + '.json', 'w'))
+json.dump({'errors': errs, 'pins': total, 'parts': len(dn_of)}, open(OUT + '.json', 'w'))

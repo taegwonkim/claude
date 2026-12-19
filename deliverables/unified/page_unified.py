@@ -69,12 +69,12 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 </style>
 <header class="band">
 <h1>채널 1 통합 회로도</h1>
-<p>시트 1-1, 1, 2, 3, 3-1과 리드백 ADC 시트 3-2를 한 장으로 이어 그렸습니다. 신호는 모두 실제 선으로 연결했고, 전원과 접지만 기호로 표시했습니다. 부품 이름은 HTML 회로도·BOM 기호, 회색 글자는 KiCad 부품 번호입니다.</p>
+<p>시트 1-1, 1, 2, 3, 3-1과 리드백 ADC 시트 3-2를 한 장으로 이어 그렸습니다. 보드에 하나씩 있는 전류 제한 DAC(U303 DAC60508Z)와 온도 센서(U402 TMP1075)도 함께 넣었습니다. 신호는 모두 실제 선으로 연결했고, 전원과 접지만 기호로 표시했습니다. 부품 이름은 HTML 회로도·BOM 기호, 회색 글자는 KiCad 부품 번호입니다.</p>
 </header>
 <main class="band">
 <div class="bar">
 <button id="zoom" type="button" aria-pressed="false">실제 크기로 보기</button>
-<span class="stat">연결 검사: 부품 100개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
+<span class="stat">연결 검사: 부품 {res["parts"]}개, 핀 {res["pins"]}개, KiCad 넷리스트와 불일치 {len(res["errors"])}건</span>
 </div>
 <div class="frame" id="frame">{svg}</div>
 <div class="leg">
@@ -98,13 +98,14 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li>부하 단자 S± → 보호·필터 → INA188 (G = 1) → <code>V_SENSE</code> → Rf 2.5 kΩ → U3 (−입력). V_SENSE = 1.25 × V_DAC</li>
 <li><b>INA188 데이터시트 점검:</b> 입력 공통모드 −3.2–7.5 V 안(이득 1이라 내부 노드 제약 없음). 보정 뒤 남는 오차는 이득 드리프트 최대 5 ppm/°C(5 V에서 25 µV/°C)와 비선형성 8 ppm. 그림 15의 1.5–2 MHz 피킹을 넣어도 루프 위상 여유 60°로 같음. REF는 AGND에 짧게, 입력 직렬 1 kΩ은 초퍼 펄스 필터와 입력 보호를 겸합니다.</li>
 <li>부하 단자 S± → RN_RB(100 kΩ×4, RB_BIAS 1.2 V 주위 ÷2)·C_RB → <code>RB_P/RB_N_CH1</code> → U502 OPA2333 버퍼 2개 → 100 Ω·10 nF → <code>ADC_P/ADC_N_CH1</code> → U_ADCA(MCP3564R) CH0/CH1 차동 (시트 3-2): 부하 전압을 루프와 따로 측정, V_LOAD = 2 × V<sub>CH0−CH1</sub>. 채널 1–4는 U_ADCA, 5–8은 U_ADCB가 읽고, 기준은 DAC와 별개인 REF5030(REF_ADC 3.0 V), 전원은 TLV76733(+3V3_ADC)입니다. NODE_P → R_MON ÷2.5 → <code>V_P_MON_CH1</code> → STM32 ADC</li>
-<li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. I_MON이 V_LIM 2.51 V를 넘으면(약 251 mA) U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림</li>
+<li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. 제한값은 I_LIM = (2 × V_LIM − V_ADJ) / 10 Ω = (2.511 V − V_ADJ) / 10 Ω이고, 전류가 이를 넘으면 U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림. V_LIM 1.2555 V는 R1/R2 분압으로 고정, <code>V_ADJ_CH1</code>은 보드 DAC U_LIM(DAC60508Z)이 R_ADJ 10 kΩ으로 넣음: 0 V에서 251 mA, 2.5 V에서 1.1 mA, DAC가 없거나 배선이 끊기면 약 126 mA. 펌웨어가 TMP1075 보드 온도에 따라 낮춤(<code>firmware/thermal_vlim.md</code>)</li>
+<li>I_MON → R_IM 1 kΩ → <code>I_MON_CH1</code> → STM32 ADC. 핀 옆 C_IM 10 nF C0G(15.9 kHz 저역 통과)와 D_IM BAT54S(VDDA·AGND 클램프)</li>
 </ul></div>
 <div class="card"><h2>배치할 때 지킬 점</h2><ul>
 <li>GND_PWR와 AGND는 보드 전체에서 NT1001(시트 5-3, U9·U10 입력 커패시터 접지 옆) 한 점에서만 만납니다. 채널마다 묶지 않습니다.</li>
 <li>Rf, Rg, Cc, R_HF, C_HF는 U3 −입력 핀 바로 옆에 둡니다. R_VIN은 LMH6321 VIN 핀 바로 옆에 둡니다. V_SENSE는 R_CS·LMH6321 출력 동박에서 떨어뜨려 배선합니다.</li>
 <li>INA181 입력은 R_CS 양단에서 켈빈으로 따로 뽑습니다. 입력에 직렬 저항은 넣지 않습니다(바이어스 전류 최대 약 75 µA가 이득 오차를 만듦).</li>
-<li><b>INA181 데이터시트 확인:</b> 이득 오차 ±1 %, 오프셋 ±500 µV로 루프 제한은 약 244–257 mA. R_CL 14.7 kΩ으로 LMH6321 CL(267–306 mA)과 최소 약 10 mA 간격을 둡니다. 실제 주파수 특성(약 4 MHz 두 번째 극점, 출력 임피던스)을 넣어도 전류 제한 루프 위상 여유 변화는 1° 미만입니다.</li>
+<li><b>INA181 데이터시트 확인:</b> 이득 오차 ±1 %, 오프셋 ±500 µV로 루프 제한은 V_ADJ 0 V에서 약 244–257 mA. R_CL 14.7 kΩ으로 LMH6321 CL(267–306 mA)과 최소 약 10 mA 간격을 둡니다. 실제 주파수 특성(약 4 MHz 두 번째 극점, 출력 임피던스)을 넣어도 전류 제한 루프 위상 여유 변화는 1° 미만입니다.</li>
 <li>J1 배선은 F+/F−, S+/S−를 각각 꼬은 2쌍으로 합니다.</li>
 <li>F−는 채널마다 따로 보내 DUT GND 단자에서 묶고(단자 앞 5 cm 이내), S−는 같은 볼트에 별도 링 단자로 체결합니다. 보드 쪽은 F− 핀마다 받아 커넥터 옆에서 GND_PWR 평면에 묶고 AGND와는 연결하지 않습니다.</li>
 </ul></div>
@@ -113,7 +114,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li><b>LMH6321 보호:</b> CL 핀 R_CL 14.7 kΩ(+10V5_CH1) → 하드웨어 제한 약 286 mA(최소 267 mA, 루프 제한 최대 257 mA보다 위). EF(열 차단 시 Low)는 8채널을 BUF_EF_N 하나로 묶어 R_EF 10 kΩ로 +3V3_D에 풀업, MCU EXTI로 받습니다. R_IN 2.2 kΩ은 출력이 꺼졌을 때 입력 클램프 전류를 2 mA 이하로 막고, C_FF 2.2 nF는 입력 용량 3.5 pF와의 극점을 없앱니다.</li>
 <li><b>루프 안정성:</b> C_HF를 노드 P에 직결하면 OPA189 개방 출력 임피던스(1 MHz 380 Ω)·Cc와 노드 P 극점(버퍼 출력 5 Ω + R_CS, TVS 용량)이 고주파 루프에 함께 들어가 교류 해석에서 위상 여유가 음수였습니다(BUF634A도 같음). C_HF에 R_HF 1 kΩ을 직렬로 넣어 최악 조건에서 위상 여유 60°, 교차 약 7 MHz입니다. 0.1 % 정착 약 40 µs(부하 25 Ω, 100 nF), 부하에 10 µF 세라믹이 직결되면 오버슈트가 커지므로(약 70 %) 시제품에서 부하별 스텝 응답을 확인합니다.</li>
 <li><b>전류 제한 루프:</b> 적분기 C_I만으로는 부하가 단락에 가까울수록 루프 이득이 커져 위상 여유가 12°(0.05 Ω)까지 떨어졌습니다. C_I와 직렬로 R_I 2.2 kΩ(영점 7.2 kHz)을 넣어 0.05–20 Ω, 10 µF 충전 상태에서 위상 여유 92° 이상입니다. R_I를 10 kΩ 이상으로 키우면 용량성 부하에서 다시 나빠집니다.</li>
-<li><b>적분기 포화 방지:</b> 평소 U302 출력은 +8.9 V 쪽에 포화해 단락 직후 D201이 켜지기까지 1.8–3.1 ms 걸렸습니다. R_CP1 1 kΩ/R_CP2 1.8 kΩ 분압 + D_CP BAS116(ILIM_INT로) 클램프로 ILIM을 약 4.4–5.7 V에 묶어 약 0.5–2.0 ms로 줄입니다. 그동안 전류는 LMH6321 제한(약 280 mA)이 막습니다. 제한 중에는 D_CP가 역바이어스라 정밀도 영향이 없습니다(BAS116-Q 데이터시트 순방향 전압으로 확인).</li>
+<li><b>적분기 포화 방지:</b> 평소 U302 출력은 +8.9 V 쪽에 포화해 단락 직후 D201이 켜지기까지 1.8–3.1 ms 걸렸습니다. R_CP1 1.8 kΩ/R_CP2 1 kΩ 분압 + D_CP BAS116(ILIM_INT로) 클램프로 ILIM을 (V_LIM + Vf) × 2.8 = 약 4.4–6.8 V에 묶어 약 0.8–2.4 ms로 줄입니다. V_LIM이 고정이라 이 전압은 V_ADJ와 상관없습니다. 그동안 전류는 LMH6321 제한(약 286 mA)이 막습니다. 제한 중에는 D_CP가 역바이어스라 정밀도 영향이 없습니다(BAS116-Q 데이터시트 순방향 전압으로 확인).</li>
 <li><b>D2 SMAJ5.0A:</b> 4선식 보정으로 NODE_P가 5.12 V보다 높아질 수 있습니다(케이블·F1 전압강하). 5.0 V 정격 근처부터 누설이 커지니 SMAJ6.0A 이상이 안전합니다.</li>
 <li>INA181은 단방향이라 출력이 전류를 끌어들이는(싱크) 동안 I_MON은 0으로 읽힙니다. 싱크 전류는 이 회로가 제한하지 않습니다.</li>
 </ul></div>
