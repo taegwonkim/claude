@@ -1974,6 +1974,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <tbody>          <tr class="grp"><td colspan="6">시트 1 · DAC와 정밀 루프</td></tr>
           <tr><td>1</td><td class="ref">U5</td><td>TI DAC8830IDR</td><td>16비트 버퍼 없는 DAC, SOIC-8</td><td class="num">8</td><td>VDD +5V_A, VREF 4.096V, INL ±4 LSB (보정 없이 쓰면 ICDR ±1 LSB)</td></tr>
           <tr><td>1</td><td class="ref">U3</td><td>TI OPA189</td><td>제로 드리프트 opamp</td><td class="num">8</td><td>U7과 묶어 OPA2189로 통합 가능</td></tr>
+          <tr><td>1</td><td class="ref">C (U3)</td><td>MLCC X7R</td><td>0.1µF</td><td class="num">16</td><td>V+, V− 핀 옆</td></tr>
           <tr><td>1</td><td class="ref">Rf</td><td>박막 저항 (매칭 네트워크 권장)</td><td>2.5kΩ 0.1% 25ppm</td><td class="num">8</td><td>이득 1.25</td></tr>
           <tr><td>1</td><td class="ref">Rg</td><td>박막 저항 (매칭 네트워크 권장)</td><td>10kΩ 0.1% 25ppm</td><td class="num">8</td><td></td></tr>
           <tr><td>1</td><td class="ref">Cc</td><td>MLCC C0G</td><td>1nF</td><td class="num">8</td><td>정밀 루프 보상 (교류 해석 확인, 10µF 직결 부하면 10nF 검토)</td></tr>
@@ -2001,6 +2002,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>2</td><td class="ref">U6</td><td>TI INA181A1IDBVR</td><td>전류 센스 앰프, 이득 20, SOT-23-6</td><td class="num">8</td><td></td></tr>
           <tr><td>2</td><td class="ref">C_INA</td><td>MLCC X7R</td><td>0.1µF</td><td class="num">8</td><td>INA181 바이패스</td></tr>
           <tr><td>2</td><td class="ref">U7</td><td>TI OPA189</td><td>전류 제한 오차 앰프</td><td class="num">8</td><td></td></tr>
+          <tr><td>2</td><td class="ref">C (U7)</td><td>MLCC X7R</td><td>0.1µF</td><td class="num">16</td><td>V+, V− 핀 옆</td></tr>
           <tr><td>2</td><td class="ref">R1</td><td>박막 저항</td><td>10.0kΩ 0.1%</td><td class="num">8</td><td>V_LIM ≈ 1.256V (고정)</td></tr>
           <tr><td>2</td><td class="ref">R2</td><td>박막 저항</td><td>4.42kΩ 0.1%</td><td class="num">8</td><td>I_LIM = (2·V_LIM − V_ADJ) / 10Ω, V_ADJ 0V에서 251mA</td></tr>
           <tr><td>2</td><td class="ref">R3</td><td>박막 저항</td><td>10kΩ 0.1%</td><td class="num">8</td><td>적분기 입력, R_ADJ와 같은 값</td></tr>
