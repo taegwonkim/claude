@@ -10,59 +10,59 @@
   },
   "sheets": [
     [
-      "d6107e3b-e9dc-429b-ad84-c2faa56dcc7d",
+      "33ccb595-f72f-4e21-b01b-1c3da57f7663",
       ""
     ],
     [
-      "fa9058cf-b00d-474a-a53d-71d0fd09190d",
+      "34196daa-32eb-4c72-8aa4-927fcf41e30e",
       "1-1 Reference and buffer"
     ],
     [
-      "faf37413-0fbe-4f75-828b-1a4225c3032e",
+      "7c4c94a2-9ff5-4019-be8a-08518d218377",
       "1 DAC and precision loop"
     ],
     [
-      "905e4d86-1e2c-480e-b8fe-e259cf0d4bf4",
+      "c4ef6852-3965-44a0-a707-ffdc88f933b2",
       "2 Precision current limit"
     ],
     [
-      "e286e26e-88ea-45fb-b006-478c5e4407f8",
+      "d343409c-e3c8-4133-8435-9d06dba47fba",
       "3 Output buffer and protection"
     ],
     [
-      "a728b92f-e3aa-4792-a4bc-522a53d1c474",
+      "5e918e51-8955-48fe-bf3d-b59399564170",
       "3-1 4-wire sense input"
     ],
     [
-      "a245b1a1-878b-4c45-bb10-c0f52c6a1b94",
+      "687d0dce-0f93-4aa7-9b4f-f266aac89a33",
       "3-2 Readback ADC (2 x MCP3564R)"
     ],
     [
-      "4de126c3-e65d-48d0-9a9a-58f0c99bf461",
+      "80529757-779e-46cf-8eab-d0445016aac8",
       "4 Channel +10.5V LDO"
     ],
     [
-      "bdcd7da8-3d58-4d25-90a0-54a2b45f40ba",
+      "e1eb1337-0e1b-4d40-9e6a-efb5bf14ebfb",
       "5 Power distribution"
     ],
     [
-      "5b2e1150-e932-47c3-b11f-fbba412f0649",
+      "576da0fa-4d50-4ebd-b7d8-6fb3441c6937",
       "5-1 +12V input protection"
     ],
     [
-      "1a3b88f5-bdeb-46db-a0b2-ca99ff222f4a",
+      "71837fc3-8b5f-43de-994f-7908b51ab525",
       "5-2 Isolated module and filters"
     ],
     [
-      "65a83007-f28d-4851-a91a-d47d1e34a459",
+      "7827b492-1951-445b-8b18-dacd41174911",
       "5-3 +9V_A and +5V_A low-noise LDOs"
     ],
     [
-      "e32f1b49-7e9f-41b6-a124-923941d78cdd",
+      "6d7a735e-5955-450c-b912-77317390c043",
       "5-4 Negative supply"
     ],
     [
-      "e4ac6e22-50cf-46d0-9146-afc15576cc9f",
+      "5dc335ba-c522-4ed5-8e34-0fba750f7627",
       "5-5 Secondary 3.3V (buck + LDO)"
     ]
   ]

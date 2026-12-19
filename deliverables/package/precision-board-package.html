@@ -2014,7 +2014,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>2</td><td class="ref">R_CP2</td><td>저항 0603 1%</td><td>1kΩ</td><td class="num">8</td><td>클램프 분압</td></tr>
           <tr><td>2</td><td class="ref">D_CP</td><td>Nexperia BAS116-Q</td><td>저누설 다이오드, SOT23</td><td class="num">8</td><td>클램프, 애노드 분압점 → 캐소드 U7 −IN. VF 데이터시트 확인 완료</td></tr>
           <tr><td>2</td><td class="ref">R_IM</td><td>저항</td><td>1kΩ</td><td class="num">8</td><td>I_MON → ADC 보호</td></tr>
-          <tr><td>2</td><td class="ref">D_IM</td><td>BAT54S</td><td>듀얼 쇼트키</td><td class="num">8</td><td>3.3V·GND 클램프</td></tr>
+          <tr><td>2</td><td class="ref">D_IM</td><td>BAT54S</td><td>듀얼 쇼트키</td><td class="num">8</td><td>VDDA·AGND 클램프 (MCU ADC 입력)</td></tr>
           <tr class="grp"><td colspan="6">시트 3 · 출력 버퍼와 보호</td></tr>
           <tr><td>3</td><td class="ref">U1</td><td>TI LMH6321MRX/NOPB</td><td>±300mA 버퍼, SO PowerPAD-8 (DDA)</td><td class="num">8</td><td>패드 = V−: −3.3V 동박·열 비아. BUF634A 대체. 200mA 연속 시 1.4–2.3W → 4층 −3.3V 내층 면 + 열 비아 3×3, 함체 팬, 펌웨어 전력 제한(출력 전압별 V_LIM 표, README) (SNOSAL8D)</td></tr>
           <tr><td>3</td><td class="ref">R_CL</td><td>저항 0603 1%</td><td>14.7kΩ</td><td class="num">8</td><td>CL 전류 제한 약 286mA, 최소 267mA (+10.5V 기준)</td></tr>
@@ -2246,7 +2246,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>7</td><td class="ref">C_NRST</td><td>MLCC X7R</td><td>100nF</td><td class="num">1</td><td></td></tr>
           <tr><td>7</td><td class="ref">R_BOOT0</td><td>저항</td><td>10kΩ</td><td class="num">1</td><td>풀다운</td></tr>
           <tr><td>7</td><td class="ref">U2</td><td>ST STM32H7</td><td>품번 미정</td><td class="num">1</td><td> (확인)</td></tr>
-</tbody>
+        </tbody>
       </table>
     </div>
   </section>
