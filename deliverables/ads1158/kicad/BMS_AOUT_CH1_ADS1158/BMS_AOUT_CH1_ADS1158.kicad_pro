@@ -10,59 +10,59 @@
   },
   "sheets": [
     [
-      "042d46ba-8e66-45ab-8f2c-851732b884b7",
+      "a7eb6b38-9a9d-49b9-a512-58b104d1883a",
       ""
     ],
     [
-      "51cc6a2c-f013-4489-a9f7-c6a6ed957580",
+      "26723cd1-9c03-41be-bc66-00f4f1d31411",
       "1-1 Reference and buffer"
     ],
     [
-      "c886e32f-f41d-41ea-a303-8bffc7efa6c4",
+      "fc468b13-25c4-4246-96b9-39f2620a8185",
       "1 DAC and precision loop"
     ],
     [
-      "abacded9-cafd-43d0-9134-de5b99c116ea",
+      "87c7e0a2-7a19-4de8-8bff-c0ada0253177",
       "2 Precision current limit"
     ],
     [
-      "9e52f498-fd09-40e9-a980-661bc9212bb2",
+      "db18ba1e-0d6b-499e-a715-4ea43648656d",
       "3 Output buffer and protection"
     ],
     [
-      "f45f2584-0de5-4fcc-a22e-0d28f3c6c098",
+      "29dffccd-9c15-4fae-9616-fd6fe52f4a1b",
       "3-1 4-wire sense input"
     ],
     [
-      "c1af42f8-11eb-4cb1-9e0c-e2c1bfcf0eae",
+      "9f625d9b-3295-477d-86d0-0718522b6f51",
       "3-2 Readback ADC (ADS1158 alternate)"
     ],
     [
-      "e00c2bf1-f145-448a-b4e1-ccf08b754f04",
+      "2b451898-defd-456b-ad38-9dbf9de0679d",
       "4 Channel +9V LDO"
     ],
     [
-      "df127e5a-dab2-4536-bc2b-079091762fc9",
+      "c108fe5a-06a3-4783-bc79-fa66fd3dc573",
       "5 Power distribution"
     ],
     [
-      "4e244522-40a3-46b6-aaf4-cbe22ab76fb2",
+      "786b01f5-7d45-4465-a4dd-eb5022c5e99b",
       "5-1 +12V input protection"
     ],
     [
-      "1ae2bb23-e048-4452-8bb8-f834f63cc08e",
+      "d84d114e-3378-4f45-b7d9-af6348221c70",
       "5-2 Isolated module and filters"
     ],
     [
-      "b11d22ec-beb3-4d4e-b77c-dddfd978b943",
+      "2ca8f32f-529e-4ae5-a5c6-dc3dc5047097",
       "5-3 +9V_A and +5V_A low-noise LDOs"
     ],
     [
-      "2ecb11a8-f2d7-4653-9a67-9c50b9655e1e",
+      "a2c39b8f-d88d-41b5-884e-51e2a45faca6",
       "5-4 Negative supply"
     ],
     [
-      "7ba8dd1f-3640-4152-a6f0-e134e7f7664e",
+      "7e1858cb-8068-4f56-9922-f1806fb7a8d3",
       "5-5 Secondary 3.3V (buck + LDO)"
     ]
   ]

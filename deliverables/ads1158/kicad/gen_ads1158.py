@@ -87,8 +87,8 @@ SYMS['TEN40-1212']=custom('TEN40-1212','PS',10.16,7.62,[
   pin('power_in',-12.7,5.08,0,'+VIN',1),pin('power_in',-12.7,-5.08,0,'-VIN',2),pin('input',-12.7,0,0,'ON/OFF',3),
   pin('power_out',12.7,5.08,180,'+VOUT',4),pin('power_out',12.7,-5.08,180,'-VOUT',5),pin('input',12.7,0,180,'TRIM',6)],
   '40W 12V 3.3A isolated DC-DC 1.5kVDC (pinout to verify against TRACO TEN 40 datasheet)')
-# REF3330 SOT-23-3 (DBZ): 1 IN 2 OUT 3 GND
-SYMS['REF3330']=custom('REF3330','U',7.62,5.08,[
+# REF3030 SOT-23-3 (DBZ): 1 IN 2 OUT 3 GND (TI SBVS032 table 5-1)
+SYMS['REF3030']=custom('REF3030','U',7.62,5.08,[
   pin('power_in',-10.16,0,0,'IN',1),pin('power_out',10.16,0,180,'OUT',2),pin('power_in',0,-7.62,90,'GND',3)],
   'Series voltage reference, SOT-23-3 DBZ')
 # ADS1258 VQFN-48 (RTC). Pin numbers from the TI ADS1258 datasheet SBAS297G pin assignment table.
@@ -316,7 +316,7 @@ add(S55,'C1209','C','10u','C (U11 out)',{'1':'+3V3_D','2':'GND_PWR'}); add(S55,'
 add(S55,'FB1203','FerriteBead','600R@100MHz','FB_D',{'1':'+3V3_D','2':'+3V3_DA'}); add(S55,'C1211','C','10u','C (+3.3V_DA)',{'1':'+3V3_DA','2':'GND_PWR'})
 add(S55,'FB1204','FerriteBead','600R@100MHz','FB_A',{'1':'+3V3_D','2':'VDDA'})
 add(S55,'C1212','C','1u','C (VDDA)',{'1':'VDDA','2':'GND_PWR'}); add(S55,'C1213','C','100n','C (VDDA) 0.1',{'1':'VDDA','2':'GND_PWR'})
-add(S55,'U1203','REF3330','REF3330AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU','3':'GND_PWR'},note='3.0V intended: REF3330 is 3.3V, see README')
+add(S55,'U1203','REF3030','REF3030AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU','3':'GND_PWR'},note='3.0 V reference for STM32H7 VREF+; dropout max 50 mV, runs from +3V3_D')
 
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire)'),
