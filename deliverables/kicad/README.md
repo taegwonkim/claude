@@ -56,7 +56,7 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 - 2차측 접지: HTML의 GND_ISO를 `GND_PWR`로 썼습니다. U9·U10(5-3)은 `AGND` 기준, U13·U2(5-4)와 벅·U11(5-5)은 `GND_PWR` 기준입니다. 두 접지는 시트 5-3의 NT1001 한 곳에서만 만납니다. 위치는 U9·U10 입력 커패시터 접지 옆, U12 출력 C5 귀환과 가까운 곳입니다. 채널마다 묶지 않으므로 8채널 보드에서도 연결점은 1개입니다.
 - 공통모드 초크(ACM7060)는 KiCad `L_Coupled` 심볼(1–2, 3–4 권선)로 그렸습니다. 풋프린트 핀 번호는 TDK 데이터시트에 맞춰 연결하세요.
 - U2 TPS7A3001의 PowerPAD는 `NEG_IN`(IN)에 연결했습니다. 음전압 LDO라 패드가 IN 전위인지 데이터시트로 확인하세요.
-- **U_VREF:** BOM은 "REF3330 등, 3.0 V 기준"인데 REF3330은 3.3 V 출력이라 3.3 V 전원으로는 동작하지 않습니다. 3.0 V가 의도라면 REF3030으로 바꾸세요. 도면 Value는 BOM대로 REF3330으로 두었습니다.
+- **U_VREF (REF3030으로 바꿈):** U1203은 STM32H7 VREF+용 3.0 V 기준 TI REF3030AIDBZR(SOT-23-3 DBZ, ±0.2 %, 50 ppm/°C)입니다. 처음 BOM의 REF3330은 3.3 V 출력이라 +3V3_D 전원으로는 동작하지 않아 바꿨습니다. REF3030은 드롭아웃 최대 50 mV라 +3V3_D(3.3 V)에서 동작하고, 핀 배치(1 IN, 2 OUT, 3 GND)가 같아 연결은 그대로입니다.
 - MCU(STM32H7)와 `+12V_IN` 입력 커넥터는 BOM에 품번이 없어 넣지 않았습니다.
 - U701 NR/SS 핀은 BOM에 커패시터가 없어 개방으로 두었습니다. 저잡음이 필요하면 10nF C0G를 추가하세요.
 - 접지: 정밀 접지 `AGND`, 출력 전력 귀환 `GND_PWR`, 두 넷은 시트 5-3의 NT1001(넷 타이) 한 점에서만 연결합니다(보드 전체 1개, J1 F− 근처가 아님). 각 채널 F−는 넓은 GND_PWR 동박으로 LMH6321 전원 커패시터와 C5 쪽에 바로 돌려보냅니다.
@@ -679,7 +679,7 @@ DDPAK는 쓰지 않고 LMH6321MRX/NOPB(SO PowerPAD-8)를 유지합니다. 회로
 | TPS63710 (WSON-12 DRR) | TI 데이터시트 SLVSD44A 표 1로 확인: 1 VAUX, 2 EN, 3 PG, 4 VREF, 5 FB, 6 CAP, 7 VOUT, 8 SW, 9·10 GND, 11 CP, 12 VIN, 패드 GND (NMA1205SC 대체) |
 | TEN 40-1212 | **TEN 40E 표를 차용.** 1 +VIN, 2 −VIN, 3 ON/OFF, 4 +VOUT, 5 −VOUT, 6 TRIM — 반드시 TRACO 데이터시트로 확인 (ON/OFF·TRIM은 개방) |
 | AOD4185 (TO-252) | KiCad `Q_PMOS_GDS`: 1 G, 2 D(탭), 3 S |
-| REF3330 (SOT-23-3 DBZ) | 검색 결과: 1 IN, 2 OUT, 3 GND |
+| REF3030 (SOT-23-3 DBZ) | TI 데이터시트 SBVS032 표 5-1(검색 결과): 1 IN, 2 OUT, 3 GND |
 | MCP3564R (TSSOP-20) | Microchip 데이터시트 DS20006391C 표 3-1로 확인: 1 AVDD, 2 AGND, 3 REFIN−, 4 REFIN+/OUT, 5–12 CH0–CH7, 13 CS, 14 SCK, 15 SDI, 16 SDO, 17 IRQ/MDAT, 18 MCLK, 19 DGND, 20 DVDD |
 | OPA2333 (VSSOP-8 DGK) | 표준 듀얼 배치 1 OUTA, 2 −INA, 3 +INA, 4 V−, 5 +INB, 6 −INB, 7 OUTB, 8 V+ (KiCad OPA2333xxDGK와 같음). 한 심볼에 두 유닛을 함께 그림 |
 | OPA388 (SOIC-8, U1304 U_BIAS) | OPA189과 같은 핀 배치(2 −IN, 3 +IN, 4 V−, 6 OUT, 7 V+, 1·5·8 NC)로 그렸습니다. TI 데이터시트로 확인하세요 |

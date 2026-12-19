@@ -1420,7 +1420,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 <text class="ts" x="560" y="360" style="font-size:10px">→ 정밀부 로직</text>
 <text class="t" x="10" y="330" style="font-size:12px">STM32H7 VDDA / VREF+ :</text>
 <text class="ts" x="10" y="350" style="font-size:10px">+3.3V_D → FB_A → VDDA (1µF+0.1µF)</text>
-<text class="ts" x="10" y="368" style="font-size:10px">VREF+ ← 외부 기준 REF3330 등 (내장 ADC 감시용)</text>
+<text class="ts" x="10" y="368" style="font-size:10px">VREF+ ← 외부 기준 REF3030 3.0 V (내장 ADC 감시용)</text>
 <text class="ts" x="10" y="410" style="font-size:10px">접지: 벅 고전류 루프(VIN–SW–GND)는 작게, 정밀 아날로그부와 떨어진 보드 가장자리에 배치. GND는 U12 출력 커패시터 근처 한 점에서 AGND와 연결</text>
 </svg>
       <div class="cap"><span>+12V_ISO → FB_IN + C_IN → U16 TPS62933F (FCCM, 3.94V) → L1 3.3µH + C_O → FB_POST + 22µF → U11 TPS7A8101 (30.9k/10.0k, 3.27V) → +3.3V_D (MCU) / FB_D → +3.3V_DA (ADC 로직)</span><span>시트 5-5</span></div>
@@ -2115,7 +2115,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5-5</td><td class="ref">C (+3.3V_DA)</td><td>MLCC X7R</td><td>10µF</td><td class="num">1</td><td>+3V3_DA 벌크</td></tr>
           <tr><td>5-5</td><td class="ref">FB_A</td><td>페라이트 비드</td><td>600Ω@100MHz</td><td class="num">1</td><td>STM32H7 VDDA</td></tr>
           <tr><td>5-5</td><td class="ref">C (VDDA)</td><td>MLCC X7R</td><td>1µF + 0.1µF</td><td class="num">2</td><td>VDDA</td></tr>
-          <tr><td>5-5</td><td class="ref">U_VREF</td><td>TI REF3330 등</td><td>3.0V 기준</td><td class="num">1</td><td>STM32H7 VREF+ (내장 ADC 감시용) (확인)</td></tr>
+          <tr><td>5-5</td><td class="ref">U_VREF</td><td>TI REF3030AIDBZR (SOT-23-3)</td><td>3.0V 기준 ±0.2% 50ppm/°C</td><td class="num">1</td><td>STM32H7 VREF+ (내장 ADC 감시용), +3V3_D에서 동작 (드롭아웃 최대 50mV) (확인)</td></tr>
           <tr class="grp"><td colspan="6">시트 5 · 전원 분배</td></tr>
           <tr><td>5</td><td class="ref">FB1 (+5V_A)</td><td>페라이트 비드</td><td>600Ω@100MHz</td><td class="num">1</td><td></td></tr>
           <tr><td>5</td><td class="ref">C (+5V_A)</td><td>MLCC X7R</td><td>10µF</td><td class="num">1</td><td></td></tr>
