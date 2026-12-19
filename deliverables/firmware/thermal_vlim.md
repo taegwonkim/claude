@@ -1,0 +1,205 @@
+# TMP1075 온도 기반 전류 제한 펌웨어 의사코드
+
+LMH6321 출력 버퍼(채널 8개) 손실을 보드 온도에 맞춰 묶는 펌웨어입니다. 근거는 `kicad/README.md`의 "LMH6321 발열 대책"과 "TMP1075 보드 온도 센서 점검" 절, TI 데이터시트 SBOS854F(TMP1075)입니다.
+
+## 먼저 알아 둘 하드웨어 제약
+
+- **지금 회로에서는 V_LIM이 고정입니다.** 시트 2의 V_LIM은 `VREF_BUF_A`를 R301 6.04 kΩ / R302 9.53 kΩ으로 나눈 값입니다(I_LIM ≈ 251 mA). MCU가 바꿀 수 없습니다.
+- 그래서 아래에 두 가지 방식을 함께 적었습니다.
+  - **방식 A (지금 회로):** 펌웨어가 `I_MON`을 보고, 허용 전류를 넘는 상태가 이어지면 DAC로 출력을 0 V로 내려 끊습니다. 저항성 부하(BMS 밸런싱 저항 등)에는 잘 듣습니다. 출력이 단락된 경우에는 0 V로 내려도 전류가 그대로라 효과가 없고, LMH6321 자체 열 차단(EF → `BUF_EF_N`)에 기대게 됩니다.
+  - **방식 B (V_LIM을 DAC로 바꾼 경우):** 허용 전류를 V_LIM으로 바로 씁니다(V_LIM = I × 10 Ω). 단락에서도 전류가 줄어들어 표의 계획대로 동작합니다. 회로 변경이 필요합니다.
+- 채널 출력을 끊는 스위치나 LDO EN 제어선은 없습니다(U601 EN은 IN에 묶임). "채널 끄기"는 DAC 출력 0 V를 뜻합니다.
+
+## 상수
+
+```c
+// TMP1075 (SBOS854F)
+#define TS_ADDR          0x48      // A2..A0 = GND, 표 7-2
+#define TS_REG_TEMP      0x00
+#define TS_REG_CONFIG    0x01
+#define TS_REG_TLOW      0x02
+#define TS_REG_THIGH     0x03
+#define TS_REG_DEVID     0x0F
+#define TS_DEVID         0x7500
+// 설정: R=10(110 ms), F=10(3회 연속), POL=0(Low 활성), TM=0(비교기), SD=0
+#define TS_CONFIG        0x50FF    // MSB 0101 0000, LSB 는 FFh 유지
+#define TS_THIGH_C       90.0      // ALERT Low (기본값 80 °C에서 올림)
+#define TS_TLOW_C        80.0      // ALERT 해제
+
+// 열 모델 (README "LMH6321 발열 대책")
+#define TJ_MAX           130.0     // °C, 설계 상한
+#define THETA_JA         38.0      // °C/W, 4층 JEDEC (시제품 실측으로 고침)
+#define P_IDLE           0.27      // W, 최대 대기 손실
+#define V_PLUS           10.52     // V, +10V5_CH
+#define R_SER            0.55      // Ω, R_CS + F1 + 배선
+#define I_CAP            0.200     // A, 사양 상한
+#define I_HW_MIN         0.244     // A, 하드웨어 루프 제한 최소값
+
+// 온도 보정
+#define T_FALLBACK       85.0      // 센서를 못 읽을 때 쓰는 온도
+#define T_GRAD           5.0       // 센서 → LMH6321 주변 온도 차, 시제품에서 잼
+#define T_ALERT_FORCE    100.0     // ALERT 중 강제로 쓰는 온도
+
+// 시간
+#define T_TEMP_PERIOD_MS 1000
+#define T_LOOP_PERIOD_MS 10
+#define T_TRIP_MS        100       // 방식 A: 허용 초과가 이만큼 이어지면 끊음
+#define T_ALERT_OFF_MS   10000     // ALERT가 이만큼 이어지면 모든 채널 끔
+#define FAN_RISE_C_PER_MIN 10.0    // 팬 고장 판단
+```
+
+## 온도 센서
+
+```c
+float t_board = T_FALLBACK;        // 마지막으로 믿을 수 있는 보드 온도
+bool  ts_ok = false;
+bool  ts_seen = false;            // 정상 값을 한 번이라도 읽었는지
+int   ts_fail = 0;
+
+void ts_init(void) {
+    if (i2c_read16(TS_ADDR, TS_REG_DEVID) != TS_DEVID) { ts_fault("ID"); return; }
+    i2c_write16(TS_ADDR, TS_REG_CONFIG, TS_CONFIG);
+    i2c_write16(TS_ADDR, TS_REG_THIGH, c_to_reg(TS_THIGH_C));   // 90 °C → 0x5A00
+    i2c_write16(TS_ADDR, TS_REG_TLOW,  c_to_reg(TS_TLOW_C));    // 80 °C → 0x5000
+    if (i2c_read16(TS_ADDR, TS_REG_CONFIG) != TS_CONFIG) { ts_fault("CFG"); return; }
+    delay_ms(120);                 // 첫 변환(110 ms + 0.3 ms) 전에는 0 °C가 읽힘
+    ts_ok = true;
+}
+
+uint16_t c_to_reg(float c) { return (uint16_t)((int16_t)(c / 0.0625) << 4); }
+float    reg_to_c(uint16_t r) { return ((int16_t)r >> 4) * 0.0625; }   // 12비트, 2의 보수
+
+// 1초마다 (변환 주기 110 ms 와 겹쳐도 무방, 통신은 짧게 한 번)
+void ts_task(void) {
+    uint16_t raw;
+    if (!ts_ok || !i2c_read16_ok(TS_ADDR, TS_REG_TEMP, &raw)) { ts_bad(); return; }
+    float t = reg_to_c(raw);
+    // 범위·급변 검사: 1초에 10 °C 넘게 바뀌면 통신 오류로 봄
+    bool jump = ts_seen && fabs(t - t_board) > 10.0;
+    if (t < -40 || t > 125 || jump) { ts_bad(); return; }
+    ts_fail = 0;
+    ts_seen = true;
+    t_board = t;
+    fan_check(t);
+}
+
+void ts_bad(void) {
+    if (++ts_fail >= 3) { t_board = T_FALLBACK; ts_seen = false; report(WARN_TS_LOST); }
+}
+```
+
+## 허용 전류 계산
+
+표를 저장하지 않고 README의 식을 바로 풉니다. 표 값(예: 85 °C·0 V → 87 mA, 70 °C·3.7 V → 195 mA)과 같은 결과가 나옵니다.
+
+```c
+// 계산에 쓸 온도: 센서 오차와 센서-LMH6321 온도 차를 더함
+float t_eff(void) {
+    float margin = (t_board > 75.0) ? 2.0 : 1.0;     // DSG 정확도: 75 °C 위 ±2 °C
+    float t = t_board + margin + T_GRAD;
+    if (alert_active) t = fmaxf(t, T_ALERT_FORCE);
+    return t;
+}
+
+// (V_PLUS − V − R_SER·I)·I + P_IDLE ≤ (TJ_MAX − T)/THETA_JA 를 I에 대해 풂
+float i_allow(float v_out, float t) {
+    float p = (TJ_MAX - t) / THETA_JA - P_IDLE;
+    if (p <= 0) return 0;
+    float a = V_PLUS - v_out;
+    float disc = a * a - 4 * R_SER * p;
+    if (disc < 0) return I_CAP;                      // 어떤 전류에서도 P_MAX 아래
+    float i = (a - sqrtf(disc)) / (2 * R_SER);
+    return fminf(i, I_CAP);
+}
+```
+
+## 채널 루프 (10 ms마다, 채널 8개)
+
+```c
+struct ch {
+    float v_set;         // 사용자가 설정한 셀 전압
+    float i_user;        // 사용자가 설정한 전류 제한
+    int   over_ms;       // 방식 A: 허용 초과 누적 시간
+    bool  tripped;
+};
+
+void ch_loop(struct ch *c, int n) {
+    float i_meas = adc_read(I_MON[n]) / 10.0;          // 10 V/A
+    float v_meas = adc_read(V_P_MON[n]) * 2.5;         // ÷2.5 분압
+    float v = fminf(c->v_set, v_meas);                 // 낮은 쪽이 손실이 큼
+    float i_lim = fminf(c->i_user, i_allow(v, t_eff()));
+
+#if VLIM_ADJUSTABLE                                       // 방식 B
+    vlim_write(n, i_lim * 10.0);                       // I_LIM = V_LIM / 10 Ω
+#else                                                     // 방식 A
+    if (c->tripped) return;
+    if (i_lim < I_HW_MIN && i_meas > i_lim) {
+        c->over_ms += T_LOOP_PERIOD_MS;
+        if (c->over_ms >= T_TRIP_MS) {
+            dac_write(n, 0.0);                         // 출력 0 V
+            c->tripped = true;
+            report(FAULT_OVERLOAD, n, i_meas, v_meas, t_board);
+        }
+    } else {
+        c->over_ms = max(0, c->over_ms - T_LOOP_PERIOD_MS);
+    }
+#endif
+}
+```
+
+- 셀 전압 설정을 바꿀 때도 같은 식을 다시 적용합니다. 방식 B에서는 V_LIM을 먼저 낮추고 DAC를 바꿉니다(전압이 내려가는 순간 손실이 커지므로).
+- 방식 A에서 끊긴 채널은 사용자가 다시 켜거나, 온도가 내려가 `i_allow`가 측정 전류보다 커진 뒤 다시 켭니다(예: 5초 기다린 뒤 한 번만 자동 재시도).
+
+## 경보와 차단
+
+```c
+volatile bool alert_active = false;
+uint32_t alert_since;
+
+// TEMP_ALERT_N EXTI (양쪽 에지)
+void temp_alert_isr(void) {
+    alert_active = (gpio_read(TEMP_ALERT_N) == 0);     // 비교기 모드: 90 °C에서 Low, 80 °C 아래에서 High
+    if (alert_active) alert_since = now_ms();
+}
+
+// BUF_EF_N EXTI (하강 에지): LMH6321 열 차단
+void buf_ef_isr(void) {
+    for (n = 0; n < 8; n++) dac_write(n, 0.0);
+    report(FAULT_BUF_THERMAL, t_board);
+}
+
+// 1초마다
+void alert_task(void) {
+    if (alert_active && now_ms() - alert_since > T_ALERT_OFF_MS) {
+        for (n = 0; n < 8; n++) dac_write(n, 0.0);
+        report(FAULT_BOARD_OVERTEMP, t_board);
+    }
+}
+```
+
+- `TEMP_ALERT_N`은 펌웨어가 멈춰도 TMP1075가 스스로 내립니다. 부팅 전 기본값은 80 °C / 75 °C이고, `ts_init()`이 90 °C / 80 °C로 바꿉니다.
+- ALERT 동안에는 `t_eff()`가 100 °C 이상을 쓰므로 모든 채널 허용 전류가 바로 줄어듭니다(0 V에서 약 50 mA).
+
+## 팬 고장 감지
+
+```c
+float t_hist[60]; int k;                           // 1분 이력
+
+void fan_check(float t) {
+    t_hist[k] = t; k = (k + 1) % 60;
+    float rise = t - t_hist[k];                    // 60초 전 대비
+    if (rise > FAN_RISE_C_PER_MIN && total_load_power_steady())
+        report(WARN_FAN, rise);
+}
+```
+
+- 부하 전력(Σ V × I)이 크게 바뀌지 않았는데 1분에 10 °C 넘게 오르면 팬이 멈췄다고 봅니다.
+
+## 시제품에서 정할 값
+
+| 값 | 지금 | 정하는 방법 |
+|---|---|---|
+| `THETA_JA` | 38 °C/W | 8채널 동시 부하에서 LMH6321 윗면 온도 TT를 재서 TJ ≈ TT + 2.5 × PD로 구함, 팬 켬/끔 각각 |
+| `T_GRAD` | 5 °C | 같은 시험에서 TMP1075 값과 LMH6321 옆 보드 온도의 차 |
+| `T_TRIP_MS` | 100 ms | LMH6321 열 시정수보다 충분히 짧은지 확인 |
+| `FAN_RISE_C_PER_MIN` | 10 °C/분 | 팬을 끈 상태의 실제 상승 속도로 맞춤 |
