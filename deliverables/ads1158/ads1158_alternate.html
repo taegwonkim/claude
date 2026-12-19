@@ -93,9 +93,19 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
 </style>
 <header class="band">
 <h1>ADS1158 대체안</h1>
-<p>리드백 ADC U1301을 ADS1258(24비트) 대신 같은 자리에 ADS1158(16비트)로 실장하는 대체안입니다. 바뀌는 부품은 U1301 하나이고, 나머지 회로와 PCB는 기본 설계와 같습니다.</p>
+<p>리드백 ADC U1301을 ADS1258(24비트) 대신 같은 자리에 ADS1158(16비트)로 실장하는 대체안입니다. 바뀌는 부품은 U1301 하나이고, 나머지 회로와 PCB는 ADS1258을 쓰던 이전 기본 설계와 같습니다.</p>
 </header>
 <main>
+<section class="band">
+<div class="verdict">
+<b>보관 자료: 이전 기본안(ADS1258) 기준입니다. 지금 보드에는 해당하지 않습니다.</b>
+<ol>
+<li>현재 기본 설계의 시트 3-2 리드백 ADC는 MCP3564R ×2(TSSOP-20, REF5030, RB_BIAS 1.2 V, 채널마다 OPA2333 버퍼)입니다. ADS1258 자리가 없고, ADS1158(VQFN-48)은 MCP3564R 자리에 실장할 수 없습니다.</li>
+<li>이 폴더의 회로도와 BOM은 ADS1258 시절 기본 설계(출력 버퍼 BUF634A 등)에 D301 → VDDA, C_IM 10 nF만 더한 것입니다. 그 뒤의 변경(LMH6321 출력 버퍼, R_ADJ·DAC60508 전류 제한, TMP1075, 전원 변경 등)은 들어 있지 않습니다.</li>
+<li>현재 회로와 부품은 <code>kicad/</code>와 <code>정밀출력보드_BOM.xlsx</code>를 보세요.</li>
+</ol>
+</div>
+</section>
 <section class="band">
 <div class="verdict">
 <b>ADS1158은 ADS1258 공급이 막혔을 때의 대체 부품입니다. 이 칩을 실장한 보드는 출력 감시·진단용으로만 씁니다.</b>
@@ -110,7 +120,7 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
 <section class="band" style="padding-top:0">
 <h2 class="sec">분해능 비교</h2>
 <div class="tw"><table>
-<thead><tr><th></th><th>ADS1258 (기본)</th><th>ADS1158 (대체)</th></tr></thead>
+<thead><tr><th></th><th>ADS1258 (이전 기본)</th><th>ADS1158 (대체)</th></tr></thead>
 <tbody>
 <tr><td><b>분해능</b></td><td>24비트, 1 LSB ≈ 0.5 µV</td><td>16비트, 1 LSB ≈ 133 µV (VREF/7800h 가정)</td></tr>
 <tr><td><b>부하 전압 환산 (×2)</b></td><td>잡음 ≈ 6 µV rms (1.8 kSPS)</td><td>1 LSB ≈ 0.27 mV, 양자화 ±0.13 mV</td></tr>
@@ -146,7 +156,7 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
 <thead><tr><th>구분</th><th>기호</th><th>부품</th><th>사양</th><th>보드당</th><th>비고</th></tr></thead>
 <tbody>
 <tr class="rec"><td>교체</td><td><b>U_ADC (U1301)</b></td><td>TI ADS1158IRTCR</td><td>16비트 ΔΣ ADC, VQFN-48</td><td class="n">1</td><td>ADS1258IRTCR 자리에 그대로 실장</td></tr>
-<tr class="del"><td>삭제</td><td>U_ADC (U1301)</td><td>TI ADS1258IRTCR</td><td>24비트 ΔΣ ADC, VQFN-48</td><td class="n">1</td><td>기본 설계 부품</td></tr>
+<tr class="del"><td>삭제</td><td>U_ADC (U1301)</td><td>TI ADS1258IRTCR</td><td>24비트 ΔΣ ADC, VQFN-48</td><td class="n">1</td><td>이전 기본 설계 부품</td></tr>
 <tr><td>유지</td><td>그 밖의 모든 부품</td><td>RN_RB, OPA388 ×3, REF5040, 32.768 kHz 수정 등</td><td></td><td></td><td>기본 BOM과 같음</td></tr>
 </tbody></table></div>
 <p class="cap">엑셀 파일은 정밀출력보드_BOM_ADS1158.xlsx입니다. BOM 시트에서 U_ADC 행만 바꿨고, "ADS1158 대체" 시트에 교체·유지 부품과 비교표를 넣었습니다. 기본 설계 파일은 그대로 두었습니다.</p>
