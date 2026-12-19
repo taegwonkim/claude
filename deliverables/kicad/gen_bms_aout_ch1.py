@@ -77,7 +77,7 @@ SYMS['TMP1075']=custom('TMP1075','U',10.16,10.16,[
   pin('bidirectional',-12.7,5.08,0,'SDA',1),pin('input',-12.7,2.54,0,'SCL',2),pin('open_collector',-12.7,-2.54,0,'ALERT',3),
   pin('input',12.7,5.08,180,'A0',7),pin('input',12.7,2.54,180,'A1',6),pin('input',12.7,0,180,'A2',5),
   pin('power_in',0,12.7,270,'V+',8),pin('power_in',0,-12.7,90,'GND',4)],
-  'I2C/SMBus temperature sensor, LM75 compatible, +-1C (-40..110C), VSSOP-8 DGK; pinout to verify against TI SBOS854')
+  'I2C/SMBus temperature sensor, LM75 compatible, +-1C (-40..110C), VSSOP-8 DGK; pinout per TI SBOS854F Table 5-1')
 SYMS['TPS7A8101']=custom('TPS7A8101','U',10.16,7.62,[
   pin('power_in',-12.7,5.08,0,'IN',8),pin('passive',-12.7,0,0,'IN',7),pin('input',-12.7,-5.08,0,'EN',5),
   pin('power_out',12.7,5.08,180,'OUT',1),pin('passive',12.7,0,180,'OUT',2),pin('input',12.7,-5.08,180,'FB',3),
