@@ -139,6 +139,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
   <nav class="toc" aria-label="목차">
     <a href="#loop"><span class="n">원리</span>정밀 전압 루프의 원리와 신호 흐름</a>
     <a href="#ilim_loop"><span class="n">원리</span>전류 제한 루프의 원리와 신호 흐름</a>
+    <a href="#rb_path"><span class="n">원리</span>리드백 측정 경로의 원리와 신호 흐름</a>
     <a href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
     <a href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
     <a href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
@@ -486,6 +487,176 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <div><span class="k">4 · 제한</span><p>D5가 켜져 DAC_OUT을 끌어내립니다. 전압 루프가 출력 전압을 낮춰 전류가 I_LIM(V_ADJ 0 V에서 251 mA)에 머뭅니다.</p></div>
       <div><span class="k">5 · 단락 해제</span><p>전류가 줄어 I_MON이 떨어지면 U7 출력이 올라가 D5가 꺼지고, DAC_OUT이 코드 전압으로 돌아가 출력이 설정 전압을 되찾습니다.</p></div>
       <div><span class="k">6 · 대기</span><p>U7 출력은 다시 클램프(4.4–6.8 V)에 걸려 다음 단락에 빠르게 대응할 준비를 합니다.</p></div>
+    </div>
+  </section>
+
+  <section class="sheetsec" id="rb_path">
+    <h2>리드백 측정 경로의 원리와 신호 흐름</h2>
+    <p class="sub">시트 3-1(RN_RB ÷2 네트워크·버퍼)과 시트 3-2(MCP3564R·REF5030·RB_BIAS)에 걸친 측정 경로를 채널 1 KiCad 넷 이름으로 정리했습니다. 이 경로는 루프 밖에서 부하 단자 전압을 따로 재는 "검증용 눈"입니다. 근거는 <code>deliverables/readback/output_voltage_readback.html</code>과 시트 3-2 설명입니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>신호</span>
+      <span><i class="sw" style="color:var(--accent)"></i>IC</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 400" role="img" aria-label="리드백 경로 블록도: 부하 S+/S−를 100 kΩ ÷2 네트워크로 RB_BIAS 1.2 V 주위로 옮기고 OPA2333 버퍼와 RC를 거쳐 MCP3564R 차동 입력으로 읽는 구조">
+        <!-- load -->
+        <rect class="box" x="30" y="50" width="80" height="200" rx="4"/>
+        <text class="t" x="52" y="146">부하</text>
+        <text class="ts" x="42" y="164">(BMS 셀)</text>
+        <path class="w" d="M110 80 H150 M245 80 H400"/>
+        <path class="w" d="M110 220 H150 M245 220 H400"/>
+        <text class="ts" x="118" y="72">S+</text>
+        <text class="ts" x="118" y="212">S−</text>
+        <!-- RN_RB A/C -->
+        <rect class="box" x="150" y="66" width="95" height="28" rx="3"/>
+        <text class="ts" x="156" y="85">RN_RB-A 100k</text>
+        <rect class="box" x="150" y="206" width="95" height="28" rx="3"/>
+        <text class="ts" x="156" y="225">RN_RB-C 100k</text>
+        <!-- RB_P / RB_N nodes, B/D to bias -->
+        <circle class="dot" cx="280" cy="80" r="3.5"/>
+        <circle class="dot" cx="280" cy="220" r="3.5"/>
+        <text class="t" x="288" y="72">RB_P</text>
+        <text class="t" x="288" y="242">RB_N</text>
+        <path class="w" d="M280 80 V95 M280 135 V165 M280 205 V220"/>
+        <rect class="box" x="270" y="95" width="20" height="40" rx="2"/>
+        <rect class="box" x="270" y="165" width="20" height="40" rx="2"/>
+        <text class="ts" x="206" y="120">RN_RB-B</text>
+        <text class="ts" x="206" y="190">RN_RB-D</text>
+        <circle class="dot" cx="280" cy="150" r="3.5"/>
+        <path class="w" d="M250 150 H280"/>
+        <rect class="ic" x="130" y="136" width="120" height="28" rx="3"/>
+        <text class="ta" x="138" y="155">RB_BIAS 1.2 V</text>
+        <!-- C_RB -->
+        <circle class="dot" cx="340" cy="80" r="3.5"/>
+        <circle class="dot" cx="340" cy="220" r="3.5"/>
+        <path class="w" d="M340 80 V135 M340 165 V220"/>
+        <rect class="box" x="330" y="135" width="20" height="30" rx="2"/>
+        <text class="ts" x="356" y="146">C_RB</text>
+        <text class="ts" x="356" y="162">10 nF</text>
+        <!-- buffers -->
+        <path class="ic" d="M400 55 L400 105 L460 80 Z"/>
+        <path class="ic" d="M400 195 L400 245 L460 220 Z"/>
+        <text class="ts" x="392" y="44">U_BUF1A OPA2333</text>
+        <text class="ts" x="392" y="264">U_BUF1B OPA2333</text>
+        <text class="tpin" x="404" y="84">×1</text>
+        <text class="tpin" x="404" y="224">×1</text>
+        <path class="w" d="M460 80 H480 M540 80 H640"/>
+        <path class="w" d="M460 220 H480 M540 220 H640"/>
+        <rect class="box" x="480" y="66" width="60" height="28" rx="3"/>
+        <text class="ts" x="488" y="85">R_AP 100</text>
+        <rect class="box" x="480" y="206" width="60" height="28" rx="3"/>
+        <text class="ts" x="488" y="225">R_AN 100</text>
+        <circle class="dot" cx="575" cy="80" r="3.5"/>
+        <circle class="dot" cx="575" cy="220" r="3.5"/>
+        <text class="ts" x="583" y="72">ADC_P</text>
+        <text class="ts" x="583" y="242">ADC_N</text>
+        <path class="w" d="M575 80 V135 M575 165 V220"/>
+        <rect class="box" x="565" y="135" width="20" height="30" rx="2"/>
+        <text class="ts" x="591" y="146">C_AD</text>
+        <text class="ts" x="591" y="162">10 nF</text>
+        <!-- ADC -->
+        <rect class="ic" x="640" y="50" width="150" height="200" rx="4"/>
+        <text class="tpin" x="646" y="84">CH0</text>
+        <text class="tpin" x="646" y="224">CH1</text>
+        <text class="ta" x="660" y="118">U_ADCA</text>
+        <text class="ta" x="660" y="136">MCP3564R</text>
+        <text class="ts" x="660" y="156">24비트 ΔΣ, ×1</text>
+        <text class="ts" x="660" y="172">OSR 4096</text>
+        <text class="ts" x="660" y="188">SCAN 4쌍, AZ_MUX</text>
+        <!-- SPI -> MCU -->
+        <path class="w" d="M790 150 H840"/>
+        <text class="ts" x="796" y="142">SPI</text>
+        <rect class="ic" x="840" y="50" width="140" height="200" rx="4"/>
+        <text class="ta" x="852" y="80">STM32H7</text>
+        <text class="ts" x="852" y="104">V_LOAD =</text>
+        <text class="ts" x="852" y="120">2 × 차동값</text>
+        <text class="ts" x="852" y="144">채널별 2점 보정</text>
+        <text class="ts" x="852" y="168">±1 mV 진단</text>
+        <text class="ts" x="852" y="192">느린 DAC 보정</text>
+        <text class="ts" x="852" y="216">기록</text>
+        <!-- reference and bias -->
+        <rect class="ic" x="640" y="300" width="150" height="44" rx="4"/>
+        <text class="ta" x="650" y="319">U_RREF REF5030</text>
+        <text class="ts" x="650" y="336">REF_ADC 3.0 V</text>
+        <path class="w" d="M715 300 V250"/>
+        <text class="ts" x="722" y="280">REFIN+</text>
+        <path class="w" d="M640 322 H600"/>
+        <rect class="ic" x="330" y="300" width="270" height="44" rx="4"/>
+        <text class="ta" x="340" y="319">R_BS1 15k / R_BS2 10k (×0.4)</text>
+        <text class="ts" x="340" y="336">→ U_BIAS OPA388 → RB_BIAS (8채널 공용)</text>
+        <text class="ts" x="30" y="310">RB_P = (S+ + 1.2 V) / 2 → 0.6–3.15 V</text>
+        <text class="ts" x="30" y="328">RB_N = (S− + 1.2 V) / 2 ≈ 0.6 V</text>
+        <text class="ts" x="30" y="346">RB_P − RB_N = (S+ − S−) / 2</text>
+        <text class="ts" x="30" y="380">채널 1–4 → U_ADCA CH0/1…CH6/7, 채널 5–8 → U_ADCB 같은 순서 · ADC·버퍼 전원 +3V3_ADC (U_LDOA TLV76733)</text>
+      </svg>
+      <div class="cap"><span>S+/S−는 100 kΩ 정합 네트워크로 반으로 줄어 RB_BIAS 1.2 V 주위로 옮겨집니다. RB_BIAS는 두 입력에 똑같이 들어가 차동값에서 빠지고, 남는 차동값은 (S+ − S−)/2입니다. OPA2333 팔로어가 100 kΩ 네트워크를 ADC 입력(차동 약 260 kΩ, 스위치드 커패시터)에서 떼어 놓고, MCP3564R이 REF5030 3.0 V 기준으로 읽습니다.</span><span>원리</span></div>
+    </div>
+    <div class="formula">
+      <div>RB_P = (S+ + RB_BIAS) / 2 &nbsp;·&nbsp; RB_N = (S− + RB_BIAS) / 2 &nbsp;→&nbsp; RB_P − RB_N = (S+ − S−) / 2 (RB_BIAS 소거)</div>
+      <div>V_LOAD = S+ − S− = 2 × (ADC_P − ADC_N) &nbsp;·&nbsp; 입력 범위: 0.6 V(S 0 V) – 3.15 V(S 5.1 V), 허용 AGND − 0.1 V – AVDD + 0.1 V</div>
+      <div>ADC 차동 풀스케일 ±3.0 V(REF_ADC) → 1 LSB 0.36 µV, 부하 기준 0.72 µV · 잡음 2.98 µVrms(OSR 4096) → 부하 기준 6 µVrms</div>
+      <div>보정: V_LOAD_cal = a_n × V_LOAD + b_n (채널별, 6½자리 DMM으로 0.5 V·4.5 V 두 점에서 a_n·b_n 결정)</div>
+    </div>
+    <div class="two">
+      <div class="checkcol">
+        <h3>왜 V_SENSE가 아니라 S+/S−를 직접 읽나</h3>
+        <ul class="notes">
+          <li>V_SENSE(INA188 출력)는 루프가 1.25 × V_DAC로 맞춘 노드입니다. 거기를 읽으면 항상 "맞게" 보여서 INA188 오프셋·이득 오차나 감지 경로 이상이 드러나지 않습니다.</li>
+          <li>부하 단자를 루프와 별개인 ADC·기준(REF5030, DAC 기준 REF5040과 독립)으로 읽어야 1 mV를 검증할 수 있습니다.</li>
+          <li>실시간 보정은 아날로그 4선식 루프가 그대로 맡고, 리드백은 감시·기록·느린 자체 보정만 합니다.</li>
+        </ul>
+      </div>
+      <div class="checkcol">
+        <h3>왜 ÷2와 RB_BIAS 1.2 V인가</h3>
+        <ul class="notes">
+          <li>MCP3564R 입력은 AGND − 0.1 V ~ AVDD + 0.1 V(+3V3_ADC) 안이어야 합니다. S+는 최대 약 5.1 V라 그대로는 못 넣습니다.</li>
+          <li>÷2만 하면 S−(0 V 근처)가 0 V에 붙어 버퍼·ADC 하한 여유가 없습니다. 1.2 V 주위로 옮기면 두 입력이 0.6–3.15 V에 들어옵니다.</li>
+          <li>RB_BIAS는 공통 모드라 값이 조금 틀려도 차동값에는 영향이 없습니다(네트워크 비 불일치로 새는 몫은 2점 보정에서 없어짐). REF_ADC × 0.4로 만들어 기준과 함께 움직입니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>부품</th><th>값</th><th>넷</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">RN_RB (R507–R510)</td><td class="num">100 kΩ ×4 정합</td><td>SNS_P/N → RB_P/N ← RB_BIAS</td><td>÷2와 레벨 이동. 한 패키지(예: Vishay ORNTA1003)라 비 정합·온도 추종이 좋습니다. 100 kΩ이라 센스선에서 끄는 전류가 작습니다(최대 약 20 µA).</td></tr>
+          <tr><td class="ref">C_RB (C507)</td><td class="num">10 nF C0G</td><td>RB_P–RB_N</td><td>차동 필터. 차동 소스 저항 100 kΩ(50k + 50k)과 시정수 1 ms. 이 정착(1 µV까지 약 15 ms)이 측정 대기 시간을 정하므로 출력을 바꾼 뒤 20 ms 지나 시작한 변환부터 씁니다.</td></tr>
+          <tr><td class="ref">U_BUF (U502 OPA2333)</td><td class="num">팔로어 ×2</td><td>RB_P/N → BUF_P/N</td><td>제로 드리프트 RRIO, +3V3_ADC 전원. ADC 입력(차동 약 260 kΩ)이 100 kΩ 네트워크에 직접 물리면 큰 이득 오차가 생기므로 떼어 놓습니다.</td></tr>
+          <tr><td class="ref">R_AP/R_AN + C_AD (R511/R512 + C508)</td><td class="num">100 Ω + 10 nF C0G</td><td>BUF_P/N → ADC_P/N</td><td>ADC 샘플링 전하를 C_AD가 공급하고, 100 Ω이 버퍼를 용량성 부하에서 떼어 놓습니다. 차동 시정수 2 µs, 24비트 정착 34 µs. 채널마다 따로 있어 SCAN 전환 때 다시 정착할 필요가 없습니다. 평균 입력 전류로 약 −770 ppm 이득 오차(2점 보정으로 제거).</td></tr>
+          <tr><td class="ref">U_ADCA/B (MCP3564R ×2)</td><td class="num">24비트 ΔΣ</td><td>ADC_P/N_CH1–8</td><td>칩당 차동 4쌍을 SCAN으로 순회, AZ_MUX로 오프셋 약 ±1 µV. OSR 4096에서 채널당 약 30 Hz. 두 칩은 SPI 주소가 같아 ADC_CSA/B로 구분하고 IRQ는 푸시풀.</td></tr>
+          <tr><td class="ref">U_RREF (U1303 REF5030) + R_RR1</td><td class="num">3.0 V ±0.05 %, 3 ppm/°C</td><td>REF_ADC</td><td>두 ADC REFIN+를 직접 구동. 출력 용량 합계 약 30 µF(허용 1–50 µF), C_RR1 10 µF에 1 Ω(R1305) 직렬로 권장 ESR을 맞춥니다.</td></tr>
+          <tr><td class="ref">R_BS1/R_BS2 + U_BIAS (OPA388)</td><td class="num">15k / 10k 0.1 %</td><td>REF_ADC → RB_BIAS</td><td>REF_ADC × 0.4 = 1.2 V를 버퍼해 8채널 네트워크에 공급. C_BIAS 1 µF.</td></tr>
+          <tr><td class="ref">U_LDOA (TLV76733)</td><td class="num">3.3 V</td><td>+5V_A → +3V3_ADC</td><td>ADC AVDD·DVDD, 버퍼, 바이어스 전용 전원(약 10 mA).</td></tr>
+          <tr><td class="ref">R_MON1/R_MON2 + C_MON (R505/R506 + C506)</td><td class="num">15k / 10k 0.1 %, 10 nF</td><td>NODE_P → V_P_MON_CH1</td><td>별도 경로: 보드 쪽 V_P를 ÷2.5로 STM32 내장 ADC에 보냅니다. I_MON과 함께 빠른 이상 감지와 배선 진단용입니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>오차 항목 (부하 전압 기준)</th><th>크기</th><th>처리</th></tr></thead>
+        <tbody>
+          <tr><td>ADC 이득 오차</td><td class="num">±3 %</td><td>2점 보정으로 제거 (필수)</td></tr>
+          <tr><td>네트워크 비 불일치</td><td class="num">약 0.5 mV</td><td>2점 보정으로 제거</td></tr>
+          <tr><td>R_AP/R_AN 입력 전류</td><td class="num">약 −770 ppm</td><td>2점 보정으로 제거</td></tr>
+          <tr><td>잡음 (OSR 4096)</td><td class="num">6 µVrms</td><td>남음, 무시 가능</td></tr>
+          <tr><td>오프셋 (AZ_MUX)</td><td class="num">약 ±2 µV</td><td>남음, 무시 가능</td></tr>
+          <tr><td>INL ±7 ppm FSR</td><td class="num">약 ±84 µV</td><td>남음</td></tr>
+          <tr><td>이득 드리프트 2 ppm/°C + REF5030 3 ppm/°C</td><td class="num">5 V에서 최대 약 25 µV/°C</td><td>남음 (±10 °C에서 ±0.25 mV)</td></tr>
+          <tr><td>내부 RC 클록 변화</td><td class="num">1 %당 5 V에서 약 38 µV</td><td>남음, 필요하면 MCU에서 고정 MCLK 공급</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1 mV를 넘으면 재보정 경고. 전류 제한 중(I ≥ 제한 목표 × 0.98 − 2.2 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김(R_SL± 경로로 커넥터 전압을 읽는 상태)입니다.</li>
+      <li><b>두 경로의 역할 분담:</b> MCP3564R(느리고 정밀, 30 Hz)은 부하 전압 검증과 보정, STM32 내장 ADC(I_MON 8개 + V_P_MON 8개, 빠름)는 과전류·배선 이상 같은 빠른 감지를 맡습니다.</li>
+    </ul>
+    <div class="seq">
+      <div><span class="k">1 · 출력 설정</span><p>펌웨어가 DAC8830 코드를 씁니다. 아날로그 루프가 수십 µs 안에 부하 전압을 맞춥니다.</p></div>
+      <div><span class="k">2 · 대기 20 ms</span><p>C_RB 시정수 1 ms 필터가 1 µV 안으로 정착할 때까지 기다립니다.</p></div>
+      <div><span class="k">3 · 변환</span><p>MCP3564R이 SCAN으로 4쌍을 순회합니다(OSR 4096, AZ_MUX, 채널당 약 30 Hz). 끝나면 IRQ로 알립니다.</p></div>
+      <div><span class="k">4 · 환산</span><p>코드 → 차동 전압 × 2 → 채널별 a_n·b_n 적용 → V_LOAD.</p></div>
+      <div><span class="k">5 · 비교</span><p>설정값과 비교해 ±1 mV 진단(전류 제한 중 제외), V_P_MON·I_MON으로 배선 저항 확인.</p></div>
+      <div><span class="k">6 · 보정·기록</span><p>남은 오차를 DAC 코드(78 µV/LSB)로 천천히 보정하고 결과를 기록합니다.</p></div>
     </div>
   </section>
 
@@ -1069,7 +1240,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 </style>
     <div class="sheet">
       <div class="rbfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 660" class="sch" role="img" aria-label="그림 1: 채널 1 리드백 탭"><rect class="reg" x="220" y="30" width="480" height="250" rx="6"/><text class="treg" x="230" y="48">보드 쪽 출력 전압 V_P (빠른 진단)</text><rect class="reg" x="580" y="312" width="420" height="248" rx="6"/><text class="treg" x="590" y="330">정밀 리드백</text><path class="cable" d="M1230 120H1420V280 M1230 300H1390V280H1420 M1230 540H1390V560H1420 M1230 590H1420V560"/><rect class="load" x="1405" y="280" width="30" height="280" rx="3"/><circle class="term" cx="1420" cy="280" r="4"/><circle class="term" cx="1420" cy="560" r="4"/><path class="w" d="M230 120L560 120"/><path class="w" d="M330 190L300 190"/><path class="w" d="M300 190L260 190"/><path class="w" d="M620 120L1180 120"/><path class="w" d="M1040 190L1040 300"/><path class="w" d="M1180 590L1150 590"/><path class="w" d="M1150 590L1150 600"/><path class="w" d="M1180 300L560 300"/><path class="w" d="M1180 540L560 540"/><path class="w" d="M960 300L960 380"/><path class="w" d="M960 540L960 460"/><path class="w" d="M880 380L760 380"/><path class="w" d="M880 460L760 460"/><path class="w" d="M800 330L780 330"/><path class="w" d="M800 520L800 530"/><path class="w" d="M800 530L820 530"/><path class="w" d="M720 380L760 380"/><path class="w" d="M720 460L760 460"/><path class="flag" d="M230 120l-8 -9h-163.0v18h163.0z"/><path class="pt nw" d="M330 120V135.0 M330 175.0V190"/><rect class="pt nw body" x="323.0" y="135.0" width="14" height="40"/><path class="pt nw" d="M330 190V200.0 M330 240.0V250"/><rect class="pt nw body" x="323.0" y="200.0" width="14" height="40"/><path class="gnd" d="M330 250V262 M319 262H341 M323 267H337 M327 272H333"/><path class="pt nw" d="M300 190V216.0 M300 224.0V250"/><path class="pt nw plate" d="M287.0 216.0H313.0 M287.0 224.0H313.0"/><path class="gnd" d="M300 250V262 M289 262H311 M293 267H307 M297 272H303"/><path class="flag" d="M260 190l-8 -9h-177.0v18h177.0z"/><path class="pt" d="M560 120H570.0 M610.0 120H620"/><rect class="pt body" x="570.0" y="113.0" width="40" height="14"/><path class="pt" d="M576.0 132.0L604.0 108.0"/><path class="pt" d="M1040 120V135.0 M1040 175.0V190"/><rect class="pt body" x="1033.0" y="135.0" width="14" height="40"/><rect class="ic" x="1180" y="90" width="50" height="520" rx="3"/><path class="gndp" d="M1150 600V612"/><path class="gndp fillp" d="M1139 612H1161L1150 624Z"/><path class="flag" d="M560 300l-8 -9h-254.0v18h254.0z"/><path class="pt" d="M1110 300V350"/><path class="pt fillw" d="M1102.0 308.0H1118.0L1110.0 324.0Z M1102.0 342.0H1118.0L1110.0 326.0Z"/><path class="pt" d="M1101.0 325.0H1119.0"/><path class="gndp" d="M1110 350V362"/><path class="gndp fillp" d="M1099 362H1121L1110 374Z"/><path class="flag" d="M560 540l-8 -9h-254.0v18h254.0z"/><path class="pt" d="M1040 540V550.0 M1040 590.0V600"/><rect class="pt body" x="1033.0" y="550.0" width="14" height="40"/><path class="gndp" d="M1040 600V612"/><path class="gndp fillp" d="M1029 612H1051L1040 624Z"/><path class="pt" d="M1110 540V590"/><path class="pt fillw" d="M1102.0 548.0H1118.0L1110.0 564.0Z M1102.0 582.0H1118.0L1110.0 566.0Z"/><path class="pt" d="M1101.0 565.0H1119.0"/><path class="gndp" d="M1110 590V602"/><path class="gndp fillp" d="M1099 602H1121L1110 614Z"/><path class="pt nw" d="M960 380H940.0 M900.0 380H880"/><rect class="pt nw body" x="900.0" y="373.0" width="40" height="14"/><path class="pt nw" d="M960 460H940.0 M900.0 460H880"/><rect class="pt nw body" x="900.0" y="453.0" width="40" height="14"/><path class="pt nw" d="M840 380V416.0 M840 424.0V460"/><path class="pt nw plate" d="M827.0 416.0H853.0 M827.0 424.0H853.0"/><path class="pt nw" d="M800 380V375.0 M800 335.0V330"/><rect class="pt nw body" x="793.0" y="335.0" width="14" height="40"/><path class="flag" d="M780 330l-8 -9h-65.0v18h65.0z"/><path class="pt nw" d="M800 460V470.0 M800 510.0V520"/><rect class="pt nw body" x="793.0" y="470.0" width="14" height="40"/><path class="flag" d="M820 530l8 -9h65.0v18h-65.0z"/><rect class="ic nw" x="595" y="340" width="125" height="160" rx="3"/><circle class="dot" cx="800" cy="380" r="3.6"/><circle class="dot" cx="300" cy="190" r="3.6"/><circle class="dot" cx="800" cy="460" r="3.6"/><circle class="dot" cx="1040" cy="300" r="3.6"/><circle class="dot" cx="330" cy="120" r="3.6"/><circle class="dot" cx="1040" cy="540" r="3.6"/><circle class="dot" cx="960" cy="540" r="3.6"/><circle class="dot" cx="1110" cy="540" r="3.6"/><circle class="dot" cx="840" cy="380" r="3.6"/><circle class="dot" cx="1110" cy="300" r="3.6"/><circle class="dot" cx="840" cy="460" r="3.6"/><circle class="dot" cx="1040" cy="120" r="3.6"/><circle class="dot" cx="960" cy="300" r="3.6"/><text class="tf" x="218" y="124" text-anchor="end">NODE_P (R_CS 뒤, 시트 3)</text><text class="tn nw" x="346" y="150" text-anchor="start">R_MON1</text><text class="tv" x="346" y="163" text-anchor="start">15kΩ 0.1% · 값 변경·실장</text><text class="tr" x="346" y="175" text-anchor="start">R505</text><text class="tn nw" x="346" y="222" text-anchor="start">R_MON2</text><text class="tv" x="346" y="235" text-anchor="start">10kΩ 0.1% · 값 변경·실장</text><text class="tr" x="346" y="247" text-anchor="start">R506</text><text class="tn nw" x="284" y="222" text-anchor="end">C_MON</text><text class="tv" x="284" y="235" text-anchor="end">10nF C0G · 신규</text><text class="tr" x="284" y="247" text-anchor="end">C_MON</text><text class="tf" x="248" y="194" text-anchor="end">V_P_MON_CH1 → STM32 ADC</text><text class="tn" x="590" y="78" text-anchor="middle">F1</text><text class="tv" x="590" y="91" text-anchor="middle">MF-NSMF050-2</text><text class="tr" x="590" y="103" text-anchor="middle">F401</text><text class="tnet" x="720" y="112" text-anchor="start">FORCE_OUT_CH1</text><text class="tn" x="1052" y="150" text-anchor="start">R_SL+</text><text class="tv" x="1052" y="163" text-anchor="start">1kΩ</text><text class="tr" x="1052" y="175" text-anchor="start">R501</text><text class="ti" x="1205.0" y="346.0" text-anchor="middle">J1</text><text class="tv" x="1205.0" y="361.0" text-anchor="middle">4핀</text><text class="tr" x="1205.0" y="373.0" text-anchor="middle">J501</text><text class="tp" x="1185" y="124" text-anchor="start">F+</text><text class="tpn" x="1176" y="116" text-anchor="end">1</text><text class="tp" x="1185" y="304" text-anchor="start">S+</text><text class="tpn" x="1176" y="296" text-anchor="end">2</text><text class="tp" x="1185" y="544" text-anchor="start">S−</text><text class="tpn" x="1176" y="536" text-anchor="end">3</text><text class="tp" x="1185" y="594" text-anchor="start">F−</text><text class="tpn" x="1176" y="586" text-anchor="end">4</text><text class="tf" x="548" y="304" text-anchor="end">SNS_P → R_S1 → INA188 IN+ (시트 3-1)</text><text class="tn" x="1098" y="372" text-anchor="end">D_E1</text><text class="tv" x="1098" y="385" text-anchor="end">TPD1E10B06</text><text class="tr" x="1098" y="397" text-anchor="end">D501</text><text class="tnet" x="1170" y="292" text-anchor="end">SNS_P</text><text class="tf" x="548" y="544" text-anchor="end">SNS_N → R_S2 → INA188 IN− (시트 3-1)</text><text class="tn" x="1028" y="572" text-anchor="end">R_SL−</text><text class="tv" x="1028" y="585" text-anchor="end">1kΩ</text><text class="tr" x="1028" y="597" text-anchor="end">R502</text><text class="tn" x="1098" y="622" text-anchor="end">D_E2</text><text class="tv" x="1098" y="635" text-anchor="end">TPD1E10B06</text><text class="tr" x="1098" y="647" text-anchor="end">D502</text><text class="tnet" x="1170" y="532" text-anchor="end">SNS_N</text><text class="tn nw" x="920" y="336" text-anchor="middle">RN_RB-A</text><text class="tv" x="920" y="349" text-anchor="middle">100kΩ ORNTA 1/4</text><text class="tr" x="920" y="361" text-anchor="middle">RN_RB-A</text><text class="tn nw" x="920" y="488" text-anchor="middle">RN_RB-C</text><text class="tv" x="920" y="501" text-anchor="middle">100kΩ ORNTA 3/4</text><text class="tr" x="920" y="513" text-anchor="middle">RN_RB-C</text><text class="tn nw" x="856" y="414" text-anchor="start">C_RB</text><text class="tv" x="856" y="427" text-anchor="start">10nF C0G</text><text class="tr" x="856" y="439" text-anchor="start">C_RB</text><text class="tn nw" x="788" y="362" text-anchor="end">RN_RB-B</text><text class="tv" x="788" y="375" text-anchor="end">100kΩ 2/4</text><text class="tr" x="788" y="387" text-anchor="end">RN_RB-B</text><text class="tf" x="768" y="334" text-anchor="end">RB_BIAS</text><text class="tn nw" x="788" y="500" text-anchor="end">RN_RB-D</text><text class="tv" x="788" y="513" text-anchor="end">100kΩ 4/4</text><text class="tr" x="788" y="525" text-anchor="end">RN_RB-D</text><text class="tf" x="832" y="534" text-anchor="start">RB_BIAS</text><text class="tnet" x="870" y="372" text-anchor="end">RB_P_CH1</text><text class="tnet" x="870" y="452" text-anchor="end">RB_N_CH1</text><text class="ti nw" x="657.5" y="416.0" text-anchor="middle">U_ADCA</text><text class="tv" x="657.5" y="431.0" text-anchor="middle">MCP3564R</text><text class="tr" x="657.5" y="443.0" text-anchor="middle">U_ADCA</text><text class="tp" x="715" y="384" text-anchor="end">CH0</text><text class="tpn" x="724" y="376" text-anchor="start"></text><text class="tp" x="715" y="464" text-anchor="end">CH1</text><text class="tpn" x="724" y="456" text-anchor="start"></text><text class="tnet" x="650" y="478" text-anchor="middle">V_LOAD = 2 ×</text><text class="tnet" x="650" y="494" text-anchor="middle">(CH0 − CH1)</text><text class="tr" x="657" y="524" text-anchor="middle">버퍼 U502·RC는 그림 2</text><text class="tr" x="1250" y="112" text-anchor="start">F+</text><text class="tr" x="1250" y="292" text-anchor="start">S+</text><text class="tr" x="1250" y="532" text-anchor="start">S−</text><text class="tr" x="1250" y="582" text-anchor="start">F−</text><text class="th" x="1395" y="425" text-anchor="end">부하</text><text class="tr" x="1395" y="442" text-anchor="end">(BMS 셀 입력)</text><text class="tr" x="1320" y="640" text-anchor="middle">케이블 (PCB 밖)</text></svg></div>
-      <div class="cap"><span>채널마다: J1 S+/S−(SNS_P/SNS_N) → RN_RB(R507–R510, 100kΩ×4 정합 네트워크, 예: Vishay ORNTA1003) → RB_P/RB_N = RB_BIAS + S±/2 → C_RB 10nF → 버퍼(그림 2) → MCP3564R 차동 쌍. RB_BIAS는 공통 모드라 차동값 (S+ − S−)/2에 들어가지 않음 · V_SENSE(INA188 출력)는 루프 안쪽 값이라 읽지 않음 · 보드 쪽 V_P는 R_MON ÷2.5 → STM32 ADC (배선 진단) · 파란색이 리드백용 부품</span><span>시트 3-1 탭</span></div>
+      <div class="cap"><span>채널마다: J1 S+/S−(SNS_P/SNS_N) → RN_RB(R507–R510, 100kΩ×4 정합 네트워크, 예: Vishay ORNTA1003) → RB_P/RB_N = (RB_BIAS + S±)/2 → C_RB 10nF → 버퍼(그림 2) → MCP3564R 차동 쌍. RB_BIAS는 공통 모드라 차동값 (S+ − S−)/2에 들어가지 않음 · V_SENSE(INA188 출력)는 루프 안쪽 값이라 읽지 않음 · 보드 쪽 V_P는 R_MON ÷2.5 → STM32 ADC (배선 진단) · 파란색이 리드백용 부품</span><span>시트 3-1 탭</span></div>
     </div>
     <div class="sheet">
       <div class="rbfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 690" class="sch" role="img" aria-label="그림 2: 채널마다 ÷2 네트워크 + 버퍼 (×8)"><rect class="reg" x="100" y="40" width="370" height="460" rx="6"/><text class="treg" x="110" y="58">시트 3-1 ÷2 네트워크 (RB_BIAS 1.2 V)</text><rect class="reg" x="480" y="40" width="1000" height="460" rx="6"/><text class="treg" x="490" y="58">채널마다 버퍼 + RC (× 8)</text><rect class="reg" x="480" y="510" width="1000" height="170" rx="6"/><text class="treg" x="490" y="528">디커플링 (채널마다)</text><path class="w" d="M150 170L200 170"/><path class="w" d="M150 370L200 370"/><path class="w" d="M280 170L460 170"/><path class="w" d="M280 370L460 370"/><path class="w" d="M330 110L350 110"/><path class="w" d="M330 430L330 465"/><path class="w" d="M330 465L350 465"/><path class="w" d="M460 170L500 170"/><path class="w" d="M460 370L500 370"/><path class="w" d="M600 195L620 195"/><path class="w" d="M610 195L610 255"/><path class="w" d="M610 255L486 255"/><path class="w" d="M486 255L486 220"/><path class="w" d="M486 220L500 220"/><path class="w" d="M600 395L620 395"/><path class="w" d="M610 395L610 455"/><path class="w" d="M610 455L486 455"/><path class="w" d="M486 455L486 420"/><path class="w" d="M486 420L500 420"/><path class="w" d="M690 195L810 195"/><path class="w" d="M690 395L810 395"/><path class="flag" d="M150 170l-8 -9h-107.0v18h107.0z"/><path class="flag" d="M150 370l-8 -9h-107.0v18h107.0z"/><path class="pt" d="M200 170H220.0 M260.0 170H280"/><rect class="pt body" x="220.0" y="163.0" width="40" height="14"/><path class="pt" d="M200 370H220.0 M260.0 370H280"/><rect class="pt body" x="220.0" y="363.0" width="40" height="14"/><path class="pt" d="M330 170V160.0 M330 120.0V110"/><rect class="pt body" x="323.0" y="120.0" width="14" height="40"/><path class="flag" d="M350 110l8 -9h107.0v18h-107.0z"/><path class="pt" d="M330 370V380.0 M330 420.0V430"/><rect class="pt body" x="323.0" y="380.0" width="14" height="40"/><path class="flag" d="M350 465l8 -9h107.0v18h-107.0z"/><path class="pt" d="M390 170V266.0 M390 274.0V370"/><path class="pt plate" d="M377.0 266.0H403.0 M377.0 274.0H403.0"/><path class="ic nw" d="M500 145V245L600 195Z"/><path class="rail" d="M540 165V149 M530 149H550"/><path class="gnd" d="M540 225V237 M529 237H551 M533 242H547 M537 247H543"/><path class="ic nw" d="M500 345V445L600 395Z"/><path class="pt nw" d="M620 195H635.0 M675.0 195H690"/><rect class="pt nw body" x="635.0" y="188.0" width="40" height="14"/><path class="pt nw" d="M620 395H635.0 M675.0 395H690"/><rect class="pt nw body" x="635.0" y="388.0" width="40" height="14"/><path class="pt nw" d="M740 195V291.0 M740 299.0V395"/><path class="pt nw plate" d="M727.0 291.0H753.0 M727.0 299.0H753.0"/><path class="flag" d="M810 195l8 -9h170.0v18h-170.0z"/><path class="flag" d="M810 395l8 -9h170.0v18h-170.0z"/><path class="pt nw" d="M560 560V586.0 M560 594.0V620"/><path class="pt nw plate" d="M547.0 586.0H573.0 M547.0 594.0H573.0"/><path class="rail" d="M560 560V544 M550 544H570"/><path class="gnd" d="M560 620V632 M549 632H571 M553 637H567 M557 642H563"/><circle class="dot" cx="390" cy="370" r="3.6"/><circle class="dot" cx="330" cy="370" r="3.6"/><circle class="dot" cx="610" cy="195" r="3.6"/><circle class="dot" cx="610" cy="395" r="3.6"/><circle class="dot" cx="330" cy="170" r="3.6"/><circle class="dot" cx="390" cy="170" r="3.6"/><circle class="dot" cx="740" cy="395" r="3.6"/><circle class="dot" cx="740" cy="195" r="3.6"/><text class="tf" x="138" y="174" text-anchor="end">SNS_P (J1 S+)</text><text class="tf" x="138" y="374" text-anchor="end">SNS_N (J1 S−)</text><text class="tn" x="240" y="200" text-anchor="middle">RN_RB-A</text><text class="tv" x="240" y="213" text-anchor="middle">100kΩ 1/4</text><text class="tr" x="240" y="225" text-anchor="middle">RN_RB-A</text><text class="tn" x="240" y="400" text-anchor="middle">RN_RB-C</text><text class="tv" x="240" y="413" text-anchor="middle">100kΩ 3/4</text><text class="tr" x="240" y="425" text-anchor="middle">RN_RB-C</text><text class="tn" x="342" y="136" text-anchor="start">RN_RB-B</text><text class="tv" x="342" y="149" text-anchor="start">100kΩ 2/4</text><text class="tr" x="342" y="161" text-anchor="start">RN_RB-B</text><text class="tf" x="362" y="114" text-anchor="start">RB_BIAS 1.2 V</text><text class="tn" x="342" y="394" text-anchor="start">RN_RB-D</text><text class="tv" x="342" y="407" text-anchor="start">100kΩ 4/4</text><text class="tr" x="342" y="419" text-anchor="start">RN_RB-D</text><text class="tf" x="362" y="469" text-anchor="start">RB_BIAS 1.2 V</text><text class="tn" x="402" y="274.0" text-anchor="start">C_RB</text><text class="tv" x="402" y="287.0" text-anchor="start">10nF C0G</text><text class="tr" x="402" y="299.0" text-anchor="start">C_RB</text><text class="tnet" x="478" y="162" text-anchor="end">RB_P_CH1</text><text class="tnet" x="478" y="362" text-anchor="end">RB_N_CH1</text><text class="tps" x="508" y="175" text-anchor="middle">+</text><text class="tpn" x="496" y="166" text-anchor="end">3</text><text class="tps" x="508" y="225" text-anchor="middle">−</text><text class="tpn" x="496" y="216" text-anchor="end">2</text><text class="tpn" x="604" y="190" text-anchor="start">1</text><text class="tpn" x="545" y="162" text-anchor="start">8</text><text class="tpn" x="545" y="236" text-anchor="start">4</text><text class="tn nw" x="530" y="108" text-anchor="middle">U_BUF1A</text><text class="tv" x="530" y="121" text-anchor="middle">OPA2333 (½)</text><text class="tr" x="530" y="133" text-anchor="middle">U_BUF1</text><text class="trl" x="553" y="153" text-anchor="start">+3V3_ADC</text><text class="tps" x="508" y="375" text-anchor="middle">+</text><text class="tpn" x="496" y="366" text-anchor="end">5</text><text class="tps" x="508" y="425" text-anchor="middle">−</text><text class="tpn" x="496" y="416" text-anchor="end">6</text><text class="tpn" x="604" y="390" text-anchor="start">7</text><text class="tn nw" x="530" y="308" text-anchor="middle">U_BUF1B</text><text class="tv" x="530" y="321" text-anchor="middle">OPA2333 (½)</text><text class="tr" x="530" y="333" text-anchor="middle">U_BUF1</text><text class="tn nw" x="655" y="161" text-anchor="middle">R_AP</text><text class="tv" x="655" y="174" text-anchor="middle">100Ω</text><text class="tr" x="655" y="186" text-anchor="middle">R_AP</text><text class="tn nw" x="655" y="361" text-anchor="middle">R_AN</text><text class="tv" x="655" y="374" text-anchor="middle">100Ω</text><text class="tr" x="655" y="386" text-anchor="middle">R_AN</text><text class="tn nw" x="752" y="299.0" text-anchor="start">C_AD</text><text class="tv" x="752" y="312.0" text-anchor="start">10nF C0G</text><text class="tr" x="752" y="324.0" text-anchor="start">C_AD</text><text class="tf" x="822" y="199" text-anchor="start">ADC_P_CH1 → U_ADCA CH0</text><text class="tf" x="822" y="399" text-anchor="start">ADC_N_CH1 → U_ADCA CH1</text><text class="tr" x="830" y="280.0" text-anchor="start">채널 n → ADC 입력 쌍</text><text class="tr" x="830" y="296.0" text-anchor="start">CH1–4 → U_ADCA (CH0/1, 2/3, 4/5, 6/7)</text><text class="tr" x="830" y="312.0" text-anchor="start">CH5–8 → U_ADCB (같은 순서)</text><text class="tr" x="830" y="328.0" text-anchor="start">쌍은 붙여서 배선, AGND 위로</text><text class="tn nw" x="572" y="586" text-anchor="start">C_OP</text><text class="tv" x="572" y="599" text-anchor="start">0.1µF</text><text class="tr" x="572" y="611" text-anchor="start">C_OP</text><text class="trl" x="560" y="539" text-anchor="middle">+3V3_ADC</text><text class="tr" x="560" y="660" text-anchor="middle">U_BUF1 V+</text></svg></div>
