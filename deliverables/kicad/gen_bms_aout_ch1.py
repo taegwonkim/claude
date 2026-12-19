@@ -222,6 +222,7 @@ add(S2,'C306','C','100n','C_DVDD',{'1':'+5V_A','2':'AGND'}); add(S2,'C307','C','
 add(S2,'C308','C','100n','C_DVIO',{'1':'+3V3_D','2':'AGND'})
 add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'})
 add(S2,'D301','BAT54S','BAT54S','D_IM',{'1':'AGND','2':'VDDA','3':'I_MON_CH1'})
+add(S2,'C309','C','10n C0G','C_IM',{'1':'I_MON_CH1','2':'AGND'},note='at MCU ADC pin: R304 1k + 10 nF = 15.9 kHz')
 # sheet 3
 add(S3,'U401','LMH6321','LMH6321MRX/NOPB','U1',{'3':'BUF_IN','6':'CS_HI_CH1','7':'+10V5_CH1','4':'-3V3','2':'BUF_CL','1':'BUF_EF_N','5':'GND_PWR','8':'NC'},note='SO PowerPAD-8 (DDA), pad = V- -> -3V3 pour with thermal vias; RthJA 37.8 C/W')
 add(S3,'R401','R','14.7k 1%','R_CL',{'1':'+10V5_CH1','2':'BUF_CL'},note='ISC = 400 x 10.52 V / 14.7k = 286 mA, min 267 mA (+-5 mA +-5%), above 257 mA worst loop limit')
