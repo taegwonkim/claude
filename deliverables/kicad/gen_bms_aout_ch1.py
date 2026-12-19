@@ -356,7 +356,7 @@ add(S55,'R1201','R','249k 1%','R_EN1',{'1':'BUCK_IN','2':'BUCK_EN'}); add(S55,'R
 add(S55,'U1201','TPS62933F','TPS62933FDRLR','U16',{'3':'BUCK_IN','2':'BUCK_EN','1':'BUCK_RT','6':'BUCK_BST','5':'BUCK_SW','8':'BUCK_FB','7':'BUCK_SS','4':'GND_PWR'})
 add(S55,'R1202','R','0R (1.2MHz)','R_RT',{'1':'BUCK_RT','2':'GND_PWR'}); add(S55,'C1204','C','10n','C_SS',{'1':'BUCK_SS','2':'GND_PWR'})
 add(S55,'C1205','C','100n','C_BST',{'1':'BUCK_BST','2':'BUCK_SW'})
-add(S55,'L1201','L','6.8u Isat>=3A','L1',{'1':'BUCK_SW','2':'+4V0_SW'})
+add(S55,'L1201','L','3.3u Isat>=5.8A','L1',{'1':'BUCK_SW','2':'+4V0_SW'})
 add(S55,'C1206','C','22u 10V 1206','C_O1a',{'1':'+4V0_SW','2':'GND_PWR'}); add(S55,'C1207','C','22u 10V 1206','C_O1b',{'1':'+4V0_SW','2':'GND_PWR'})
 add(S55,'R1203','R','40.2k 1%','R_FBT',{'1':'+4V0_SW','2':'BUCK_FB'}); add(S55,'R1204','R','10.0k 1%','R_FBB',{'1':'BUCK_FB','2':'GND_PWR'})
 add(S55,'FB1202','FerriteBead','600R@100MHz >=1A','FB_POST',{'1':'+4V0_SW','2':'LDOD_IN'})
