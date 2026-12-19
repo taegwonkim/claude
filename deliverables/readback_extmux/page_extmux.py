@@ -56,7 +56,7 @@ html = f'''<title>외부 MUX 리드백 검토</title>
 <style>{css}{extra}</style>
 <header class="band">
 <h1>단일 ADC + 외부 MUX 리드백 검토</h1>
-<p>8채널 부하 전압 리드백을 ADS1258(내부 MUX) 대신 외부 아날로그 MUX 2개와 단일 채널 ADC로 할 수 있는지 검토했습니다. 채널마다 있는 ÷2 네트워크(RN_RB, C_RB)와 기준(REF_RB, RB_BIAS)은 검토 당시 설계와 같습니다. 이 문서는 검토안이며 KiCad·통합 회로도의 채택안(ADS1258)은 바꾸지 않았습니다.</p>
+<p>8채널 부하 전압 리드백을 ADS1258(내부 MUX) 대신 외부 아날로그 MUX 2개와 단일 채널 ADC로 할 수 있는지 검토했습니다. 채널마다 있는 ÷2 네트워크(RN_RB, C_RB)와 기준(REF_RB, RB_BIAS)은 검토 당시 설계와 같습니다. 이 안은 채택하지 않아 KiCad·통합 회로도에는 반영하지 않았습니다.</p>
 </header>
 <main>
 <section class="band">
@@ -65,6 +65,7 @@ html = f'''<title>외부 MUX 리드백 검토</title>
 <ol>
 <li>리드백 ADC는 이 검토 뒤 MCP3564R ×2로 정해 기본 설계에 반영했습니다. 지금은 RN_RB ÷2(RB_BIAS 1.2 V) 뒤에 채널마다 OPA2333 버퍼를 두고, 기준은 REF5030 3.0 V입니다. 현재 회로는 <code>readback/</code> 페이지와 <code>kicad/</code>, <code>unified/</code>를 보세요.</li>
 <li>아래의 "ADS1258 안"과 "당시"로 적은 설계는 모두 이 검토 당시 설계입니다. 결론의 "ADS1258 안을 그대로 두는 것을 권한다"도 그때 판단입니다.</li>
+<li>당시와 지금 값이 다른 곳: RB_BIAS 2.048 V → 1.2 V, 리드백 기준 REF5040 4.096 V → REF5030 3.0 V, ADC 전원 +5 V → +3V3_ADC, ADC 입력 RC 49.9 Ω → 100 Ω, MUXOUT 버퍼(OPA388) → 채널마다 OPA2333 버퍼. 채널마다 있는 RN_RB(100 kΩ × 4)·C_RB 10 nF와 아래 오차 계산의 50 kΩ 소스 임피던스는 지금도 같습니다.</li>
 </ol>
 </div>
 </section>
@@ -143,7 +144,7 @@ html = f'''<title>외부 MUX 리드백 검토</title>
 <div class="tw"><table>
 <thead><tr><th>기호</th><th>부품</th><th>값</th><th>보드당</th></tr></thead>
 <tbody>{drows}</tbody></table></div>
-<p class="cap">엑셀 BOM은 바꾸지 않았습니다. 이 안을 채택하면 BOM 시트와 KiCad 시트 3-2에 반영하겠습니다.</p>
+<p class="cap">이 안은 채택하지 않아 엑셀 BOM과 KiCad 시트 3-2에는 반영하지 않았습니다. 위 표의 값은 검토 당시 설계 기준입니다.</p>
 </section>
 
 <section class="band" style="padding-top:0">

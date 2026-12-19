@@ -29,8 +29,7 @@
   --wire: #d3dce6; --accent: #7aaeff; --neg: #b49aff; --prot: #f2a65a; --prot-bg: #2a1f14; --ok: #5cc98d; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.65; }
-.wrap { max-width: 1040px; margin: 0 auto; padding-block: 32px 64px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+.wrap { max-width: 1600px; margin: 0 auto; padding-block: 32px 64px; padding-inline: 32px;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 .wrap > *, .sheetsec > *, header > * { min-width: 0; }
 ul.notes > li { min-width: 0; overflow-wrap: anywhere; }
@@ -48,6 +47,7 @@ p { margin: 0; max-width: 68ch; }
 ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; max-width: 74ch; }
 .sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
 .sheet svg { display: block; min-width: 880px; width: 100%; height: auto; }
+.sheet svg[viewBox^="0 0 1000 "] { max-width: 1250px; margin-inline: auto; }
 .sheet .cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line);
   font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 0; }
 .w { stroke: var(--wire); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
