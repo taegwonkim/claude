@@ -72,6 +72,12 @@ SYMS['TLV76733']=custom('TLV76733','U',10.16,7.62,[
   pin('power_in',-5.08,-10.16,90,'GND',4),pin('passive',0,-10.16,90,'GND',6),pin('passive',5.08,-10.16,90,'PAD',9),
   pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'NC',7,hide=True)],
   '1A fixed 3.3V LDO, HVSSOP-8 DGN (pinout to verify against TI SLVSE84)')
+# TPS7A8101 DRB (VSON-8, SBVS179B): 1 OUT 2 OUT 3 FB 4 GND 5 EN 6 NR 7 IN 8 IN, pad GND
+SYMS['TPS7A8101']=custom('TPS7A8101','U',10.16,7.62,[
+  pin('power_in',-12.7,5.08,0,'IN',8),pin('passive',-12.7,0,0,'IN',7),pin('input',-12.7,-5.08,0,'EN',5),
+  pin('power_out',12.7,5.08,180,'OUT',1),pin('passive',12.7,0,180,'OUT',2),pin('input',12.7,-5.08,180,'FB',3),
+  pin('passive',-5.08,-10.16,90,'NR',6),pin('power_in',0,-10.16,90,'GND',4),pin('passive',5.08,-10.16,90,'PAD',9)],
+  '1A low-dropout adjustable LDO, VSON-8 DRB 3x3, VFB 0.8V (TI SBVS179B)')
 # TPS62933F SOT-583 (DRL): 1 RT 2 EN 3 VIN 4 GND 5 SW 6 BST 7 SS 8 FB
 SYMS['TPS62933F']=custom('TPS62933F','U',10.16,7.62,[
   pin('power_in',-12.7,5.08,0,'VIN',3),pin('input',-12.7,0,0,'EN',2),pin('passive',-12.7,-5.08,0,'RT',1),
@@ -358,11 +364,13 @@ add(S55,'R1202','R','0R (1.2MHz)','R_RT',{'1':'BUCK_RT','2':'GND_PWR'}); add(S55
 add(S55,'C1205','C','100n','C_BST',{'1':'BUCK_BST','2':'BUCK_SW'})
 add(S55,'L1201','L','3.3u Isat>=5.8A','L1',{'1':'BUCK_SW','2':'+4V0_SW'})
 add(S55,'C1206','C','22u 10V 1206','C_O1a',{'1':'+4V0_SW','2':'GND_PWR'}); add(S55,'C1207','C','22u 10V 1206','C_O1b',{'1':'+4V0_SW','2':'GND_PWR'})
-add(S55,'R1203','R','46.4k 1%','R_FBT',{'1':'+4V0_SW','2':'BUCK_FB'}); add(S55,'R1204','R','10.0k 1%','R_FBB',{'1':'BUCK_FB','2':'GND_PWR'})
+add(S55,'R1203','R','39.2k 1%','R_FBT',{'1':'+4V0_SW','2':'BUCK_FB'}); add(S55,'R1204','R','10.0k 1%','R_FBB',{'1':'BUCK_FB','2':'GND_PWR'})
 add(S55,'FB1202','FerriteBead','600R@100MHz >=1A','FB_POST',{'1':'+4V0_SW','2':'LDOD_IN'})
 add(S55,'C1208','C','22u 10V','C_POST',{'1':'LDOD_IN','2':'GND_PWR'})
-add(S55,'U1202','TLV76733','TLV76733DGNR','U11',{'8':'LDOD_IN','5':'LDOD_IN','1':'+3V3_D','2':'+3V3_D','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN = IN, SNS to OUT')
-add(S55,'C1209','C','10u','C (U11 out)',{'1':'+3V3_D','2':'GND_PWR'}); add(S55,'C1210','C','100n','C (U11 out) 0.1',{'1':'+3V3_D','2':'GND_PWR'})
+add(S55,'U1202','TPS7A8101','TPS7A8101DRBR','U11',{'8':'LDOD_IN','7':'LDOD_IN','5':'LDOD_IN','1':'+3V3_D','2':'+3V3_D','3':'LDOD_FB','6':'LDOD_NR','4':'GND_PWR','9':'GND_PWR'},note='EN = IN; VOUT = 0.8 x (1 + 30.9k/10.0k) = 3.27 V')
+add(S55,'R1206','R','30.9k 1%','R_LF1',{'1':'+3V3_D','2':'LDOD_FB'}); add(S55,'R1207','R','10.0k 1%','R_LF2',{'1':'LDOD_FB','2':'GND_PWR'})
+add(S55,'C1214','C','10n','C_NR (U11)',{'1':'LDOD_NR','2':'GND_PWR'},note='tSTR = 170000 x CNR = 1.7 ms')
+add(S55,'C1209','C','10u 10V X7R 0805','C (U11 out)',{'1':'+3V3_D','2':'GND_PWR'}); add(S55,'C1210','C','100n','C (U11 out) 0.1',{'1':'+3V3_D','2':'GND_PWR'})
 add(S55,'FB1203','FerriteBead','600R@100MHz','FB_D',{'1':'+3V3_D','2':'+3V3_DA'}); add(S55,'C1211','C','10u','C (+3.3V_DA)',{'1':'+3V3_DA','2':'GND_PWR'})
 add(S55,'FB1204','FerriteBead','600R@100MHz','FB_A',{'1':'+3V3_D','2':'VDDA'})
 add(S55,'C1212','C','1u','C (VDDA)',{'1':'VDDA','2':'GND_PWR'}); add(S55,'C1213','C','100n','C (VDDA) 0.1',{'1':'VDDA','2':'GND_PWR'})
@@ -380,7 +388,7 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
         (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR: U9 10 nF 14 ms, U10 1 nF 1.4 ms (DAC VDD before VREF); NT1001 = board single-point AGND-GND_PWR tie'),
         (S54,'5-4 Negative supply','U13 TPS63710 -5V (inverting buck) -> FB2 -> U2 -3V3 (LMH6321 x8), U2b -3V3_A (analog); -1.184 x (1 + 18.2k/10.0k) = -3.34 V'),
-        (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 46.4k/10.0k) = 4.51 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
+        (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 39.2k/10.0k) = 3.94 V -> FB_POST -> U11 TPS7A8101 (30.9k/10.0k) -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
 from collections import defaultdict
 net_sheets=defaultdict(set)
