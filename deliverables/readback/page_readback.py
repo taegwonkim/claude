@@ -20,7 +20,7 @@ tr.grp td{background:var(--pane);font-weight:600;color:var(--mut);font-size:13px
 tr.del td{color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 60%,transparent)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--strip);color:#fff;margin-left:6px;vertical-align:1px}
 .tag.o{background:var(--rail)}
-.cap{font-size:14px;color:var(--mut);margin-top:8px;max-width:110ch}
+.cap{font-size:14px;color:var(--mut);margin-top:8px;max-width:110ch;overflow-wrap:anywhere}
 .fig{margin-bottom:30px}
 .fig h3{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 8px}
 .chk{color:var(--rail);font-weight:600}
@@ -38,7 +38,7 @@ PERCH = [  # ref, part, spec, per ch, note, check
  ('C_OP (C509)', 'MLCC X7R 0402', '0.1 µF', 1, 'U502 V+ 핀 옆', ''),
  ('R_MON1 (R505)', '박막 저항 0603', '15 kΩ 0.1% 25 ppm/°C', 1, '기존 10 kΩ 미실장 → 값 변경·실장', ''),
  ('R_MON2 (R506)', '박막 저항 0603', '10 kΩ 0.1% 25 ppm/°C', 1, '기존 20 kΩ 미실장 → 값 변경·실장 (÷2.5)', ''),
- ('C_MON', 'MLCC C0G 0603', '10 nF', 1, 'V_P_MON → STM32 ADC 샘플링 전하 공급', ''),
+ ('C_MON (C506)', 'MLCC C0G 0603', '10 nF', 1, 'V_P_MON → STM32 ADC 샘플링 전하 공급', ''),
 ]
 COMMON = [
  ('U_ADCA, U_ADCB (U1301, U1302)', 'Microchip MCP3564R-E/ST', '24비트 ΔΣ ADC, 8입력 = 차동 4쌍, TSSOP-20', 2, 'A = 채널 1–4, B = 채널 5–8. SCAN 0x0F00', ''),
@@ -92,7 +92,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <li>V_SENSE는 루프가 1.25 × V_DAC로 맞춰 놓은 노드라, 거기를 재면 항상 "설정값과 같다"고 나옵니다. INA188의 오프셋·이득 오차나 감지 경로 이상은 보이지 않습니다.</li>
 <li>채택안은 J1 S+/S−를 정합 저항 네트워크(100 kΩ × 4)로 RB_BIAS 1.2 V 주위에서 ÷2 하고, 채널마다 OPA2333 듀얼 버퍼를 거쳐 <b>Microchip MCP3564R 2개</b>(칩마다 차동 4쌍)로 읽는 것입니다. U_ADCA가 채널 1–4, U_ADCB가 채널 5–8을 맡습니다. 기준은 DAC와 별개인 REF5030(3.0 V), 전원은 전용 LDO(+3V3_ADC)입니다.</li>
 <li>AD4115(구매 어려움) → ADS1258 순으로 검토했고, 부품 수·가격과 수정·PLL이 필요 없다는 점에서 MCP3564R 2개로 바꿨습니다. ADS1258안은 git 이전 커밋(9b7b151)에 남아 있습니다.</li>
-<li>보드 쪽 출력 전압 V_P(R_MON 분압, 현재 미실장)는 값만 바꿔 실장해 STM32 ADC로 읽습니다. 부하 전압과의 차이로 케이블 저항과 감지선 끊김을 알아냅니다.</li>
+<li>보드 쪽 출력 전압 V_P는 R_MON 분압(R505 15 kΩ / R506 10 kΩ, 이전에는 미실장)을 실장해 STM32 ADC로 읽습니다. 부하 전압과의 차이로 케이블 저항과 감지선 끊김을 알아냅니다.</li>
 </ol>
 </div>
 </section>
@@ -173,7 +173,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <thead><tr><th>비교</th><th>정상</th><th>벗어나면</th></tr></thead>
 <tbody>
 <tr><td>V_LOAD − V_SET</td><td>±1 mV 이내 (전류 제한이 아닐 때)</td><td>INA188·감지 경로 오차 또는 드리프트 → 재보정 경고</td></tr>
-<tr><td>I_MON ≥ 2.4 V (약 240 mA)</td><td>–</td><td>전류 제한 중. 이때는 V_LOAD &lt; V_SET가 정상</td></tr>
+<tr><td>I ≥ 제한 목표 × 0.98 − 2.2 mA</td><td>–</td><td>전류 제한 중. 이때는 V_LOAD &lt; V_SET가 정상. 제한 목표는 펌웨어가 V_ADJ로 쓴 값(I_LIM = (2.511 V − V_ADJ) / 10 Ω, 최대 251 mA, 온도에 따라 낮아짐; <code>firmware/thermal_vlim.md</code>의 <code>i_target</code>), 0.98과 2.2 mA는 회로 오차</td></tr>
 <tr><td>(V_P − V_LOAD) ÷ I = 배선 저항</td><td>처음 연결 때 학습한 값 ± 여유</td><td>크게 늘면 접촉 불량·F1 가열. F1 저항 수준까지 줄면 감지선 끊김(루프가 R_SL을 통해 보드 쪽 전압을 보고 있음)</td></tr>
 <tr><td>V_LOAD ≈ 0, I ≈ 제한값</td><td>–</td><td>출력 단락</td></tr>
 </tbody></table></div>
