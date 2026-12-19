@@ -21,7 +21,7 @@
 | SPI | 8개 공용. CS 8개는 SN74LVC138A로 MCU 핀 4개(ADC_CSA0–2, ADC_CS_EN). IRQ 미사용 |
 | 분해능 | ±3.0 V FS, 1 LSB 91.6 µV → 부하 기준 183 µV |
 
-방식 2 변경점: RN_RB-B를 AGND로, RN_RB-C/D 미실장, CH1 = I_MON_CH1(R_IM·D_IM 클램프 뒤, 10 V/A, 1 LSB 9.2 µA), C_AD2 10 nF ×8 추가, RB_BIAS 회로(U_BIAS·R_BS1/2·C_BIAS) 삭제.
+방식 2 변경점: RN_RB-B를 AGND로, RN_RB-C/D 미실장, CH1 = I_MON_CH1(시트 2 R_IM·D_IM 클램프·C_IM 10 nF 뒤, 10 V/A, 1 LSB 9.2 µA), C_AD2 10 nF ×8 추가, RB_BIAS 회로(U_BIAS·R_BS1/2·C_BIAS) 삭제.
 
 ## 파일
 

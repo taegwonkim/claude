@@ -133,7 +133,7 @@ T(196, YN - 56, 'ADC에 미연결 · RN_RB-C/D 미실장', 'tr')
 flag((300, YN), 'I_MON_CH1', 'l', 'I_MON_CH1 (INA181 ×20, 10 V/A)')
 W((300, YN), (500, YN))
 T(478, YN - 8, '0–2.5 V = 0–250 mA', 'tnet', 'end')
-T(160, YN + 40, '시트 3-1의 R_IM 1 kΩ · D_IM(BAT54S) 클램프 뒤에서 분기', 'tr')
+T(160, YN + 40, '시트 2의 R_IM 1 kΩ · D_IM 클램프 · C_IM 10 nF 뒤에서 분기', 'tr')
 T(160, YN + 54, 'MCU 내부 ADC 경로는 그대로 둠', 'tr')
 XB = 500
 new(amp2, 'U_BUF1', 'A', XB, YP + 25, 'U_BUF1A', 'OPA2333 (½)', at=(XB + 30, YP - 62, 'middle'))

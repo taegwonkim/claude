@@ -62,7 +62,7 @@ html = f'''<title>MCP3465RT 채널별 ADC</title>
 <p class="lead">채널 1만 그렸고 8채널이 같습니다. MCP3465RT의 핀 이름은 검색 결과 기준이고, 핀 번호는 데이터시트를 읽지 못해 비워 두었습니다. 그래서 KiCad 프로젝트는 만들지 않았습니다.</p>
 {fig('f1', f1, '방식 1. RN_RB의 B·D를 RB_BIAS 1.2 V에 연결하고 버퍼 두 개로 CH0·CH1에 넣습니다. C_AD는 두 입력 사이(차동)에 둡니다.')}
 {fig('f2', f2, '8개 ADC가 함께 쓰는 회로. 방식 2에서는 RB_BIAS 부분(U_BIAS, R_BS1/2, C_BIAS)이 빠집니다.')}
-{fig('f3', f3, '방식 2. RN_RB-B를 AGND로 연결해 S+를 ÷2로 읽고, CH1에는 시트 3-1의 I_MON_CH1(R_IM·D_IM 클램프 뒤)을 버퍼로 넣습니다. MCU ADC 경로는 그대로 둡니다. C_AD·C_AD2는 각 입력과 AGND 사이에 둡니다.')}
+{fig('f3', f3, '방식 2. RN_RB-B를 AGND로 연결해 S+를 ÷2로 읽고, CH1에는 시트 2의 I_MON_CH1(R_IM 1 kΩ·D_IM 클램프·C_IM 10 nF 뒤, 15.9 kHz 저역 통과)을 버퍼로 넣습니다. U_BUF1B가 C_IM 노드를 받으므로 C_IM이 MCP3465RT 샘플링에 영향을 주지 않습니다. MCU ADC 경로는 그대로 둡니다. C_AD·C_AD2는 각 입력과 AGND 사이에 둡니다.')}
 </section>
 
 <section class="band" style="padding-top:0">
