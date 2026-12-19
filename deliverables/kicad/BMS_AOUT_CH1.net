@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Sat Dec 19 06:26:19 2026")
+    (date "Sat Dec 19 06:33:43 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -934,11 +934,13 @@
       (sheetpath (names "/3 Output buffer and protection/") (tstamps "/5ab31d2e-02e2-487c-8f9f-665862a6d60d/"))
       (tstamps "45110ae4-ce6b-4ce6-9332-29494f45bf56"))
     (comp (ref "D401")
-      (value "BAT54")
+      (value "PMEG4010CEH")
       (fields
-        (field (name "Design_Name") "D1"))
+        (field (name "Design_Name") "D1")
+        (field (name "Note") "40V 1A low-VF Schottky, SOD-123F, IFSM 9A"))
       (libsource (lib "BMS") (part "D_Schottky") (description "Schottky diode"))
       (property (name "Design_Name") (value "D1"))
+      (property (name "Note") (value "40V 1A low-VF Schottky, SOD-123F, IFSM 9A"))
       (property (name "Sheetname") (value "3 Output buffer and protection"))
       (property (name "Sheetfile") (value "output.kicad_sch"))
       (property (name "ki_description") (value "Schottky diode"))

@@ -233,7 +233,7 @@ add(S3,'R406','R','100R','R_VIN',{'1':'BUF_FF','2':'BUF_IN'},note='at LMH6321 VI
 add(S3,'R403','R','0R5 1% 0.5W','R_CS',{'1':'CS_HI_CH1','2':'NODE_P_CH1'})
 add(S3,'C401','C','100n','C1',{'1':'+10V5_CH1','2':'GND_PWR'}); add(S3,'C402','C','10u','C2',{'1':'+10V5_CH1','2':'GND_PWR'})
 add(S3,'C403','C','100n','C3',{'1':'-3V3','2':'GND_PWR'}); add(S3,'C404','C','10u','C4',{'1':'-3V3','2':'GND_PWR'})
-add(S3,'D401','D_Schottky','BAT54','D1',{'1':'NODE_P_CH1','2':'GND_PWR'})
+add(S3,'D401','D_Schottky','PMEG4010CEH','D1',{'1':'NODE_P_CH1','2':'GND_PWR'},note='40V 1A low-VF Schottky, SOD-123F, IFSM 9A')
 add(S3,'R404','R','10k','R_PD',{'1':'NODE_P_CH1','2':'GND_PWR'})
 add(S3,'D402','D_Zener','SMA6J6.0A','D2',{'1':'NODE_P_CH1','2':'GND_PWR'},note='unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C')
 add(S3,'F401','Polyfuse','MF-NSMF050-2','F1',{'1':'NODE_P_CH1','2':'FORCE_OUT_CH1'})
