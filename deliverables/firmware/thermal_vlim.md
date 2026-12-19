@@ -1,43 +1,87 @@
 # TMP1075 온도 기반 전류 제한 펌웨어 의사코드
 
-LMH6321 출력 버퍼(채널 8개) 손실을 보드 온도에 맞춰 묶는 펌웨어입니다. 근거는 `kicad/README.md`의 "LMH6321 발열 대책"과 "TMP1075 보드 온도 센서 점검" 절, TI 데이터시트 SBOS854F(TMP1075)입니다.
+LMH6321 출력 버퍼(채널 8개)의 손실을 보드 온도에 맞춰 제한하는 펌웨어입니다. 근거는 `kicad/README.md`의 "LMH6321 발열 대책", "TMP1075 보드 온도 센서 점검", "V_LIM 펌웨어 조정 (R_ADJ 추가)", "공유 SPI 버스 모드" 절과 TI 데이터시트 SBOS854F(TMP1075), SLASEL1D(DAC60508)입니다.
 
 ## 하드웨어
 
-- 채널마다 R308 R_ADJ 10 kΩ이 보드 DAC 출력 `V_ADJ_CHn`을 전류 제한 적분기에 넣습니다(README "V_LIM 펌웨어 조정").
-- **I_LIM = (2.511 V − V_ADJ) / 10 Ω.** V_ADJ 0 V가 최대 251 mA이고, V_ADJ를 올릴수록 제한이 내려갑니다. DAC가 0 V로 켜지므로 펌웨어가 쓰기 전에는 이전 고정 회로와 같은 251 mA입니다.
-- 단락에서도 V_ADJ로 정한 전류까지 내려가므로, 아래 허용 전류 계산을 그대로 하드웨어 제한으로 씁니다(아래 방식 B).
-- 보드 DAC는 U303 DAC60508ZRTER(12비트, 8채널, 내부 2.5 V, CS = `DAC_CS_LIM`)입니다. 켜질 때 코드 0(V_ADJ 0 V, 251 mA)입니다.
+- 채널마다 R308 R_ADJ 10 kΩ이 보드 DAC 출력 `V_ADJ_CHn`을 전류 제한 적분기에 넣습니다.
+- **I_LIM = (2.511 V − V_ADJ) / 10 Ω.** V_ADJ 0 V가 최대 251 mA이고, V_ADJ를 올릴수록 제한이 내려갑니다(2.5 V에서 1.1 mA).
+- 단락에서도 V_ADJ로 정한 전류까지 내려가므로, 아래에서 계산한 허용 전류를 그대로 하드웨어 제한으로 씁니다(방식 B).
+- 보드 DAC는 U303 DAC60508ZRTER입니다(12비트, 8채널, 내부 기준 2.5 V, CS = `DAC_CS_LIM`).
+
+V_ADJ가 어떤 상태일 때 제한이 얼마가 되는지는 아래와 같습니다.
+
+| V_ADJ 상태 | 제한 (공칭) | 펌웨어 대응 |
+|---|---|---|
+| POR 뒤 코드 0, 기준 경보(REF-ALM), DAC 파워다운(1 kΩ → GND) | 251 mA | 방식 A로 바꿈 |
+| DAC 미실장이나 `V_ADJ` 배선 끊김 (R308 끝이 뜸) | 126 mA (I_MON = V_LIM) | 방식 A. 200 mA 사양은 못 냄 |
+| `V_ADJ`가 3.3 V/5 V에 단락 | 0 mA 쪽 | 출력이 안 나옴 → 출고 시험에서 잡힘 |
 
 ```c
-// DAC60508 (SLASEL1D): 24비트 프레임 = RW(1) | 000 | ADDR(4) | DATA(16)
-#define DACL_GAIN   0x04
-#define DACL_DAC0   0x08          // DAC0..7 = 0x08..0x0F
-#define DACL_ID     0x01
+// DAC60508 (SLASEL1D 8.5, 8.6): 24비트 프레임 = RW(1) | 000 | ADDR(4) | DATA(16)
+#define DACL_NOP     0x00
+#define DACL_ID      0x01
+#define DACL_GAIN    0x04
+#define DACL_TRIGGER 0x05
+#define DACL_STATUS  0x07          // bit 0 = REF-ALM
+#define DACL_DAC0    0x08          // DAC0..7 = 0x08..0x0F
+#define DACL_GAIN_SET 0x01FF       // REFDIV-EN=1, BUFF0..7-GAIN=1 → 0..2.5 V
 
-// SPI 모드: DAC60508 = 모드 1 (CPOL 0, CPHA 1). DAC8830·MCP3564R = 모드 0.
-// 모든 CS가 High일 때 CPHA만 바꾼다 (README "공유 SPI 버스 모드").
-void dacl_write(uint8_t addr, uint16_t data) {
+// SPI는 메인 루프에서만 씀 (인터럽트 안에서 쓰지 않음 → 다른 칩 전송 중간에 끼어들 일이 없음).
+// 모드: DAC60508 = 모드 1 (CPOL 0, CPHA 1, SDI를 SCLK 하강 에지에서 받음).
+//       DAC8830·MCP3564R = 모드 0. 모든 CS가 High일 때만 CPHA를 바꾼다.
+// 클럭: 버스 16 MHz 이하 (DAC60508 읽기 최대 18 MHz, FSDO = 0).
+static uint32_t dacl_xfer(uint8_t rw_addr, uint16_t data) {
     spi_set_mode(CPOL0, CPHA1);
     cs_low(DAC_CS_LIM);
-    spi_tx3(0x00 | (addr & 0x0F), data >> 8, data & 0xFF);   // RW=0
+    uint32_t rx = spi_txrx3(rw_addr, data >> 8, data & 0xFF);
     cs_high(DAC_CS_LIM);
     spi_set_mode(CPOL0, CPHA0);                      // 다른 칩용 기본 모드로 돌려 둠
+    return rx;
 }
+
+void dacl_write(uint8_t addr, uint16_t data) { dacl_xfer(addr & 0x0F, data); }
+
+// 읽기는 두 프레임: 읽기 명령 → 다음 프레임(NOP)에서 SDO로 데이터가 나옴 (표 3)
+uint16_t dacl_read(uint8_t addr) {
+    dacl_xfer(0x80 | (addr & 0x0F), 0x0000);
+    return (uint16_t)(dacl_xfer(DACL_NOP, 0x0000) & 0xFFFF);
+}
+
+bool vadj_ok = false;                                // false면 방식 A로 동작
 
 void vadj_init(void) {
-    delay_us(250);                                   // POR 뒤 통신 가능
-    dacl_write(DACL_GAIN, 0x01FF);                   // REFDIV-EN=1, BUFF0..7-GAIN=1 → 0..2.5 V
-    if (dacl_read(DACL_GAIN) != 0x01FF) report(FAULT_VADJ_DAC);
+    delay_us(250);                                   // POR 뒤 250 µs가 지나야 통신 가능 (8.3.3.1)
+    dacl_write(DACL_GAIN, DACL_GAIN_SET);
+    for (int n = 0; n < 8; n++) vadj_write(n, V_ADJ_MAX);   // 출력 켜기 전에는 제한 약 1 mA
+    vadj_ok = (dacl_read(DACL_GAIN) == DACL_GAIN_SET)
+           && ((dacl_read(DACL_STATUS) & 0x0001) == 0);
+    if (!vadj_ok) report(FAULT_VADJ_DAC);
 }
 
+uint16_t vadj_code[8];                               // 마지막으로 쓴 코드 (점검용)
+
 void vadj_write(int n, float v) {                    // n = 0..7 → V_ADJ_CH(n+1)
-    uint16_t code = (uint16_t)fminf(4095.0f, roundf(v / 2.5f * 4096.0f));
+    v = fminf(fmaxf(v, 0.0f), V_ADJ_MAX);
+    // 올림: V_ADJ가 목표보다 낮아지지 않게 → 제한이 목표보다 커지지 않게
+    uint16_t code = (uint16_t)fminf(4095.0f, ceilf(v / 2.5f * 4096.0f));
+    vadj_code[n] = code;
     dacl_write(DACL_DAC0 + n, code << 4);            // 12비트, MSB 정렬
+}
+
+// 1초마다: 기준 경보와 레지스터 값 확인 (채널 하나씩 돌아가며)
+void vadj_check(void) {
+    static int k = 0;
+    if (!vadj_ok) return;
+    bool bad = (dacl_read(DACL_STATUS) & 0x0001)
+            || (dacl_read(DACL_GAIN) != DACL_GAIN_SET)
+            || ((dacl_read(DACL_DAC0 + k) >> 4) != vadj_code[k]);
+    k = (k + 1) % 8;
+    if (bad) { vadj_ok = false; report(FAULT_VADJ_DAC); }   // 이후 방식 A
 }
 ```
 
-- 방식 A(`I_MON`을 보고 DAC 출력을 0 V로 내려 끊음)는 DAC를 넣기 전의 시제품이나 DAC 고장 때의 예비 동작으로 남겨 두었습니다.
+- **방식 A**(`I_MON`을 보고 출력 DAC를 0 V로 내려 끊음)는 DAC를 실장하지 않은 시제품이나 DAC 고장 때의 예비 동작입니다. `vadj_ok`로 실행 중에 바뀝니다.
 - 채널 출력을 끊는 스위치는 없습니다. "채널 끄기"는 출력 DAC8830을 0 V로 하고 V_ADJ를 최대(제한 약 1 mA)로 하는 것을 뜻합니다.
 
 ## 상수
@@ -62,10 +106,15 @@ void vadj_write(int n, float v) {                    // n = 0..7 → V_ADJ_CH(n+
 #define P_IDLE           0.27      // W, 최대 대기 손실
 #define V_PLUS           10.52     // V, +10V5_CH
 #define R_SER            0.55      // Ω, R_CS + F1 + 배선
-#define I_CAP            0.200     // A, 사양 상한
-#define I_HW_MIN         0.244     // A, V_ADJ 0 V 일 때 하드웨어 루프 제한 최소값
-#define V_LIM2           2.511     // V, 2 x V_LIM (R301 10.0k / R302 4.42k)
-#define V_ADJ_MAX        2.500     // V, DAC 내부 기준
+#define I_CAP            0.200     // A, 사양 상한 (사용자 설정 최대)
+
+// 전류 제한 회로 (README "V_LIM 펌웨어 조정")
+#define V_LIM2           2.511     // V, 2 x V_LIM (R301 10.0k / R302 4.42k, VREF 4.096 V)
+#define V_ADJ_MAX        2.500     // V, DAC 내부 기준 (코드 4095 = 2.4994 V)
+#define R_LIM            10.0      // Ω = R_CS 0.5 x INA181A1 20 V/V
+// 제한 전류 오차: I_real = I_set x (1 ± I_ERR_REL) ± I_ERR_ABS
+#define I_ERR_REL        0.02      // INA181 이득 ±1 % + R_CS ±1 %
+#define I_ERR_ABS        0.0022    // A: INA181 오프셋 1 mA + V_LIM 0.5 + DAC TUE·영점 0.5 + R3/R_ADJ 0.13
 
 // 온도 보정
 #define T_FALLBACK       85.0      // 센서를 못 읽을 때 쓰는 온도
@@ -122,9 +171,13 @@ void ts_bad(void) {
 
 ## 허용 전류 계산
 
-표를 저장하지 않고 README의 식을 바로 풉니다. 표 값(예: 85 °C·0 V → 87 mA, 70 °C·3.7 V → 195 mA)과 같은 결과가 나옵니다.
+표를 저장하지 않고 README의 식을 바로 풉니다. 표 값(예: 85 °C·0 V → 87 mA, 70 °C·3.7 V → 195 mA, 100 °C·0 V → 50 mA)과 같은 결과가 나옵니다.
 
 ```c
+volatile bool alert_active = false;   // TEMP_ALERT_N 상태 (부팅 때 핀을 읽어 초기화)
+volatile bool ef_pending = false;     // BUF_EF_N 하강 에지가 있었음
+uint32_t alert_since;
+
 // 계산에 쓸 온도: 센서 오차와 센서-LMH6321 온도 차를 더함
 float t_eff(void) {
     float margin = (t_board > 75.0) ? 2.0 : 1.0;     // DSG 정확도: 75 °C 위 ±2 °C
@@ -133,40 +186,66 @@ float t_eff(void) {
     return t;
 }
 
-// (V_PLUS − V − R_SER·I)·I + P_IDLE ≤ (TJ_MAX − T)/THETA_JA 를 I에 대해 풂
+// (V_PLUS − V − R_SER·I)·I + P_IDLE ≤ (TJ_MAX − T)/THETA_JA 를 I에 대해 풂.
+// 사양 상한(I_CAP)으로 자르지 않은 열 한계를 돌려줌 (상한은 사용자 설정 쪽에서 자름).
 float i_allow(float v_out, float t) {
     float p = (TJ_MAX - t) / THETA_JA - P_IDLE;
     if (p <= 0) return 0;
     float a = V_PLUS - v_out;
     float disc = a * a - 4 * R_SER * p;
-    if (disc < 0) return I_CAP;                      // 어떤 전류에서도 P_MAX 아래
-    float i = (a - sqrtf(disc)) / (2 * R_SER);
-    return fminf(i, I_CAP);
+    if (disc < 0) return 1.0;                        // 어떤 전류에서도 P_MAX 아래
+    return (a - sqrtf(disc)) / (2 * R_SER);
+}
+
+// 하드웨어 제한 목표값 (공칭). 회로 오차를 넣어:
+//  - 열 한계는 실제 제한이 오차 위쪽 끝에서도 넘지 않게 낮추고,
+//  - 사용자 설정은 오차 아래쪽 끝에서도 그 전류가 나오게 올림 (200 mA 사양 보장).
+float i_target(float i_user, float i_th) {
+    float i_hi = (i_th - I_ERR_ABS) / (1 + I_ERR_REL);
+    float i_lo = i_user * (1 + I_ERR_REL) + I_ERR_ABS;
+    return fmaxf(0.0f, fminf(i_lo, i_hi));
 }
 ```
+
+- 0 V·85 °C: 열 한계 87.3 mA → 목표 83.4 mA. 70 °C·3.7 V: 195 → 189 mA. 25 °C에서 사용자 200 mA → 목표 206 mA(V_ADJ 0.45 V)라 하드웨어 최대 251 mA 안입니다.
 
 ## 채널 루프 (10 ms마다, 채널 8개)
 
 ```c
 struct ch {
+    bool  on;            // false면 V_ADJ_MAX, 출력 0 V 유지
     float v_set;         // 사용자가 설정한 셀 전압
-    float i_user;        // 사용자가 설정한 전류 제한
+    float i_user;        // 사용자가 설정한 전류 제한 (≤ I_CAP)
     int   over_ms;       // 방식 A: 허용 초과 누적 시간
-    bool  tripped;
+    bool  tripped;       // 방식 A로 끊김
 };
 
-void ch_loop(struct ch *c, int n) {
-    float i_meas = adc_read(I_MON[n]) / 10.0;          // 10 V/A
-    float v_meas = adc_read(V_P_MON[n]) * 2.5;         // ÷2.5 분압
-    float v = fminf(c->v_set, v_meas);                 // 낮은 쪽이 손실이 큼
-    float i_lim = fminf(c->i_user, i_allow(v, t_eff()));
+// 메인 루프 10 ms 틱: 인터럽트가 남긴 일을 먼저 처리한 뒤 채널 루프
+void tick_10ms(void) {
+    if (ef_pending) {
+        ef_pending = false;
+        for (int n = 0; n < 8; n++) ch_off(n);
+        report(FAULT_BUF_THERMAL, t_board);
+    }
+    for (int n = 0; n < 8; n++) ch_loop(&chs[n], n);
+}
 
-#if VADJ_DAC_PRESENT                                      // 방식 B (기본)
-    float v_adj = V_LIM2 - i_lim * 10.0;               // I_LIM = (2.511 - V_ADJ) / 10 Ω
-    vadj_write(n, fminf(fmaxf(v_adj, 0.0), V_ADJ_MAX));
-#else                                                     // 방식 A
+void ch_loop(struct ch *c, int n) {
+    if (!c->on) return;                                // 꺼진 채널은 제한을 다시 올리지 않음
+    float i_meas = adc_read(I_MON[n]) / 10.0;          // MCU ADC, 10 V/A
+    float v_meas = adc_read(V_P_MON[n]) * 2.5;         // MCU ADC, R505 15k / R506 10k
+    float v = fminf(c->v_set, v_meas);                 // 낮은 쪽이 손실이 큼 (단락이면 0 V)
+    float i_th = i_allow(v, t_eff());
+
+    if (vadj_ok) {                                         // 방식 B (기본)
+        float i_set = i_target(c->i_user, i_th);
+        vadj_write(n, V_LIM2 - i_set * R_LIM);         // I_LIM = (2.511 − V_ADJ) / 10 Ω
+        return;
+    }
+    // 방식 A: 하드웨어 제한은 126 mA(DAC 없음)나 251 mA(DAC 0 V)로 고정
     if (c->tripped) return;
-    if (i_lim < I_HW_MIN && i_meas > i_lim) {
+    float i_lim = fminf(c->i_user, i_th);
+    if (i_meas > i_lim) {
         c->over_ms += T_LOOP_PERIOD_MS;
         if (c->over_ms >= T_TRIP_MS) {
             dac_write(n, 0.0);                         // 출력 0 V
@@ -176,23 +255,30 @@ void ch_loop(struct ch *c, int n) {
     } else {
         c->over_ms = max(0, c->over_ms - T_LOOP_PERIOD_MS);
     }
-#endif
+}
+
+// 셀 전압 설정 바꾸기: 제한을 먼저 쓰고 출력 DAC를 바꿈
+void ch_set_v(struct ch *c, int n, float v_new) {
+    float v = fminf(v_new, fminf(c->v_set, adc_read(V_P_MON[n]) * 2.5));
+    if (vadj_ok)
+        vadj_write(n, V_LIM2 - i_target(c->i_user, i_allow(v, t_eff())) * R_LIM);
+    c->v_set = v_new;
+    dac_write(n, v_new);                               // DAC8830, SPI 모드 0
 }
 ```
 
-- 셀 전압 설정을 바꿀 때도 같은 식을 다시 적용합니다. 방식 B에서는 V_ADJ를 먼저 써서 제한을 낮추고 출력 DAC를 바꿉니다(전압이 내려가는 순간 손실이 커지므로).
+- 전압을 내리는 순간 손실이 커지므로, 이전 전압과 새 전압 중 낮은 쪽으로 계산한 제한을 출력 DAC보다 먼저 씁니다. DAC60508 정착 시간은 수 µs라 바로 이어서 출력 DAC를 써도 됩니다.
+- 제한이 걸려 출력 전압이 내려가면 `v_meas`가 낮아져 다음 틱(10 ms)에 제한이 더 내려갑니다. 단락이면 0 V 기준 허용 전류(25 °C 약 200 mA 이상, 85 °C 83 mA)로 수렴합니다.
 - 방식 A에서 끊긴 채널은 사용자가 다시 켜거나, 온도가 내려가 `i_allow`가 측정 전류보다 커진 뒤 다시 켭니다(예: 5초 기다린 뒤 한 번만 자동 재시도).
 
 ## 경보와 차단
 
 ```c
-void ch_off(int n) {
-    vadj_write(n, V_ADJ_MAX);                          // 제한 약 1 mA (DAC 없으면 무시)
+void ch_off(int n) {                                   // 메인 루프에서만 부름 (SPI 사용)
+    chs[n].on = false;
+    if (vadj_ok) vadj_write(n, V_ADJ_MAX);             // 제한 약 1 mA (오차 포함 0–3.3 mA)
     dac_write(n, 0.0);                                 // 출력 0 V
 }
-
-volatile bool alert_active = false;
-uint32_t alert_since;
 
 // TEMP_ALERT_N EXTI (양쪽 에지)
 void temp_alert_isr(void) {
@@ -200,23 +286,55 @@ void temp_alert_isr(void) {
     if (alert_active) alert_since = now_ms();
 }
 
-// BUF_EF_N EXTI (하강 에지): LMH6321 열 차단
+// BUF_EF_N EXTI (하강 에지): LMH6321 열 차단. R405 10k가 +3V3_D로 당김.
+// SPI를 쓰지 않고 표시만 남김 → 다음 10 ms 틱에서 모든 채널 끔.
+// LMH6321은 스스로 출력을 끊으므로 10 ms 늦어도 됨.
 void buf_ef_isr(void) {
-    for (n = 0; n < 8; n++) ch_off(n);
-    report(FAULT_BUF_THERMAL, t_board);
+    ef_pending = true;
 }
 
 // 1초마다
 void alert_task(void) {
     if (alert_active && now_ms() - alert_since > T_ALERT_OFF_MS) {
-        for (n = 0; n < 8; n++) ch_off(n);
+        for (int n = 0; n < 8; n++) if (chs[n].on) ch_off(n);
         report(FAULT_BOARD_OVERTEMP, t_board);
     }
 }
 ```
 
 - `TEMP_ALERT_N`은 펌웨어가 멈춰도 TMP1075가 스스로 내립니다. 부팅 전 기본값은 80 °C / 75 °C이고, `ts_init()`이 90 °C / 80 °C로 바꿉니다.
-- ALERT 동안에는 `t_eff()`가 100 °C 이상을 쓰므로 모든 채널 허용 전류가 바로 줄어듭니다(0 V에서 약 50 mA).
+- ALERT 동안에는 `t_eff()`가 100 °C 이상을 쓰므로 모든 채널 허용 전류가 바로 줄어듭니다(0 V에서 열 한계 50 mA, 오차를 빼면 목표 46 mA).
+- 열 차단(EF)이 풀려도 채널은 꺼진 채로 둡니다. 사용자가 다시 켜야 합니다.
+
+## 부팅 순서
+
+```c
+void board_init(void) {
+    gpio_init();                       // 모든 CS High, SPI 모드 0, 16 MHz 이하
+    dac8830_all(0.0);                  // 출력 DAC 8개 0 V (켜질 때 값은 DAC8830 POR)
+    vadj_init();                       // GAIN 설정 + 모든 V_ADJ = 2.5 V (제한 약 1 mA), 점검
+    alert_since = now_ms();
+    alert_active = (gpio_read(TEMP_ALERT_N) == 0);   // 에지를 놓쳤을 수 있으니 핀을 직접 읽음
+    ef_pending   = (gpio_read(BUF_EF_N) == 0);
+    exti_enable(TEMP_ALERT_N, BOTH_EDGES);
+    exti_enable(BUF_EF_N, FALLING_EDGE);
+    ts_init();                         // 실패하면 t_board = T_FALLBACK(85 °C)으로 동작
+    for (int n = 0; n < 8; n++) chs[n].on = false;   // 사용자가 켤 때 on = true, ch_set_v()
+}
+```
+
+- 출력 DAC를 0 V로 만들고 V_ADJ를 올린 뒤에 채널을 켭니다. `vadj_init()` 전까지는 V_ADJ가 0 V라 제한이 251 mA인데, 출력이 0 V이고 부하(셀 입력)는 전류를 거의 끌지 않아 문제없습니다.
+- 메인 루프: 10 ms마다 `tick_10ms()`, 1초마다 `ts_task()`, `alert_task()`, `vadj_check()`.
+
+## 시제품에서 정할 값
+
+| 값 | 지금 | 정하는 방법 |
+|---|---|---|
+| `THETA_JA` | 38 °C/W | 8채널 동시 부하에서 LMH6321 윗면 온도 TT를 재서 TJ ≈ TT + 2.5 × PD로 구함, 팬 켬/끔 각각 |
+| `T_GRAD` | 5 °C | 같은 시험에서 TMP1075 값과 LMH6321 옆 보드 온도의 차 |
+| `T_TRIP_MS` | 100 ms | LMH6321 열 시정수보다 충분히 짧은지 확인 |
+| `FAN_RISE_C_PER_MIN` | 10 °C/분 | 팬을 끈 상태의 실제 상승 속도로 맞춤 |
+| `I_ERR_REL`, `I_ERR_ABS` | 2 %, 2.2 mA | 출고 시험: 채널마다 V_ADJ 0 / 1 / 2 V에서 단락 전류(공칭 251 / 151 / 51 mA)를 재서 확인. 126 mA 근처에서 멈추면 `V_ADJ` 배선 끊김 |
 
 ## 팬 고장 감지
 
@@ -232,12 +350,3 @@ void fan_check(float t) {
 ```
 
 - 부하 전력(Σ V × I)이 크게 바뀌지 않았는데 1분에 10 °C 넘게 오르면 팬이 멈췄다고 봅니다.
-
-## 시제품에서 정할 값
-
-| 값 | 지금 | 정하는 방법 |
-|---|---|---|
-| `THETA_JA` | 38 °C/W | 8채널 동시 부하에서 LMH6321 윗면 온도 TT를 재서 TJ ≈ TT + 2.5 × PD로 구함, 팬 켬/끔 각각 |
-| `T_GRAD` | 5 °C | 같은 시험에서 TMP1075 값과 LMH6321 옆 보드 온도의 차 |
-| `T_TRIP_MS` | 100 ms | LMH6321 열 시정수보다 충분히 짧은지 확인 |
-| `FAN_RISE_C_PER_MIN` | 10 °C/분 | 팬을 끈 상태의 실제 상승 속도로 맞춤 |
