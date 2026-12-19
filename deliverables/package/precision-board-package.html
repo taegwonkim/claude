@@ -141,6 +141,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <a href="#ilim_loop"><span class="n">원리</span>전류 제한 루프의 원리와 신호 흐름</a>
     <a href="#rb_path"><span class="n">원리</span>리드백 측정 경로의 원리와 신호 흐름</a>
     <a href="#pw_dist"><span class="n">원리</span>전원 분배의 원리와 신호 흐름</a>
+    <a href="#host_if"><span class="n">원리</span>호스트 인터페이스의 원리와 신호 흐름</a>
     <a href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
     <a href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
     <a href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
@@ -810,6 +811,160 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <div><span class="k">4 · 출력단 전원</span><p>TLV767 ×8(+10V5)과 TPS63710 → U2/U2b(−3V3, −3V3_A)가 EN = IN으로 함께 섭니다. DAC8830은 POR 0 코드라 출력은 0 V입니다.</p></div>
       <div><span class="k">5 · 디지털</span><p>U16(약 1.45 ms) → U11(약 1.7 ms)로 +3V3_D가 서고 STM32H7이 부팅해 모든 CS High, DAC8830 0 V, V_ADJ 2.5 V(채널 끔)부터 씁니다.</p></div>
       <div><span class="k">6 · 측정 준비</span><p>REF5030 기동(약 4 ms)을 고려해 10 ms 이상 기다린 뒤 MCP3564R을 설정하고, 채널마다 V_ADJ → DAC 순서로 켭니다.</p></div>
+    </div>
+  </section>
+
+  <section class="sheetsec" id="host_if">
+    <h2>호스트 인터페이스의 원리와 신호 흐름</h2>
+    <p class="sub">시트 5-6(보드 쪽)과 시트 5-7(호스트 쪽 참고 회로)에 걸친 5개 차동 쌍을 한 장으로 모았습니다. 신호 이름과 부품 번호는 두 시트와 같습니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>신호 (화살표 = 방향)</span>
+      <span><i class="sw" style="color:var(--prot)"></i>보호·절연 경계</span>
+      <span><i class="sw" style="color:var(--accent)"></i>IC</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 440" role="img" aria-label="호스트 인터페이스 블록도: 호스트와 보드 J_HOST 사이 5개 RS-485 차동 쌍, THVD145x 트랜시버, ISO7742F·ISO7710 절연, STM32H7 연결">
+        <!-- lanes (drawn first, boxes cover them) -->
+        <path class="w" d="M130 75 H700 M130 115 H700 M130 185 H700 M130 225 H700 M130 300 H700"/>
+        <text class="ta" x="160" y="69">▶</text><text class="ts" x="176" y="69">CMD±</text>
+        <text class="ta" x="160" y="109">◀</text><text class="ts" x="176" y="109">RSP±</text>
+        <text class="ta" x="160" y="179">▶</text><text class="ts" x="176" y="179">TRIG±</text>
+        <text class="ta" x="160" y="219">◀</text><text class="ts" x="176" y="219">FLT±</text>
+        <text class="ta" x="160" y="294">▶</text><text class="ts" x="176" y="294">RST±</text>
+        <text class="ts" x="140" y="330">차폐 꼬임쌍 케이블</text>
+        <!-- host -->
+        <rect class="ic" x="20" y="50" width="110" height="270" rx="4"/>
+        <text class="ta" x="30" y="72">호스트</text>
+        <text class="ts" x="30" y="90">(시트 5-7)</text>
+        <text class="ts" x="30" y="114">UH1·UH2</text>
+        <text class="ts" x="30" y="130">THVD1451</text>
+        <text class="ts" x="30" y="150">UH3 THVD1450</text>
+        <text class="ts" x="30" y="166">(송신 전용)</text>
+        <text class="ts" x="30" y="190">RH_T 120 Ω</text>
+        <text class="ts" x="30" y="206">(RSP·FLT 종단)</text>
+        <text class="tp" x="30" y="230">FLT A·B 교차</text>
+        <text class="ts" x="30" y="254">RH_TRG 10k ↓</text>
+        <text class="ts" x="30" y="270">RH_RST 10k ↑</text>
+        <!-- J_HOST + protection -->
+        <rect class="pbox" x="240" y="50" width="108" height="270" rx="4"/>
+        <text class="tp" x="248" y="40">J_HOST 12핀</text>
+        <text class="ts" x="248" y="96">SM712 ×5</text>
+        <text class="ts" x="248" y="112">−7/+12 V TVS</text>
+        <text class="ts" x="248" y="150">R_T 120 Ω</text>
+        <text class="ts" x="248" y="166">CMD·TRIG·RST</text>
+        <text class="ts" x="248" y="182">(수신 쌍)</text>
+        <text class="ts" x="248" y="260">5·12 GND</text>
+        <text class="ts" x="248" y="276">= PGND</text>
+        <!-- transceivers -->
+        <rect class="ic" x="370" y="55" width="100" height="80" rx="4"/>
+        <text class="ta" x="378" y="96">U18</text>
+        <text class="ts" x="378" y="112">THVD1451</text>
+        <rect class="ic" x="370" y="165" width="100" height="80" rx="4"/>
+        <text class="ta" x="378" y="206">U19</text>
+        <text class="ts" x="378" y="222">THVD1451</text>
+        <rect class="ic" x="370" y="282" width="100" height="36" rx="4"/>
+        <text class="ta" x="376" y="298">U20</text>
+        <text class="ts" x="376" y="312">수신 전용</text>
+        <!-- barrier -->
+        <path class="p" d="M530 30 V45 M530 330 V345" stroke-dasharray="6 5"/>
+        <text class="tp" x="490" y="24">1차 | 2차</text>
+        <!-- isolators -->
+        <rect class="pbox" x="495" y="50" width="70" height="200" rx="4"/>
+        <text class="tp" x="502" y="150">U14</text>
+        <text class="ts" x="502" y="166">ISO7742F</text>
+        <rect class="pbox" x="495" y="282" width="70" height="36" rx="4"/>
+        <text class="tp" x="502" y="298">U17</text>
+        <text class="ts" x="502" y="312">ISO7710</text>
+        <!-- R_M -->
+        <rect class="box" x="595" y="50" width="70" height="270" rx="4"/>
+        <text class="ts" x="603" y="150">R_M</text>
+        <text class="ts" x="603" y="166">22 Ω ×5</text>
+        <text class="ts" x="603" y="270">D_RST</text>
+        <text class="ts" x="603" y="286">BAT54</text>
+        <!-- MCU -->
+        <rect class="ic" x="700" y="50" width="280" height="270" rx="4"/>
+        <text class="ta" x="712" y="40">STM32H7 (2차측)</text>
+        <text class="tpin" x="708" y="79">USART_RX</text>
+        <text class="tpin" x="708" y="119">USART_TX</text>
+        <text class="tpin" x="708" y="189">EXTI (TRIG)</text>
+        <text class="tpin" x="708" y="229">GPIO nFAULT (Low = 고장)</text>
+        <text class="tpin" x="708" y="304">NRST (C_NRST 0.1 µF)</text>
+        <text class="ts" x="850" y="79">명령 수신</text>
+        <text class="ts" x="850" y="119">응답·측정값 송신</text>
+        <text class="ts" x="850" y="189">외부 동기 에지</text>
+        <text class="ts" x="790" y="150">SPI → DAC ×8, DAC60508,</text>
+        <text class="ts" x="790" y="166">MCP3564R ×2 · ADC ← I_MON</text>
+        <!-- power / ground notes -->
+        <text class="ts" x="20" y="372">1차측: +3V3_P(U15, +12V_PRI) → U18–U20 VCC, U14·U17 VCC1 · 기준 PGND = 호스트 GND(J_HOST 5·12, RS-485 공통 모드 −7–+12 V 유지)</text>
+        <text class="ts" x="20" y="392">2차측: +3V3_D → U14·U17 VCC2, STM32H7 · 기준 GND_PWR. PGND와는 C_Y(옵션)로만 이어짐 → 호스트 접지 전류가 정밀 아날로그를 지나지 않음</text>
+        <text class="ts" x="20" y="412">ISO7742F: 4채널(2 → MCU, 2 ← MCU), "F" = 입력 쪽 전원이 없으면 출력 Low · ISO7710: 1채널(RST)</text>
+      </svg>
+      <div class="cap"><span>5개 신호가 모두 RS-485 차동 쌍(점대점 전이중, RS-422 방식)입니다. 호스트 → 보드는 CMD·TRIG·RST, 보드 → 호스트는 RSP·FLT. 1차측 트랜시버(PGND, 호스트 기준)와 2차측 STM32H7(GND_PWR) 사이를 디지털 절연기가 갈라, 호스트와 보드의 접지를 분리합니다.</span><span>원리</span></div>
+    </div>
+    <div class="formula">
+      <div>차동 수신: V_AB = V_A − V_B &nbsp;·&nbsp; V_AB &gt; +문턱 → 1 (High), &lt; −문턱 → 0 · 공통 모드 −7 – +12 V 안이면 접지 차이와 잡음이 상쇄됨</div>
+      <div>Fail-safe: 버스 열림·단락·유휴(V_AB ≈ 0) → 수신기 출력 High &nbsp;→&nbsp; 케이블이 빠진 상태가 "정의된 값"이 됨</div>
+      <div>FLT: 보드 정상 = '+' 구동 → 호스트 A·B 교차 수신 → Low(정상) &nbsp;·&nbsp; 고장·2차 전원 꺼짐·케이블 끊김·보드 전원 꺼짐 → High(고장)</div>
+    </div>
+    <div class="two">
+      <div class="checkcol">
+        <h3>왜 차동(RS-485/422)인가</h3>
+        <ul class="notes">
+          <li>3.3 V 단일 신호는 케이블 길이와 LMH6321·벅의 스위칭 잡음에 약합니다. 차동 쌍은 두 선에 같이 실린 잡음을 수신기가 빼 줘서 115200 bps–1 Mbps에서 수십 m 이상 씁니다.</li>
+          <li>UART는 CMD·RSP 두 쌍으로 전이중, TRIG·FLT·RST는 각각 한 쌍입니다. THVD1451은 드라이버·수신기가 항상 켜진 전이중형이라 방향 전환 제어가 필요 없습니다.</li>
+          <li>RST는 수신만 하므로 반이중형 THVD1450을 DE = 0, /RE = 0으로 고정해 씁니다.</li>
+        </ul>
+      </div>
+      <div class="checkcol">
+        <h3>왜 절연하나</h3>
+        <ul class="notes">
+          <li>호스트(PC·시험기)와 BMS 시험 대상은 서로 다른 접지에 있습니다. 직접 연결하면 접지 루프 전류가 보드 GND를 지나 1 mV 정밀도를 깨뜨립니다.</li>
+          <li>트랜시버는 호스트 GND와 같은 PGND에 두어 RS-485 공통 모드 범위를 지키고, 정밀부(GND_PWR·AGND)와는 ISO7742F·ISO7710로만 연결합니다.</li>
+          <li>전원 절연(TEN 40, 1.5 kVDC)과 같은 경계라, 보드 전체가 하나의 1차/2차 구분을 가집니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>J_HOST 핀</th><th>쌍</th><th>방향</th><th>보드 트랜시버</th><th>절연 채널</th><th>STM32H7</th><th>종단</th><th>케이블 끊김 시</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1 · 2</td><td class="ref">CMD±</td><td>호스트 → 보드</td><td>U18 A/B → R</td><td>U14 INA → OUTA</td><td>USART_RX</td><td>보드 R_T</td><td>수신기 High = UART 유휴</td></tr>
+          <tr><td class="num">3 · 4</td><td class="ref">RSP±</td><td>보드 → 호스트</td><td>U18 D → Y/Z</td><td>U14 OUTC ← INC</td><td>USART_TX</td><td>호스트 RH_T</td><td>호스트 수신 High = 유휴</td></tr>
+          <tr><td class="num">6 · 7</td><td class="ref">TRIG±</td><td>호스트 → 보드</td><td>U19 A/B → R</td><td>U14 INB → OUTB</td><td>EXTI</td><td>보드 R_T</td><td>High 고정 → 에지 없음</td></tr>
+          <tr><td class="num">8 · 9</td><td class="ref">FLT±</td><td>보드 → 호스트</td><td>U19 D → Y/Z</td><td>U14 OUTD ← IND</td><td>GPIO nFAULT</td><td>호스트 RH_T</td><td>호스트가 "고장"으로 봄</td></tr>
+          <tr><td class="num">10 · 11</td><td class="ref">RST±</td><td>호스트 → 보드</td><td>U20 A/B → R</td><td>U17 IN → OUT</td><td>NRST (D_RST 경유)</td><td>보드 R_T</td><td>High → 리셋 안 함</td></tr>
+          <tr><td class="num">5 · 12</td><td class="ref">GND</td><td>—</td><td colspan="5">PGND ↔ 호스트 GND. GND_PWR·AGND와는 연결하지 않음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>부품</th><th>값</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">D_TVS (SM712 ×5)</td><td class="num">−7 / +12 V 비대칭</td><td>커넥터 바로 옆 PGND. RS-485 공통 모드 범위에 맞춰 정상 신호는 건드리지 않고 서지만 흡수. 트랜시버 내장 ±18 kV IEC ESD와 겹쳐 보호합니다.</td></tr>
+          <tr><td class="ref">R_T (보드) / RH_T (호스트)</td><td class="num">120 Ω</td><td>받는 쪽 끝에서만 종단해 반사를 없앱니다. 수 m 이하 저속이면 DNP 가능.</td></tr>
+          <tr><td class="ref">U18·U19 THVD1451, U20 THVD1450</td><td class="num">3.3 V</td><td>1차측 RS-485 트랜시버. 수신기 fail-safe(열림·단락·유휴 → High).</td></tr>
+          <tr><td class="ref">U14 ISO7742F / U17 ISO7710</td><td class="num">4채널 / 1채널</td><td>1차–2차 디지털 절연. ISO7742F는 "F" 등급이라 입력 쪽 전원이 없으면 출력 Low → 2차측이 죽으면 FLT가 자동으로 "고장".</td></tr>
+          <tr><td class="ref">R_M</td><td class="num">22 Ω ×5</td><td>절연기 출력과 MCU 핀 사이 직렬 저항. 에지 링잉과 순간 전류를 줄입니다.</td></tr>
+          <tr><td class="ref">D_RST + C_NRST</td><td class="num">BAT54 + 0.1 µF</td><td>ISO7710이 NRST를 끌어내릴 수만 있게 해, STM32H7 내부 리셋(브라운아웃·워치독)과 충돌하지 않게 합니다.</td></tr>
+          <tr><td class="ref">R_FLT</td><td class="num">10 kΩ</td><td>nFAULT 풀다운. STM32H7이 리셋·부팅 중이라 핀이 떠 있어도 Low가 되어 호스트는 "고장"을 봅니다. 펌웨어가 준비를 마친 뒤에만 High(정상)를 씁니다.</td></tr>
+          <tr><td class="ref">RH_TRG / RH_RST (호스트)</td><td class="num">10k ↓ / 10k ↑</td><td>호스트 MCU 부팅 중 GPIO가 떠 있어도 TRIG 에지가 생기지 않고 보드가 리셋되지 않게 합니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>FLT 이중 페일세이프:</b> 보드 쪽 ISO7742F 기본 Low가 "2차측이 죽은 경우"를, 호스트 쪽 A·B 교차 연결이 "보드 전원 자체가 꺼지거나 케이블이 빠진 경우"를 잡습니다. 그래서 호스트가 Low(정상)를 보는 것은 보드가 살아서 정상이라고 적극적으로 보낼 때뿐입니다.</li>
+      <li><b>+3V3_P 전류:</b> 드라이버 2개가 120 Ω 종단을 구동해 합계 약 70 mA. U15 앞 R_P 47 Ω(2512, 1 W)이 열을 나눠 U15 손실은 약 0.38 W입니다.</li>
+      <li><b>케이블:</b> J_HOST는 JST GH 12핀(SM12B-GHS-TB). 5쌍 이상 차폐 꼬임쌍을 쓰고 각 쌍은 같은 꼬임쌍에, 차폐는 호스트 섀시에 한 점 접지합니다. 함체 패널로 나가면 금속 셸 D-sub 15가 낫습니다.</li>
+      <li><b>PC가 호스트일 때:</b> CMD·RSP는 USB–RS-422 변환기(전이중 4선), TRIG·FLT·RST는 별도 디지털 I/O 모듈이 필요하고 FLT 교차와 120 Ω 종단을 그쪽에서 맞춰야 합니다.</li>
+    </ul>
+    <div class="seq">
+      <div><span class="k">1 · 명령</span><p>호스트 UART_TX → UH1 → CMD± → U18 → U14 → USART_RX. 펌웨어가 명령을 해석해 DAC·V_ADJ를 씁니다.</p></div>
+      <div><span class="k">2 · 응답</span><p>USART_TX → U14 → U18 → RSP± → 호스트 RH_T 종단 → UH1 → UART_RX로 측정값(V_LOAD, I_MON)을 돌려줍니다.</p></div>
+      <div><span class="k">3 · 트리거</span><p>호스트 GPIO 상승 에지 → TRIG± → U19 → U14 → EXTI. 인터럽트는 상태만 기록하고 SPI는 메인 루프에서 씁니다.</p></div>
+      <div><span class="k">4 · 고장 보고</span><p>펌웨어가 nFAULT를 Low로 → U14 → U19가 FLT를 '−'로 구동 → 호스트(교차 수신)에서 High = 고장.</p></div>
+      <div><span class="k">5 · 리셋</span><p>호스트가 nRST를 1 ms 이상 Low → UH3 → RST± → U20 → U17 → D_RST → NRST로 STM32H7 리셋.</p></div>
+      <div><span class="k">6 · 케이블 빠짐</span><p>보드 쪽: 수신기 High라 UART 유휴, TRIG 없음, 리셋 없음. 호스트 쪽: FLT 수신기 High라 "고장"으로 감지.</p></div>
     </div>
   </section>
 
