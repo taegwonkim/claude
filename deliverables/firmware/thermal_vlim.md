@@ -2,13 +2,14 @@
 
 LMH6321 출력 버퍼(채널 8개) 손실을 보드 온도에 맞춰 묶는 펌웨어입니다. 근거는 `kicad/README.md`의 "LMH6321 발열 대책"과 "TMP1075 보드 온도 센서 점검" 절, TI 데이터시트 SBOS854F(TMP1075)입니다.
 
-## 먼저 알아 둘 하드웨어 제약
+## 하드웨어
 
-- **지금 회로에서는 V_LIM이 고정입니다.** 시트 2의 V_LIM은 `VREF_BUF_A`를 R301 6.04 kΩ / R302 9.53 kΩ으로 나눈 값입니다(I_LIM ≈ 251 mA). MCU가 바꿀 수 없습니다.
-- 그래서 아래에 두 가지 방식을 함께 적었습니다.
-  - **방식 A (지금 회로):** 펌웨어가 `I_MON`을 보고, 허용 전류를 넘는 상태가 이어지면 DAC로 출력을 0 V로 내려 끊습니다. 저항성 부하(BMS 밸런싱 저항 등)에는 잘 듣습니다. 출력이 단락된 경우에는 0 V로 내려도 전류가 그대로라 효과가 없고, LMH6321 자체 열 차단(EF → `BUF_EF_N`)에 기대게 됩니다.
-  - **방식 B (V_LIM을 DAC로 바꾼 경우):** 허용 전류를 V_LIM으로 바로 씁니다(V_LIM = I × 10 Ω). 단락에서도 전류가 줄어들어 표의 계획대로 동작합니다. 회로 변경이 필요합니다.
-- 채널 출력을 끊는 스위치나 LDO EN 제어선은 없습니다(U601 EN은 IN에 묶임). "채널 끄기"는 DAC 출력 0 V를 뜻합니다.
+- 채널마다 R308 R_ADJ 10 kΩ이 보드 DAC 출력 `V_ADJ_CHn`을 전류 제한 적분기에 넣습니다(README "V_LIM 펌웨어 조정").
+- **I_LIM = (2.511 V − V_ADJ) / 10 Ω.** V_ADJ 0 V가 최대 251 mA이고, V_ADJ를 올릴수록 제한이 내려갑니다. DAC가 0 V로 켜지므로 펌웨어가 쓰기 전에는 이전 고정 회로와 같은 251 mA입니다.
+- 단락에서도 V_ADJ로 정한 전류까지 내려가므로, 아래 허용 전류 계산을 그대로 하드웨어 제한으로 씁니다(아래 방식 B).
+- 보드 DAC는 아직 품번 확정 전입니다(후보 DAC60508Z, 12비트, 내부 2.5 V). `vadj_write()`가 그 DAC를 씁니다.
+- 방식 A(`I_MON`을 보고 DAC 출력을 0 V로 내려 끊음)는 DAC를 넣기 전의 시제품이나 DAC 고장 때의 예비 동작으로 남겨 두었습니다.
+- 채널 출력을 끊는 스위치는 없습니다. "채널 끄기"는 출력 DAC8830을 0 V로 하고 V_ADJ를 최대(제한 약 1 mA)로 하는 것을 뜻합니다.
 
 ## 상수
 
@@ -33,7 +34,9 @@ LMH6321 출력 버퍼(채널 8개) 손실을 보드 온도에 맞춰 묶는 펌�
 #define V_PLUS           10.52     // V, +10V5_CH
 #define R_SER            0.55      // Ω, R_CS + F1 + 배선
 #define I_CAP            0.200     // A, 사양 상한
-#define I_HW_MIN         0.244     // A, 하드웨어 루프 제한 최소값
+#define I_HW_MIN         0.244     // A, V_ADJ 0 V 일 때 하드웨어 루프 제한 최소값
+#define V_LIM2           2.511     // V, 2 x V_LIM (R301 10.0k / R302 4.42k)
+#define V_ADJ_MAX        2.500     // V, DAC 내부 기준
 
 // 온도 보정
 #define T_FALLBACK       85.0      // 센서를 못 읽을 때 쓰는 온도
@@ -129,8 +132,9 @@ void ch_loop(struct ch *c, int n) {
     float v = fminf(c->v_set, v_meas);                 // 낮은 쪽이 손실이 큼
     float i_lim = fminf(c->i_user, i_allow(v, t_eff()));
 
-#if VLIM_ADJUSTABLE                                       // 방식 B
-    vlim_write(n, i_lim * 10.0);                       // I_LIM = V_LIM / 10 Ω
+#if VADJ_DAC_PRESENT                                      // 방식 B (기본)
+    float v_adj = V_LIM2 - i_lim * 10.0;               // I_LIM = (2.511 - V_ADJ) / 10 Ω
+    vadj_write(n, fminf(fmaxf(v_adj, 0.0), V_ADJ_MAX));
 #else                                                     // 방식 A
     if (c->tripped) return;
     if (i_lim < I_HW_MIN && i_meas > i_lim) {
@@ -147,12 +151,17 @@ void ch_loop(struct ch *c, int n) {
 }
 ```
 
-- 셀 전압 설정을 바꿀 때도 같은 식을 다시 적용합니다. 방식 B에서는 V_LIM을 먼저 낮추고 DAC를 바꿉니다(전압이 내려가는 순간 손실이 커지므로).
+- 셀 전압 설정을 바꿀 때도 같은 식을 다시 적용합니다. 방식 B에서는 V_ADJ를 먼저 써서 제한을 낮추고 출력 DAC를 바꿉니다(전압이 내려가는 순간 손실이 커지므로).
 - 방식 A에서 끊긴 채널은 사용자가 다시 켜거나, 온도가 내려가 `i_allow`가 측정 전류보다 커진 뒤 다시 켭니다(예: 5초 기다린 뒤 한 번만 자동 재시도).
 
 ## 경보와 차단
 
 ```c
+void ch_off(int n) {
+    vadj_write(n, V_ADJ_MAX);                          // 제한 약 1 mA (DAC 없으면 무시)
+    dac_write(n, 0.0);                                 // 출력 0 V
+}
+
 volatile bool alert_active = false;
 uint32_t alert_since;
 
@@ -164,14 +173,14 @@ void temp_alert_isr(void) {
 
 // BUF_EF_N EXTI (하강 에지): LMH6321 열 차단
 void buf_ef_isr(void) {
-    for (n = 0; n < 8; n++) dac_write(n, 0.0);
+    for (n = 0; n < 8; n++) ch_off(n);
     report(FAULT_BUF_THERMAL, t_board);
 }
 
 // 1초마다
 void alert_task(void) {
     if (alert_active && now_ms() - alert_since > T_ALERT_OFF_MS) {
-        for (n = 0; n < 8; n++) dac_write(n, 0.0);
+        for (n = 0; n < 8; n++) ch_off(n);
         report(FAULT_BOARD_OVERTEMP, t_board);
     }
 }
