@@ -396,6 +396,8 @@ add(S55,'C1209','C','10u 10V X7R 0805','C (U11 out)',{'1':'+3V3_D','2':'GND_PWR'
 add(S55,'FB1203','FerriteBead','600R@100MHz','FB_D',{'1':'+3V3_D','2':'+3V3_DA'}); add(S55,'C1211','C','10u','C (+3.3V_DA)',{'1':'+3V3_DA','2':'GND_PWR'})
 add(S55,'FB1204','FerriteBead','600R@100MHz','FB_A',{'1':'+3V3_D','2':'VDDA'})
 add(S55,'C1212','C','1u','C (VDDA)',{'1':'VDDA','2':'GND_PWR'}); add(S55,'C1213','C','100n','C (VDDA) 0.1',{'1':'VDDA','2':'GND_PWR'})
+add(S55,'C1215','C','100n X7R','C_VIN (U_VREF)',{'1':'+3V3_D','2':'GND_PWR'},note='at U1203 IN pin: REF30 datasheet recommends 0.1 uF low-ESR ceramic VIN bypass')
+add(S55,'C1216','C','100n X7R','C_VREFP',{'1':'VREF_MCU','2':'GND_PWR'},note='at STM32H7 VREF+ pin; no 1 uF on REF3030 output (low-ESR high-C caution)')
 add(S55,'U1203','REF3030','REF3030AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU','3':'GND_PWR'},note='3.0 V reference for STM32H7 VREF+; dropout max 50 mV, runs from +3V3_D')
 
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),

@@ -1420,7 +1420,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 <text class="ts" x="560" y="360" style="font-size:10px">→ 정밀부 로직</text>
 <text class="t" x="10" y="330" style="font-size:12px">STM32H7 VDDA / VREF+ :</text>
 <text class="ts" x="10" y="350" style="font-size:10px">+3.3V_D → FB_A → VDDA (1µF+0.1µF)</text>
-<text class="ts" x="10" y="368" style="font-size:10px">VREF+ ← 외부 기준 REF3030 3.0 V (내장 ADC 감시용)</text>
+<text class="ts" x="10" y="368" style="font-size:10px">VREF+ ← 외부 기준 REF3030 3.0 V (내장 ADC 감시용, 입출력 0.1µF)</text>
 <text class="ts" x="10" y="410" style="font-size:10px">접지: 벅 고전류 루프(VIN–SW–GND)는 작게, 정밀 아날로그부와 떨어진 보드 가장자리에 배치. GND는 U12 출력 커패시터 근처 한 점에서 AGND와 연결</text>
 </svg>
       <div class="cap"><span>+12V_ISO → FB_IN + C_IN → U16 TPS62933F (FCCM, 3.94V) → L1 3.3µH + C_O → FB_POST + 22µF → U11 TPS7A8101 (30.9k/10.0k, 3.27V) → +3.3V_D (MCU) / FB_D → +3.3V_DA (ADC 로직)</span><span>시트 5-5</span></div>
@@ -2116,6 +2116,8 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5-5</td><td class="ref">FB_A</td><td>페라이트 비드</td><td>600Ω@100MHz</td><td class="num">1</td><td>STM32H7 VDDA</td></tr>
           <tr><td>5-5</td><td class="ref">C (VDDA)</td><td>MLCC X7R</td><td>1µF + 0.1µF</td><td class="num">2</td><td>VDDA</td></tr>
           <tr><td>5-5</td><td class="ref">U_VREF</td><td>TI REF3030AIDBZR (SOT-23-3)</td><td>3.0V 기준 ±0.2% 50ppm/°C</td><td class="num">1</td><td>STM32H7 VREF+ (내장 ADC 감시용), +3V3_D에서 동작 (드롭아웃 최대 50mV) (확인)</td></tr>
+          <tr><td>5-5</td><td class="ref">C_VIN (U_VREF)</td><td>MLCC X7R 0603</td><td>0.1µF</td><td class="num">1</td><td>U_VREF IN 핀 옆 (REF30 데이터시트 권장 저ESR 바이패스)</td></tr>
+          <tr><td>5-5</td><td class="ref">C_VREFP</td><td>MLCC X7R 0603</td><td>0.1µF</td><td class="num">1</td><td>STM32H7 VREF+ 핀 옆. REF3030 출력에 1µF는 달지 않음(저ESR 대용량 주의)</td></tr>
           <tr class="grp"><td colspan="6">시트 5 · 전원 분배</td></tr>
           <tr><td>5</td><td class="ref">FB1 (+5V_A)</td><td>페라이트 비드</td><td>600Ω@100MHz</td><td class="num">1</td><td></td></tr>
           <tr><td>5</td><td class="ref">C (+5V_A)</td><td>MLCC X7R</td><td>10µF</td><td class="num">1</td><td></td></tr>
@@ -2282,7 +2284,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <table>
         <thead><tr><th>폴더</th><th>내용</th><th>상태</th><th>비고</th></tr></thead>
         <tbody>
-          <tr><td class="ref">kicad/</td><td>채널 1 KiCad 프로젝트, 회로도 PDF, 넷리스트, 점검 README</td><td><span class="pill ok">현재</span></td><td>이 페이지의 기준. 연결 705개·부품 268개 점검 오류 0건</td></tr>
+          <tr><td class="ref">kicad/</td><td>채널 1 KiCad 프로젝트, 회로도 PDF, 넷리스트, 점검 README</td><td><span class="pill ok">현재</span></td><td>이 페이지의 기준. 연결 709개·부품 270개 점검 오류 0건</td></tr>
           <tr><td class="ref">unified/</td><td>채널 1 통합 회로도 (한 장)</td><td><span class="pill ok">현재</span></td><td>KiCad와 같은 부품 이름</td></tr>
           <tr><td class="ref">정밀출력보드_BOM.xlsx</td><td>통합 BOM과 변경 내역</td><td><span class="pill ok">현재</span></td><td>아래 통합 BOM 표와 같은 내용</td></tr>
           <tr><td class="ref">readback/</td><td>출력 전압 리드백 방안과 채택 회로 (MCP3564R ×2)</td><td><span class="pill ok">현재</span></td><td>시트 3-1·3-2 설명</td></tr>
