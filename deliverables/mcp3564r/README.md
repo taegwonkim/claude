@@ -57,7 +57,10 @@ Microchip MCP3564R(24비트 ΔΣ, 입력 8개 = 차동 4쌍, MUX·SCAN, 내부 �
 
 ## KiCad
 
-`kicad/BMS_AOUT_CH1_MCP3564R`은 기본 채널 1 프로젝트에서 시트 3-1과 3-2만 바꾼 것입니다.
+`kicad/BMS_AOUT_CH1_MCP3564R`은 검토 당시 기본 채널 1 프로젝트(ADS1258, 출력 버퍼 BUF634A)에서 시트 3-1과 3-2만 바꾼 검토용 프로젝트입니다. 현재 회로는 `../kicad`입니다.
+
+- 이 리드백 회로는 본 설계에 반영됐고, 그 뒤 본 설계에서만 바뀐 점은 U1303 REF5030AIDR → REF5030IDR(고정밀 등급)과 R1305 1 Ω(REF_ADC 10 µF 직렬 ESR, 넷 `REF_ADC_ESR`) 추가, INA188ID → INA188IDR(릴 주문 번호)입니다.
+- 다른 시트는 검토 당시 그대로라 현재 설계와 다릅니다(LMH6321 출력 버퍼, R_ADJ·DAC60508 전류 제한, TMP1075, 음전원·3.3 V 전원 변경 등, 본 설계에만 있는 부품 45개). D301 → VDDA와 C309 C_IM만 나중에 맞췄습니다.
 
 - 시트 3-1: RN_RB(RB_BIAS 1.2 V) 뒤에 U502 OPA2333, R511/R512 100 Ω, C508 10 nF, C509 → ADC_P_CH1 / ADC_N_CH1
 - 시트 3-2: U1301 U_ADCA, U1302 U_ADCB(MCP3564R, 심볼 BMS:MCP3564R), U1303 REF5030, U1304 RB_BIAS 버퍼, U1305 TLV76733 +3V3_ADC
@@ -66,7 +69,7 @@ Microchip MCP3564R(24비트 ΔΣ, 입력 8개 = 차동 4쌍, MUX·SCAN, 내부 �
 
 ## 남은 확인
 
-- REF5030 등급(A/B)별 온도계수와 허용 출력 용량 (REFIN+ 두 개에 10 µF씩, 합계 약 30 µF)
+- ~~REF5030 등급(A/B)별 온도계수와 허용 출력 용량~~ → 본 설계에서 고정밀 등급 REF5030IDR(최대 3 ppm/°C)로 정했고, 출력 용량 약 30 µF는 데이터시트 범위(1–50 µF) 안입니다(`../kicad/README.md`).
 - 50/60 Hz 제거가 필요하면 4.9152 MHz 외부 클록 하나를 두 칩 MCLK에 넣고 CLK_SEL = 00 (R_MCLK 대신)
 - 가격·납기 (검색: Octopart MCP3564R-E/ST $4.12, DigiKey UK MCP3564RT-E/NC £4.06)
 - 데이터시트 PDF는 저작권 때문에 저장소에 넣지 않았습니다.

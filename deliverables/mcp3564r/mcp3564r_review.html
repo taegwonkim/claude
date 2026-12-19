@@ -99,6 +99,15 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
 <main>
 <section class="band">
 <div class="verdict">
+<b>본 설계에 반영됨: 이 페이지는 채택 전 검토 기록입니다.</b>
+<ol>
+<li>이 안을 기본 설계로 채택했습니다. 현재 회로와 부품은 <code>kicad/</code>, <code>unified/</code>, <code>정밀출력보드_BOM.xlsx</code>를 보세요.</li>
+<li>표의 "ADS1258 ×1"은 채택 전 설계입니다. 이 폴더의 KiCad 프로젝트도 그때 설계에 리드백만 바꾼 것이라 출력 버퍼(BUF634A), 전류 제한, 전원 등 다른 시트는 현재 설계와 다릅니다.</li>
+</ol>
+</div>
+</section>
+<section class="band">
+<div class="verdict">
 <b>MCP3564R 2개가 MCP3465RT 8개보다 싸고 정확합니다. 채널별 ADC 안 중에서는 이쪽을 권장합니다.</b>
 <ol>
 <li>ADC 칩 값은 2 × 약 $4.1 ≈ $8–10으로, MCP3465RT 8개(약 $11–16)보다 쌉니다. CS가 2개라 74LVC138 디코더가 빠지고, ADC 디커플링도 8개분에서 2개분으로 줄어듭니다.</li>
@@ -112,7 +121,7 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
 <section class="band" style="padding-top:0">
 <h2 class="sec">MCP3465RT와 비교</h2>
 <div class="tw"><table>
-<thead><tr><th></th><th>MCP3465RT ×8 (채널마다)</th><th>MCP3564R ×2 (4채널씩, 권장)</th><th>ADS1258 ×1 (현재 설계)</th></tr></thead>
+<thead><tr><th></th><th>MCP3465RT ×8 (채널마다)</th><th>MCP3564R ×2 (4채널씩, 권장)</th><th>ADS1258 ×1 (이전 설계)</th></tr></thead>
 <tbody>
 <tr><td><b>비트 수</b></td><td>16비트</td><td>24비트</td><td>24비트</td></tr>
 <tr><td><b>부하 전압 분해능</b></td><td>1 LSB 183 µV</td><td>잡음 6.0 µVrms (OSR 4096), 평균하면 더 작음</td><td>잡음 약 6 µVrms</td></tr>
