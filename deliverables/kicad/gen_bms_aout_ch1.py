@@ -358,7 +358,7 @@ add(S55,'R1202','R','0R (1.2MHz)','R_RT',{'1':'BUCK_RT','2':'GND_PWR'}); add(S55
 add(S55,'C1205','C','100n','C_BST',{'1':'BUCK_BST','2':'BUCK_SW'})
 add(S55,'L1201','L','3.3u Isat>=5.8A','L1',{'1':'BUCK_SW','2':'+4V0_SW'})
 add(S55,'C1206','C','22u 10V 1206','C_O1a',{'1':'+4V0_SW','2':'GND_PWR'}); add(S55,'C1207','C','22u 10V 1206','C_O1b',{'1':'+4V0_SW','2':'GND_PWR'})
-add(S55,'R1203','R','40.2k 1%','R_FBT',{'1':'+4V0_SW','2':'BUCK_FB'}); add(S55,'R1204','R','10.0k 1%','R_FBB',{'1':'BUCK_FB','2':'GND_PWR'})
+add(S55,'R1203','R','46.4k 1%','R_FBT',{'1':'+4V0_SW','2':'BUCK_FB'}); add(S55,'R1204','R','10.0k 1%','R_FBB',{'1':'BUCK_FB','2':'GND_PWR'})
 add(S55,'FB1202','FerriteBead','600R@100MHz >=1A','FB_POST',{'1':'+4V0_SW','2':'LDOD_IN'})
 add(S55,'C1208','C','22u 10V','C_POST',{'1':'LDOD_IN','2':'GND_PWR'})
 add(S55,'U1202','TLV76733','TLV76733DGNR','U11',{'8':'LDOD_IN','5':'LDOD_IN','1':'+3V3_D','2':'+3V3_D','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN = IN, SNS to OUT')
@@ -380,7 +380,7 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
         (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR: U9 10 nF 14 ms, U10 1 nF 1.4 ms (DAC VDD before VREF); NT1001 = board single-point AGND-GND_PWR tie'),
         (S54,'5-4 Negative supply','U13 TPS63710 -5V (inverting buck) -> FB2 -> U2 -3V3 (LMH6321 x8), U2b -3V3_A (analog); -1.184 x (1 + 18.2k/10.0k) = -3.34 V'),
-        (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 40.2k/10.0k) = 4.02 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
+        (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 46.4k/10.0k) = 4.51 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
 from collections import defaultdict
 net_sheets=defaultdict(set)
