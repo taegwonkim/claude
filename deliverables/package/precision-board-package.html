@@ -157,6 +157,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <a href="#fw"><span class="n">FW</span>펌웨어: 온도 기반 전류 제한</a>
     <a href="#bom"><span class="n">BOM</span>통합 부품표</a>
     <a href="#bom_host"><span class="n">BOM</span>호스트 보드</a>
+    <a href="#files"><span class="n">DIR</span>저장소 폴더와 상태</a>
   </nav>
 
   <section class="sheetsec" id="s1">
@@ -2269,6 +2270,28 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5-7</td><td class="ref">RH_T</td><td>저항 0805</td><td>120Ω 1% 0.25W</td><td class="num">2</td><td>RSP·FLT 수신 종단</td></tr>
           <tr><td>5-7</td><td class="ref">RH_TRG</td><td>저항 0603</td><td>10kΩ</td><td class="num">1</td><td>TRIG 풀다운</td></tr>
           <tr><td>5-7</td><td class="ref">RH_RST</td><td>저항 0603</td><td>10kΩ</td><td class="num">1</td><td>nRST 풀업</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sheetsec" id="files">
+    <h2>저장소 폴더와 상태</h2>
+    <p class="sub">저장소 <code>deliverables/</code> 아래 폴더입니다. "현재"는 이 페이지와 같은 설계이고, 나머지는 리드백 ADC를 고를 때의 비교·검토 자료입니다. ads1158·mcp3564r·mcp3465rt는 각 README와 페이지 맨 위에도 상태를 적어 두었습니다.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>폴더</th><th>내용</th><th>상태</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">kicad/</td><td>채널 1 KiCad 프로젝트, 회로도 PDF, 넷리스트, 점검 README</td><td><span class="pill ok">현재</span></td><td>이 페이지의 기준. 연결 705개·부품 268개 점검 오류 0건</td></tr>
+          <tr><td class="ref">unified/</td><td>채널 1 통합 회로도 (한 장)</td><td><span class="pill ok">현재</span></td><td>KiCad와 같은 부품 이름</td></tr>
+          <tr><td class="ref">정밀출력보드_BOM.xlsx</td><td>통합 BOM과 변경 내역</td><td><span class="pill ok">현재</span></td><td>아래 통합 BOM 표와 같은 내용</td></tr>
+          <tr><td class="ref">readback/</td><td>출력 전압 리드백 방안과 채택 회로 (MCP3564R ×2)</td><td><span class="pill ok">현재</span></td><td>시트 3-1·3-2 설명</td></tr>
+          <tr><td class="ref">firmware/</td><td>온도 기반 전류 제한 의사코드 (thermal_vlim.md)</td><td><span class="pill ok">현재</span></td><td>위 펌웨어 섹션의 원본</td></tr>
+          <tr><td class="ref">analysis/</td><td>전류 제한 루프 교류 모델 (Python)</td><td><span class="pill ok">현재</span></td><td>ilim_adj.py, imon_filter.py</td></tr>
+          <tr><td class="ref">mcp3564r/</td><td>MCP3564R ×2 리드백 검토</td><td><span class="pill ok">채택</span></td><td>채택 전 검토 기록. 리드백 회로만 현재와 거의 같고, 폴더 안 KiCad의 다른 시트는 당시 설계(BUF634A 등)</td></tr>
+          <tr><td class="ref">mcp3465rt/</td><td>MCP3465RT ×8 채널별 ADC 검토</td><td><span class="pill mid">채택 안 함</span></td><td>검토 기록. 비교 기준 ADS1258은 이전 설계</td></tr>
+          <tr><td class="ref">ads1158/</td><td>ADS1258 자리에 ADS1158을 넣는 대체안</td><td><span class="pill no">보관</span></td><td>지금 보드에는 해당 없음. ADS1158(VQFN-48)은 MCP3564R 자리에 들어가지 않음</td></tr>
+          <tr><td class="ref">readback_extmux/</td><td>단일 ADC + 외부 MUX 리드백 검토</td><td><span class="pill mid">채택 안 함</span></td><td>ADS1258 시절 검토. 페이지에는 아직 상태 표시가 없고 ADS1258을 채택안으로 적고 있음</td></tr>
         </tbody>
       </table>
     </div>
