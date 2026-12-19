@@ -78,6 +78,13 @@ SYMS['TPS62933F']=custom('TPS62933F','U',10.16,7.62,[
   pin('passive',12.7,5.08,180,'BST',6),pin('power_out',12.7,0,180,'SW',5),pin('input',12.7,-5.08,180,'FB',8),
   pin('passive',-2.54,-10.16,90,'SS',7),pin('power_in',2.54,-10.16,90,'GND',4)],
   '3.8-30V 3A sync buck, FCCM, SOT-583 DRL (pinout to verify against TI SLUSEA4)')
+# TPS63710 DRR (WSON-12) inverting buck: 1 VAUX 2 EN 3 PG 4 VREF 5 FB 6 CAP 7 VOUT 8 SW 9 GND 10 GND 11 CP 12 VIN, pad GND (TI SLVSD44A table 1)
+SYMS['TPS63710']=custom('TPS63710','U',10.16,10.16,[
+  pin('power_in',-12.7,7.62,0,'VIN',12),pin('input',-12.7,2.54,0,'EN',2),pin('open_collector',-12.7,-2.54,0,'PG',3),pin('passive',-12.7,-7.62,0,'VAUX',1),
+  pin('passive',12.7,7.62,180,'CP',11),pin('output',12.7,2.54,180,'SW',8),pin('input',12.7,-2.54,180,'VOUT',7),
+  pin('passive',-5.08,12.7,270,'VREF',4),pin('input',0,12.7,270,'FB',5),pin('passive',5.08,12.7,270,'CAP',6),
+  pin('power_in',-5.08,-12.7,90,'GND',10),pin('passive',0,-12.7,90,'GND',9),pin('passive',5.08,-12.7,90,'PAD',13)],
+  'Low-noise synchronous inverting buck, -1 to -5.5 V, 1 A, 1.5 MHz, WSON-12 DRR (TI SLVSD44A)')
 # Murata NMA1205SC SIP: 1 -VIN 2 +VIN 5 -VOUT 6 0V 7 +VOUT
 SYMS['NMA1205SC']=custom('NMA1205SC','PS',10.16,7.62,[
   pin('power_in',-12.7,5.08,0,'+VIN',2),pin('power_in',-12.7,-5.08,0,'-VIN',1),
@@ -315,12 +322,19 @@ for i,(u,val,r1,out,cnr) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A','10n C
     add(S53,f'C{b+4}','C','10u',f'C_OUT ({u})',{'1':out,'2':'AGND'}); add(S53,f'C{b+5}','C','100n',f'C_OUT2 ({u})',{'1':out,'2':'AGND'})
 add(S53,'NT1001','NetTie_2','NetTie','single-point GND tie',{'1':'GND_PWR','2':'AGND'},note='only AGND-GND_PWR link on the board (x1, not per channel); place at U9/U10 C_IN ground next to C5 return of U12')
 # 5-4 negative supply
-add(S54,'FB1101','FerriteBead','600R@100MHz','FB1',{'1':'+12V_ISO','2':'NMA_IN'})
-add(S54,'C1101','C','4.7u 25V','C1',{'1':'NMA_IN','2':'GND_PWR'}); add(S54,'C1102','C','100n','C2',{'1':'NMA_IN','2':'GND_PWR'})
-add(S54,'PS1101','NMA1205SC','NMA1205SC','U13',{'2':'NMA_IN','1':'GND_PWR','7':'NMA_P5','6':'GND_PWR','5':'NMA_N5'},note='-VIN and 0V single-point to GND')
-add(S54,'C1103','C','1u','C3',{'1':'NMA_P5','2':'GND_PWR'}); add(S54,'R1101','R','470R 0805','R_DUMMY',{'1':'NMA_P5','2':'GND_PWR'},note='approx. 10.6 mA minimum load')
-add(S54,'C1104','C','1u','C4',{'1':'NMA_N5','2':'GND_PWR'})
-add(S54,'FB1102','FerriteBead','600R@100MHz','FB2',{'1':'NMA_N5','2':'NEG_IN'})
+add(S54,'FB1101','FerriteBead','600R@100MHz >=1A low DCR','FB1',{'1':'+12V_ISO','2':'INV_IN'},note='input current approx. 0.1 A; keep VIN slew below 0.1 V/us (SLVSD44A 6.3)')
+add(S54,'C1101','C','22u 25V X7R 1206','C_IN1a',{'1':'INV_IN','2':'GND_PWR'}); add(S54,'C1102','C','22u 25V X7R 1206','C_IN1b',{'1':'INV_IN','2':'GND_PWR'})
+add(S54,'C1111','C','22u 25V X7R 1206','C_IN1c',{'1':'INV_IN','2':'GND_PWR'}); add(S54,'C1112','C','2.2u 25V X7R 0603','C_IN2',{'1':'INV_IN','2':'GND_PWR'},note='0603 right at VIN/GND pins')
+add(S54,'U1102','TPS63710','TPS63710DRRR','U13',{'12':'INV_IN','2':'INV_IN','3':'NC','1':'INV_VAUX','4':'INV_VREF','5':'INV_FB','6':'INV_CAP','7':'INV_OUT','8':'INV_SW','11':'INV_CP','10':'GND_PWR','9':'GND_PWR','13':'GND_PWR'},note='replaces NMA1205SC; EN = VIN, PG open; |VOUT| 5 V < 0.7 x 12 V; D approx. 42 %')
+add(S54,'C1113','C','10u 25V X7R 0805','C_CP1',{'1':'INV_CP','2':'INV_SW'}); add(S54,'C1114','C','10u 25V X7R 0805','C_CP2',{'1':'INV_CP','2':'INV_SW'})
+add(S54,'C1115','C','10u 25V X7R 0805','C_CP3',{'1':'INV_CP','2':'INV_SW'},note='CCP: >= 4 uF effective at 12 V for 1 A (0.8 uF for 0.2 A), max 20 uF')
+add(S54,'L1101','L','4.7u XFL4020-472ME','L_INV',{'1':'INV_SW','2':'INV_OUT'},note='4.7 uH for VIN > 9 V; ripple approx. 0.36 A pp, peak approx. 0.38 A at 0.2 A')
+add(S54,'C1103','C','22u 10V X7R 0805','C_O1a',{'1':'INV_OUT','2':'GND_PWR'}); add(S54,'C1104','C','22u 10V X7R 0805','C_O1b',{'1':'INV_OUT','2':'GND_PWR'})
+add(S54,'C1116','C','22u 10V X7R 0805','C_O1c',{'1':'INV_OUT','2':'GND_PWR'},note='3 x 22 uF for -5 V (table 8); total effective incl. C5/C_IN(U2b) below 100 uF')
+add(S54,'R1105','R','130k 1%','R1 (U13)',{'1':'INV_VREF','2':'INV_FB'}); add(S54,'R1106','R','24.0k 1%','R2 (U13)',{'1':'INV_FB','2':'GND_PWR'},note='VOUT = -0.778 x (1 + 130k/24.0k) = -4.99 V; R1 + R2 = 154k (100-500k)')
+add(S54,'C1117','C','220n X7R','C_CAP',{'1':'INV_CAP','2':'GND_PWR'},note='ramp = 220n x 0.9 x 5 V / 100 uA = 9.9 ms; noise filter 7 Hz')
+add(S54,'C1118','C','220n 10V X7R','C_AUX',{'1':'INV_VAUX','2':'GND_PWR'},note='short loop to VAUX and GND pin 10')
+add(S54,'FB1102','FerriteBead','600R@100MHz','FB2',{'1':'INV_OUT','2':'NEG_IN'})
 add(S54,'C1105','C','10u','C5',{'1':'NEG_IN','2':'GND_PWR'}); add(S54,'C1106','C','100n','C6',{'1':'NEG_IN','2':'GND_PWR'})
 add(S54,'R1102','R','0R','R_EN',{'1':'NEG_IN','2':'NEG_EN'})
 add(S54,'U1101','TPS7A3001','TPS7A3001DGNR','U2',{'8':'NEG_IN','5':'NEG_EN','1':'-3V3','2':'NEG_FB','6':'NEG_NR','4':'GND_PWR','9':'GND_PWR'},note='-3V3 = 8 x LMH6321 V- only (about 112 mA typ, 156 mA max); PowerPAD open or GND per SBVS174 -> GND_PWR')
@@ -365,7 +379,7 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
         (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
         (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR: U9 10 nF 14 ms, U10 1 nF 1.4 ms (DAC VDD before VREF); NT1001 = board single-point AGND-GND_PWR tie'),
-        (S54,'5-4 Negative supply','U13 -5V (NMA1205SC overloaded, TPS63710 planned) -> U2 -3V3 (LMH6321 x8), U2b -3V3_A (analog); -1.184 x (1 + 18.2k/10.0k) = -3.34 V'),
+        (S54,'5-4 Negative supply','U13 TPS63710 -5V (inverting buck) -> FB2 -> U2 -3V3 (LMH6321 x8), U2b -3V3_A (analog); -1.184 x (1 + 18.2k/10.0k) = -3.34 V'),
         (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 40.2k/10.0k) = 4.02 V -> FB_POST -> U11 TLV76733 -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
 # net classification
 from collections import defaultdict
@@ -384,7 +398,7 @@ def fmt(v): return f'{v:.2f}'.rstrip('0').rstrip('.')
 def place_sheet(sh):
     comps=[c for c in C if c[0]==sh]
     items=[]; used=set()
-    x0,y0=30.48,40.64; x,y=x0,y0; rowh=0; maxw=(550 if sh==S32 else 380)
+    x0,y0=30.48,40.64; x,y=x0,y0; rowh=0; maxw=(550 if sh in (S32,S54) else 380)
     for (s,ref,sym,val,dn,pins,dnp,note) in comps:
         P=PINS[sym]
         xs=[p[0] for p in P.values()]; ys=[p[1] for p in P.values()]
@@ -447,7 +461,7 @@ for idx,(sh,title,desc) in enumerate(SHEETS):
          f'(text "Italic text under each part (Design_Name) is the designator used in the HTML schematics and BOM. Connections are made with net labels and power symbols." (at 20.32 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid {U()}))']
     if sh==S31:
         txt.append(f'(text "J501 (J1) cabling to the load:\\n- Use twisted pairs, not straight parallel wires. Twist F+ with F- and S+ with S- (2 pairs). Do not pair F+ with S+.\\n- Twisting cuts loop area: less magnetic noise pickup and lower force-loop inductance (approx. 0.4-0.5 uH/m vs 1.3 uH/m for wires 1 cm apart), better loop phase margin. Re-tune Cc (sheet 1, 1-10 nF) when the cable changes.\\n- One 2-pair cable per channel, 20-40 twists/m, different twist pitch per pair if possible. Never mix force and sense in one pair.\\n- F- return: each channel keeps its own F- wire twisted with its F+. Do not merge F- into one common wire along the cable.\\n- DUT with one common GND: run all 8 F- wires to the DUT GND terminal and join them there (ring lug or terminal block, merge only within 5 cm of the terminal). Land the 8 S- wires on a separate lug on the same GND bolt (Kelvin).\\n- Board end: one J1 F- pin per wire (never crimp several wires into one pin); tie all F- pins to the GND_PWR plane with several vias right at the connector; return path under/next to the F+ trace. No AGND link here (AGND-GND_PWR tie is NT1001 on sheet 5-3 only).\\n- An open F- wire is not detected by firmware (current returns via other channels F-): check F- continuity in cable inspection.\\n- Noisy environment: shielded twisted pair, shield grounded at the board end only.\\n- Kelvin: land S+/S- at the load terminals separately from the force wires." (at 20.32 236.22 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))')
-    content=(header()+f'(uuid {SHEET_UUID[sh]})\n(paper "{"A2" if sh==S32 else "A3"}")\n(title_block (title "{PROJ} - sheet {title}") (company "") (rev "0.1"))\n'
+    content=(header()+f'(uuid {SHEET_UUID[sh]})\n(paper "{"A2" if sh in (S32,S54) else "A3"}")\n(title_block (title "{PROJ} - sheet {title}") (company "") (rev "0.1"))\n'
              +libsyms(used)+'\n'+'\n'.join(txt+items)+'\n)\n')
     open(f'{OUT}/{sh}.kicad_sch','w',encoding='utf-8').write(content)
 # root
