@@ -56,9 +56,18 @@ html = f'''<title>외부 MUX 리드백 검토</title>
 <style>{css}{extra}</style>
 <header class="band">
 <h1>단일 ADC + 외부 MUX 리드백 검토</h1>
-<p>8채널 부하 전압 리드백을 ADS1258(내부 MUX) 대신 외부 아날로그 MUX 2개와 단일 채널 ADC로 할 수 있는지 검토했습니다. 채널마다 있는 ÷2 네트워크(RN_RB, C_RB)와 기준(REF_RB, RB_BIAS)은 현재 설계와 같습니다. 이 문서는 검토안이며 KiCad·통합 회로도의 채택안(ADS1258)은 바꾸지 않았습니다.</p>
+<p>8채널 부하 전압 리드백을 ADS1258(내부 MUX) 대신 외부 아날로그 MUX 2개와 단일 채널 ADC로 할 수 있는지 검토했습니다. 채널마다 있는 ÷2 네트워크(RN_RB, C_RB)와 기준(REF_RB, RB_BIAS)은 검토 당시 설계와 같습니다. 이 문서는 검토안이며 KiCad·통합 회로도의 채택안(ADS1258)은 바꾸지 않았습니다.</p>
 </header>
 <main>
+<section class="band">
+<div class="verdict">
+<b>검토 기록: 이 안은 채택하지 않았고, 비교 기준인 ADS1258도 지금 설계가 아닙니다.</b>
+<ol>
+<li>리드백 ADC는 이 검토 뒤 MCP3564R ×2로 정해 기본 설계에 반영했습니다. 지금은 RN_RB ÷2(RB_BIAS 1.2 V) 뒤에 채널마다 OPA2333 버퍼를 두고, 기준은 REF5030 3.0 V입니다. 현재 회로는 <code>readback/</code> 페이지와 <code>kicad/</code>, <code>unified/</code>를 보세요.</li>
+<li>아래의 "ADS1258 안"과 "당시"로 적은 설계는 모두 이 검토 당시 설계입니다. 결론의 "ADS1258 안을 그대로 두는 것을 권한다"도 그때 판단입니다.</li>
+</ol>
+</div>
+</section>
 <section class="band">
 <div class="verdict">
 <b>결론: 가능합니다. 정확도도 ADS1258 안과 같은 수준으로 맞출 수 있습니다. 다만 이 보드에서는 ADS1258 안을 그대로 두는 것을 권합니다.</b>
@@ -99,7 +108,7 @@ html = f'''<title>외부 MUX 리드백 검토</title>
 <section class="band" style="padding-top:0">
 <h2 class="sec">ADS1258 안과 비교</h2>
 <div class="tw"><table>
-<thead><tr><th></th><th>ADS1258 (현재 채택)</th><th>단일 ADC + 외부 MUX 2개</th></tr></thead>
+<thead><tr><th></th><th>ADS1258 (당시 채택안)</th><th>단일 ADC + 외부 MUX 2개</th></tr></thead>
 <tbody>
 <tr><td><b>주요 IC</b></td><td>ADS1258 1 + 수정 1</td><td>ADC 1 + TMUX1108 2 (수정 없음, ADC 내부 발진기 사용 가정)</td></tr>
 <tr><td><b>보드당 부품 수</b></td><td>기준</td><td>같음 (ADS1258·수정·커패시터 3개 −5, MUX 2·ADC 1·디커플링 2 +5)</td></tr>
@@ -114,7 +123,7 @@ html = f'''<title>외부 MUX 리드백 검토</title>
 
 <section class="band" style="padding-top:0">
 <h2 class="sec">회로도</h2>
-<p class="lead">파란색이 ADS1258 안과 비교해 새로 들어가는 부품입니다(MUX 2개, ADC, 디커플링). 나머지(버퍼·기준·바이어스)는 현재 시트 3-2와 같은 회로입니다. 채널마다 있는 ÷2 네트워크(RB_P/RB_N_CHn을 만드는 RN_RB, C_RB)는 리드백 페이지 그림 1과 같습니다.</p>
+<p class="lead">파란색이 ADS1258 안과 비교해 새로 들어가는 부품입니다(MUX 2개, ADC, 디커플링). 나머지(버퍼·기준·바이어스)는 당시 시트 3-2와 같은 회로입니다. 채널마다 있는 ÷2 네트워크(RB_P/RB_N_CHn을 만드는 RN_RB, C_RB)는 리드백 페이지 그림 1과 같습니다.</p>
 <div class="fig"><h3>그림 · 단일 ADC + 외부 MUX 8채널 리드백 (시트 3-2 대안)</h3><div class="bar"><button type="button" class="zb" data-f="f1" aria-pressed="false">실제 크기로 보기</button></div>
 <div class="frame" id="f1">{figM}</div>
 <p class="cap">U_MP·U_MN은 같은 주소를 받아 같은 채널을 고르고, MUX_EN = 0이면 두 출력이 모두 끊깁니다. OPA388의 +입력에 MUX 출력(D)이 들어가는 단위 이득 팔로어라 R_ON·누설이 ADC 샘플링 전류와 섞이지 않습니다. ADC 핀 번호와 클럭 핀(내부 발진기 사용 시 처리), REFOUT·바이패스 핀은 품번을 정한 뒤 데이터시트로 채워야 해서 그림에는 기능 핀 이름만 적었습니다. TMUX1108 핀 번호도 같은 이유로 비워 두었습니다.</p></div>
