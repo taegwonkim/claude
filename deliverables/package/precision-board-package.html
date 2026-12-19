@@ -143,6 +143,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <a href="#pw_dist"><span class="n">원리</span>전원 분배의 원리와 신호 흐름</a>
     <a href="#host_if"><span class="n">원리</span>호스트 인터페이스의 원리와 신호 흐름</a>
     <a href="#fw_arch"><span class="n">원리</span>펌웨어 동작 원리와 신호 흐름</a>
+    <a href="#prot"><span class="n">원리</span>보호 회로의 원리와 신호 흐름</a>
     <a href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
     <a href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
     <a href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
@@ -1109,6 +1110,173 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <div><span class="k">4 · 10 ms 루프</span><p>I_MON·V_P_MON·온도로 V_ADJ를 계속 갱신합니다. 제한에 걸려 전압이 내려가면 다음 틱에 제한도 그에 맞춰 내려갑니다.</p></div>
       <div><span class="k">5 · 검증</span><p>20 ms 뒤부터 리드백으로 V_LOAD를 읽어 ±1 mV를 확인하고 결과를 RSP로 돌려줍니다.</p></div>
       <div><span class="k">6 · 끄기</span><p>끄기 명령이나 고장이면 V_ADJ 2.5 V(약 1 mA), DAC8830 0 V. 열 차단 뒤에는 사용자가 다시 켤 때까지 꺼진 채로 둡니다.</p></div>
+    </div>
+  </section>
+
+  <section class="sheetsec" id="prot">
+    <h2>보호 회로의 원리와 신호 흐름</h2>
+    <p class="sub">시트 3·3-1(출력·센스), 2(I_MON), 5-1·5-2(입력·절연), 5-6(호스트)과 펌웨어에 흩어진 보호 기능을 한 장으로 모았습니다. 부품 이름은 각 시트와 BOM을 따릅니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--prot)"></i>보호 소자·경계</span>
+      <span><i class="sw" style="color:var(--accent)"></i>능동 제한 (IC·루프·펌웨어)</span>
+      <span><i class="sw" style="color:var(--wire)"></i>전력·신호 흐름</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 480" role="img" aria-label="보호 회로 지도: 전원 입력, 출력 채널, 센스·측정 입력, 호스트 인터페이스, 열·펌웨어의 다섯 영역에 배치된 보호 소자와 능동 제한">
+        <!-- row 1: power entry -->
+        <text class="t" x="20" y="30">① 전원 입력 (보드 1장)</text>
+        <rect class="pbox" x="20" y="40" width="280" height="76" rx="4"/>
+        <text class="tp" x="30" y="60">+12V 입력 (시트 5-1)</text>
+        <text class="ts" x="30" y="78">F_IN 4 A · Q1 P-FET 역접속 차단</text>
+        <text class="ts" x="30" y="94">D_Z 12 V 게이트 보호 · D_IN SMBJ15A</text>
+        <text class="ts" x="30" y="110">(TVS는 Q1 뒤: 역접속 때 퓨즈 보호)</text>
+        <path class="w" d="M300 78 H330"/>
+        <rect class="pbox" x="330" y="40" width="300" height="76" rx="4"/>
+        <text class="tp" x="340" y="60">필터·절연 (시트 5-2)</text>
+        <text class="ts" x="340" y="78">L_CM·LC 필터, C_B·C5 링잉 감쇠</text>
+        <text class="ts" x="340" y="94">U12 TEN 40 절연 1.5 kVDC</text>
+        <text class="ts" x="340" y="110">1차 PGND ↔ 2차 GND_PWR (C_Y 옵션)</text>
+        <path class="w" d="M630 78 H660"/>
+        <rect class="ic" x="660" y="40" width="320" height="76" rx="4"/>
+        <text class="ta" x="670" y="60">레귤레이터 자체 보호</text>
+        <text class="ts" x="670" y="78">TLV767 전류 제한 1.1 A·폴드백·열 차단</text>
+        <text class="ts" x="670" y="94">TPS62933F 전류 제한, 각 LDO 열 차단</text>
+        <text class="ts" x="670" y="110">기동 순서: +5V_A 먼저 (VREF ≤ VDD)</text>
+        <!-- row 2: output channel -->
+        <text class="t" x="20" y="150">② 출력 채널 (채널마다)</text>
+        <rect class="ic" x="20" y="160" width="175" height="96" rx="4"/>
+        <text class="ta" x="30" y="180">전류 제한 루프</text>
+        <text class="ts" x="30" y="198">U7 → D5 → DAC_OUT</text>
+        <text class="ts" x="30" y="214">V_ADJ로 1.1–251 mA</text>
+        <text class="ts" x="30" y="230">소싱 방향 정밀 제한</text>
+        <text class="ts" x="30" y="246">(시트 2)</text>
+        <path class="w" d="M195 208 H215"/>
+        <rect class="ic" x="215" y="160" width="175" height="96" rx="4"/>
+        <text class="ta" x="225" y="180">U1 LMH6321</text>
+        <text class="ts" x="225" y="198">CL 286 mA (양방향, µs)</text>
+        <text class="ts" x="225" y="214">열 차단 → EF → MCU</text>
+        <text class="ts" x="225" y="230">R_IN 2.2k: 입력 클램프</text>
+        <text class="ts" x="225" y="246">전류 ≤ 약 1.8 mA</text>
+        <path class="w" d="M390 208 H410"/>
+        <rect class="pbox" x="410" y="160" width="215" height="96" rx="4"/>
+        <text class="tp" x="420" y="180">노드 P (R_CS 뒤)</text>
+        <text class="ts" x="420" y="198">D1 BAT54 → GND: 음전압 클램프</text>
+        <text class="ts" x="420" y="214">D2 SMAJ5.0A: 과전압·ESD</text>
+        <text class="ts" x="420" y="230">R_PD 10k: 버퍼 꺼짐 시 0 V</text>
+        <text class="ts" x="420" y="246">R_CS 0.5 Ω → INA181 감지</text>
+        <path class="w" d="M625 208 H645"/>
+        <rect class="pbox" x="645" y="160" width="160" height="96" rx="4"/>
+        <text class="tp" x="655" y="180">F1 PTC</text>
+        <text class="ts" x="655" y="198">MF-NSMF050-2</text>
+        <text class="ts" x="655" y="214">홀드 0.5 A</text>
+        <text class="ts" x="655" y="230">트립 1 A, 13.2 V</text>
+        <text class="ts" x="655" y="246">외부 전원 고장용</text>
+        <path class="w" d="M805 208 H825"/>
+        <rect class="box" x="825" y="160" width="155" height="96" rx="4"/>
+        <text class="t" x="835" y="180">J1 F+ / F−</text>
+        <text class="ts" x="835" y="198">C_OUT 100 nF (옵션)</text>
+        <text class="ts" x="835" y="214">F− → GND_PWR</text>
+        <text class="ts" x="835" y="230">(커넥터 옆 비아)</text>
+        <text class="ts" x="835" y="246">→ 부하 (BMS 셀)</text>
+        <!-- row 3: sense / measurement -->
+        <text class="t" x="20" y="290">③ 센스·측정 입력</text>
+        <rect class="pbox" x="560" y="300" width="420" height="80" rx="4"/>
+        <text class="tp" x="570" y="320">J1 S+ / S− (시트 3-1)</text>
+        <text class="ts" x="570" y="338">D_E ESD → R_S 1k (꺼진 상태 약 10 V까지 ≤ 10 mA)</text>
+        <text class="ts" x="570" y="354">→ BAV199 레일 클램프 → INA188 · RN_RB 100k(리드백)</text>
+        <text class="ts" x="570" y="370">R_SL± 1k: 센스선 끊김 → 커넥터 전압으로 조정</text>
+        <path class="w" d="M560 340 H530"/>
+        <rect class="ic" x="400" y="310" width="130" height="60" rx="4"/>
+        <text class="ta" x="410" y="332">U_S INA188</text>
+        <text class="ts" x="410" y="350">입력 ≤ 10 mA 조건</text>
+        <text class="ts" x="410" y="364">→ 정밀 루프</text>
+        <rect class="pbox" x="20" y="300" width="350" height="80" rx="4"/>
+        <text class="tp" x="30" y="320">I_MON → MCU ADC (시트 2)</text>
+        <text class="ts" x="30" y="338">R_IM 1k + D_IM BAT54S (VDDA·AGND 클램프)</text>
+        <text class="ts" x="30" y="354">C_IM 10 nF: 15.9 kHz 저역 통과</text>
+        <text class="ts" x="30" y="370">INA181 입력에는 직렬 저항 금지 (이득 오차)</text>
+        <!-- row 4: host + thermal -->
+        <text class="t" x="20" y="404">④ 호스트 · ⑤ 열·펌웨어</text>
+        <rect class="pbox" x="20" y="414" width="460" height="60" rx="4"/>
+        <text class="tp" x="30" y="434">J_HOST (시트 5-6)</text>
+        <text class="ts" x="30" y="452">SM712 ×5 · THVD145x ESD · ISO7742F·ISO7710 절연</text>
+        <text class="ts" x="30" y="468">fail-safe: 케이블 끊김 → 트리거·리셋 없음, 호스트는 FLT "고장"</text>
+        <rect class="ic" x="510" y="414" width="470" height="60" rx="4"/>
+        <text class="ta" x="520" y="434">열·펌웨어</text>
+        <text class="ts" x="520" y="452">TMP1075 ALERT 90 °C(자체) · EF → 모든 채널 끔 · i_allow 열 한계</text>
+        <text class="ts" x="520" y="468">ALERT 10 s → 모두 끔 · 센서 실패 → 85 °C 가정 · 팬 고장 감지</text>
+      </svg>
+      <div class="cap"><span>보호는 다섯 영역에 겹겹이 있습니다. 출력 채널은 전류 제한 루프(정밀, 느림) → LMH6321 CL(빠름, 양방향) → F1 PTC(외부 전원 고장) 순서로 전류를 막고, 노드 P의 D1·D2가 전압을 묶습니다. 센스·측정 입력은 직렬 저항과 클램프로, 호스트는 TVS와 절연으로, 열은 TMP1075·EF·펌웨어로 지킵니다.</span><span>원리</span></div>
+    </div>
+    <div class="formula">
+      <div>전류 계층: 루프 1.1–251 mA (V_ADJ, 0 V에서 244–257 mA) &lt; LMH6321 CL 267–306 mA &lt; F1 트립 1 A &lt; TLV767 1.1 A &lt; F_IN 4 A</div>
+      <div>센스 입력: 보드 전원이 꺼진 채 S+에 외부 전압 V가 걸려도 (V − 0.3 V) / R_S 1 kΩ ≤ 10 mA → 약 10 V까지 INA188 입력 조건 안</div>
+      <div>LMH6321 입력: 출력이 꺼진 상태에서 |DRV − 출력| &gt; 5 V면 내부 클램프 도통 → R_IN 2.2 kΩ로 약 1.8 mA 이하(권장 1 mA, 최대 5 mA)</div>
+    </div>
+    <div class="two">
+      <div class="checkcol">
+        <h3>왜 여러 겹인가</h3>
+        <ul class="notes">
+          <li>각 장치는 빠르기와 정밀도가 다릅니다. 전류 제한 루프는 정밀하지만 단락 직후 0.8–2.4 ms가 걸리고, 그동안 LMH6321 CL이 µs 단위로 막습니다(약 3.0 W, 7 mJ 이하).</li>
+          <li>둘 다 보드 자신의 출력만 다룹니다. 부하 쪽에서 외부 전원이 밀고 들어오는 고장은 D1·D2가 전압을 묶고 F1이 끊어 처리합니다.</li>
+          <li>열은 따로 봅니다: 단락이 길어지면 LMH6321 손실(최대 2.9 W)이 문제라 펌웨어가 온도·전압으로 V_ADJ를 낮추고, 그래도 넘으면 LMH6321 열 차단과 TMP1075 ALERT가 있습니다.</li>
+        </ul>
+      </div>
+      <div class="checkcol">
+        <h3>정밀도를 해치지 않게</h3>
+        <ul class="notes">
+          <li>노드 P 보호 소자(D1·D2·R_PD)와 F1은 센스 지점(부하 단자) 앞이라 누설·저항이 출력 전압 오차가 되지 않고 루프가 보정합니다. 다만 R_CS를 지나는 누설은 I_MON에 더해집니다.</li>
+          <li>센스 쪽은 저누설 소자(TPD1E10B06, BAV199)만 쓰고, C_cm은 1 % 품으로 맞춰 공통 모드가 차동 오차로 바뀌지 않게 합니다.</li>
+          <li>INA181 입력에는 RC 필터를 넣지 않습니다. 바이어스 전류가 직렬 저항에서 이득 오차를 만들기 때문에, 필터는 R_IM 뒤(MCU 쪽)에만 둡니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>고장 상황</th><th>먼저 막는 것</th><th>다음</th><th>결과</th></tr></thead>
+        <tbody>
+          <tr><td>부하 단락</td><td>LMH6321 CL 286 mA (µs)</td><td>전류 제한 루프 → V_ADJ 값(0.8–2.4 ms 뒤), 펌웨어가 0 V 기준 열 한계로 낮춤</td><td>정전류로 유지, 열 한계 안</td></tr>
+          <tr><td>부하 쪽 과전압 (외부 전원이 6.4 V 이상으로 밀어냄)</td><td>LMH6321이 CL까지 싱크</td><td>D2 SMAJ5.0A 도통 → 전류 증가 → F1 트립</td><td>F1이 끊고, 원인 제거 뒤 자동 복귀</td></tr>
+          <tr><td>부하 역접속·음전압</td><td>D1 BAT54가 노드 P를 약 −0.3 V에 묶음</td><td>전류가 크면 F1 트립</td><td>LMH6321·R_CS 보호</td></tr>
+          <tr><td>ESD (J1)</td><td>D2 (F+), D_E1/D_E2 (S±)</td><td>R_S 1k, BAV199</td><td>INA188·RN_RB 보호</td></tr>
+          <tr><td>보드 전원 꺼진 채 셀 연결</td><td>R_S 1k로 센스 입력 전류 제한</td><td>BAV199 레일 클램프</td><td>약 10 V까지 INA188 입력 10 mA 이하</td></tr>
+          <tr><td>센스선 끊김</td><td>R_SL± 1k가 센스를 커넥터 force 쪽으로</td><td>리드백 배선 저항 진단</td><td>루프 폭주 없이 커넥터 전압으로 조정, 경고</td></tr>
+          <tr><td>LMH6321 과열</td><td>LMH6321 열 차단</td><td>EF → 다음 10 ms 틱에 모든 채널 끔</td><td>사용자가 다시 켤 때까지 꺼짐</td></tr>
+          <tr><td>보드 과열</td><td>펌웨어 열 한계 (i_allow)</td><td>TMP1075 ALERT 90 °C → 계산 온도 100 °C, 10 s 지속 시 모두 끔</td><td>단계적 제한 후 차단</td></tr>
+          <tr><td>+12V 역접속·서지·과전류</td><td>Q1 P-FET 차단 / D_IN SMBJ15A</td><td>F_IN 4 A</td><td>보드 전체 보호</td></tr>
+          <tr><td>호스트 쪽 서지·접지 차이</td><td>SM712 TVS, 트랜시버 ESD</td><td>ISO7742F·ISO7710 절연</td><td>정밀부 접지와 분리</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>보호 소자</th><th>값</th><th>위치</th><th>동작 조건</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">D1 (BAT54)</td><td class="num">쇼트키</td><td>NODE_P → GND_PWR</td><td>노드 P가 약 −0.3 V 아래로 내려갈 때</td></tr>
+          <tr><td class="ref">D2 (SMAJ5.0A)</td><td class="num">TVS 400 W, VRWM 5.0 V</td><td>NODE_P → GND_PWR (커넥터 쪽)</td><td>항복 약 6.4 V 이상, ESD·서지</td></tr>
+          <tr><td class="ref">R_PD</td><td class="num">10 kΩ</td><td>NODE_P → GND_PWR</td><td>버퍼가 꺼졌을 때 출력을 0 V로</td></tr>
+          <tr><td class="ref">F1 (MF-NSMF050-2)</td><td class="num">0.5 A 홀드 / 1 A 트립</td><td>NODE_P → FORCE_OUT</td><td>외부 전원 고장 전류, 자동 복귀</td></tr>
+          <tr><td class="ref">R_CL (R401)</td><td class="num">14.7 kΩ</td><td>+10V5 → LMH6321 CL</td><td>CL 286 mA (267–306 mA)</td></tr>
+          <tr><td class="ref">R_S1/R_S2, D_C1/D_C2, D_E1/D_E2</td><td class="num">1 kΩ 1206, BAV199, TPD1E10B06</td><td>SNS_P/N → INA188</td><td>입력 전류 제한, 레일 클램프, ESD</td></tr>
+          <tr><td class="ref">R_SL+ / R_SL−</td><td class="num">1 kΩ</td><td>SNS_P → FORCE_OUT, SNS_N → GND_PWR</td><td>센스선 끊김</td></tr>
+          <tr><td class="ref">R_IM + D_IM (BAT54S)</td><td class="num">1 kΩ</td><td>I_MON → I_MON_CH1</td><td>MCU ADC 핀을 VDDA·AGND 사이로</td></tr>
+          <tr><td class="ref">F_IN / Q1 / D_Z / D_IN</td><td class="num">4 A / AOD4185 / 12 V / SMBJ15A</td><td>+12V 입력</td><td>과전류 / 역접속 / 게이트 / 서지</td></tr>
+          <tr><td class="ref">D_TVS (SM712 ×5)</td><td class="num">−7/+12 V</td><td>J_HOST 각 쌍</td><td>RS-485 공통 모드 밖 서지</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>확인할 점 — D2 SMAJ5.0A 동작 전압:</b> 출력 최대는 5.12 V인데 SMAJ5.0A의 VRWM은 5.0 V라 정격 동작 전압을 약간 넘습니다. 누설은 출력 전압 오차가 되지는 않지만(센스 지점 앞) R_CS를 지나 I_MON과 전류 제한 정확도에 더해집니다. 데이터시트의 VRWM 근처 누설 전류를 확인하고, 크면 VRWM 6 V급(예: SMAJ6.0A)을 검토해야 합니다.</li>
+      <li><b>확인할 점 — D1 BAT54 정격:</b> 음전압 고장에서 외부 전원이 큰 전류를 낼 수 있으면 F1이 트립하기 전에 BAT54(소신호 쇼트키)에 큰 전류가 흐릅니다. 시험 대상이 낼 수 있는 역전류와 F1 트립 시간을 함께 확인합니다.</li>
+      <li><b>별도 회로:</b> 시트 6(+5V 3A eFuse, TPS25947)은 1차측에 MCU를 따로 둘 때만 쓰는 입력 보호입니다.</li>
+    </ul>
+    <div class="seq">
+      <div><span class="k">1 · 단락 순간</span><p>출력이 0 V로 끌려가고 전압 루프가 전류를 키우려 하면 LMH6321 CL이 µs 안에 약 286 mA로 막습니다.</p></div>
+      <div><span class="k">2 · 루프 제한</span><p>INA181 → U7 적분기가 0.8–2.4 ms 뒤 D5로 DAC_OUT을 끌어내려 V_ADJ가 정한 값(최대 251 mA)으로 넘겨받습니다.</p></div>
+      <div><span class="k">3 · 열 제한</span><p>10 ms 루프가 V_P_MON ≈ 0 V와 보드 온도로 허용 전류를 다시 계산해 V_ADJ를 올립니다(25 °C 약 200 mA, 85 °C 83 mA).</p></div>
+      <div><span class="k">4 · 과열 경보</span><p>보드가 90 °C에 이르면 TMP1075가 ALERT를 내리고, 펌웨어가 계산 온도를 100 °C 이상으로 잡아 모든 채널 제한을 바로 낮춥니다.</p></div>
+      <div><span class="k">5 · 차단</span><p>ALERT가 10 초 이어지거나 LMH6321이 열 차단(EF)하면 모든 채널을 끕니다(V_ADJ 2.5 V, DAC 0 V).</p></div>
+      <div><span class="k">6 · 보고</span><p>펌웨어가 고장 코드를 기록하고 nFAULT를 Low로 내려 호스트에 알립니다. 열 차단 뒤에는 사용자가 다시 켤 때까지 꺼진 채로 둡니다.</p></div>
     </div>
   </section>
 
