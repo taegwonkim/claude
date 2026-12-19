@@ -73,6 +73,13 @@ SYMS['TLV76733']=custom('TLV76733','U',10.16,7.62,[
   pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'NC',7,hide=True)],
   '1A fixed 3.3V LDO, HVSSOP-8 DGN (pinout to verify against TI SLVSE84)')
 # TPS7A8101 DRB (VSON-8, SBVS179B): 1 OUT 2 OUT 3 FB 4 GND 5 EN 6 NR 7 IN 8 IN, pad GND
+SYMS['DAC60508']=custom('DAC60508','U',10.16,12.7,[
+  pin('passive',-12.7,7.62,0,'REF',1),pin('power_in',-12.7,5.08,0,'VDD',7),pin('power_in',-12.7,2.54,0,'VIO',16),
+  pin('input',-12.7,-2.54,0,'~{CS}',12),pin('input',-12.7,-5.08,0,'SCLK',13),pin('input',-12.7,-7.62,0,'SDI',14),pin('tri_state',-12.7,-10.16,0,'SDO/ALARM',15),
+  pin('output',12.7,10.16,180,'OUT0',2),pin('output',12.7,7.62,180,'OUT1',3),pin('output',12.7,5.08,180,'OUT2',4),pin('output',12.7,2.54,180,'OUT3',5),
+  pin('output',12.7,0,180,'OUT4',8),pin('output',12.7,-2.54,180,'OUT5',9),pin('output',12.7,-5.08,180,'OUT6',10),pin('output',12.7,-7.62,180,'OUT7',11),
+  pin('power_in',0,-15.24,90,'GND',6),pin('passive',5.08,-15.24,90,'PAD',17)],
+  'Octal 12-bit SPI voltage-output DAC, internal 2.5V reference, WQFN-16 RTE 3x3 with thermal pad; pinout per TI SLASEL1D Pin Functions')
 SYMS['TMP1075']=custom('TMP1075','U',10.16,10.16,[
   pin('bidirectional',-12.7,5.08,0,'SDA',1),pin('input',-12.7,2.54,0,'SCL',2),pin('open_collector',-12.7,-2.54,0,'ALERT',3),
   pin('input',12.7,5.08,180,'A0',7),pin('input',12.7,2.54,180,'A1',6),pin('input',12.7,0,180,'A2',5),
@@ -204,11 +211,15 @@ add(S2,'C301','C','100n','C_INA',{'1':'+5V_A_CH1','2':'AGND'})
 add(S2,'U302','OPA189','OPA189ID','U7',{'1':'NC','2':'ILIM_INT','3':'V_LIM','4':'-3V3_A_CH1','5':'NC','6':'ILIM_CH1','7':'+9V_A_CH1','8':'NC'})
 add(S2,'C302','C','100n','C(U7)+',{'1':'+9V_A_CH1','2':'AGND'}); add(S2,'C303','C','100n','C(U7)-',{'1':'-3V3_A_CH1','2':'AGND'})
 add(S2,'R301','R','10.0k 0.1%','R1',{'1':'VREF_BUF_A','2':'V_LIM'},note='V_LIM fixed 4.096 x 4.42/14.42 = 1.2555 V; I_LIM = (2 x V_LIM - V_ADJ) / 10 ohm'); add(S2,'R302','R','4.42k 0.1%','R2',{'1':'V_LIM','2':'AGND'})
-add(S2,'R303','R','10k 0.1%','R3',{'1':'I_MON','2':'ILIM_INT'}); add(S2,'R308','R','10k 0.1%','R_ADJ',{'1':'V_ADJ_CH1','2':'ILIM_INT'},note='firmware current limit: V_ADJ 0 V -> 251 mA, 2.5 V -> 1.1 mA; R_ADJ = R3 so I_LIM = (2.511 V - V_ADJ) x 100 mA/V; V_ADJ_CH1 from board DAC (one 8-ch DAC per board)'); add(S2,'R305','R','2.2k','R_I',{'1':'ILIM_INT','2':'ILIM_RC'},note='PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads')
+add(S2,'R303','R','10k 0.1%','R3',{'1':'I_MON','2':'ILIM_INT'}); add(S2,'R308','R','10k 0.1%','R_ADJ',{'1':'V_ADJ_CH1','2':'ILIM_INT'},note='firmware current limit: V_ADJ 0 V -> 251 mA, 2.5 V -> 1.1 mA; R_ADJ = R3 so I_LIM = (2.511 V - V_ADJ) x 100 mA/V; V_ADJ_CH1 from U303 OUT0'); add(S2,'R305','R','2.2k','R_I',{'1':'ILIM_INT','2':'ILIM_RC'},note='PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads')
 add(S2,'C304','C','10n','C_I',{'1':'ILIM_RC','2':'ILIM_CH1'})
 add(S2,'R306','R','1.8k','R_CP1',{'1':'ILIM_CH1','2':'ILIM_CLP'},note='anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ')
 add(S2,'R307','R','1k','R_CP2',{'1':'ILIM_CLP','2':'AGND'})
 add(S2,'D302','D','BAS116','D_CP',{'2':'ILIM_CLP','1':'ILIM_INT'},note='low-leakage clamp diode (Nexperia BAS116-Q: IR typ 3 pA, max 5 nA at 75 V), reverse biased while limiting')
+add(S2,'U303','DAC60508','DAC60508ZRTER','U_LIM',{'1':'DACL_REF','7':'+5V_A','16':'+3V3_D','12':'DAC_CS_LIM','13':'SPI_SCLK','14':'SPI_SDI','15':'SPI_SDO','2':'V_ADJ_CH1','3':'V_ADJ_CH2','4':'V_ADJ_CH3','5':'V_ADJ_CH4','8':'V_ADJ_CH5','9':'V_ADJ_CH6','10':'V_ADJ_CH7','11':'V_ADJ_CH8','6':'AGND','17':'AGND'},note='one per board: current-limit DAC for 8 channels. Z version powers up at code 0 (V_ADJ 0 V = 251 mA). Firmware writes GAIN reg 0x01FF (REF-DIV /2, buffer x2) -> 0-2.5 V, 0.61 mV/LSB = 0.06 mA; SDO tri-state when CS high (shared SPI)')
+add(S2,'C305','C','220n','C_DREF',{'1':'DACL_REF','2':'AGND'},note='REF pin, >= 150 nF (SLASEL1D 8.3.2)')
+add(S2,'C306','C','100n','C_DVDD',{'1':'+5V_A','2':'AGND'}); add(S2,'C307','C','1u','C_DVDD2',{'1':'+5V_A','2':'AGND'},note='VDD 1-10 uF + 0.1 uF (SLASEL1D 10)')
+add(S2,'C308','C','100n','C_DVIO',{'1':'+3V3_D','2':'AGND'})
 add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'})
 add(S2,'D301','BAT54S','BAT54S','D_IM',{'1':'AGND','2':'+3V3_D','3':'I_MON_CH1'})
 # sheet 3
@@ -405,7 +416,7 @@ net_sheets=defaultdict(set)
 for sh,ref,sym,val,dn,pins,dnp,note in C:
     for n in pins.values():
         if n!='NC': net_sheets[n].add(sh)
-EXTERNAL={'V_ADJ_CH1','I2C_SDA','I2C_SCL','TEMP_ALERT_N','DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU','BUF_EF_N'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
+EXTERNAL={'DAC_CS_LIM','V_ADJ_CH1','I2C_SDA','I2C_SCL','TEMP_ALERT_N','DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU','BUF_EF_N'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}|{f'V_ADJ_CH{c}' for c in range(2,9)}
 def kind(n):
     if n in POWER: return 'power'
     if len(net_sheets[n])>1 or n in EXTERNAL: return 'global'
@@ -491,7 +502,7 @@ for i,(sh,title,desc) in enumerate(SHEETS):
       f'  (property "Sheetfile" "{sh}.kicad_sch" (at {fmt(x)} {fmt(y+26.0)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
       f'  (instances (project "{PROJ}" (path "/{ROOT_UUID}" (page "{i+2}")))))')
 root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} - channel 1 and board power") (rev "0.1") (comment 1 "Inter-sheet nets: global labels and power symbols"))\n(lib_symbols)\n'
-      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CSA, ADC_CSB, ADC_IRQA, ADC_IRQB, SPI_SCLK, SPI_SDI, SPI_SDO, I_MON_CH1, V_P_MON_CH1, BUF_EF_N, I2C_SDA, I2C_SCL, TEMP_ALERT_N\\nV_ADJ_CH1 comes from the board current-limit DAC (to be added)\\nADC_P/ADC_N_CH2..CH8 come from channels 2-8 (same sense sheet with buffer)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
+      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CSA, ADC_CSB, ADC_IRQA, ADC_IRQB, SPI_SCLK, SPI_SDI, SPI_SDO, I_MON_CH1, V_P_MON_CH1, BUF_EF_N, I2C_SDA, I2C_SCL, TEMP_ALERT_N\\nV_ADJ_CH1..8 from board current-limit DAC U303 (sheet 2), CS = DAC_CS_LIM\\nADC_P/ADC_N_CH2..CH8 come from channels 2-8 (same sense sheet with buffer)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
       +'\n'.join(blocks)+f'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{PROJ}.kicad_sch','w',encoding='utf-8').write(root)
 # project-local symbol library + table + project file

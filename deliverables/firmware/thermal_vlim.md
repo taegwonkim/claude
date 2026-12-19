@@ -7,7 +7,26 @@ LMH6321 출력 버퍼(채널 8개) 손실을 보드 온도에 맞춰 묶는 펌�
 - 채널마다 R308 R_ADJ 10 kΩ이 보드 DAC 출력 `V_ADJ_CHn`을 전류 제한 적분기에 넣습니다(README "V_LIM 펌웨어 조정").
 - **I_LIM = (2.511 V − V_ADJ) / 10 Ω.** V_ADJ 0 V가 최대 251 mA이고, V_ADJ를 올릴수록 제한이 내려갑니다. DAC가 0 V로 켜지므로 펌웨어가 쓰기 전에는 이전 고정 회로와 같은 251 mA입니다.
 - 단락에서도 V_ADJ로 정한 전류까지 내려가므로, 아래 허용 전류 계산을 그대로 하드웨어 제한으로 씁니다(아래 방식 B).
-- 보드 DAC는 아직 품번 확정 전입니다(후보 DAC60508Z, 12비트, 내부 2.5 V). `vadj_write()`가 그 DAC를 씁니다.
+- 보드 DAC는 U303 DAC60508ZRTER(12비트, 8채널, 내부 2.5 V, CS = `DAC_CS_LIM`)입니다. 켜질 때 코드 0(V_ADJ 0 V, 251 mA)입니다.
+
+```c
+// DAC60508 (SLASEL1D): 24비트 프레임 = RW(1) | 000 | ADDR(4) | DATA(16)
+#define DACL_GAIN   0x04
+#define DACL_DAC0   0x08          // DAC0..7 = 0x08..0x0F
+#define DACL_ID     0x01
+
+void vadj_init(void) {
+    delay_us(250);                                   // POR 뒤 통신 가능
+    dacl_write(DACL_GAIN, 0x01FF);                   // REFDIV-EN=1, BUFF0..7-GAIN=1 → 0..2.5 V
+    if (dacl_read(DACL_GAIN) != 0x01FF) report(FAULT_VADJ_DAC);
+}
+
+void vadj_write(int n, float v) {                    // n = 0..7 → V_ADJ_CH(n+1)
+    uint16_t code = (uint16_t)fminf(4095.0f, roundf(v / 2.5f * 4096.0f));
+    dacl_write(DACL_DAC0 + n, code << 4);            // 12비트, MSB 정렬
+}
+```
+
 - 방식 A(`I_MON`을 보고 DAC 출력을 0 V로 내려 끊음)는 DAC를 넣기 전의 시제품이나 DAC 고장 때의 예비 동작으로 남겨 두었습니다.
 - 채널 출력을 끊는 스위치는 없습니다. "채널 끄기"는 출력 DAC8830을 0 V로 하고 V_ADJ를 최대(제한 약 1 mA)로 하는 것을 뜻합니다.
 
