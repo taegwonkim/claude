@@ -62,7 +62,7 @@ Microchip MCP3564R(24비트 ΔΣ, 입력 8개 = 차동 4쌍, MUX·SCAN, 내부 �
 - 시트 3-1: RN_RB(RB_BIAS 1.2 V) 뒤에 U502 OPA2333, R511/R512 100 Ω, C508 10 nF, C509 → ADC_P_CH1 / ADC_N_CH1
 - 시트 3-2: U1301 U_ADCA, U1302 U_ADCB(MCP3564R, 심볼 BMS:MCP3564R), U1303 REF5030, U1304 RB_BIAS 버퍼, U1305 TLV76733 +3V3_ADC
 - 재생성: `python3 gen_mcp3564r.py BMS_AOUT_CH1_MCP3564R` → `kicad-cli sch export netlist` → `python3 check_netlist.py BMS_AOUT_CH1_MCP3564R.net expected.json`
-- 연결 검사: 부품 224개, 핀 579개, 불일치 0건. 단일 노드 넷은 MCU 쪽(ADC_CSA/B, ADC_IRQA/B 등)과 채널 2–8 입력(ADC_P/N_CH2–8)뿐입니다.
+- 연결 검사: 부품 225개, 핀 581개, 불일치 0건. 단일 노드 넷은 MCU 쪽(ADC_CSA/B, ADC_IRQA/B 등)과 채널 2–8 입력(ADC_P/N_CH2–8)뿐입니다.
 
 ## 남은 확인
 

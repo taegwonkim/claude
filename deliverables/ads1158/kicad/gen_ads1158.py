@@ -168,6 +168,7 @@ add(S2,'R301','R','6.04k 0.1%','R1',{'1':'VREF_BUF_A','2':'V_LIM'}); add(S2,'R30
 add(S2,'R303','R','10k','R3',{'1':'I_MON','2':'ILIM_INT'}); add(S2,'C304','C','10n','C_I',{'1':'ILIM_INT','2':'ILIM_CH1'})
 add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'})
 add(S2,'D301','BAT54S','BAT54S','D_IM',{'1':'AGND','2':'VDDA','3':'I_MON_CH1'})
+add(S2,'C309','C','10n C0G','C_IM',{'1':'I_MON_CH1','2':'AGND'},note='at MCU ADC pin: R304 1k + 10 nF = 15.9 kHz')
 # sheet 3
 add(S3,'U401','BUF634A','BUF634AID','U1',{'3':'BUF_IN','6':'CS_HI_CH1','7':'+9V_CH1','4':'-3V3','1':'BUF_BW','2':'NC','5':'NC','8':'NC'},note='DDA PowerPAD package recommended')
 add(S3,'R401','R','0R','R_BW',{'1':'BUF_BW','2':'-3V3'},dnp=True,note='fitted = wide BW, DNP = low-IQ mode')
