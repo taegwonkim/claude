@@ -1,7 +1,7 @@
 (export (version "E")
   (design
-    (source "/tmp/claude-0/-home-user-claude/bdae153d-d494-5982-8303-49eeff8c531b/scratchpad/k3/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Sat Dec 19 05:37:04 2026")
+    (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
+    (date "Sat Dec 19 06:26:19 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -946,13 +946,13 @@
       (sheetpath (names "/3 Output buffer and protection/") (tstamps "/5ab31d2e-02e2-487c-8f9f-665862a6d60d/"))
       (tstamps "5ff4cb1f-5769-44d3-bfdc-55ccd5774adb"))
     (comp (ref "D402")
-      (value "SMAJ5.0A")
+      (value "SMA6J6.0A")
       (fields
         (field (name "Design_Name") "D2")
-        (field (name "Note") "unidirectional TVS"))
+        (field (name "Note") "unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C"))
       (libsource (lib "BMS") (part "D_Zener") (description "Zener diode"))
       (property (name "Design_Name") (value "D2"))
-      (property (name "Note") (value "unidirectional TVS"))
+      (property (name "Note") (value "unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C"))
       (property (name "Sheetname") (value "3 Output buffer and protection"))
       (property (name "Sheetfile") (value "output.kicad_sch"))
       (property (name "ki_description") (value "Zener diode"))
@@ -4167,7 +4167,7 @@
         (pin (num "9") (name "PAD") (type "passive")))))
   (libraries
     (library (logical "BMS")
-      (uri "/tmp/claude-0/-home-user-claude/bdae153d-d494-5982-8303-49eeff8c531b/scratchpad/k3/BMS_AOUT_CH1/BMS.kicad_sym")))
+      (uri "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS.kicad_sym")))
   (nets
     (net (code "1") (name "+3V3_ADC")
       (node (ref "C1301") (pin "1") (pintype "passive"))

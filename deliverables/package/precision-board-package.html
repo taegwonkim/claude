@@ -1161,7 +1161,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <rect class="pbox" x="410" y="160" width="215" height="96" rx="4"/>
         <text class="tp" x="420" y="180">노드 P (R_CS 뒤)</text>
         <text class="ts" x="420" y="198">D1 BAT54 → GND: 음전압 클램프</text>
-        <text class="ts" x="420" y="214">D2 SMAJ5.0A: 과전압·ESD</text>
+        <text class="ts" x="420" y="214">D2 SMA6J6.0A: 과전압·ESD</text>
         <text class="ts" x="420" y="230">R_PD 10k: 버퍼 꺼짐 시 0 V</text>
         <text class="ts" x="420" y="246">R_CS 0.5 Ω → INA181 감지</text>
         <path class="w" d="M625 208 H645"/>
@@ -1236,7 +1236,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <thead><tr><th>고장 상황</th><th>먼저 막는 것</th><th>다음</th><th>결과</th></tr></thead>
         <tbody>
           <tr><td>부하 단락</td><td>LMH6321 CL 286 mA (µs)</td><td>전류 제한 루프 → V_ADJ 값(0.8–2.4 ms 뒤), 펌웨어가 0 V 기준 열 한계로 낮춤</td><td>정전류로 유지, 열 한계 안</td></tr>
-          <tr><td>부하 쪽 과전압 (외부 전원이 6.4 V 이상으로 밀어냄)</td><td>LMH6321이 CL까지 싱크</td><td>D2 SMAJ5.0A 도통 → 전류 증가 → F1 트립</td><td>F1이 끊고, 원인 제거 뒤 자동 복귀</td></tr>
+          <tr><td>부하 쪽 과전압 (외부 전원이 6.7 V 이상으로 밀어냄)</td><td>LMH6321이 CL까지 싱크</td><td>D2 SMA6J6.0A 도통 → 전류 증가 → F1 트립</td><td>F1이 끊고, 원인 제거 뒤 자동 복귀</td></tr>
           <tr><td>부하 역접속·음전압</td><td>D1 BAT54가 노드 P를 약 −0.3 V에 묶음</td><td>전류가 크면 F1 트립</td><td>LMH6321·R_CS 보호</td></tr>
           <tr><td>ESD (J1)</td><td>D2 (F+), D_E1/D_E2 (S±)</td><td>R_S 1k, BAV199</td><td>INA188·RN_RB 보호</td></tr>
           <tr><td>보드 전원 꺼진 채 셀 연결</td><td>R_S 1k로 센스 입력 전류 제한</td><td>BAV199 레일 클램프</td><td>약 10 V까지 INA188 입력 10 mA 이하</td></tr>
@@ -1253,7 +1253,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <thead><tr><th>보호 소자</th><th>값</th><th>위치</th><th>동작 조건</th></tr></thead>
         <tbody>
           <tr><td class="ref">D1 (BAT54)</td><td class="num">쇼트키</td><td>NODE_P → GND_PWR</td><td>노드 P가 약 −0.3 V 아래로 내려갈 때</td></tr>
-          <tr><td class="ref">D2 (SMAJ5.0A)</td><td class="num">TVS 400 W, VRWM 5.0 V, IR ≤ 800 µA @ 5.0 V</td><td>NODE_P → GND_PWR (커넥터 쪽)</td><td>항복 6.40–7.00 V (10 mA), VC 9.2 V @ 43.5 A, ESD·서지</td></tr>
+          <tr><td class="ref">D2 (ST SMA6J6.0A)</td><td class="num">TVS 600 W, VRM 6.0 V, IRM ≤ 20 µA (25 °C) / 50 µA (85 °C)</td><td>NODE_P → GND_PWR (커넥터 쪽)</td><td>항복 6.70–7.41 V (10 mA), VCL 9.5 V @ 61 A (10/1000 µs), ESD·서지</td></tr>
           <tr><td class="ref">R_PD</td><td class="num">10 kΩ</td><td>NODE_P → GND_PWR</td><td>버퍼가 꺼졌을 때 출력을 0 V로</td></tr>
           <tr><td class="ref">F1 (MF-NSMF050-2)</td><td class="num">0.5 A 홀드 / 1 A 트립</td><td>NODE_P → FORCE_OUT</td><td>외부 전원 고장 전류, 자동 복귀</td></tr>
           <tr><td class="ref">R_CL (R401)</td><td class="num">14.7 kΩ</td><td>+10V5 → LMH6321 CL</td><td>CL 286 mA (267–306 mA)</td></tr>
@@ -1266,7 +1266,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       </table>
     </div>
     <ul class="notes">
-      <li><b>데이터시트 확인 결과 — D2 SMAJ5.0A 누설:</b> Littelfuse SMAJ 데이터시트(Rev GD, 2022-07)에서 SMAJ5.0A는 VRWM 5.0 V, VBR 6.40–7.00 V(10 mA), VC 9.2 V(43.5 A), <b>IR 최대 800 µA(VR = 5.0 V)</b>입니다. 출력 최대 5.12 V는 VRWM보다 높아 누설 보장값도 없으며, 최악이면 0.8 mA 이상이 R_CS를 지나 I_MON에 약 8 mV(0.8 mA)를 더합니다. 이는 전류 오차 예산 2.2 mA의 1/3 이상이고 온도에 따라 변해 교정으로 지우기 어렵습니다. 출력 전압 오차는 생기지 않습니다(센스 지점 앞). 일반 SMAJ6.0A도 IR 최대 800 µA라 개선이 보장되지 않고, ST SMA6J6.0A(VRM 6.0 V, VBR 최소 6.7 V, IRM 최대 0.2 µA @ 25 °C, 1 µA @ 85 °C, 600 W)처럼 누설 최대값이 µA 단위로 규정된 부품이 맞습니다. 교체 시 클램프 전압(사양 표의 조건별 값)을 PDF에서 다시 확인해야 합니다.</li>
+      <li><b>D2를 SMA6J6.0A로 바꾼 이유:</b> 이전 부품 SMAJ5.0A는 Littelfuse SMAJ 데이터시트(Rev GD, 2022-07)에서 VRWM 5.0 V, VBR 6.40–7.00 V(10 mA), VC 9.2 V(43.5 A), <b>IR 최대 800 µA(VR = 5.0 V)</b>입니다. 출력 최대 5.12 V는 VRWM보다 높아 누설 보장값도 없으며, 최악이면 0.8 mA 이상이 R_CS를 지나 I_MON에 약 8 mV(0.8 mA)를 더합니다. 이는 전류 오차 예산 2.2 mA의 1/3 이상이고 온도에 따라 변해 교정으로 지우기 어렵습니다. 출력 전압 오차는 생기지 않습니다(센스 지점 앞). 일반 SMAJ6.0A도 IR 최대 800 µA라 개선이 보장되지 않습니다. ST SMA6J6.0A는 VRM 6.0 V(출력 최대 5.12 V보다 높음), VBR 6.70–7.41 V, IRM 최대 20 µA(25 °C)·50 µA(85 °C)입니다(전형 0.2 µA·1 µA). 최악 50 µA여도 I_MON 0.5 mV(0.05 mA)로 전류 오차 예산 2.2 mA의 약 2 %입니다. 클램프는 VCL 9.5 V @ 61 A(10/1000 µs), 13.7 V @ 290 A(8/20 µs)로 SMAJ5.0A(9.2 V)와 비슷하고, 같은 SMA(DO-214AC) 패키지라 풋프린트가 그대로입니다.</li>
       <li><b>확인할 점 — D1 BAT54 정격:</b> 음전압 고장에서 외부 전원이 큰 전류를 낼 수 있으면 F1이 트립하기 전에 BAT54(소신호 쇼트키)에 큰 전류가 흐릅니다. 시험 대상이 낼 수 있는 역전류와 F1 트립 시간을 함께 확인합니다.</li>
       <li><b>별도 회로:</b> 시트 6(+5V 3A eFuse, TPS25947)은 1차측에 MCU를 따로 둘 때만 쓰는 입력 보호입니다.</li>
     </ul>
@@ -1666,7 +1666,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <path class="p" d="M726 268 H754 M726 268 L722 262 M754 268 L758 274"/>
         <path class="w" d="M725 340 H755 M731 347 H749 M736 354 H744"/>
         <text class="tp" x="712" y="390">D2 TVS</text>
-        <text class="ts" x="712" y="406">SMAJ5.0A</text>
+        <text class="ts" x="712" y="406">SMA6J6.0A</text>
 
         <!-- PTC F1 + J1 -->
         <rect class="pbox" x="790" y="198" width="70" height="24" rx="2"/>
@@ -3155,7 +3155,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>3</td><td class="ref">C3–C4</td><td>MLCC X7R</td><td>10µF</td><td class="num">16</td><td>V+, V−</td></tr>
           <tr><td>3</td><td class="ref">D1</td><td>BAT54</td><td>쇼트키</td><td class="num">8</td><td>음전압 클램프</td></tr>
           <tr><td>3</td><td class="ref">R_PD</td><td>저항</td><td>10kΩ</td><td class="num">8</td><td></td></tr>
-          <tr><td>3</td><td class="ref">D2</td><td>SMAJ5.0A</td><td>TVS 400W</td><td class="num">8</td><td>커넥터 옆</td></tr>
+          <tr><td>3</td><td class="ref">D2</td><td>ST SMA6J6.0A</td><td>TVS 600W, VRM 6.0V, IRM ≤20µA</td><td class="num">8</td><td>커넥터 옆</td></tr>
           <tr><td>3</td><td class="ref">F1</td><td>Bourns MF-NSMF050-2</td><td>PTC 홀드 0.5A, 트립 1A, 13.2V, 1206</td><td class="num">8</td><td>대안 Littelfuse 1206L050/15YR</td></tr>
           <tr><td>3</td><td class="ref">C_OUT</td><td>MLCC X7R</td><td>100nF (옵션)</td><td class="num">8</td><td>안정성 확인 후 실장</td></tr>
           <tr><td>3</td><td class="ref">J1</td><td>출력 커넥터 (잠금형)</td><td>4핀: F+, S+, S−, F−</td><td class="num">8</td><td>8채널 = 32핀, 커넥터 품번 미정 (확인)</td></tr>

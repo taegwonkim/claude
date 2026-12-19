@@ -235,7 +235,7 @@ add(S3,'C401','C','100n','C1',{'1':'+10V5_CH1','2':'GND_PWR'}); add(S3,'C402','C
 add(S3,'C403','C','100n','C3',{'1':'-3V3','2':'GND_PWR'}); add(S3,'C404','C','10u','C4',{'1':'-3V3','2':'GND_PWR'})
 add(S3,'D401','D_Schottky','BAT54','D1',{'1':'NODE_P_CH1','2':'GND_PWR'})
 add(S3,'R404','R','10k','R_PD',{'1':'NODE_P_CH1','2':'GND_PWR'})
-add(S3,'D402','D_Zener','SMAJ5.0A','D2',{'1':'NODE_P_CH1','2':'GND_PWR'},note='unidirectional TVS')
+add(S3,'D402','D_Zener','SMA6J6.0A','D2',{'1':'NODE_P_CH1','2':'GND_PWR'},note='unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C')
 add(S3,'F401','Polyfuse','MF-NSMF050-2','F1',{'1':'NODE_P_CH1','2':'FORCE_OUT_CH1'})
 add(S3,'C405','C','100n','C_OUT',{'1':'FORCE_OUT_CH1','2':'GND_PWR'},dnp=True)
 add(S3,'U402','TMP1075','TMP1075DSGR','U_TS',{'1':'I2C_SDA','2':'I2C_SCL','3':'TEMP_ALERT_N','4':'GND_PWR','5':'GND_PWR','6':'GND_PWR','7':'GND_PWR','8':'+3V3_D','9':'GND_PWR'},note='one per board: WSON-8 DSG, thermal pad 9 soldered to GND_PWR copper pour that runs to the LMH6321 row (SBOS854F Figure 8-4); place in middle of LMH6321 row; address 0x48 (A2..A0 = GND); T_LOCAL for firmware V_LIM table')
