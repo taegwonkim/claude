@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP3564R 2개 리드백</title>
+<meta name="claude:search" content="Review for an 8-channel precision 0-5 V BMS cell simulator board: reading back all eight output voltages with two 24-bit Microchip MCP3564R ADCs (8 inputs = 4 differential pairs each), compared with eight 16-bit MCP3465RT ADCs and the ADS1258. Schematics, accuracy, cost, BOM and firmware notes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d1222;--mut:#5a6275;--line:#d5dbea;--pane:#eef2ff;--strip:#1240e0;
+--w:#1b2a6b;--pt:#7a1f2b;--ic:#fff7d6;--icl:#8a6a00;--rail:#b4361d;--gnd:#226b3a;--gp:#6b3a8a;--flag:#0f6c7a;--dot:#1b2a6b;--cab:#9aa3b5;--reg:#c4cce0;--treg:#7480a0;--dnp:#a0a6b4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0d18;--ink:#e8ecf8;--mut:#9aa4bd;--line:#26304a;--pane:#121a33;--strip:#2a55ff;
+--w:#9fb4ff;--pt:#ff9aa6;--ic:#2a2410;--icl:#e8c75a;--rail:#ff8a6a;--gnd:#6fd391;--gp:#d19bf2;--flag:#5fd0e0;--dot:#c9d6ff;--cab:#5b6580;--reg:#2c3654;--treg:#7d89ab;--dnp:#5d6478}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0d18;--ink:#e8ecf8;--mut:#9aa4bd;--line:#26304a;--pane:#121a33;--strip:#2a55ff;
+--w:#9fb4ff;--pt:#ff9aa6;--ic:#2a2410;--icl:#e8c75a;--rail:#ff8a6a;--gnd:#6fd391;--gp:#d19bf2;--flag:#5fd0e0;--dot:#c9d6ff;--cab:#5b6580;--reg:#2c3654;--treg:#7d89ab;--dnp:#5d6478}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,calc((100% - 1600px) / 2))}
+main ul,main ol{max-width:120ch}
+header{background:var(--strip);color:#fff}
+header h1{font:600 clamp(28px,4vw,44px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 10px}
+header p{margin:0;max-width:80ch;color:#dfe6ff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--pane);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--strip);color:#fff;border-color:var(--strip)}
+button:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.stat{font-size:14px;color:var(--mut)}
+.frame{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-height:88vh}
+.frame svg{display:block;width:100%;height:auto}
+.frame.big svg{width:2560px;max-width:none}
+.leg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut);margin-top:12px}
+.leg span{display:inline-flex;gap:8px;align-items:center}
+.leg svg{width:34px;height:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card h2{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 8px}
+.card ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+code{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.sch .w{fill:none;stroke:var(--w);stroke-width:2}
+.sch .pt{fill:none;stroke:var(--pt);stroke-width:2}
+.sch .pt.body{fill:var(--bg)}
+.sch .fillw{fill:var(--pt)}
+.sch .plate{stroke-width:3}
+.sch .dnp{stroke:var(--dnp)}
+.sch .x{stroke:var(--rail);stroke-width:2}
+.sch .ic{fill:var(--ic);stroke:var(--icl);stroke-width:2}
+.sch .rail{fill:none;stroke:var(--rail);stroke-width:2}
+.sch .gnd{fill:none;stroke:var(--gnd);stroke-width:2}
+.sch .gndp{fill:none;stroke:var(--gp);stroke-width:2}
+.sch .gndp.fillp{fill:var(--gp)}
+.sch .flag{fill:var(--bg);stroke:var(--flag);stroke-width:1.6}
+.sch .dot{fill:var(--dot)}
+.sch .cable{fill:none;stroke:var(--cab);stroke-width:3;stroke-dasharray:10 5}
+.sch .load{fill:var(--pane);stroke:var(--cab);stroke-width:2}
+.sch .term{fill:var(--cab)}
+.sch .reg{fill:none;stroke:var(--reg);stroke-width:1.2;stroke-dasharray:6 5}
+.sch text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+.sch .treg{font-size:13px;fill:var(--treg);font-weight:600}
+.sch .tn{font-size:12.5px;font-weight:600;fill:var(--pt)}
+.sch .ti{font-size:14px;font-weight:600;fill:var(--icl)}
+.sch .tv{font-size:11.5px;fill:var(--ink)}
+.sch .tr{font-size:10.5px;fill:var(--mut)}
+.sch .tp{font-size:10.5px;fill:var(--icl);font-weight:500}
+.sch .tps{font-size:15px;fill:var(--icl);font-weight:600}
+.sch .tpn{font-size:9.5px;fill:var(--mut)}
+.sch .trl{font-size:11px;fill:var(--rail);font-weight:600}
+.sch .tf{font-size:11px;fill:var(--flag);font-weight:600}
+.sch .tnet{font-size:11px;fill:var(--w);font-style:italic}
+.sch .th{font-size:14px;font-weight:600;fill:var(--ink)}
+
+.sch .pt.nw{stroke:var(--strip)} .sch .fillw.nw,.sch .pt.nw.fillw{fill:var(--strip)} .sch .ic.nw{stroke:var(--strip)}
+.sch .tn.nw,.sch .ti.nw{fill:var(--strip)}
+.frame.big svg{width:1500px}
+section h2.sec{font:600 clamp(22px,2.6vw,28px)/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
+section p.lead{margin:0 0 16px;max-width:85ch;color:var(--mut)}
+.verdict{border-left:6px solid var(--strip);background:var(--pane);padding:16px 20px;border-radius:0 8px 8px 0;max-width:110ch}
+.verdict b{color:var(--strip)}
+.verdict ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--pane);font-weight:600;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.rec td{background:color-mix(in srgb,var(--strip) 9%,transparent)}
+tr.grp td{background:var(--pane);font-weight:600;color:var(--mut);font-size:13px}
+tr.del td{color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 60%,transparent)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--strip);color:#fff;margin-left:6px;vertical-align:1px}
+.tag.o{background:var(--rail)}
+.cap{font-size:14px;color:var(--mut);margin-top:8px;max-width:110ch}
+.fig{margin-bottom:30px}
+.fig h3{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 8px}
+.chk{color:var(--rail);font-weight:600}
+
+.frame.big svg{width:1520px}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;max-width:100ch}
+</style>
+<header class="band">
+<h1>MCP3564R 2개 리드백 검토</h1>
+<p>MCP3564R(24비트 ΔΣ, 입력 8개)은 입력 2개를 차동 1쌍으로 묶으면 칩 하나로 4채널을 읽습니다. 채널마다 입력 2개를 전압 측정에만 쓰면 칩 2개로 8채널이 됩니다. 앞의 MCP3465RT 8개 안과 비교했고, 값은 Microchip 데이터시트(DS20006391C)로 확인했습니다.</p>
+</header>
+<main>
+<section class="band">
+<div class="verdict">
+<b>본 설계에 반영됨: 이 페이지는 채택 전 검토 기록입니다.</b>
+<ol>
+<li>이 안을 기본 설계로 채택했습니다. 현재 회로와 부품은 <code>kicad/</code>, <code>unified/</code>, <code>정밀출력보드_BOM.xlsx</code>를 보세요.</li>
+<li>표의 "ADS1258 ×1"은 채택 전 설계입니다. 이 폴더의 KiCad 프로젝트도 그때 설계에 리드백만 바꾼 것이라 출력 버퍼(BUF634A), 전류 제한, 전원 등 다른 시트는 현재 설계와 다릅니다.</li>
+</ol>
+</div>
+</section>
+<section class="band">
+<div class="verdict">
+<b>MCP3564R 2개가 MCP3465RT 8개보다 싸고 정확합니다. 채널별 ADC 안 중에서는 이쪽을 권장합니다.</b>
+<ol>
+<li>ADC 칩 값은 2 × 약 $4.1 ≈ $8–10으로, MCP3465RT 8개(약 $11–16)보다 쌉니다. CS가 2개라 74LVC138 디코더가 빠지고, ADC 디커플링도 8개분에서 2개분으로 줄어듭니다.</li>
+<li>이득 ×1, OSR 4096에서 잡음은 2.98 µVrms(부하 기준 6.0 µVrms)이고, 16번 평균하면 1.5 µVrms입니다. 그래서 MCP3465RT로는 못 하던 운전 중 DAC 자체 보정(DAC 1 LSB 76 µV)이 가능합니다. 남는 오차는 REF5030 드리프트(약 0.3 mV/20 °C), ADC 이득 드리프트(최대 0.2 mV), INL(±84 µV)입니다.</li>
+<li>대신 칩 하나가 4채널을 SCAN으로 돌아가며 읽어 채널당 갱신이 약 30 Hz(OSR 4096, 자동 영점 켬)입니다. 내부 RC 클록은 칩마다 ±30 % 다릅니다. 8개 입력을 모두 써서 전류용 입력은 남지 않으므로 전류는 지금처럼 MCU ADC로 읽습니다(시트 2의 I_MON_CH1: R_IM 1 kΩ + C_IM 10 nF C0G = 15.9 kHz 저역 통과, D_IM 클램프 → VDDA·AGND).</li>
+</ol>
+</div>
+<p class="cap">MCP3564R을 채널마다 하나씩 두고 입력 2개만 쓰는 것도 가능하지만 입력 6개가 놀고 칩 값이 8 × $4가 됩니다. 그렇게 할 거라면 같은 계열의 입력 2개짜리 24비트 MCP3561R이 맞습니다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">MCP3465RT와 비교</h2>
+<div class="tw"><table>
+<thead><tr><th></th><th>MCP3465RT ×8 (채널마다)</th><th>MCP3564R ×2 (4채널씩, 권장)</th><th>ADS1258 ×1 (이전 설계)</th></tr></thead>
+<tbody>
+<tr><td><b>비트 수</b></td><td>16비트</td><td>24비트</td><td>24비트</td></tr>
+<tr><td><b>부하 전압 분해능</b></td><td>1 LSB 183 µV</td><td>잡음 6.0 µVrms (OSR 4096), 평균하면 더 작음</td><td>잡음 약 6 µVrms</td></tr>
+<tr><td><b>평균 효과 · DAC 자체 보정</b></td><td>없음 · 불가</td><td>있음 · 가능</td><td>있음 · 가능</td></tr>
+<tr><td><b>변환</b></td><td>채널마다 연속</td><td>칩마다 4쌍 순차 (SCAN), 채널당 약 30 Hz</td><td>8쌍 순차</td></tr>
+<tr><td><b>CS 선</b></td><td>8개 (디코더)</td><td>2개 (GPIO)</td><td>1개</td></tr>
+<tr><td><b>버퍼</b></td><td>채널마다 OPA2333</td><td>채널마다 OPA2333</td><td>MUXOUT 뒤 OPA388 2개</td></tr>
+<tr><td><b>클록</b></td><td>내부</td><td>내부 RC (±30 %)</td><td>32.768 kHz 수정 + PLL</td></tr>
+<tr><td><b>패키지</b></td><td>UQFN-12 2×2</td><td>TSSOP-20</td><td>VQFN-48</td></tr>
+<tr><td><b>ADC 칩 값 (검색)</b></td><td>≈ $11–16</td><td>≈ $8–10</td><td>미확인</td></tr>
+</tbody></table></div>
+<p class="cap">MCP3564R은 ADS1258과 달리 MUX 출력 핀이 없고, 입력 임피던스가 이득 ×1에서 차동 260 kΩ(스위치드 커패시터)입니다. 그래서 100 kΩ 네트워크에 직접 물리지 못하고 버퍼를 채널마다 둡니다. 대신 각 입력 쌍의 C_AD 10 nF를 버퍼가 계속 충전하고 있어, MUX가 바뀌어도 입력이 흔들리지 않습니다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">회로도</h2>
+<p class="lead">MCP3465RT안의 앞단(RB_BIAS 1.2 V ÷2 네트워크, OPA2333 버퍼, REF5030, +3V3_ADC)을 그대로 쓰고 ADC만 바꿨습니다. MCP3564R 핀 번호는 데이터시트 표 3-1(TSSOP-20)로 넣었습니다. 같은 연결로 KiCad 프로젝트 BMS_AOUT_CH1_MCP3564R도 만들었고, 연결 검사는 부품 224개, 핀 579개, 불일치 0건입니다.</p>
+<div class="fig"><div class="bar"><button type="button" class="zb" data-f="f1" aria-pressed="false">실제 크기로 보기</button></div>
+<div class="frame" id="f1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 690" class="sch" role="img" aria-label="그림 1: 채널마다 ÷2 네트워크 + 버퍼 (×8)"><rect class="reg" x="100" y="40" width="370" height="460" rx="6"/><text class="treg" x="110" y="58">시트 3-1 ÷2 네트워크 (RB_BIAS 1.2 V)</text><rect class="reg" x="480" y="40" width="1000" height="460" rx="6"/><text class="treg" x="490" y="58">채널마다 버퍼 + RC (× 8)</text><rect class="reg" x="480" y="510" width="1000" height="170" rx="6"/><text class="treg" x="490" y="528">디커플링 (채널마다)</text><path class="w" d="M150 170L200 170"/><path class="w" d="M150 370L200 370"/><path class="w" d="M280 170L460 170"/><path class="w" d="M280 370L460 370"/><path class="w" d="M330 110L350 110"/><path class="w" d="M330 430L330 465"/><path class="w" d="M330 465L350 465"/><path class="w" d="M460 170L500 170"/><path class="w" d="M460 370L500 370"/><path class="w" d="M600 195L620 195"/><path class="w" d="M610 195L610 255"/><path class="w" d="M610 255L486 255"/><path class="w" d="M486 255L486 220"/><path class="w" d="M486 220L500 220"/><path class="w" d="M600 395L620 395"/><path class="w" d="M610 395L610 455"/><path class="w" d="M610 455L486 455"/><path class="w" d="M486 455L486 420"/><path class="w" d="M486 420L500 420"/><path class="w" d="M690 195L810 195"/><path class="w" d="M690 395L810 395"/><path class="flag" d="M150 170l-8 -9h-107.0v18h107.0z"/><path class="flag" d="M150 370l-8 -9h-107.0v18h107.0z"/><path class="pt" d="M200 170H220.0 M260.0 170H280"/><rect class="pt body" x="220.0" y="163.0" width="40" height="14"/><path class="pt" d="M200 370H220.0 M260.0 370H280"/><rect class="pt body" x="220.0" y="363.0" width="40" height="14"/><path class="pt" d="M330 170V160.0 M330 120.0V110"/><rect class="pt body" x="323.0" y="120.0" width="14" height="40"/><path class="flag" d="M350 110l8 -9h107.0v18h-107.0z"/><path class="pt" d="M330 370V380.0 M330 420.0V430"/><rect class="pt body" x="323.0" y="380.0" width="14" height="40"/><path class="flag" d="M350 465l8 -9h107.0v18h-107.0z"/><path class="pt" d="M390 170V266.0 M390 274.0V370"/><path class="pt plate" d="M377.0 266.0H403.0 M377.0 274.0H403.0"/><path class="ic nw" d="M500 145V245L600 195Z"/><path class="rail" d="M540 165V149 M530 149H550"/><path class="gnd" d="M540 225V237 M529 237H551 M533 242H547 M537 247H543"/><path class="ic nw" d="M500 345V445L600 395Z"/><path class="pt nw" d="M620 195H635.0 M675.0 195H690"/><rect class="pt nw body" x="635.0" y="188.0" width="40" height="14"/><path class="pt nw" d="M620 395H635.0 M675.0 395H690"/><rect class="pt nw body" x="635.0" y="388.0" width="40" height="14"/><path class="pt nw" d="M740 195V291.0 M740 299.0V395"/><path class="pt nw plate" d="M727.0 291.0H753.0 M727.0 299.0H753.0"/><path class="flag" d="M810 195l8 -9h170.0v18h-170.0z"/><path class="flag" d="M810 395l8 -9h170.0v18h-170.0z"/><path class="pt nw" d="M560 560V586.0 M560 594.0V620"/><path class="pt nw plate" d="M547.0 586.0H573.0 M547.0 594.0H573.0"/><path class="rail" d="M560 560V544 M550 544H570"/><path class="gnd" d="M560 620V632 M549 632H571 M553 637H567 M557 642H563"/><circle class="dot" cx="390" cy="370" r="3.6"/><circle class="dot" cx="330" cy="370" r="3.6"/><circle class="dot" cx="610" cy="195" r="3.6"/><circle class="dot" cx="610" cy="395" r="3.6"/><circle class="dot" cx="330" cy="170" r="3.6"/><circle class="dot" cx="390" cy="170" r="3.6"/><circle class="dot" cx="740" cy="395" r="3.6"/><circle class="dot" cx="740" cy="195" r="3.6"/><text class="tf" x="138" y="174" text-anchor="end">SNS_P (J1 S+)</text><text class="tf" x="138" y="374" text-anchor="end">SNS_N (J1 S−)</text><text class="tn" x="240" y="200" text-anchor="middle">RN_RB-A</text><text class="tv" x="240" y="213" text-anchor="middle">100kΩ 1/4</text><text class="tr" x="240" y="225" text-anchor="middle">RN_RB-A</text><text class="tn" x="240" y="400" text-anchor="middle">RN_RB-C</text><text class="tv" x="240" y="413" text-anchor="middle">100kΩ 3/4</text><text class="tr" x="240" y="425" text-anchor="middle">RN_RB-C</text><text class="tn" x="342" y="136" text-anchor="start">RN_RB-B</text><text class="tv" x="342" y="149" text-anchor="start">100kΩ 2/4</text><text class="tr" x="342" y="161" text-anchor="start">RN_RB-B</text><text class="tf" x="362" y="114" text-anchor="start">RB_BIAS 1.2 V</text><text class="tn" x="342" y="394" text-anchor="start">RN_RB-D</text><text class="tv" x="342" y="407" text-anchor="start">100kΩ 4/4</text><text class="tr" x="342" y="419" text-anchor="start">RN_RB-D</text><text class="tf" x="362" y="469" text-anchor="start">RB_BIAS 1.2 V</text><text class="tn" x="402" y="274.0" text-anchor="start">C_RB</text><text class="tv" x="402" y="287.0" text-anchor="start">10nF C0G</text><text class="tr" x="402" y="299.0" text-anchor="start">C_RB</text><text class="tnet" x="478" y="162" text-anchor="end">RB_P_CH1</text><text class="tnet" x="478" y="362" text-anchor="end">RB_N_CH1</text><text class="tps" x="508" y="175" text-anchor="middle">+</text><text class="tpn" x="496" y="166" text-anchor="end">3</text><text class="tps" x="508" y="225" text-anchor="middle">−</text><text class="tpn" x="496" y="216" text-anchor="end">2</text><text class="tpn" x="604" y="190" text-anchor="start">1</text><text class="tpn" x="545" y="162" text-anchor="start">8</text><text class="tpn" x="545" y="236" text-anchor="start">4</text><text class="tn nw" x="530" y="108" text-anchor="middle">U_BUF1A</text><text class="tv" x="530" y="121" text-anchor="middle">OPA2333 (½)</text><text class="tr" x="530" y="133" text-anchor="middle">U_BUF1</text><text class="trl" x="553" y="153" text-anchor="start">+3V3_ADC</text><text class="tps" x="508" y="375" text-anchor="middle">+</text><text class="tpn" x="496" y="366" text-anchor="end">5</text><text class="tps" x="508" y="425" text-anchor="middle">−</text><text class="tpn" x="496" y="416" text-anchor="end">6</text><text class="tpn" x="604" y="390" text-anchor="start">7</text><text class="tn nw" x="530" y="308" text-anchor="middle">U_BUF1B</text><text class="tv" x="530" y="321" text-anchor="middle">OPA2333 (½)</text><text class="tr" x="530" y="333" text-anchor="middle">U_BUF1</text><text class="tn nw" x="655" y="161" text-anchor="middle">R_AP</text><text class="tv" x="655" y="174" text-anchor="middle">100Ω</text><text class="tr" x="655" y="186" text-anchor="middle">R_AP</text><text class="tn nw" x="655" y="361" text-anchor="middle">R_AN</text><text class="tv" x="655" y="374" text-anchor="middle">100Ω</text><text class="tr" x="655" y="386" text-anchor="middle">R_AN</text><text class="tn nw" x="752" y="299.0" text-anchor="start">C_AD</text><text class="tv" x="752" y="312.0" text-anchor="start">10nF C0G</text><text class="tr" x="752" y="324.0" text-anchor="start">C_AD</text><text class="tf" x="822" y="199" text-anchor="start">ADC_P_CH1 → U_ADCA CH0</text><text class="tf" x="822" y="399" text-anchor="start">ADC_N_CH1 → U_ADCA CH1</text><text class="tr" x="830" y="280.0" text-anchor="start">채널 n → ADC 입력 쌍</text><text class="tr" x="830" y="296.0" text-anchor="start">CH1–4 → U_ADCA (CH0/1, 2/3, 4/5, 6/7)</text><text class="tr" x="830" y="312.0" text-anchor="start">CH5–8 → U_ADCB (같은 순서)</text><text class="tr" x="830" y="328.0" text-anchor="start">쌍은 붙여서 배선, AGND 위로</text><text class="tn nw" x="572" y="586" text-anchor="start">C_OP</text><text class="tv" x="572" y="599" text-anchor="start">0.1µF</text><text class="tr" x="572" y="611" text-anchor="start">C_OP</text><text class="trl" x="560" y="539" text-anchor="middle">+3V3_ADC</text><text class="tr" x="560" y="660" text-anchor="middle">U_BUF1 V+</text></svg></div><p class="cap">채널마다 같은 앞단. 출력 ADC_P_CHn / ADC_N_CHn을 붙여서 ADC로 보냅니다. 채널 1–4는 U_ADCA, 5–8은 U_ADCB로 갑니다.</p></div>
+<div class="fig"><div class="bar"><button type="button" class="zb" data-f="f2" aria-pressed="false">실제 크기로 보기</button></div>
+<div class="frame" id="f2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 650" class="sch" role="img" aria-label="그림 2: U_ADCA (채널 1–4), U_ADCB 동일"><rect class="reg" x="60" y="30" width="1040" height="570" rx="6"/><text class="treg" x="70" y="48">U_ADCA · 차동 4쌍 (SCAN = 0x0F00)</text><rect class="reg" x="1120" y="30" width="360" height="570" rx="6"/><text class="treg" x="1130" y="48">디커플링 (ADC마다, 데이터시트 권장)</text><path class="w" d="M520 130L480 130"/><path class="w" d="M520 170L480 170"/><path class="w" d="M520 210L480 210"/><path class="w" d="M520 250L480 250"/><path class="w" d="M520 290L480 290"/><path class="w" d="M520 330L480 330"/><path class="w" d="M520 370L480 370"/><path class="w" d="M520 410L480 410"/><path class="w" d="M520 470L480 470"/><path class="w" d="M520 520L500 520"/><path class="w" d="M500 520L500 540"/><path class="w" d="M800 130L830 130"/><path class="w" d="M800 170L830 170"/><path class="w" d="M800 210L830 210"/><path class="w" d="M800 260L830 260"/><path class="w" d="M800 310L830 310"/><path class="w" d="M800 370L850 370"/><path class="w" d="M590 90L590 60"/><path class="w" d="M730 90L730 60"/><rect class="ic nw" x="520" y="90" width="280" height="470" rx="3"/><path class="flag" d="M480 130l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 170l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 210l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 250l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 290l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 330l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 370l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 410l-8 -9h-79.0v18h79.0z"/><path class="flag" d="M480 470l-8 -9h-107.0v18h107.0z"/><path class="gnd" d="M500 540V552 M489 552H511 M493 557H507 M497 562H503"/><path class="flag" d="M830 130l8 -9h114.0v18h-114.0z"/><path class="flag" d="M830 170l8 -9h107.0v18h-107.0z"/><path class="flag" d="M830 210l8 -9h107.0v18h-107.0z"/><path class="flag" d="M830 260l8 -9h142.0v18h-142.0z"/><path class="flag" d="M830 310l8 -9h156.0v18h-156.0z"/><path class="pt nw" d="M850 370V380.0 M850 420.0V430"/><rect class="pt nw body" x="843.0" y="380.0" width="14" height="40"/><path class="gnd" d="M850 430V442 M839 442H861 M843 447H857 M847 452H853"/><path class="gnd" d="M590 560V572 M579 572H601 M583 577H597 M587 582H593"/><path class="gnd" d="M730 560V572 M719 572H741 M723 577H737 M727 582H733"/><path class="rail" d="M590 60V44 M580 44H600"/><path class="rail" d="M730 60V44 M720 44H740"/><path class="pt nw" d="M1190 100V126.0 M1190 134.0V160"/><path class="pt nw plate" d="M1177.0 126.0H1203.0 M1177.0 134.0H1203.0"/><path class="rail" d="M1190 100V84 M1180 84H1200"/><path class="gnd" d="M1190 160V172 M1179 172H1201 M1183 177H1197 M1187 182H1193"/><path class="pt nw" d="M1340 100V126.0 M1340 134.0V160"/><path class="pt nw plate" d="M1327.0 126.0H1353.0 M1327.0 134.0H1353.0"/><path class="rail" d="M1340 100V84 M1330 84H1350"/><path class="gnd" d="M1340 160V172 M1329 172H1351 M1333 177H1347 M1337 182H1343"/><path class="pt nw" d="M1190 265V291.0 M1190 299.0V325"/><path class="pt nw plate" d="M1177.0 291.0H1203.0 M1177.0 299.0H1203.0"/><path class="rail" d="M1190 265V249 M1180 249H1200"/><path class="gnd" d="M1190 325V337 M1179 337H1201 M1183 342H1197 M1187 347H1193"/><path class="pt nw" d="M1340 265V291.0 M1340 299.0V325"/><path class="pt nw plate" d="M1327.0 291.0H1353.0 M1327.0 299.0H1353.0"/><path class="rail" d="M1340 265V249 M1330 249H1350"/><path class="gnd" d="M1340 325V337 M1329 337H1351 M1333 342H1347 M1337 347H1343"/><path class="pt nw" d="M1190 430V456.0 M1190 464.0V490"/><path class="pt nw plate" d="M1177.0 456.0H1203.0 M1177.0 464.0H1203.0"/><path class="rail" d="M1190 430V414 M1180 414H1200"/><path class="gnd" d="M1190 490V502 M1179 502H1201 M1183 507H1197 M1187 512H1193"/><path class="pt nw" d="M1340 430V456.0 M1340 464.0V490"/><path class="pt nw plate" d="M1327.0 456.0H1353.0 M1327.0 464.0H1353.0"/><path class="rail" d="M1340 430V414 M1330 414H1350"/><path class="gnd" d="M1340 490V502 M1329 502H1351 M1333 507H1347 M1337 512H1343"/><text class="ti nw" x="660.0" y="321.0" text-anchor="middle">U_ADCA</text><text class="tv" x="660.0" y="336.0" text-anchor="middle">MCP3564R-E/ST</text><text class="tr" x="660.0" y="348.0" text-anchor="middle">U_ADCA</text><text class="tp" x="525" y="134" text-anchor="start">CH0</text><text class="tpn" x="516" y="126" text-anchor="end">5</text><text class="tp" x="525" y="174" text-anchor="start">CH1</text><text class="tpn" x="516" y="166" text-anchor="end">6</text><text class="tp" x="525" y="214" text-anchor="start">CH2</text><text class="tpn" x="516" y="206" text-anchor="end">7</text><text class="tp" x="525" y="254" text-anchor="start">CH3</text><text class="tpn" x="516" y="246" text-anchor="end">8</text><text class="tp" x="525" y="294" text-anchor="start">CH4</text><text class="tpn" x="516" y="286" text-anchor="end">9</text><text class="tp" x="525" y="334" text-anchor="start">CH5</text><text class="tpn" x="516" y="326" text-anchor="end">10</text><text class="tp" x="525" y="374" text-anchor="start">CH6</text><text class="tpn" x="516" y="366" text-anchor="end">11</text><text class="tp" x="525" y="414" text-anchor="start">CH7</text><text class="tpn" x="516" y="406" text-anchor="end">12</text><text class="tp" x="525" y="474" text-anchor="start">REFIN+/OUT</text><text class="tpn" x="516" y="466" text-anchor="end">4</text><text class="tp" x="525" y="524" text-anchor="start">REFIN−</text><text class="tpn" x="516" y="516" text-anchor="end">3</text><text class="tp" x="795" y="134" text-anchor="end">SCK</text><text class="tpn" x="804" y="126" text-anchor="start">14</text><text class="tp" x="795" y="174" text-anchor="end">SDI</text><text class="tpn" x="804" y="166" text-anchor="start">15</text><text class="tp" x="795" y="214" text-anchor="end">SDO</text><text class="tpn" x="804" y="206" text-anchor="start">16</text><text class="tp" x="795" y="264" text-anchor="end">CS</text><text class="tpn" x="804" y="256" text-anchor="start">13</text><text class="tp" x="795" y="314" text-anchor="end">IRQ/MDAT</text><text class="tpn" x="804" y="306" text-anchor="start">17</text><text class="tp" x="795" y="374" text-anchor="end">MCLK</text><text class="tpn" x="804" y="366" text-anchor="start">18</text><text class="tp" x="590" y="104" text-anchor="middle">AVDD</text><text class="tpn" x="594" y="86" text-anchor="start">1</text><text class="tp" x="730" y="104" text-anchor="middle">DVDD</text><text class="tpn" x="734" y="86" text-anchor="start">20</text><text class="tp" x="590" y="554" text-anchor="middle">AGND</text><text class="tpn" x="594" y="572" text-anchor="start">2</text><text class="tp" x="730" y="554" text-anchor="middle">DGND</text><text class="tpn" x="734" y="572" text-anchor="start">19</text><text class="tr" x="660.0" y="377.0" text-anchor="middle">24비트 ΔΣ · TSSOP-20</text><text class="tr" x="660.0" y="391.0" text-anchor="middle">핀 번호: DS20006391C 표 3-1</text><text class="tf" x="468" y="134" text-anchor="end">ADC_P_CH1</text><text class="tf" x="468" y="174" text-anchor="end">ADC_N_CH1</text><text class="tr" x="380" y="154" text-anchor="end">채널 1</text><text class="tf" x="468" y="214" text-anchor="end">ADC_P_CH2</text><text class="tf" x="468" y="254" text-anchor="end">ADC_N_CH2</text><text class="tr" x="380" y="234" text-anchor="end">채널 2</text><text class="tf" x="468" y="294" text-anchor="end">ADC_P_CH3</text><text class="tf" x="468" y="334" text-anchor="end">ADC_N_CH3</text><text class="tr" x="380" y="314" text-anchor="end">채널 3</text><text class="tf" x="468" y="374" text-anchor="end">ADC_P_CH4</text><text class="tf" x="468" y="414" text-anchor="end">ADC_N_CH4</text><text class="tr" x="380" y="394" text-anchor="end">채널 4</text><text class="tf" x="468" y="474" text-anchor="end">REF_ADC 3.0 V</text><text class="tr" x="490" y="515" text-anchor="end">REFIN− → AGND</text><text class="tf" x="842" y="134" text-anchor="start">SPI_SCLK ← MCU</text><text class="tf" x="842" y="174" text-anchor="start">SPI_SDI ← MCU</text><text class="tf" x="842" y="214" text-anchor="start">SPI_SDO → MCU</text><text class="tf" x="842" y="264" text-anchor="start">ADC_CSA ← MCU GPIO</text><text class="tf" x="842" y="314" text-anchor="start">ADC_IRQA → MCU (푸시풀)</text><text class="tn nw" x="862" y="406" text-anchor="start">R_MCLKA</text><text class="tv" x="862" y="419" text-anchor="start">10kΩ</text><text class="tr" x="862" y="431" text-anchor="start">R_MCLKA</text><text class="tr" x="820" y="485" text-anchor="start">CLK_SEL = 10: 내부 RC 클록</text><text class="tr" x="820" y="499" text-anchor="start">설정 전(기본 00)에는 입력이라</text><text class="tr" x="820" y="513" text-anchor="start">MCLK가 떠 있지 않게 풀다운</text><text class="trl" x="590" y="39" text-anchor="middle">+3V3_ADC</text><text class="trl" x="730" y="39" text-anchor="middle">+3V3_ADC</text><text class="tn nw" x="1202" y="126" text-anchor="start">C_AVA</text><text class="tv" x="1202" y="139" text-anchor="start">0.1µF</text><text class="tr" x="1202" y="151" text-anchor="start">C_AVA</text><text class="trl" x="1190" y="79" text-anchor="middle">+3V3_ADC</text><text class="tr" x="1190" y="198" text-anchor="middle">AVDD 1번 핀</text><text class="tn nw" x="1352" y="126" text-anchor="start">C_AVBA</text><text class="tv" x="1352" y="139" text-anchor="start">1µF</text><text class="tr" x="1352" y="151" text-anchor="start">C_AVBA</text><text class="trl" x="1340" y="79" text-anchor="middle">+3V3_ADC</text><text class="tr" x="1340" y="198" text-anchor="middle">AVDD</text><text class="tn nw" x="1202" y="291" text-anchor="start">C_DVA</text><text class="tv" x="1202" y="304" text-anchor="start">0.1µF</text><text class="tr" x="1202" y="316" text-anchor="start">C_DVA</text><text class="trl" x="1190" y="244" text-anchor="middle">+3V3_ADC</text><text class="tr" x="1190" y="363" text-anchor="middle">DVDD 20번 핀</text><text class="tn nw" x="1352" y="291" text-anchor="start">C_DVBA</text><text class="tv" x="1352" y="304" text-anchor="start">10µF</text><text class="tr" x="1352" y="316" text-anchor="start">C_DVBA</text><text class="trl" x="1340" y="244" text-anchor="middle">+3V3_ADC</text><text class="tr" x="1340" y="363" text-anchor="middle">DVDD</text><text class="tn nw" x="1202" y="456" text-anchor="start">C_RFA</text><text class="tv" x="1202" y="469" text-anchor="start">0.1µF</text><text class="tr" x="1202" y="481" text-anchor="start">C_RFA</text><text class="trl" x="1190" y="409" text-anchor="middle">REF_ADC</text><text class="tr" x="1190" y="528" text-anchor="middle">REFIN+ 4번 핀</text><text class="tn nw" x="1352" y="456" text-anchor="start">C_RFBA</text><text class="tv" x="1352" y="469" text-anchor="start">10µF</text><text class="tr" x="1352" y="481" text-anchor="start">C_RFBA</text><text class="trl" x="1340" y="409" text-anchor="middle">REF_ADC</text><text class="tr" x="1340" y="528" text-anchor="middle">REFIN+</text><text class="tn" x="820" y="620" text-anchor="middle">U_ADCB는 같은 회로: 채널 5–8, ADC_CSB, ADC_IRQB, R_MCLKB, 디커플링 같음</text></svg></div><p class="cap">U_ADCA: CH0/1 = 채널 1, CH2/3 = 채널 2, CH4/5 = 채널 3, CH6/7 = 채널 4. REFIN+/OUT(4번)에 REF5030을 넣고 REFIN−(3번)는 AGND입니다. IRQ는 푸시풀로 설정해 풀업 없이 MCU에 넣고, MCLK(18번)는 클록 설정 전까지 떠 있지 않게 10 kΩ으로 내립니다. 디커플링은 데이터시트 권장대로 DVDD와 REFIN+에 10 µF + 0.1 µF입니다.</p></div>
+<div class="fig"><div class="bar"><button type="button" class="zb" data-f="f3" aria-pressed="false">실제 크기로 보기</button></div>
+<div class="frame" id="f3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 680" class="sch" role="img" aria-label="그림 3: 공용 회로"><rect class="reg" x="60" y="30" width="640" height="290" rx="6"/><text class="treg" x="70" y="48">공용 외부 기준 3.0 V</text><rect class="reg" x="720" y="30" width="760" height="290" rx="6"/><text class="treg" x="730" y="48">RB_BIAS 1.2 V (8채널 ÷2 네트워크 공용)</text><rect class="reg" x="60" y="340" width="640" height="330" rx="6"/><text class="treg" x="70" y="358">+3V3_ADC (ADC·버퍼 전원)</text><rect class="reg" x="720" y="340" width="760" height="330" rx="6"/><text class="treg" x="730" y="358">CS: MCU GPIO 2개로 직접 (디코더 없음)</text><path class="w" d="M160 110L120 110"/><path class="w" d="M280 110L500 110"/><path class="w" d="M915 90L930 90"/><path class="w" d="M930 150L947 150"/><path class="w" d="M947 150L947 175"/><path class="w" d="M947 175L965 175"/><path class="w" d="M1065 150L1080 150"/><path class="w" d="M1080 150L1080 95"/><path class="w" d="M1080 95L953 95"/><path class="w" d="M953 95L953 125"/><path class="w" d="M953 125L965 125"/><path class="w" d="M1080 150L1080 230"/><path class="w" d="M1080 230L1160 230"/><path class="w" d="M220 420L140 420"/><path class="w" d="M180 420L180 470"/><path class="w" d="M180 470L220 470"/><path class="w" d="M360 420L560 420"/><path class="w" d="M360 455L380 455"/><path class="w" d="M380 455L380 420"/><rect class="ic nw" x="160" y="85" width="120" height="120" rx="3"/><path class="rail" d="M120 110V94 M110 94H130"/><path class="pt" d="M120 110V136.0 M120 144.0V170"/><path class="pt plate" d="M107.0 136.0H133.0 M107.0 144.0H133.0"/><path class="gnd" d="M120 170V182 M109 182H131 M113 187H127 M117 192H123"/><path class="gnd" d="M200 205V217 M189 217H211 M193 222H207 M197 227H203"/><path class="pt" d="M255 205V231.0 M255 239.0V265"/><path class="pt plate" d="M242.0 231.0H268.0 M242.0 239.0H268.0"/><path class="gnd" d="M255 265V277 M244 277H266 M248 282H262 M252 287H258"/><path class="flag" d="M500 110l8 -9h233.0v18h-233.0z"/><path class="pt nw" d="M330 110V136.0 M330 144.0V170"/><path class="pt nw plate" d="M317.0 136.0H343.0 M317.0 144.0H343.0"/><path class="gnd" d="M330 170V182 M319 182H341 M323 187H337 M327 192H333"/><path class="pt nw" d="M410 110V136.0 M410 144.0V170"/><path class="pt nw plate" d="M397.0 136.0H423.0 M397.0 144.0H423.0"/><path class="gnd" d="M410 170V182 M399 182H421 M403 187H417 M407 192H413"/><path class="flag" d="M915 90l-8 -9h-65.0v18h65.0z"/><path class="pt nw" d="M930 90V100.0 M930 140.0V150"/><rect class="pt nw body" x="923.0" y="100.0" width="14" height="40"/><path class="pt nw" d="M930 150V160.0 M930 200.0V210"/><rect class="pt nw body" x="923.0" y="160.0" width="14" height="40"/><path class="gnd" d="M930 210V222 M919 222H941 M923 227H937 M927 232H933"/><path class="ic" d="M965 100V200L1065 150Z"/><path class="rail" d="M1005 120V104 M995 104H1015"/><path class="gnd" d="M1005 180V192 M994 192H1016 M998 197H1012 M1002 202H1008"/><path class="pt nw" d="M1120 230V253.5 M1120 261.5V285"/><path class="pt nw plate" d="M1107.0 253.5H1133.0 M1107.0 261.5H1133.0"/><path class="gnd" d="M1120 285V297 M1109 297H1131 M1113 302H1127 M1117 307H1123"/><path class="flag" d="M1160 230l8 -9h184.0v18h-184.0z"/><rect class="ic nw" x="220" y="395" width="140" height="130" rx="3"/><path class="rail" d="M140 420V404 M130 404H150"/><path class="pt nw" d="M140 420V446.0 M140 454.0V480"/><path class="pt nw plate" d="M127.0 446.0H153.0 M127.0 454.0H153.0"/><path class="gnd" d="M140 480V492 M129 492H151 M133 497H147 M137 502H143"/><path class="gnd" d="M290 525V537 M279 537H301 M283 542H297 M287 547H293"/><path class="flag" d="M560 420l8 -9h135.0v18h-135.0z"/><path class="pt nw" d="M420 420V446.0 M420 454.0V480"/><path class="pt nw plate" d="M407.0 446.0H433.0 M407.0 454.0H433.0"/><path class="gnd" d="M420 480V492 M409 492H431 M413 497H427 M417 502H423"/><path class="pt nw" d="M490 420V446.0 M490 454.0V480"/><path class="pt nw plate" d="M477.0 446.0H503.0 M477.0 454.0H503.0"/><path class="gnd" d="M490 480V492 M479 492H501 M483 497H497 M487 502H493"/><circle class="dot" cx="330" cy="110" r="3.6"/><circle class="dot" cx="410" cy="110" r="3.6"/><circle class="dot" cx="1120" cy="230" r="3.6"/><circle class="dot" cx="180" cy="420" r="3.6"/><circle class="dot" cx="1080" cy="150" r="3.6"/><circle class="dot" cx="380" cy="420" r="3.6"/><circle class="dot" cx="490" cy="420" r="3.6"/><circle class="dot" cx="420" cy="420" r="3.6"/><text class="ti nw" x="220.0" y="141.0" text-anchor="middle">U_RREF</text><text class="tv" x="220.0" y="156.0" text-anchor="middle">REF5030</text><text class="tr" x="220.0" y="168.0" text-anchor="middle">U_RREF</text><text class="tp" x="165" y="114" text-anchor="start">VIN</text><text class="tpn" x="156" y="106" text-anchor="end">2</text><text class="tp" x="275" y="114" text-anchor="end">VOUT</text><text class="tpn" x="284" y="106" text-anchor="start">6</text><text class="tp" x="200" y="199" text-anchor="middle">GND</text><text class="tpn" x="204" y="217" text-anchor="start">4</text><text class="tp" x="255" y="199" text-anchor="middle">NR</text><text class="tpn" x="259" y="217" text-anchor="start">5</text><text class="trl" x="120" y="89" text-anchor="middle">+9V_A</text><text class="tn" x="108" y="146" text-anchor="end">C_RI</text><text class="tv" x="108" y="159" text-anchor="end">1µF</text><text class="tr" x="108" y="171" text-anchor="end">C_RI</text><text class="tn" x="267" y="240" text-anchor="start">C_RN</text><text class="tv" x="267" y="253" text-anchor="start">1µF</text><text class="tr" x="267" y="265" text-anchor="start">C_RN</text><text class="tf" x="512" y="114" text-anchor="start">REF_ADC 3.0 V → U_ADCA/B REFIN+</text><text class="tn nw" x="342" y="146" text-anchor="start">C_RR1</text><text class="tv" x="342" y="159" text-anchor="start">10µF</text><text class="tr" x="342" y="171" text-anchor="start">C_RR1</text><text class="tn nw" x="422" y="146" text-anchor="start">C_RR2</text><text class="tv" x="422" y="159" text-anchor="start">0.1µF</text><text class="tr" x="422" y="171" text-anchor="start">C_RR2</text><text class="tf" x="903" y="94" text-anchor="end">REF_ADC</text><text class="tn nw" x="918" y="112" text-anchor="end">R_BS1</text><text class="tv" x="918" y="125" text-anchor="end">15kΩ 0.1%</text><text class="tr" x="918" y="137" text-anchor="end">R_BS1</text><text class="tn nw" x="918" y="180" text-anchor="end">R_BS2</text><text class="tv" x="918" y="193" text-anchor="end">10kΩ 0.1%</text><text class="tr" x="918" y="205" text-anchor="end">R_BS2</text><text class="tps" x="973" y="130" text-anchor="middle">−</text><text class="tpn" x="961" y="121" text-anchor="end">2</text><text class="tps" x="973" y="180" text-anchor="middle">+</text><text class="tpn" x="961" y="171" text-anchor="end">3</text><text class="tpn" x="1069" y="145" text-anchor="start">6</text><text class="tpn" x="1010" y="117" text-anchor="start">7</text><text class="tpn" x="1010" y="191" text-anchor="start">4</text><text class="tn" x="1015" y="54" text-anchor="middle">U_BIAS</text><text class="tv" x="1015" y="67" text-anchor="middle">OPA388</text><text class="tr" x="1015" y="79" text-anchor="middle">U_BIAS</text><text class="trl" x="1018" y="108" text-anchor="start">+3V3_ADC</text><text class="tn nw" x="1132" y="266" text-anchor="start">C_BIAS</text><text class="tv" x="1132" y="279" text-anchor="start">1µF</text><text class="tr" x="1132" y="291" text-anchor="start">C_BIAS</text><text class="tf" x="1172" y="234" text-anchor="start">RB_BIAS 1.2 V → RN_RB ×8</text><text class="ti nw" x="290.0" y="456.0" text-anchor="middle">U_LDOA</text><text class="tv" x="290.0" y="471.0" text-anchor="middle">TLV76733DGNR</text><text class="tr" x="290.0" y="483.0" text-anchor="middle">U_LDOA</text><text class="tp" x="225" y="424" text-anchor="start">IN</text><text class="tpn" x="216" y="416" text-anchor="end">8</text><text class="tp" x="225" y="474" text-anchor="start">EN</text><text class="tpn" x="216" y="466" text-anchor="end">5</text><text class="tp" x="355" y="424" text-anchor="end">OUT</text><text class="tpn" x="364" y="416" text-anchor="start">1</text><text class="tp" x="355" y="459" text-anchor="end">SNS</text><text class="tpn" x="364" y="451" text-anchor="start">2</text><text class="tp" x="290" y="519" text-anchor="middle">GND</text><text class="tpn" x="294" y="537" text-anchor="start">4</text><text class="trl" x="140" y="399" text-anchor="middle">+5V_A</text><text class="tn nw" x="128" y="456" text-anchor="end">C_LI</text><text class="tv" x="128" y="469" text-anchor="end">1µF</text><text class="tr" x="128" y="481" text-anchor="end">C_LI</text><text class="tf" x="572" y="424" text-anchor="start">+3V3_ADC → ADC·버퍼</text><text class="tn nw" x="432" y="456" text-anchor="start">C_LO</text><text class="tv" x="432" y="469" text-anchor="start">1µF</text><text class="tr" x="432" y="481" text-anchor="start">C_LO</text><text class="tn nw" x="502" y="456" text-anchor="start">C_LB</text><text class="tv" x="502" y="469" text-anchor="start">10µF</text><text class="tr" x="502" y="481" text-anchor="start">C_LB</text><text class="tn" x="760" y="400" text-anchor="start">ADC_CSA ← MCU GPIO → U_ADCA CS</text><text class="tn" x="760" y="426" text-anchor="start">ADC_CSB ← MCU GPIO → U_ADCB CS</text><text class="tn" x="760" y="452" text-anchor="start">ADC_IRQA/B → MCU (IRQ_MODE = 01 푸시풀, 풀업 없음)</text><text class="tr" x="760" y="478" text-anchor="start">SPI_SCLK·SDI·SDO는 두 ADC 공용</text><text class="tr" x="760" y="504" text-anchor="start">MCP3465RT안의 74LVC138 디코더는 필요 없음</text></svg></div><p class="cap">공용 회로. MCP3465RT안에서 CS 디코더만 빠졌습니다.</p></div>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">정확도 (부하 전압 기준, 데이터시트 값 ×2)</h2>
+<div class="tw"><table>
+<thead><tr><th>원인</th><th>크기</th><th>처리</th></tr></thead>
+<tbody>
+<tr><td>잡음 (이득 ×1, OSR 4096)</td><td>6.0 µVrms</td><td>16회 평균 → 1.5 µVrms</td></tr>
+<tr><td>오프셋 (AZ_MUX = 1)</td><td>±1.7 µV, 드리프트 최대 16 nV/°C</td><td>무시</td></tr>
+<tr><td>이득 오차</td><td>±3 %</td><td>채널마다 2점 교정</td></tr>
+<tr><td>이득 드리프트 0.5 typ / 2 max ppm/°C, 20 °C</td><td>5 V에서 0.05–0.2 mV</td><td>남음</td></tr>
+<tr><td>INL ±7 ppm FSR (FSR 6 V)</td><td>±84 µV</td><td>남음 (다점 교정으로 줄일 수 있음)</td></tr>
+<tr><td>REF5030 3 ppm/°C, 20 °C</td><td>약 0.3 mV</td><td>남음 (가장 큼)</td></tr>
+<tr><td>네트워크 정합·드리프트</td><td>교정 후 드리프트만</td><td>RN_RB 트래킹 5 ppm/°C</td></tr>
+</tbody></table></div>
+<p class="cap">잡음은 데이터시트 표 2-1(AVDD = VREF = 3.3 V) 값이고, 이 설계는 VREF 3.0 V라 거의 같습니다. 1 mV 정확도는 여유 있게 맞고, 온도 변화가 큰 환경에서는 REF5030과 이득 드리프트가 한계입니다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">갱신 속도</h2>
+<p class="lead">SCAN에서는 채널마다 한 번씩 변환합니다. 변환 시간은 OSR 4096에서 5120 / DMCLK이고, DMCLK = MCLK / 4입니다. 자동 영점(AZ_MUX)을 켜면 2배가 됩니다. 내부 RC 클록이 4.9152 MHz면 한 채널에 8.3 ms, 4채널 한 바퀴에 약 33 ms라 채널당 약 30 Hz입니다. 내부 클록은 3.3–6.6 MHz라 칩마다 약 20–40 Hz로 달라집니다.</p>
+<div class="tw"><table>
+<thead><tr><th>OSR</th><th>AZ_MUX</th><th>채널당 갱신</th><th>부하 전압 잡음</th></tr></thead>
+<tbody>
+<tr><td>1024</td><td>켬</td><td>약 75 Hz</td><td>10.8 µVrms</td></tr>
+<tr><td><b>4096 (권장)</b></td><td>켬</td><td>약 30 Hz</td><td>6.0 µVrms</td></tr>
+<tr><td>16384</td><td>켬</td><td>약 9 Hz</td><td>3.0 µVrms</td></tr>
+</tbody></table></div>
+<p class="cap">50/60 Hz 잡음을 정확히 걸러야 하면 4.9152 MHz 발진기 하나를 두 칩 MCLK에 넣고 CLK_SEL = 00으로 씁니다. 이 경우 R_MCLK는 빼고 발진기를 답니다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">펌웨어 · 레지스터 설정 (두 칩 같음)</h2>
+<div class="tw"><table>
+<thead><tr><th>레지스터</th><th>값</th><th>내용</th></tr></thead>
+<tbody>
+<tr><td>CONFIG1 (0x2)</td><td>0x1C</td><td>PRE = 1, OSR = 4096</td></tr>
+<tr><td>CONFIG2 (0x3)</td><td>0x8F</td><td>BOOST ×1, GAIN ×1, AZ_MUX = 1</td></tr>
+<tr><td>CONFIG3 (0x4)</td><td>0xF0</td><td>연속 SCAN, DATA_FORMAT = 11 (채널 ID 포함 32비트)</td></tr>
+<tr><td>IRQ (0x5)</td><td>0x06</td><td>IRQ 출력, 비활성 High 푸시풀, 빠른 명령 켬</td></tr>
+<tr><td>SCAN (0x7)</td><td>0x600F00</td><td>DLY = 32 DMCLK, 차동 A–D (CH0−1, CH2−3, CH4−5, CH6−7)</td></tr>
+<tr><td>TIMER (0x8)</td><td>0x000000</td><td>주기 사이 지연 없음</td></tr>
+<tr><td>CONFIG0 (0x1, 마지막)</td><td>0x63</td><td>외부 기준, 내부 RC 클록, 변환 시작</td></tr>
+</tbody></table></div>
+<ol class="steps" style="margin-top:12px">
+<li>ADC_CSA / ADC_CSB로 칩을 고릅니다. 두 칩 모두 SPI 주소 01(기본 주문품)이라 CS를 따로 씁니다.</li>
+<li>ADC_IRQA/B가 내려가면 ADCDATA를 읽습니다. 위 4비트 채널 ID(8–11 = 차동 A–D)로 어느 채널인지 확인합니다.</li>
+<li>V_LOAD = 2 × 코드 × VREF / 2²³. 출하 때 채널마다 2점 교정을 하고, 운전 중에는 평균값으로 DAC 자체 보정을 할 수 있습니다.</li>
+</ol>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2 class="sec">BOM · 시트 3-2</h2>
+<div class="tw"><table>
+<thead><tr><th>시트</th><th>기호</th><th>부품</th><th>사양</th><th>보드당</th><th>비고</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="6">시트 3-2 · 정밀 리드백 ADC</td></tr>
+          <tr><td>3-2</td><td class="ref">U_ADCA/U_ADCB</td><td>Microchip MCP3564R-E/ST</td><td>24비트 ΔΣ ADC, 8입력(차동 4쌍), MUX·SCAN, 내부 기준, TSSOP-20</td><td class="num">2</td><td>U_ADCA = 채널 1–4, U_ADCB = 채널 5–8 (차동 쌍 CH0/1, CH2/3, CH4/5, CH6/7 = SCAN 0x0F00). 핀: 1 AVDD, 2 AGND, 3 REFIN−, 4 REFIN+/OUT, 5–12 CH0–7, 13 CS, 14 SCK, 15 SDI, 16 SDO, 17 IRQ, 18 MCLK, 19 DGND, 20 DVDD (DS20006391C)</td></tr>
+          <tr><td>3-2</td><td class="ref">U_BUF1–8</td><td>TI OPA2333AIDGKR (또는 동급 제로 드리프트 듀얼)</td><td>제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC 전원</td><td class="num">8</td><td>RB_P/RB_N 팔로어 (채널마다 1개): ADC 입력은 이득 ×1에서 차동 260kΩ(스위치드 커패시터)라 100kΩ 네트워크에 직접 연결 불가</td></tr>
+          <tr><td>3-2</td><td class="ref">R_AP/R_AN</td><td>저항 0402 1%</td><td>100Ω</td><td class="num">16</td><td>ADC 입력 직렬 (데이터시트 권장값 확인) (확인)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_AD</td><td>MLCC C0G 0402</td><td>10nF</td><td class="num">8</td><td>채널마다 ADC 입력 쌍 사이 (MUX 앞, 버퍼가 계속 충전)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_OP</td><td>MLCC X7R 0402</td><td>0.1µF</td><td class="num">8</td><td>버퍼 V+ 핀 옆</td></tr>
+          <tr><td>3-2</td><td class="ref">C_AV/C_DV/C_RF</td><td>MLCC X7R 0402</td><td>0.1µF</td><td class="num">6</td><td>ADC 2개 AVDD(1)·DVDD(20)·REFIN+(4) 핀 옆</td></tr>
+          <tr><td>3-2</td><td class="ref">C_DVB/C_RFB</td><td>MLCC X5R 0603 10V</td><td>10µF</td><td class="num">4</td><td>DVDD·REFIN+ 벌크 (데이터시트 권장 10µF + 0.1µF)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_AVB</td><td>MLCC X7R 0402</td><td>1µF</td><td class="num">2</td><td>ADC AVDD 벌크</td></tr>
+          <tr><td>3-2</td><td class="ref">R_MCLK</td><td>저항 0402 1%</td><td>10kΩ</td><td class="num">2</td><td>MCLK(18번) 풀다운: 기본 CLK_SEL = 00이라 설정 전에는 입력. IRQ는 IRQ_MODE = 01(푸시풀)로 풀업 불필요</td></tr>
+          <tr><td>3-2</td><td class="ref">U_RREF</td><td>TI REF5030AIDR</td><td>3.0V 3ppm/°C</td><td class="num">1</td><td>ADC 2개 공용 외부 기준 (VREF_SEL = 0, REFIN+ 내부 버퍼 없음 → REF5030 출력이 직접 구동, 총 출력 용량 약 30µF: REF5030 허용 범위 확인) · 내부 2.4V 기준(15 typ / 40 max ppm/°C) 대신</td></tr>
+          <tr><td>3-2</td><td class="ref">C_RI/C_RN</td><td>MLCC X7R 0603</td><td>1µF</td><td class="num">2</td><td>U_RREF VIN, NR</td></tr>
+          <tr><td>3-2</td><td class="ref">C_RR1</td><td>MLCC X7R 0805</td><td>10µF</td><td class="num">1</td><td>REF_ADC 분배점</td></tr>
+          <tr><td>3-2</td><td class="ref">C_RR2</td><td>MLCC X7R 0402</td><td>0.1µF</td><td class="num">1</td><td>U_RREF 출력</td></tr>
+          <tr><td>3-2</td><td class="ref">R_BS1</td><td>박막 저항 0603</td><td>15kΩ 0.1%</td><td class="num">1</td><td>REF_ADC × 0.4 → RB_BIAS 1.2V (상단)</td></tr>
+          <tr><td>3-2</td><td class="ref">R_BS2</td><td>박막 저항 0603</td><td>10kΩ 0.1%</td><td class="num">1</td><td>RB_BIAS 분압 하단</td></tr>
+          <tr><td>3-2</td><td class="ref">U_BIAS</td><td>TI OPA388IDR</td><td>제로 드리프트 RRIO 연산증폭기, SOIC-8</td><td class="num">1</td><td>RB_BIAS 1.2V 버퍼 (+3V3_ADC)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_BIAS</td><td>MLCC X7R 0603</td><td>1µF</td><td class="num">1</td><td>RB_BIAS</td></tr>
+          <tr><td>3-2</td><td class="ref">U_LDOA</td><td>TI TLV76733DGNR</td><td>3.3V LDO</td><td class="num">1</td><td>+5V_A → +3V3_ADC (ADC AVDD·DVDD, 버퍼, 바이어스)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_LI/C_LO</td><td>MLCC X7R 0603</td><td>1µF</td><td class="num">2</td><td>U_LDOA 입력·출력</td></tr>
+          <tr><td>3-2</td><td class="ref">C_LB</td><td>MLCC X7R 0805</td><td>10µF</td><td class="num">1</td><td>+3V3_ADC 벌크</td></tr>
+          
+</tbody></table></div>
+<p class="cap">엑셀은 정밀출력보드_BOM_MCP3564R.xlsx입니다. "MCP3564R 검토" 시트에 세 안 비교, 오차 예산, 레지스터 설정, 가격, MCP3465RT안에서 바뀌는 부품을 넣었습니다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="card"><h2>남은 확인</h2><ul>
+<li>REF5030 등급(A/B)별 온도계수와 허용 출력 용량 (REFIN+ 두 개에 10 µF씩 붙음, 합계 약 30 µF)</li>
+<li>50/60 Hz 제거가 필요한지 (필요하면 외부 4.9152 MHz 클록)</li>
+<li>가격과 납기</li>
+</ul></div>
+<p class="cap">출처: Microchip MCP3561/2/4R 데이터시트 DS20006391C (첨부 파일), <a href="https://octopart.com/part/microchip/MCP3564R-E%2FST">Octopart MCP3564R-E/ST</a>, <a href="https://www.digikey.co.uk/en/products/detail/microchip-technology/MCP3564RT-E-NC/12807202">DigiKey UK MCP3564RT-E/NC</a>, <a href="https://futureelectronics.com/resources/featured-products/microchip-mcp3564r-adc">Future Electronics MCP3564R 소개</a>, <a href="https://www.digikey.co.uk/en/products/detail/microchip-technology/MCP3465RT-E-SFX/13252165">DigiKey UK MCP3465RT</a></p>
+</section>
+</main>
+<script>{
+document.querySelectorAll('.zb').forEach(b=>b.addEventListener('click',()=>{const f=document.getElementById(b.dataset.f);const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);f.classList.toggle('big',on);b.textContent=on?'화면에 맞추기':'실제 크기로 보기';}));
+}</script>
+
+</html>
