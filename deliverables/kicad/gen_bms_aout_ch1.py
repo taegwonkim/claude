@@ -76,8 +76,8 @@ SYMS['TLV76733']=custom('TLV76733','U',10.16,7.62,[
 SYMS['TMP1075']=custom('TMP1075','U',10.16,10.16,[
   pin('bidirectional',-12.7,5.08,0,'SDA',1),pin('input',-12.7,2.54,0,'SCL',2),pin('open_collector',-12.7,-2.54,0,'ALERT',3),
   pin('input',12.7,5.08,180,'A0',7),pin('input',12.7,2.54,180,'A1',6),pin('input',12.7,0,180,'A2',5),
-  pin('power_in',0,12.7,270,'V+',8),pin('power_in',0,-12.7,90,'GND',4)],
-  'I2C/SMBus temperature sensor, LM75 compatible, +-1C (-40..110C), VSSOP-8 DGK; pinout per TI SBOS854F Table 5-1')
+  pin('power_in',0,12.7,270,'V+',8),pin('power_in',0,-12.7,90,'GND',4),pin('passive',5.08,-12.7,90,'PAD',9)],
+  'I2C/SMBus temperature sensor, LM75 compatible, WSON-8 DSG 2x2 with thermal pad 9, +-1C (-40..75C), +-2C (-55..125C); pinout per TI SBOS854F Table 5-1')
 SYMS['TPS7A8101']=custom('TPS7A8101','U',10.16,7.62,[
   pin('power_in',-12.7,5.08,0,'IN',8),pin('passive',-12.7,0,0,'IN',7),pin('input',-12.7,-5.08,0,'EN',5),
   pin('power_out',12.7,5.08,180,'OUT',1),pin('passive',12.7,0,180,'OUT',2),pin('input',12.7,-5.08,180,'FB',3),
@@ -226,7 +226,7 @@ add(S3,'R404','R','10k','R_PD',{'1':'NODE_P_CH1','2':'GND_PWR'})
 add(S3,'D402','D_Zener','SMAJ5.0A','D2',{'1':'NODE_P_CH1','2':'GND_PWR'},note='unidirectional TVS')
 add(S3,'F401','Polyfuse','MF-NSMF050-2','F1',{'1':'NODE_P_CH1','2':'FORCE_OUT_CH1'})
 add(S3,'C405','C','100n','C_OUT',{'1':'FORCE_OUT_CH1','2':'GND_PWR'},dnp=True)
-add(S3,'U402','TMP1075','TMP1075DGKR','U_TS',{'1':'I2C_SDA','2':'I2C_SCL','3':'TEMP_ALERT_N','4':'GND_PWR','5':'GND_PWR','6':'GND_PWR','7':'GND_PWR','8':'+3V3_D'},note='one per board: place in middle of LMH6321 row on GND_PWR copper near U401 pads; address 0x48 (A2..A0 = GND); T_LOCAL for firmware V_LIM table')
+add(S3,'U402','TMP1075','TMP1075DSGR','U_TS',{'1':'I2C_SDA','2':'I2C_SCL','3':'TEMP_ALERT_N','4':'GND_PWR','5':'GND_PWR','6':'GND_PWR','7':'GND_PWR','8':'+3V3_D','9':'GND_PWR'},note='one per board: WSON-8 DSG, thermal pad 9 soldered to GND_PWR copper pour that runs to the LMH6321 row (SBOS854F Figure 8-4); place in middle of LMH6321 row; address 0x48 (A2..A0 = GND); T_LOCAL for firmware V_LIM table')
 add(S3,'C407','C','100n','C_TS',{'1':'+3V3_D','2':'GND_PWR'},note='at U_TS V+ pin')
 add(S3,'R407','R','4.7k','R_SDA',{'1':'+3V3_D','2':'I2C_SDA'},note='one per board: I2C pull-up')
 add(S3,'R408','R','4.7k','R_SCL',{'1':'+3V3_D','2':'I2C_SCL'},note='one per board: I2C pull-up')
