@@ -142,6 +142,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <a href="#rb_path"><span class="n">원리</span>리드백 측정 경로의 원리와 신호 흐름</a>
     <a href="#pw_dist"><span class="n">원리</span>전원 분배의 원리와 신호 흐름</a>
     <a href="#host_if"><span class="n">원리</span>호스트 인터페이스의 원리와 신호 흐름</a>
+    <a href="#fw_arch"><span class="n">원리</span>펌웨어 동작 원리와 신호 흐름</a>
     <a href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
     <a href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
     <a href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
@@ -965,6 +966,149 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <div><span class="k">4 · 고장 보고</span><p>펌웨어가 nFAULT를 Low로 → U14 → U19가 FLT를 '−'로 구동 → 호스트(교차 수신)에서 High = 고장.</p></div>
       <div><span class="k">5 · 리셋</span><p>호스트가 nRST를 1 ms 이상 Low → UH3 → RST± → U20 → U17 → D_RST → NRST로 STM32H7 리셋.</p></div>
       <div><span class="k">6 · 케이블 빠짐</span><p>보드 쪽: 수신기 High라 UART 유휴, TRIG 없음, 리셋 없음. 호스트 쪽: FLT 수신기 High라 "고장"으로 감지.</p></div>
+    </div>
+  </section>
+
+  <section class="sheetsec" id="fw_arch">
+    <h2>펌웨어 동작 원리와 신호 흐름</h2>
+    <p class="sub">STM32H7 펌웨어가 하드웨어 루프를 어떻게 설정·감시하는지 한 장으로 모았습니다. 함수 이름은 <code>deliverables/firmware/thermal_vlim.md</code>의 의사코드와 같고, 리드백·호스트 동작은 앞의 리드백·호스트 인터페이스 섹션을 따릅니다. 온도 기반 전류 제한의 계산 상세는 아래 "펌웨어: 온도 기반 전류 제한" 섹션에 있습니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>데이터·제어</span>
+      <span><i class="sw" style="color:var(--prot)"></i>인터럽트 (표시만 남김)</span>
+      <span><i class="sw" style="color:var(--accent)"></i>펌웨어 작업·주변 IC</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 450" role="img" aria-label="펌웨어 구조도: 인터럽트는 플래그만 남기고, 메인 루프가 부팅, 10 ms 채널 루프, 1 s 점검, 리드백, 호스트 명령을 처리하며 공유 SPI, I2C, 내장 ADC, USART, nFAULT를 사용">
+        <!-- ISR column -->
+        <text class="tp" x="20" y="34">인터럽트 (EXTI·USART)</text>
+        <rect class="pbox" x="20" y="48" width="200" height="44" rx="4"/>
+        <text class="tp" x="28" y="66">TEMP_ALERT_N 양쪽 에지</text>
+        <text class="ts" x="28" y="83">→ alert_active 기록</text>
+        <rect class="pbox" x="20" y="106" width="200" height="44" rx="4"/>
+        <text class="tp" x="28" y="124">BUF_EF_N 하강 에지</text>
+        <text class="ts" x="28" y="141">→ ef_pending (열 차단)</text>
+        <rect class="pbox" x="20" y="164" width="200" height="44" rx="4"/>
+        <text class="tp" x="28" y="182">ADC_IRQA/B</text>
+        <text class="ts" x="28" y="199">→ 변환 완료 표시</text>
+        <rect class="pbox" x="20" y="222" width="200" height="44" rx="4"/>
+        <text class="tp" x="28" y="240">USART_RX (CMD)</text>
+        <text class="ts" x="28" y="257">→ 수신 버퍼에 저장</text>
+        <rect class="pbox" x="20" y="280" width="200" height="44" rx="4"/>
+        <text class="tp" x="28" y="298">TRIG (EXTI)</text>
+        <text class="ts" x="28" y="315">→ 트리거 상태 기록</text>
+        <path class="p" d="M220 70 H250 M220 128 H250 M220 186 H250 M220 244 H250 M220 302 H250 M250 70 V302"/>
+        <path class="p" d="M250 186 H270"/>
+        <text class="ts" x="20" y="350">규칙: 인터럽트 안에서는 SPI·I2C를</text>
+        <text class="ts" x="20" y="366">쓰지 않고 표시만 남김 → 다른 칩</text>
+        <text class="ts" x="20" y="382">전송 중간에 끼어들 일이 없음</text>
+        <!-- main loop -->
+        <rect class="box" x="270" y="40" width="380" height="390" rx="6"/>
+        <text class="t" x="282" y="62">메인 루프 (모든 SPI·I2C는 여기서만)</text>
+        <rect class="ic" x="284" y="74" width="352" height="50" rx="4"/>
+        <text class="ta" x="294" y="94">부팅 board_init()</text>
+        <text class="ts" x="294" y="113">CS High → DAC8830 0 V → V_ADJ 2.5 V → EXTI → TMP1075</text>
+        <rect class="ic" x="284" y="134" width="352" height="66" rx="4"/>
+        <text class="ta" x="294" y="154">10 ms tick_10ms()</text>
+        <text class="ts" x="294" y="172">ef_pending → 모든 채널 끔 · 채널 8개 ch_loop():</text>
+        <text class="ts" x="294" y="189">I_MON·V_P_MON 읽기 → i_allow(V, T) → V_ADJ 씀</text>
+        <rect class="ic" x="284" y="210" width="352" height="50" rx="4"/>
+        <text class="ta" x="294" y="230">1 s ts_task · alert_task · vadj_check</text>
+        <text class="ts" x="294" y="249">온도·팬 확인, ALERT 10 s → 모두 끔, DAC60508 점검</text>
+        <rect class="ic" x="284" y="270" width="352" height="66" rx="4"/>
+        <text class="ta" x="294" y="290">리드백 (IRQ 뒤)</text>
+        <text class="ts" x="294" y="308">MCP3564R 읽기 → V_LOAD = 2 × 차동 × a_n + b_n</text>
+        <text class="ts" x="294" y="325">±1 mV 진단(제한 중 제외) · 배선 저항 · 기록</text>
+        <rect class="ic" x="284" y="346" width="352" height="70" rx="4"/>
+        <text class="ta" x="294" y="366">호스트 명령</text>
+        <text class="ts" x="294" y="384">채널 켜기·끄기, ch_set_v() (V_ADJ 먼저, DAC 나중)</text>
+        <text class="ts" x="294" y="401">측정값 응답(RSP) · 고장이면 nFAULT Low</text>
+        <!-- peripherals -->
+        <path class="w" d="M650 110 H690 M650 170 H690 M650 235 H690 M650 300 H690 M650 380 H690"/>
+        <rect class="ic" x="690" y="48" width="290" height="112" rx="4"/>
+        <text class="ta" x="700" y="68">공유 SPI (16 MHz 이하)</text>
+        <text class="ts" x="700" y="88">DAC8830 ×8 (모드 0, DAC_CS_CH1–8)</text>
+        <text class="ts" x="700" y="106">DAC60508 U_LIM (모드 1, DAC_CS_LIM)</text>
+        <text class="ts" x="700" y="124">MCP3564R ×2 (모드 0, ADC_CSA/B)</text>
+        <text class="ts" x="700" y="146">CPHA는 모든 CS가 High일 때만 바꿈</text>
+        <rect class="ic" x="690" y="170" width="290" height="50" rx="4"/>
+        <text class="ta" x="700" y="190">I2C TMP1075 (0x48)</text>
+        <text class="ts" x="700" y="208">90/80 °C ALERT, 110 ms 변환</text>
+        <rect class="ic" x="690" y="230" width="290" height="50" rx="4"/>
+        <text class="ta" x="700" y="250">내장 ADC</text>
+        <text class="ts" x="700" y="268">I_MON ×8 (10 V/A), V_P_MON ×8 (÷2.5)</text>
+        <rect class="ic" x="690" y="290" width="290" height="50" rx="4"/>
+        <text class="ta" x="700" y="310">USART_TX → RSP</text>
+        <text class="ts" x="700" y="328">응답·측정값 (명령 형식은 미정)</text>
+        <rect class="ic" x="690" y="350" width="290" height="50" rx="4"/>
+        <text class="ta" x="700" y="370">GPIO nFAULT → FLT</text>
+        <text class="ts" x="700" y="388">Low = 고장 (R_FLT 풀다운)</text>
+        <text class="ts" x="690" y="425">하드웨어 루프(전압·전류 제한)는 펌웨어 없이도 동작</text>
+      </svg>
+      <div class="cap"><span>펌웨어는 정밀 루프를 직접 돌리지 않습니다. 전압 루프와 전류 제한 루프는 아날로그 회로가 µs 단위로 맡고, 펌웨어는 설정값(DAC8830 코드, V_ADJ)을 쓰고 ms–s 단위로 감시합니다. 인터럽트는 표시만 남기고, 모든 버스 통신은 메인 루프 한 곳에서 순서대로 합니다.</span><span>원리</span></div>
+    </div>
+    <div class="formula">
+      <div>출력 설정: DAC 코드 = V_set / 1.25 / 4.096 V × 65536 &nbsp;·&nbsp; 전류 제한: V_ADJ = 2.511 V − I_set × 10 Ω (코드는 올림 → 제한이 목표보다 커지지 않음)</div>
+      <div>열 한계: (10.52 − V − 0.55·I)·I + 0.27 W ≤ (130 °C − T) / 38 °C/W &nbsp;→&nbsp; I에 대해 근의 공식 · T = TMP1075 + 정확도 + 5 °C (ALERT 중 ≥ 100 °C)</div>
+      <div>목표 = min(사용자 × 1.02 + 2.2 mA, (열 한계 − 2.2 mA) / 1.02) &nbsp;·&nbsp; V = min(설정 전압, V_P_MON) → 단락이면 0 V 기준으로 수렴</div>
+      <div>리드백 진단: |V_LOAD − 1.25 × V_DAC| &gt; 1 mV → 재보정 경고 (I ≥ 목표 × 0.98 − 2.2 mA인 전류 제한 중은 제외)</div>
+    </div>
+    <div class="two">
+      <div class="checkcol">
+        <h3>역할 나눔: 하드웨어가 지키고 펌웨어가 조정</h3>
+        <ul class="notes">
+          <li>부하 단자 전압 유지, 단락 전류 제한, LMH6321 CL·열 차단은 모두 아날로그 회로가 펌웨어 없이 합니다. 펌웨어가 멈춰도 마지막 V_ADJ와 DAC 값에서 회로는 안전하게 동작합니다.</li>
+          <li>펌웨어는 느린 것만 맡습니다: 온도에 따른 제한 조정(10 ms), 센서·DAC 점검(1 s), 리드백 검증(약 30 Hz), 호스트 통신.</li>
+          <li>TMP1075 ALERT도 펌웨어 없이 TMP1075가 스스로 내립니다(부팅 전 기본 80/75 °C).</li>
+        </ul>
+      </div>
+      <div class="checkcol">
+        <h3>방식 B(기본)와 방식 A(예비)</h3>
+        <ul class="notes">
+          <li><b>방식 B:</b> 허용 전류를 계산해 V_ADJ로 하드웨어 제한 자체를 바꿉니다. 단락에서도 회로가 그 전류에서 멈춥니다.</li>
+          <li><b>방식 A:</b> DAC60508이 없거나 점검에 실패하면(<code>vadj_ok = false</code>) 하드웨어 제한은 126 mA 또는 251 mA로 고정되고, 펌웨어가 I_MON을 보다 허용값을 100 ms 넘으면 출력 DAC를 0 V로 내려 끊습니다.</li>
+          <li>"채널 끄기" = 출력 DAC 0 V + V_ADJ 2.5 V(제한 약 1 mA). 출력 스위치는 없습니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>주기</th><th>함수</th><th>하는 일</th><th>쓰는 하드웨어</th></tr></thead>
+        <tbody>
+          <tr><td class="num">부팅 1회</td><td class="ref">board_init()</td><td>모든 CS High, DAC8830 0 V, V_ADJ 2.5 V·GAIN 확인, ALERT·EF 핀 직접 읽기, EXTI 켬, TMP1075 설정(실패하면 85 °C로 동작), 모든 채널 꺼짐</td><td>SPI, GPIO, I2C</td></tr>
+          <tr><td class="num">10 ms</td><td class="ref">tick_10ms() → ch_loop() ×8</td><td>EF 표시 처리 → 켜진 채널마다 I_MON·V_P_MON 읽고 허용 전류 계산 → V_ADJ 씀(방식 B) 또는 초과 시간 누적(방식 A)</td><td>내장 ADC, SPI(DAC60508)</td></tr>
+          <tr><td class="num">1 s</td><td class="ref">ts_task() · fan_check()</td><td>온도 읽기(범위·급변 검사, 3회 실패 시 85 °C), 1분 상승률로 팬 고장 판단</td><td>I2C</td></tr>
+          <tr><td class="num">1 s</td><td class="ref">alert_task() · vadj_check()</td><td>ALERT 10 초 지속 시 모두 끔, DAC60508 STATUS·GAIN·코드 한 채널씩 확인(이상 시 방식 A)</td><td>SPI(DAC60508)</td></tr>
+          <tr><td class="num">ADC IRQ (약 30 Hz/채널)</td><td class="ref">리드백 처리</td><td>MCP3564R 결과 읽기 → V_LOAD 환산·보정 → ±1 mV 진단, (V_P − V_LOAD)/I 배선 저항, 기록</td><td>SPI(MCP3564R)</td></tr>
+          <tr><td class="num">명령 수신 시</td><td class="ref">ch_set_v() 등</td><td>제한(V_ADJ)을 먼저 쓰고 출력 DAC를 나중에 씀, 응답 송신</td><td>SPI, USART</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>사건</th><th>감지</th><th>펌웨어 동작</th><th>하드웨어가 이미 한 일</th></tr></thead>
+        <tbody>
+          <tr><td>부하 단락</td><td>I_MON, V_P_MON (10 ms)</td><td>V = 0 V 기준 허용 전류로 V_ADJ 낮춤 (25 °C 약 200 mA 이상, 85 °C 83 mA)</td><td>CL 286 mA → 전류 제한 루프가 V_ADJ 값으로 제한</td></tr>
+          <tr><td>보드 과열 90 °C</td><td>TEMP_ALERT_N 인터럽트</td><td>계산 온도를 100 °C 이상으로 → 제한 즉시 낮춤, 10 초 지속 시 모두 끔</td><td>ALERT 핀 Low (TMP1075 자체)</td></tr>
+          <tr><td>LMH6321 열 차단</td><td>BUF_EF_N 인터럽트</td><td>다음 10 ms 틱에 모든 채널 끔, 사용자가 다시 켤 때까지 유지</td><td>LMH6321이 스스로 출력 끊음</td></tr>
+          <tr><td>온도 센서 실패</td><td>I2C 오류·범위·급변 3회</td><td>85 °C로 가정해 보수적으로 제한, 경고</td><td>—</td></tr>
+          <tr><td>DAC60508 이상</td><td>GAIN·STATUS·코드 불일치</td><td>방식 A로 전환, 고장 보고</td><td>제한 251 mA(코드 0) 또는 126 mA(배선 끊김)</td></tr>
+          <tr><td>출력 오차·배선 이상</td><td>리드백 ±1 mV, 배선 저항</td><td>재보정 경고, 접촉 불량·센스선 끊김 보고</td><td>R_SL±가 커넥터 전압으로 조정</td></tr>
+          <tr><td>팬 고장</td><td>1분 상승 10 °C 이상 (부하 일정)</td><td>경고</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>SPI 공유:</b> DAC8830·MCP3564R은 모드 0, DAC60508은 모드 1(CPOL 0, CPHA 1)입니다. 모든 CS가 High일 때만 CPHA를 바꾸고 16 MHz 이하로 씁니다. DAC60508 읽기는 두 프레임(읽기 명령 → NOP)입니다.</li>
+      <li><b>고장 보고:</b> <code>report()</code>는 고장 코드를 기록하고, 고장 등급이면 nFAULT를 Low로 내려 FLT 쌍으로 호스트에 알립니다. 호스트 명령·응답 형식(프로토콜)과 고장 등급 정책은 아직 정하지 않았습니다.</li>
+      <li><b>시제품에서 정할 값:</b> θJA 38 °C/W, 센서–LMH6321 온도 차 5 °C, 방식 A 차단 100 ms, 팬 기준 10 °C/분, 회로 오차 2 %·2.2 mA (아래 펌웨어 섹션 표).</li>
+    </ul>
+    <div class="seq">
+      <div><span class="k">1 · 명령</span><p>호스트가 채널 n을 3.000 V, 200 mA로 켜라고 보냅니다. 수신 버퍼만 채워지고 해석은 메인 루프에서 합니다.</p></div>
+      <div><span class="k">2 · 제한 먼저</span><p>이전·새 전압과 V_P_MON 중 낮은 쪽으로 허용 전류를 계산해 V_ADJ를 씁니다(전압이 낮을수록 LMH6321 손실이 큼).</p></div>
+      <div><span class="k">3 · 출력</span><p>DAC8830에 코드 38 400을 씁니다. 아날로그 루프가 약 40 µs 안에 부하 전압을 맞춥니다.</p></div>
+      <div><span class="k">4 · 10 ms 루프</span><p>I_MON·V_P_MON·온도로 V_ADJ를 계속 갱신합니다. 제한에 걸려 전압이 내려가면 다음 틱에 제한도 그에 맞춰 내려갑니다.</p></div>
+      <div><span class="k">5 · 검증</span><p>20 ms 뒤부터 리드백으로 V_LOAD를 읽어 ±1 mV를 확인하고 결과를 RSP로 돌려줍니다.</p></div>
+      <div><span class="k">6 · 끄기</span><p>끄기 명령이나 고장이면 V_ADJ 2.5 V(약 1 mA), DAC8830 0 V. 열 차단 뒤에는 사용자가 다시 켤 때까지 꺼진 채로 둡니다.</p></div>
     </div>
   </section>
 
