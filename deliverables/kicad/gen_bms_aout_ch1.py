@@ -73,6 +73,11 @@ SYMS['TLV76733']=custom('TLV76733','U',10.16,7.62,[
   pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'NC',7,hide=True)],
   '1A fixed 3.3V LDO, HVSSOP-8 DGN (pinout to verify against TI SLVSE84)')
 # TPS7A8101 DRB (VSON-8, SBVS179B): 1 OUT 2 OUT 3 FB 4 GND 5 EN 6 NR 7 IN 8 IN, pad GND
+SYMS['TMP1075']=custom('TMP1075','U',10.16,10.16,[
+  pin('bidirectional',-12.7,5.08,0,'SDA',1),pin('input',-12.7,2.54,0,'SCL',2),pin('open_collector',-12.7,-2.54,0,'ALERT',3),
+  pin('input',12.7,5.08,180,'A0',7),pin('input',12.7,2.54,180,'A1',6),pin('input',12.7,0,180,'A2',5),
+  pin('power_in',0,12.7,270,'V+',8),pin('power_in',0,-12.7,90,'GND',4)],
+  'I2C/SMBus temperature sensor, LM75 compatible, +-1C (-40..110C), VSSOP-8 DGK; pinout to verify against TI SBOS854')
 SYMS['TPS7A8101']=custom('TPS7A8101','U',10.16,7.62,[
   pin('power_in',-12.7,5.08,0,'IN',8),pin('passive',-12.7,0,0,'IN',7),pin('input',-12.7,-5.08,0,'EN',5),
   pin('power_out',12.7,5.08,180,'OUT',1),pin('passive',12.7,0,180,'OUT',2),pin('input',12.7,-5.08,180,'FB',3),
@@ -221,6 +226,11 @@ add(S3,'R404','R','10k','R_PD',{'1':'NODE_P_CH1','2':'GND_PWR'})
 add(S3,'D402','D_Zener','SMAJ5.0A','D2',{'1':'NODE_P_CH1','2':'GND_PWR'},note='unidirectional TVS')
 add(S3,'F401','Polyfuse','MF-NSMF050-2','F1',{'1':'NODE_P_CH1','2':'FORCE_OUT_CH1'})
 add(S3,'C405','C','100n','C_OUT',{'1':'FORCE_OUT_CH1','2':'GND_PWR'},dnp=True)
+add(S3,'U402','TMP1075','TMP1075DGKR','U_TS',{'1':'I2C_SDA','2':'I2C_SCL','3':'TEMP_ALERT_N','4':'GND_PWR','5':'GND_PWR','6':'GND_PWR','7':'GND_PWR','8':'+3V3_D'},note='one per board: place in middle of LMH6321 row on GND_PWR copper near U401 pads; address 0x48 (A2..A0 = GND); T_LOCAL for firmware V_LIM table')
+add(S3,'C407','C','100n','C_TS',{'1':'+3V3_D','2':'GND_PWR'},note='at U_TS V+ pin')
+add(S3,'R407','R','4.7k','R_SDA',{'1':'+3V3_D','2':'I2C_SDA'},note='one per board: I2C pull-up')
+add(S3,'R408','R','4.7k','R_SCL',{'1':'+3V3_D','2':'I2C_SCL'},note='one per board: I2C pull-up')
+add(S3,'R409','R','10k','R_ALT',{'1':'+3V3_D','2':'TEMP_ALERT_N'},note='one per board: ALERT open-drain, low = over temperature (TOS) -> MCU EXTI')
 # sheet 3-1
 add(S31,'J501','Conn_01x04','F+ S+ S- F-','J1',{'1':'FORCE_OUT_CH1','2':'SNS_P','3':'SNS_N','4':'GND_PWR'})
 add(S31,'D501','D_TVS','TPD1E10B06','D_E1',{'1':'SNS_P','2':'GND_PWR'}); add(S31,'D502','D_TVS','TPD1E10B06','D_E2',{'1':'SNS_N','2':'GND_PWR'})
@@ -395,7 +405,7 @@ net_sheets=defaultdict(set)
 for sh,ref,sym,val,dn,pins,dnp,note in C:
     for n in pins.values():
         if n!='NC': net_sheets[n].add(sh)
-EXTERNAL={'DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU','BUF_EF_N'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
+EXTERNAL={'I2C_SDA','I2C_SCL','TEMP_ALERT_N','DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU','BUF_EF_N'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
 def kind(n):
     if n in POWER: return 'power'
     if len(net_sheets[n])>1 or n in EXTERNAL: return 'global'
@@ -481,7 +491,7 @@ for i,(sh,title,desc) in enumerate(SHEETS):
       f'  (property "Sheetfile" "{sh}.kicad_sch" (at {fmt(x)} {fmt(y+26.0)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
       f'  (instances (project "{PROJ}" (path "/{ROOT_UUID}" (page "{i+2}")))))')
 root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} - channel 1 and board power") (rev "0.1") (comment 1 "Inter-sheet nets: global labels and power symbols"))\n(lib_symbols)\n'
-      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CSA, ADC_CSB, ADC_IRQA, ADC_IRQB, SPI_SCLK, SPI_SDI, SPI_SDO, I_MON_CH1, V_P_MON_CH1\\nADC_P/ADC_N_CH2..CH8 come from channels 2-8 (same sense sheet with buffer)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
+      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CSA, ADC_CSB, ADC_IRQA, ADC_IRQB, SPI_SCLK, SPI_SDI, SPI_SDO, I_MON_CH1, V_P_MON_CH1, BUF_EF_N, I2C_SDA, I2C_SCL, TEMP_ALERT_N\\nADC_P/ADC_N_CH2..CH8 come from channels 2-8 (same sense sheet with buffer)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
       +'\n'.join(blocks)+f'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{PROJ}.kicad_sch','w',encoding='utf-8').write(root)
 # project-local symbol library + table + project file
