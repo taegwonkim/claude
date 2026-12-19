@@ -137,6 +137,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
   </header>
 
   <nav class="toc" aria-label="목차">
+    <a href="#loop"><span class="n">원리</span>정밀 전압 루프의 원리와 신호 흐름</a>
     <a href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
     <a href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
     <a href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
@@ -159,6 +160,174 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <a href="#bom_host"><span class="n">BOM</span>호스트 보드</a>
     <a href="#files"><span class="n">DIR</span>저장소 폴더와 상태</a>
   </nav>
+
+  <section class="sheetsec" id="loop">
+    <h2>정밀 전압 루프의 원리와 신호 흐름</h2>
+    <p class="sub">시트 1(DAC·U3), 시트 3(LMH6321·R_CS), 시트 3-1(INA188)에 걸친 한 루프를 채널 1 KiCad 넷 이름으로 정리했습니다. 근거는 <code>deliverables/kicad/README.md</code>의 "정밀 루프 안정성"과 "INA188 센스 앰프 점검"입니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>신호</span>
+      <span><i class="sw" style="color:var(--prot)"></i>전류 제한 주입</span>
+      <span><i class="sw" style="color:var(--accent)"></i>IC</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 410" role="img" aria-label="정밀 전압 루프 블록도: DAC8830에서 OPA189, LMH6321, 부하를 거쳐 INA188과 Rf/Rg로 돌아오는 원격 센스 경로와 노드 P에서 돌아오는 고주파 경로">
+        <!-- DAC -->
+        <text class="ts" x="30" y="150">VREF 4.096 V (시트 1-1)</text>
+        <rect class="ic" x="30" y="80" width="125" height="50" rx="4"/>
+        <text class="ta" x="40" y="101">U5 DAC8830</text>
+        <text class="ts" x="40" y="120">16비트, 버퍼 없음</text>
+        <path class="w" d="M155 105 H260"/>
+        <circle class="dot" cx="180" cy="105" r="3.5"/>
+        <path class="w" d="M180 105 V75"/>
+        <text class="ts" x="150" y="66">C_F 1 nF → AGND</text>
+        <text class="ts" x="186" y="97">DAC_OUT</text>
+        <!-- current-limit injection -->
+        <circle class="dot" cx="215" cy="105" r="3.5"/>
+        <path class="p" d="M215 105 V215"/>
+        <rect class="pbox" x="50" y="215" width="180" height="50" rx="4"/>
+        <text class="tp" x="60" y="236">U7 → R_CL 1k → D5</text>
+        <text class="ts" x="60" y="255">과전류 때만 DAC_OUT 낮춤</text>
+        <!-- U3 -->
+        <path class="ic" d="M260 85 L260 175 L350 130 Z"/>
+        <text class="tpin" x="265" y="109">+</text>
+        <text class="tpin" x="265" y="159">−</text>
+        <text class="ta" x="278" y="128">U3</text>
+        <text class="ts" x="276" y="144">OPA189</text>
+        <path class="w" d="M350 130 H380"/>
+        <circle class="dot" cx="365" cy="130" r="3.5"/>
+        <text class="ts" x="345" y="100">DRV_CH1</text>
+        <!-- Cc -->
+        <path class="w" d="M365 130 V170"/>
+        <rect class="box" x="335" y="170" width="60" height="30" rx="3"/>
+        <text class="ts" x="341" y="190">Cc 1 nF</text>
+        <path class="w" d="M365 200 V230"/>
+        <!-- R_IN || C_FF, R_VIN -->
+        <rect class="box" x="380" y="110" width="110" height="40" rx="3"/>
+        <text class="ts" x="390" y="127">R_IN 2.2k</text>
+        <text class="ts" x="390" y="143">∥ C_FF 2.2 nF</text>
+        <path class="w" d="M490 130 H515"/>
+        <rect class="box" x="515" y="110" width="70" height="40" rx="3"/>
+        <text class="ts" x="525" y="127">R_VIN</text>
+        <text class="ts" x="525" y="143">100 Ω</text>
+        <path class="w" d="M585 130 H610"/>
+        <!-- LMH6321 -->
+        <path class="ic" d="M610 95 L610 165 L690 130 Z"/>
+        <text class="ta" x="618" y="127">U1</text>
+        <text class="ts" x="614" y="143">LMH6321</text>
+        <text class="ts" x="606" y="186">이득 1 버퍼</text>
+        <path class="w" d="M690 130 H710"/>
+        <rect class="box" x="710" y="110" width="60" height="40" rx="3"/>
+        <text class="ts" x="718" y="127">R_CS</text>
+        <text class="ts" x="718" y="143">0.5 Ω</text>
+        <path class="w" d="M770 130 H830"/>
+        <circle class="dot" cx="805" cy="130" r="3.5"/>
+        <text class="t" x="778" y="100">NODE_P</text>
+        <rect class="box" x="830" y="110" width="45" height="40" rx="3"/>
+        <text class="ts" x="840" y="127">F1</text>
+        <text class="ts" x="837" y="143">PTC</text>
+        <path class="w" d="M875 130 H905"/>
+        <text class="ts" x="882" y="122">F+</text>
+        <!-- load -->
+        <text class="ts" x="890" y="72">J1 · 케이블</text>
+        <rect class="box" x="905" y="85" width="80" height="155" rx="4"/>
+        <text class="t" x="928" y="150">부하</text>
+        <text class="ts" x="920" y="168">(BMS 셀)</text>
+        <path class="w" d="M905 175 H850 V285 H760"/>
+        <path class="w" d="M905 200 H870 V325 H760"/>
+        <text class="ts" x="882" y="169">S+</text>
+        <text class="ts" x="882" y="194">S−</text>
+        <path class="w" d="M905 225 H890 V250"/>
+        <path class="w" d="M878 250 H902 M883 256 H897 M888 262 H892"/>
+        <text class="ts" x="900" y="282">F− → GND_PWR</text>
+        <!-- HF path -->
+        <path class="w" d="M805 130 V230 H720"/>
+        <rect class="box" x="545" y="214" width="175" height="32" rx="3"/>
+        <text class="ts" x="555" y="235">C_HF 1 nF + R_HF 1 kΩ</text>
+        <path class="w" d="M545 230 H240"/>
+        <circle class="dot" cx="365" cy="230" r="3.5"/>
+        <text class="ts" x="390" y="260">고주파: 노드 P 국소 귀환 (안정성)</text>
+        <!-- INA188 -->
+        <path class="ic" d="M760 265 L760 345 L680 305 Z"/>
+        <text class="tpin" x="748" y="289">+</text>
+        <text class="tpin" x="748" y="329">−</text>
+        <text class="ta" x="722" y="310">U_S</text>
+        <text class="ta" x="700" y="256">INA188</text>
+        <text class="ts" x="640" y="368">G = 1, REF = AGND, 출력 = V(S+) − V(S−)</text>
+        <text class="ts" x="640" y="386">입력: R_S 1k, C_cm 100 pF, C_diff 1 nF, BAV199·ESD</text>
+        <!-- Rf / Rg -->
+        <path class="w" d="M680 305 H600"/>
+        <text class="t" x="606" y="297">V_SENSE</text>
+        <rect class="box" x="520" y="290" width="80" height="30" rx="3"/>
+        <text class="ts" x="532" y="310">Rf 2.5k</text>
+        <path class="w" d="M520 305 H240 V155 H260"/>
+        <circle class="dot" cx="420" cy="305" r="3.5"/>
+        <circle class="dot" cx="240" cy="230" r="3.5"/>
+        <path class="w" d="M420 305 V330"/>
+        <rect class="box" x="385" y="330" width="70" height="30" rx="3"/>
+        <text class="ts" x="396" y="350">Rg 10k</text>
+        <path class="w" d="M420 360 V378"/>
+        <text class="ts" x="404" y="394">AGND</text>
+        <text class="t" x="250" y="297">LOOP_FB</text>
+        <text class="ts" x="470" y="345">직류·저주파: 원격 센스 (정밀도)</text>
+      </svg>
+      <div class="cap"><span>U3이 −입력(LOOP_FB)을 +입력(DAC_OUT)과 같게 만들도록 DRV를 움직이고, LMH6321이 그 전압을 전류로 키웁니다. 피드백은 부하 단자에서 INA188과 Rf/Rg를 거쳐 오는 직류 경로와, 보드 안 노드 P에서 C_HF·R_HF로 오는 고주파 경로가 LOOP_FB에서 합쳐집니다.</span><span>원리</span></div>
+    </div>
+    <div class="formula">
+      <div>V(LOOP_FB) = V_SENSE × Rg / (Rf + Rg) = V_SENSE × 10k / 12.5k = 0.8 × V_SENSE</div>
+      <div>루프 평형: 0.8 × V_SENSE = V_DAC &nbsp;→&nbsp; V_SENSE = V(S+) − V(S−) = 1.25 × V_DAC</div>
+      <div>V_DAC 0 – 4.096 V (62.5 µV/LSB) &nbsp;→&nbsp; 부하 전압 0 – 5.12 V (78.1 µV/LSB, 1 mV ≈ 12.8 LSB)</div>
+      <div>부호: 부하 전압 ↓ → LOOP_FB &lt; V_DAC → DRV ↑ → LMH6321 출력 ↑ → 부하 전압 ↑ (LMH6321·INA188 모두 비반전, 음되먹임)</div>
+    </div>
+    <div class="two">
+      <div class="checkcol">
+        <h3>루프가 자동으로 보정하는 것 (센스 지점 앞)</h3>
+        <ul class="notes">
+          <li>LMH6321 오프셋과 출력 저항(약 5 Ω)</li>
+          <li>R_CS 0.5 Ω 강하(200 mA에서 0.1 V), F1 PTC, F+ 케이블 저항</li>
+          <li>F− 귀환선 강하: S−가 부하 −단자 전위를 INA188 −입력에 넣어 빼 줍니다. 보드 GND와 부하 GND 사이 전위차가 출력 오차가 되지 않습니다.</li>
+          <li>대가: DRV가 "부하 전압 + I × (R_CS + F1 + 케이블)"까지 올라가야 해서 U3은 +9V_A, LMH6321은 +10.5 V로 동작합니다.</li>
+        </ul>
+      </div>
+      <div class="checkcol">
+        <h3>루프가 보정하지 못하는 것 (측정 경로 자체)</h3>
+        <ul class="notes">
+          <li>DAC8830 INL과 VREF(REF5040) 오차</li>
+          <li>Rf/Rg 비율 오차(0.1 % 저항), U3 오프셋 × 1.25</li>
+          <li>INA188 오프셋·이득 오차와 드리프트</li>
+          <li>루프는 V_SENSE를 정확히 맞출 뿐이라 이 오차들은 출력에 그대로 남습니다. 리드백 경로(SNS_P/SNS_N → RN_RB ÷2 → OPA2333 → MCP3564R)로 부하 전압을 따로 재서 펌웨어로 보정합니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>부품</th><th>값</th><th>넷</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">U5 → U3 +입력</td><td class="num">직결</td><td>DAC_OUT</td><td>DAC8830은 출력 버퍼가 없어 출력 저항이 6.25 kΩ입니다. OPA189 +입력은 입력 전류가 pA 수준이라 DAC를 사실상 무부하로 받습니다.</td></tr>
+          <tr><td class="ref">C_F (C203)</td><td class="num">1 nF C0G</td><td>DAC_OUT–AGND</td><td>6.25 kΩ과 함께 약 25 kHz 저역 통과. DAC 글리치·잡음을 거르고 큰 스텝의 오버슈트를 줄입니다.</td></tr>
+          <tr><td class="ref">Rf / Rg (R202 / R201)</td><td class="num">2.5k / 10k 0.1 %</td><td>V_SENSE–LOOP_FB–AGND</td><td>이득 1.25. 4.096 V 기준으로 5 V 범위를 덮습니다.</td></tr>
+          <tr><td class="ref">Cc (C206)</td><td class="num">1 nF C0G</td><td>DRV_CH1–LOOP_FB</td><td>U3 국소 보상. 고주파에서 U3 자체 이득을 낮춰 바깥 루프 지연이 위상 여유를 다 먹지 않게 합니다.</td></tr>
+          <tr><td class="ref">C_HF + R_HF (C207 + R204)</td><td class="num">1 nF + 1 kΩ</td><td>NODE_P–HF_RC–LOOP_FB</td><td>원격 경로는 INA188(약 600 kHz, 1.5–2 MHz 피킹), 케이블 0.1–3 µH, 부하 용량 때문에 지연이 커서 고주파 피드백은 노드 P에서 직접 받습니다. C_HF만 직결하면 위상 여유가 음수(공칭 −30°)라 R_HF를 직렬로 넣어 최악 조건 60°.</td></tr>
+          <tr><td class="ref">R_IN ∥ C_FF (R402 ∥ C406)</td><td class="num">2.2 kΩ ∥ 2.2 nF</td><td>DRV_CH1–BUF_FF</td><td>출력이 꺼졌을 때(열 차단 등) LMH6321 입력 클램프 전류를 약 1.8 mA 이하로 제한. C_FF는 입력 용량과의 극점을 상쇄해 고주파를 그대로 통과시킵니다.</td></tr>
+          <tr><td class="ref">R_VIN (R406)</td><td class="num">100 Ω</td><td>BUF_FF–BUF_IN</td><td>LMH6321 입력 핀 바로 옆. 입력 인덕턴스로 생기는 수백 MHz 기생 발진 대책이며 루프 위상 여유에는 영향 없음.</td></tr>
+          <tr><td class="ref">R_S1/R_S2, C_cm, C_diff</td><td class="num">1k, 100 pF 1 %, 1 nF</td><td>SNS_P/N → SP_F/SN_F</td><td>RFI 필터(공통모드 약 1.6 MHz, 차동 약 76 kHz). C_cm은 1 % 품으로 맞춰 공통모드 잡음이 차동 오차로 바뀌지 않게 합니다.</td></tr>
+          <tr><td class="ref">BAV199, TPD1E10B06</td><td class="num">—</td><td>SP_F/SN_F, SNS_P/N</td><td>센스선으로 들어오는 서지에서 INA188 보호(레일 클램프·ESD). 둘 다 저누설입니다.</td></tr>
+          <tr><td class="ref">R_SL+ / R_SL− (R501 / R502)</td><td class="num">1 kΩ</td><td>SNS_P–FORCE_OUT, SNS_N–GND_PWR</td><td>센스선이 빠지거나 끊기면 센스가 커넥터의 force 쪽으로 이어져 루프가 폭주하지 않고 커넥터 전압으로 조정합니다. 연결돼 있으면 거의 무시됩니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 4.4–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = (2.511 V − V_ADJ) / 10 Ω(V_ADJ 0 V에서 251 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
+      <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
+    </ul>
+    <div class="seq">
+      <div><span class="k">1 · 코드</span><p>펌웨어가 3.000 V용 코드 3.000 / 1.25 / 4.096 × 65536 ≈ 38 400을 DAC8830에 씁니다.</p></div>
+      <div><span class="k">2 · DAC_OUT</span><p>C_F를 통해 약 25 kHz 대역으로 2.400 V까지 올라갑니다.</p></div>
+      <div><span class="k">3 · U3</span><p>V_DAC &gt; LOOP_FB라 DRV가 상승합니다.</p></div>
+      <div><span class="k">4 · LMH6321</span><p>전류를 공급해 노드 P와 부하 전압이 오릅니다. 초기 고주파 응답은 C_HF 경로가 잡아 오버슈트를 억제합니다.</p></div>
+      <div><span class="k">5 · 평형</span><p>INA188이 S+−S−를 재서 V_SENSE = 3.000 V가 되면 LOOP_FB = 2.400 V로 평형입니다.</p></div>
+      <div><span class="k">6 · 부하 변동</span><p>부하 전류가 바뀌어 R_CS·케이블 강하가 변해도 U3가 DRV를 다시 맞춰 부하 단자를 3.000 V로 유지합니다.</p></div>
+    </div>
+  </section>
 
   <section class="sheetsec" id="s1">
     <h2>시트 1: DAC와 정밀 루프</h2>
