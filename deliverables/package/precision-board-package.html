@@ -140,6 +140,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <a href="#loop"><span class="n">원리</span>정밀 전압 루프의 원리와 신호 흐름</a>
     <a href="#ilim_loop"><span class="n">원리</span>전류 제한 루프의 원리와 신호 흐름</a>
     <a href="#rb_path"><span class="n">원리</span>리드백 측정 경로의 원리와 신호 흐름</a>
+    <a href="#pw_dist"><span class="n">원리</span>전원 분배의 원리와 신호 흐름</a>
     <a href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
     <a href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
     <a href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
@@ -657,6 +658,158 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <div><span class="k">4 · 환산</span><p>코드 → 차동 전압 × 2 → 채널별 a_n·b_n 적용 → V_LOAD.</p></div>
       <div><span class="k">5 · 비교</span><p>설정값과 비교해 ±1 mV 진단(전류 제한 중 제외), V_P_MON·I_MON으로 배선 저항 확인.</p></div>
       <div><span class="k">6 · 보정·기록</span><p>남은 오차를 DAC 코드(78 µV/LSB)로 천천히 보정하고 결과를 기록합니다.</p></div>
+    </div>
+  </section>
+
+  <section class="sheetsec" id="pw_dist">
+    <h2>전원 분배의 원리와 신호 흐름</h2>
+    <p class="sub">시트 4·5·5-1–5-5와 3-2(+3V3_ADC)에 흩어진 전원을 한 장으로 모았습니다. 넷 이름은 KiCad 기준이고, 근거는 <code>deliverables/kicad/README.md</code>의 전원 넷 표와 각 레귤레이터 데이터시트 점검 절입니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>양전원</span>
+      <span><i class="sw" style="color:var(--neg)"></i>음전원</span>
+      <span><i class="sw" style="color:var(--prot)"></i>입력 보호·절연 경계</span>
+      <span><i class="sw" style="color:var(--accent)"></i>레귤레이터</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 420" role="img" aria-label="전원 분배 블록도: +12V 입력 보호와 TEN 40 절연 모듈 뒤 +12V_ISO에서 채널 LDO, 저잡음 LDO, 반전 벅, 디지털 벅+LDO로 갈라지는 구조">
+        <!-- input chain -->
+        <rect class="pbox" x="20" y="160" width="120" height="80" rx="4"/>
+        <text class="tp" x="30" y="182">+12V_IN</text>
+        <text class="ts" x="30" y="200">F_IN, Q1 P-FET</text>
+        <text class="ts" x="30" y="216">역접속 보호</text>
+        <text class="ts" x="30" y="232">(시트 5-1)</text>
+        <path class="w" d="M140 200 H180"/>
+        <circle class="dot" cx="160" cy="200" r="3.5"/>
+        <text class="ts" x="142" y="138">+12V_PRI</text>
+        <rect class="pbox" x="180" y="150" width="150" height="100" rx="4"/>
+        <text class="tp" x="190" y="172">U12 TEN 40-1212</text>
+        <text class="ts" x="190" y="190">입·출력 π 필터</text>
+        <text class="ts" x="190" y="206">12 V 3.3 A 절연</text>
+        <text class="ts" x="190" y="222">1.5 kVDC (시트 5-2)</text>
+        <path class="p" d="M255 40 V145 M255 255 V400" stroke-dasharray="6 5"/>
+        <text class="tp" x="196" y="34">1차 | 2차</text>
+        <text class="ts" x="262" y="275">C_Y 1 nF (옵션)</text>
+        <text class="ts" x="262" y="291">PGND ↔ GND_PWR</text>
+        <!-- primary +3V3_P -->
+        <path class="w" d="M160 200 V310"/>
+        <rect class="box" x="20" y="310" width="225" height="62" rx="4"/>
+        <text class="ts" x="30" y="330">R_P 47 Ω → U15 TPS7A4901</text>
+        <text class="t" x="30" y="348">+3V3_P (1차측, 약 70 mA)</text>
+        <text class="ts" x="30" y="364">→ 절연기 VCC1, RS-485 (시트 5-6)</text>
+        <!-- +12V_ISO bus -->
+        <path class="w" d="M330 200 H400"/>
+        <text class="t" x="336" y="192">+12V_ISO</text>
+        <path class="w" d="M400 60 V340"/>
+        <circle class="dot" cx="400" cy="200" r="3.5"/>
+        <!-- row 1: +10V5 -->
+        <path class="w" d="M400 60 H430"/>
+        <rect class="ic" x="430" y="40" width="140" height="44" rx="4"/>
+        <text class="ta" x="438" y="59">U8a–h TLV767 ×8</text>
+        <text class="ts" x="438" y="76">채널별 10.52 V</text>
+        <path class="w" d="M570 62 H590"/>
+        <rect class="box" x="590" y="40" width="395" height="44" rx="4"/>
+        <text class="t" x="600" y="59">+10V5_CH1–8</text>
+        <text class="ts" x="600" y="76">→ LMH6321 V+, R_CL (채널당 출력 ≤ 251 mA + 대기 전류)</text>
+        <!-- row 2: +9V_A -->
+        <circle class="dot" cx="400" cy="120" r="3.5"/>
+        <path class="w" d="M400 120 H430"/>
+        <rect class="ic" x="430" y="98" width="140" height="44" rx="4"/>
+        <text class="ta" x="438" y="117">U9 TPS7A4901</text>
+        <text class="ts" x="438" y="134">8.92 V, 기동 14 ms</text>
+        <path class="w" d="M570 120 H590"/>
+        <rect class="box" x="590" y="98" width="395" height="44" rx="4"/>
+        <text class="t" x="600" y="117">+9V_A → R_F1 10 Ω ×8 → +9V_A_CHn</text>
+        <text class="ts" x="600" y="134">→ OPA189 ×2, INA188, BAV199 · REF5040, U_RB, REF5030</text>
+        <!-- row 3: +5V_A -->
+        <path class="w" d="M400 180 H430"/>
+        <circle class="dot" cx="400" cy="180" r="3.5"/>
+        <rect class="ic" x="430" y="156" width="140" height="44" rx="4"/>
+        <text class="ta" x="438" y="175">U10 TPS7A4901</text>
+        <text class="ts" x="438" y="192">4.93 V, 기동 1.4 ms</text>
+        <path class="w" d="M570 178 H590"/>
+        <rect class="box" x="590" y="156" width="395" height="60" rx="4"/>
+        <text class="t" x="600" y="175">+5V_A (FB1 뒤 스타)</text>
+        <text class="ts" x="600" y="192">→ R_F3 10 Ω ×8 → +5V_A_CHn: DAC8830, INA181</text>
+        <text class="ts" x="600" y="208">→ U303 DAC60508 · U_LDOA TLV76733 → +3V3_ADC (ADC·버퍼)</text>
+        <!-- row 4: negative -->
+        <circle class="dot" cx="400" cy="260" r="3.5"/>
+        <path class="w" d="M400 260 H430"/>
+        <rect class="nbox" x="430" y="236" width="140" height="60" rx="4"/>
+        <text class="tn" x="438" y="255">U13 TPS63710</text>
+        <text class="ts" x="438" y="272">반전 벅 −4.99 V</text>
+        <text class="ts" x="438" y="288">→ FB2</text>
+        <path class="n" d="M570 266 H590"/>
+        <rect class="nbox" x="590" y="230" width="395" height="72" rx="4"/>
+        <text class="tn" x="600" y="249">U2 TPS7A3001 → −3V3</text>
+        <text class="ts" x="600" y="265">→ LMH6321 V− ×8 (typ 112 / 최대 156 mA)</text>
+        <text class="tn" x="600" y="282">U2b TPS7A3001 → −3V3_A → R_F2 10 Ω ×8</text>
+        <text class="ts" x="600" y="297">→ OPA189·INA188 V− (typ 35 / 최대 45 mA)</text>
+        <!-- row 5: digital -->
+        <circle class="dot" cx="400" cy="340" r="3.5"/>
+        <path class="w" d="M400 340 H430"/>
+        <rect class="ic" x="430" y="318" width="140" height="60" rx="4"/>
+        <text class="ta" x="438" y="337">U16 TPS62933F</text>
+        <text class="ts" x="438" y="354">벅 3.94 V, FCCM</text>
+        <text class="ts" x="438" y="370">→ U11 TPS7A8101</text>
+        <path class="w" d="M570 346 H590"/>
+        <rect class="box" x="590" y="318" width="395" height="78" rx="4"/>
+        <text class="t" x="600" y="337">+3V3_D (3.27 V, ≤ 0.5 A)</text>
+        <text class="ts" x="600" y="354">→ STM32H7, 절연기 VCC2, TMP1075·I2C 풀업</text>
+        <text class="ts" x="600" y="370">→ DAC60508 VIO, R_EF, U_VREF REF3030 → VREF+</text>
+        <text class="ts" x="600" y="386">→ FB_D → +3V3_DA (정밀부 로직) · FB_A → VDDA</text>
+        <text class="ts" x="20" y="410">접지: PGND(1차) · GND_PWR(2차 전력, LMH6321·벅·음전원) · AGND(정밀 아날로그) — GND_PWR와 AGND는 NT1001 한 점에서만 연결</text>
+      </svg>
+      <div class="cap"><span>+12V 입력은 역접속 보호를 거쳐 TEN 40 절연 모듈로 2차측 +12V_ISO가 됩니다. 여기서 다섯 갈래로 나뉩니다: 큰 전류는 채널별 LDO(+10V5)와 −3V3로, 정밀 아날로그는 저잡음 LDO(+9V_A·+5V_A·−3V3_A)와 채널별 10 Ω RC 필터로, 디지털은 벅 + LDO(+3V3_D)로 갑니다. 1차측에는 호스트 절연기용 +3V3_P만 남습니다.</span><span>원리</span></div>
+    </div>
+    <div class="formula">
+      <div>스위칭(TEN 40, TPS63710, TPS62933F) → 페라이트·π 필터 → 저잡음 LDO → 채널별 R_F 10 Ω + C → 부하 &nbsp;(잡음을 단계마다 걸러냄)</div>
+      <div>+10V5 = 0.8 V × (1 + 243k / 20.0k) = 10.52 V &nbsp;·&nbsp; +9V_A = 1.185 V × (1 + 65.3k / 10.0k) = 8.92 V &nbsp;·&nbsp; +5V_A = 1.185 V × (1 + 31.6k / 10.0k) = 4.93 V</div>
+      <div>−5V = TPS63710 (R1 130k / R2 24.0k) −4.99 V &nbsp;·&nbsp; +4V0_SW = 0.8 V × (1 + 39.2k / 10.0k) = 3.94 V &nbsp;·&nbsp; +3V3_D = TPS7A8101 (30.9k / 10.0k) 3.27 V</div>
+    </div>
+    <div class="two">
+      <div class="checkcol">
+        <h3>큰 전류와 정밀 아날로그를 나눈 이유</h3>
+        <ul class="notes">
+          <li>LMH6321은 채널당 최대 약 0.25 A를 수시로 바꿔 흘립니다. 같은 레일에 OPA189·REF가 있으면 그 전류 변동이 기준과 오차 앰프 전원에 섞입니다.</li>
+          <li>그래서 양쪽 모두 분리했습니다: +10V5_CHn(채널별 TLV767) ↔ +9V_A, −3V3(U2) ↔ −3V3_A(U2b). 음전원 LDO를 둘로 나눈 것도 이 때문입니다.</li>
+          <li>채널별 10 Ω + 커패시터(R_F1·R_F2·R_F3)가 채널 사이 간섭을 한 번 더 막습니다.</li>
+        </ul>
+      </div>
+      <div class="checkcol">
+        <h3>디지털 3.3 V를 벅 + LDO로 만든 이유</h3>
+        <ul class="notes">
+          <li>12 V → 3.3 V를 LDO 한 번에 내리면 0.5 A에서 4.35 W가 납니다.</li>
+          <li>벅으로 3.94 V까지 내리고 TPS7A8101(드롭아웃 최대 250 mV)로 마무리하면 LDO 손실 0.34 W, 최악 TJ 약 108 °C입니다.</li>
+          <li>TPS62933F는 FCCM이라 경부하에서도 1.2 MHz 고정 주파수로 동작해 리플이 한곳에 모이고, LDO가 그 리플을 한 번 더 거릅니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>레일</th><th>레귤레이터</th><th>부하</th><th>전류 (추정)</th><th>+12V_ISO 쪽 (추정)</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">+10V5_CH1–8</td><td>U8a–h TLV767 ×8</td><td>LMH6321 V+ (출력 전류 + 대기 약 14 mA)</td><td class="num">8 × 약 0.21 A (200 mA 출력) / 8 × 약 0.27 A (251 mA 제한)</td><td class="num">1.7 A / 2.1 A</td></tr>
+          <tr><td class="ref">+9V_A</td><td>U9 TPS7A4901</td><td>OPA189 ×16, INA188 ×8, REF5040·U_RB ×2, REF5030</td><td class="num">약 60 mA</td><td class="num">0.06 A</td></tr>
+          <tr><td class="ref">+5V_A (+3V3_ADC 포함)</td><td>U10 TPS7A4901</td><td>DAC8830 ×8, INA181 ×8, DAC60508, MCP3564R ×2, OPA2333 ×8, OPA388</td><td class="num">약 15 mA + 10 mA</td><td class="num">0.03 A</td></tr>
+          <tr><td class="ref ng">−3V3 / −3V3_A</td><td>U13 TPS63710 → U2 / U2b</td><td>LMH6321 V− ×8 / OPA189·INA188 V−</td><td class="num">typ 150 / 최대 200 mA (−5 V)</td><td class="num">약 0.1 A</td></tr>
+          <tr><td class="ref">+3V3_D</td><td>U16 TPS62933F → U11 TPS7A8101</td><td>STM32H7, 절연기 VCC2, 주변</td><td class="num">≤ 0.5 A</td><td class="num">약 0.19 A</td></tr>
+          <tr><td><b>합계</b></td><td>U12 TEN 40-1212 (3.3 A)</td><td></td><td></td><td class="num"><b>약 2.1 A / 최대 약 2.5 A</b></td></tr>
+          <tr><td class="ref">+3V3_P (1차측)</td><td>R_P 47 Ω → U15 TPS7A4901</td><td>절연기 VCC1, RS-485 드라이버</td><td class="num">약 70 mA</td><td class="num">+12V_PRI에서 직접</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>전류 추정 가정:</b> 8채널 모두 같은 전류를 흘리는 최악 조건이고, 벅·반전 벅 효율은 약 0.85로 잡았습니다. LMH6321 CL 동작(채널당 최대 306 mA, 수 ms)까지 겹쳐도 TEN 40 정격 3.3 A 안입니다. 실제 값은 시제품에서 확인합니다.</li>
+      <li><b>발열:</b> 레귤레이터 손실은 TLV767 채널당 0.30 W(200 mA)–0.45 W(306 mA), U9 0.18 W, U10 0.1 W, U11 0.34 W, U16 약 0.2 W입니다. 보드 전체 열의 대부분은 LMH6321(8채널 합계 13–18 W)이라 함체 공랭이 필수입니다.</li>
+      <li><b>접지:</b> PGND(1차)와 GND_PWR(2차)는 C_Y(옵션, Y급 1 nF)로만 이어집니다. 2차측에서 U9·U10은 AGND 기준, U13·U2·벅·U11과 LMH6321은 GND_PWR 기준이고, 둘은 U9·U10 입력 커패시터 접지 옆 NT1001 한 점에서만 만납니다. F− 귀환 전류가 AGND를 지나지 않게 하려는 것입니다.</li>
+    </ul>
+    <div class="seq">
+      <div><span class="k">1 · 입력</span><p>+12V_IN → F_IN·Q1 → 입력 필터 → TEN 40이 기동해 +12V_ISO가 섭니다. 1차측 U15가 +3V3_P를 만듭니다.</p></div>
+      <div><span class="k">2 · +5V_A 먼저</span><p>U10(C_NR 1 nF)이 약 1.4 ms에 +5V_A를 올립니다. DAC8830 VDD가 VREF보다 먼저 서야 하기 때문입니다.</p></div>
+      <div><span class="k">3 · +9V_A</span><p>U9(C_NR 10 nF)가 약 14 ms에 걸쳐 오르고, REF5040 → U_RB → VREF_BUF_A가 그 뒤를 따라 VDD를 넘지 않습니다.</p></div>
+      <div><span class="k">4 · 출력단 전원</span><p>TLV767 ×8(+10V5)과 TPS63710 → U2/U2b(−3V3, −3V3_A)가 EN = IN으로 함께 섭니다. DAC8830은 POR 0 코드라 출력은 0 V입니다.</p></div>
+      <div><span class="k">5 · 디지털</span><p>U16(약 1.45 ms) → U11(약 1.7 ms)로 +3V3_D가 서고 STM32H7이 부팅해 모든 CS High, DAC8830 0 V, V_ADJ 2.5 V(채널 끔)부터 씁니다.</p></div>
+      <div><span class="k">6 · 측정 준비</span><p>REF5030 기동(약 4 ms)을 고려해 10 ms 이상 기다린 뒤 MCP3564R을 설정하고, 채널마다 V_ADJ → DAC 순서로 켭니다.</p></div>
     </div>
   </section>
 
