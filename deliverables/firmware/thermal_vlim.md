@@ -15,6 +15,16 @@ LMH6321 출력 버퍼(채널 8개) 손실을 보드 온도에 맞춰 묶는 펌�
 #define DACL_DAC0   0x08          // DAC0..7 = 0x08..0x0F
 #define DACL_ID     0x01
 
+// SPI 모드: DAC60508 = 모드 1 (CPOL 0, CPHA 1). DAC8830·MCP3564R = 모드 0.
+// 모든 CS가 High일 때 CPHA만 바꾼다 (README "공유 SPI 버스 모드").
+void dacl_write(uint8_t addr, uint16_t data) {
+    spi_set_mode(CPOL0, CPHA1);
+    cs_low(DAC_CS_LIM);
+    spi_tx3(0x00 | (addr & 0x0F), data >> 8, data & 0xFF);   // RW=0
+    cs_high(DAC_CS_LIM);
+    spi_set_mode(CPOL0, CPHA0);                      // 다른 칩용 기본 모드로 돌려 둠
+}
+
 void vadj_init(void) {
     delay_us(250);                                   // POR 뒤 통신 가능
     dacl_write(DACL_GAIN, 0x01FF);                   // REFDIV-EN=1, BUFF0..7-GAIN=1 → 0..2.5 V
