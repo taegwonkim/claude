@@ -1199,7 +1199,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <text class="tp" x="570" y="320">J1 S+ / S− (시트 3-1)</text>
         <text class="ts" x="570" y="338">D_E ESD → R_S 1k (꺼진 상태 약 10 V까지 ≤ 10 mA)</text>
         <text class="ts" x="570" y="354">→ BAV199 레일 클램프 → INA188 · RN_RB 100k(리드백)</text>
-        <text class="ts" x="570" y="370">R_SL± 1k: 센스선 끊김 → 커넥터 전압으로 조정</text>
+        <text class="ts" x="570" y="370">R_SL± 1k 1206: 센스선 끊김 → 커넥터 전압으로 조정</text>
         <path class="w" d="M560 340 H530"/>
         <rect class="ic" x="400" y="310" width="130" height="60" rx="4"/>
         <text class="ta" x="410" y="332">U_S INA188</text>
@@ -1207,7 +1207,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <text class="ts" x="410" y="364">→ 정밀 루프</text>
         <rect class="pbox" x="20" y="300" width="350" height="80" rx="4"/>
         <text class="tp" x="30" y="320">I_MON → MCU ADC (시트 2)</text>
-        <text class="ts" x="30" y="338">R_IM 1k + D_IM BAT54S (VDDA·AGND 클램프)</text>
+        <text class="ts" x="30" y="338">R_IM 1k + D_IM BAT54S-A (VDDA·AGND 클램프)</text>
         <text class="ts" x="30" y="354">C_IM 10 nF: 15.9 kHz 저역 통과</text>
         <text class="ts" x="30" y="370">INA181 입력에는 직렬 저항 금지 (이득 오차)</text>
         <!-- row 4: host + thermal -->
@@ -1756,7 +1756,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <path class="w" d="M780 100 V115 M780 155 V170"/>
         <rect class="box" x="771" y="115" width="18" height="40" rx="2"/>
         <circle class="dot" cx="780" cy="170" r="3.5"/>
-        <text class="t" x="728" y="132" style="font-size:12px">R_SL+</text><text class="ts" x="736" y="146" style="font-size:10px">1kΩ</text>
+        <text class="t" x="766" y="132" text-anchor="end" style="font-size:12px">R_SL+</text><text class="ts" x="766" y="146" text-anchor="end" style="font-size:10px">1kΩ 1206</text>
         <!-- ESD S+ -->
         <circle class="dot" cx="815" cy="170" r="3"/>
         <path class="p" d="M815 170 V182 M815 198 V206"/>
@@ -1789,7 +1789,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <path class="w" d="M780 290 V300 M780 335 V342"/>
         <rect class="box" x="771" y="300" width="18" height="35" rx="2"/>
         <path class="w" d="M770 342 H790 M774 347 H786 M778 352 H782"/>
-        <text class="t" x="728" y="318" style="font-size:12px">R_SL−</text><text class="ts" x="736" y="332" style="font-size:10px">1kΩ</text>
+        <text class="t" x="766" y="316" text-anchor="end" style="font-size:12px">R_SL−</text><text class="ts" x="766" y="330" text-anchor="end" style="font-size:10px">1kΩ 1206</text>
         <!-- ESD S- -->
         <circle class="dot" cx="815" cy="290" r="3"/>
         <path class="p" d="M815 290 V300 M815 316 V324"/>

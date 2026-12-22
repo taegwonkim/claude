@@ -722,6 +722,24 @@ DDPAK는 쓰지 않고 LMH6321MRX/NOPB(SO PowerPAD-8)를 유지합니다. 회로
 
 **시제품 확인:** 제한 상태(예: 출력 단락, V_ADJ 1.0 V → 151 mA)에서 `I_MON_CH1`의 리플을 보고, 가장 먼 채널과 가장 가까운 채널의 제한 전류 차이가 0.5 mA 이하인지 확인합니다.
 
+## 수동 부품 품번 (회로도 Note 속성)
+
+회로도 각 부품의 숨은 `Note` 속성에 주문 품번을 넣었습니다(KiCad 속성 창에서 보임). 값(Value)이 바뀐 것은 D301 `BAT54S-A`, R501/R502 `1k 1206`입니다. R501/R502는 PCB에서 1206 풋프린트로 지정해야 합니다.
+
+| 참조 | 이름 | 품번 | 이유 |
+|---|---|---|---|
+| R303, R308 | R3, R_ADJ | Vishay TNPW060310K0BEEA (10 kΩ 0.1 % 25 ppm, 같은 릴) | 비율 쌍. 비율 최악 0.2 % → 0.25 mA, I_ERR_ABS 2.4 mA에 포함 |
+| R304 | R_IM | Vishay CRCW06031K00FKEA (1 kΩ 1 % 0603) | ADC 직렬. 고장 최대 25 mW |
+| C309, C506 | C_IM, C_MON | Murata GCM1885C1H103JA16D (10 nF C0G 50 V 0603) | ADC 필터, 바이어스·온도 변화 없음 |
+| D301 | D_IM | SMC BAT54S-A (AEC-Q101) | VDDA·AGND 클램프. 85 °C 누설로 I_MON 읽기 최대 +2.8 mA |
+| R401 | R_CL | (14.7 kΩ 1 %) | CL 286 mA, 전 온도 266–316 mA |
+| R403 | R_CS | TT Welwyn LR1206-R50FW | 0.5 Ω 1 % 0.5 W, ±100 ppm |
+| R404 | R_PD | Vishay CRCW060310K0FKEA (대체 Yageo RC0603FR-0710KL) | 10 kΩ 1 %, 최대 17 mW |
+| D401 | D1 | ROHM RB160MM-40TR | 음전압 클램프 |
+| D402 | D2 | ST SMA6J6.0A-TR (ST만) | 클램프 6.7–7.7 V, IRM 20/50 µA |
+| F401 | F1 | Bourns MF-NSMF050-2 | 동작 −40–85 °C, LMH6321 동박에서 떨어뜨림 |
+| R501, R502 | R_SL± | Vishay CRCW12061K00FKEA (1 kΩ 1 % 0.25 W 1206) | 센스 고장 때 최대 174 mW |
+
 ## 핀 배치 확인이 필요한 부품
 
 | 부품 | 근거 |
