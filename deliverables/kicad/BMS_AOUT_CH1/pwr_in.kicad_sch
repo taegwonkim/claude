@@ -544,7 +544,7 @@
   (property "Footprint" "" (at 327.66 55.88 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 327.66 55.88 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "D_IN" (at 330.2 52.07 0) (effects (font (size 1.0 1.0) italic) (justify left)))
-  (property "Note" "Littelfuse SMBJ15A (DO-214AA); after Q1" (at 327.66 64.77 0) (effects (font (size 1.0 1.0)) hide))
+  (property "Note" "Littelfuse SMBJ15A (DO-214AA, 600W, VRWM 15V, VBR 16.7-18.5V, VC 24.4V at 24.6A); after Q1; limits continuous input to 15 V" (at 327.66 64.77 0) (effects (font (size 1.0 1.0)) hide))
   (pin "1" (uuid d547ce38-5026-4d62-a174-50b4d0e05ac0)) (pin "2" (uuid 3611aefe-d08b-41cf-94fd-12c0e9461c4d))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/674b80ce-0185-454e-99c1-0136fe25be2c" (reference "D802") (unit 1)))))
 (wire (pts (xy 323.85 55.88) (xy 318.77 55.88)) (stroke (width 0) (type default)) (uuid cb3fa522-af1a-4855-9522-4f3367506898))

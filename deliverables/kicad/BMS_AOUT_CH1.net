@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 12:50:21 2026")
+    (date "Tue Dec 22 12:52:03 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -2457,10 +2457,10 @@
       (value "SMBJ15A")
       (fields
         (field (name "Design_Name") "D_IN")
-        (field (name "Note") "Littelfuse SMBJ15A (DO-214AA); after Q1"))
+        (field (name "Note") "Littelfuse SMBJ15A (DO-214AA, 600W, VRWM 15V, VBR 16.7-18.5V, VC 24.4V at 24.6A); after Q1; limits continuous input to 15 V"))
       (libsource (lib "BMS") (part "D_TVS") (description "Bidirectional transient-voltage-suppression diode"))
       (property (name "Design_Name") (value "D_IN"))
-      (property (name "Note") (value "Littelfuse SMBJ15A (DO-214AA); after Q1"))
+      (property (name "Note") (value "Littelfuse SMBJ15A (DO-214AA, 600W, VRWM 15V, VBR 16.7-18.5V, VC 24.4V at 24.6A); after Q1; limits continuous input to 15 V"))
       (property (name "Sheetname") (value "5-1 +12V input protection"))
       (property (name "Sheetfile") (value "pwr_in.kicad_sch"))
       (property (name "ki_description") (value "Bidirectional transient-voltage-suppression diode"))

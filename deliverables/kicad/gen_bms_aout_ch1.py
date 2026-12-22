@@ -323,7 +323,7 @@ add(S51,'Q801','Q_PMOS_GDS','AOD4185','Q1',{'1':'Q1_G','2':'Q1_D','3':'+12V_PRI'
 add(S51,'D801','D_Zener','MMSZ5242B 12V','D_Z',{'1':'+12V_PRI','2':'Q1_G'},note='onsemi SZMMSZ5242BT1G (SOD-123, AEC-Q101, 12V 5% 500mW); cathode at source, clamps VGS to about -12 V')
 add(S51,'R801','R','47k','R_G',{'1':'Q1_G','2':'PGND'},note='Vishay CRCW060347K0FKEA (1% 0.1W 0603, AEC-Q200)')
 add(S51,'C801','C','100n 25V','C_GS',{'1':'+12V_PRI','2':'Q1_G'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200); optional soft start')
-add(S51,'D802','D_TVS','SMBJ15A','D_IN',{'1':'+12V_PRI','2':'PGND'},note='Littelfuse SMBJ15A (DO-214AA); after Q1')
+add(S51,'D802','D_TVS','SMBJ15A','D_IN',{'1':'+12V_PRI','2':'PGND'},note='Littelfuse SMBJ15A (DO-214AA, 600W, VRWM 15V, VBR 16.7-18.5V, VC 24.4V at 24.6A); after Q1; limits continuous input to 15 V')
 # 5-2 isolated module and filters
 add(S52,'L901','L_CM','ACM7060-301-2PL','L_CM_IN',{'1':'+12V_PRI','2':'P12_CM','3':'PGND','4':'PGND_M'},note='TDK ACM7060-301-2PL-TL01')
 add(S52,'C901','C_Polarized','100u 25V Al','C_B',{'1':'P12_CM','2':'PGND_M'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
