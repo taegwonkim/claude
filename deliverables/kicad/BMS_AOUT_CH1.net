@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 12:19:00 2026")
+    (date "Tue Dec 22 12:21:23 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -3362,13 +3362,13 @@
       (sheetpath (names "/5-4 Negative supply/") (tstamps "/9ce66292-bdb4-4ec9-ac0e-737fe2c1ebfa/"))
       (tstamps "bcced2c3-ffb9-4bc8-ba8e-0fe269a0d5f5"))
     (comp (ref "L1101")
-      (value "4.7u XFL4020-472ME")
+      (value "4.7u XGL5050-472MEC")
       (fields
         (field (name "Design_Name") "L_INV")
-        (field (name "Note") "4.7 uH for VIN > 9 V; ripple approx. 0.36 A pp, peak approx. 0.38 A at 0.2 A"))
+        (field (name "Note") "Coilcraft XGL5050-472MEC (4.7uH, Isat 5.3A at 20% / 7.0A at 30% drop, DCR 16.0mohm max); above TPS63710 LSD current limit max 3 A; ripple approx. 0.36 A pp"))
       (libsource (lib "BMS") (part "L") (description "Inductor"))
       (property (name "Design_Name") (value "L_INV"))
-      (property (name "Note") (value "4.7 uH for VIN > 9 V; ripple approx. 0.36 A pp, peak approx. 0.38 A at 0.2 A"))
+      (property (name "Note") (value "Coilcraft XGL5050-472MEC (4.7uH, Isat 5.3A at 20% / 7.0A at 30% drop, DCR 16.0mohm max); above TPS63710 LSD current limit max 3 A; ripple approx. 0.36 A pp"))
       (property (name "Sheetname") (value "5-4 Negative supply"))
       (property (name "Sheetfile") (value "neg.kicad_sch"))
       (property (name "ki_description") (value "Inductor"))
