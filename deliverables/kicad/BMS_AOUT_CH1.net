@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 02:19:08 2026")
+    (date "Tue Dec 22 03:48:51 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -934,7 +934,7 @@
       (sheetpath (names "/3 Output buffer and protection/") (tstamps "/5ab31d2e-02e2-487c-8f9f-665862a6d60d/"))
       (tstamps "45110ae4-ce6b-4ce6-9332-29494f45bf56"))
     (comp (ref "D401")
-      (value "PMEG4010CEH")
+      (value "RB160MM-40")
       (fields
         (field (name "Design_Name") "D1")
         (field (name "Note") "40V 1A low-VF Schottky, SOD-123F, IFSM 9A"))

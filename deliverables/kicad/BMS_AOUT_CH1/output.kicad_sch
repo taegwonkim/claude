@@ -557,7 +557,7 @@
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/5ab31d2e-02e2-487c-8f9f-665862a6d60d" (reference "#PWR0013") (unit 1)))))
 (symbol (lib_id "BMS:D_Schottky") (at 314.96 106.68 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 5ff4cb1f-5769-44d3-bfdc-55ccd5774adb)
   (property "Reference" "D401" (at 317.5 97.79 0) (effects (font (size 1.27 1.27)) (justify left)))
-  (property "Value" "PMEG4010CEH" (at 317.5 100.33 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "RB160MM-40" (at 317.5 100.33 0) (effects (font (size 1.27 1.27)) (justify left)))
   (property "Footprint" "" (at 314.96 106.68 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 314.96 106.68 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "D1" (at 317.5 102.87 0) (effects (font (size 1.0 1.0) italic) (justify left)))
