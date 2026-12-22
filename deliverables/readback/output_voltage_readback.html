@@ -186,7 +186,7 @@ tr.del td{color:var(--mut);text-decoration:line-through;text-decoration-color:co
 <thead><tr><th>비교</th><th>정상</th><th>벗어나면</th></tr></thead>
 <tbody>
 <tr><td>V_LOAD − V_SET</td><td>±1 mV 이내 (전류 제한이 아닐 때)</td><td>INA188·감지 경로 오차 또는 드리프트 → 재보정 경고</td></tr>
-<tr><td>I ≥ 제한 목표 × 0.98 − 2.2 mA</td><td>–</td><td>전류 제한 중. 이때는 V_LOAD &lt; V_SET가 정상. 제한 목표는 펌웨어가 V_ADJ로 쓴 값(I_LIM = (2.511 V − V_ADJ) / 10 Ω, 최대 251 mA, 온도에 따라 낮아짐; <code>firmware/thermal_vlim.md</code>의 <code>i_target</code>), 0.98과 2.2 mA는 회로 오차</td></tr>
+<tr><td>I ≥ 제한 목표 × 0.973 − 2.2 mA</td><td>–</td><td>전류 제한 중. 이때는 V_LOAD &lt; V_SET가 정상. 제한 목표는 펌웨어가 V_ADJ로 쓴 값(I_LIM = (2.511 V − V_ADJ) / 10 Ω, 최대 251 mA, 온도에 따라 낮아짐; <code>firmware/thermal_vlim.md</code>의 <code>i_target</code>), 0.98과 2.2 mA는 회로 오차</td></tr>
 <tr><td>(V_P − V_LOAD) ÷ I = 배선 저항</td><td>처음 연결 때 학습한 값 ± 여유</td><td>크게 늘면 접촉 불량·F1 가열. F1 저항 수준까지 줄면 감지선 끊김(루프가 R_SL을 통해 보드 쪽 전압을 보고 있음)</td></tr>
 <tr><td>V_LOAD ≈ 0, I ≈ 제한값</td><td>–</td><td>출력 단락</td></tr>
 </tbody></table></div>

@@ -113,7 +113,7 @@ void vadj_check(void) {
 #define V_ADJ_MAX        2.500     // V, DAC 내부 기준 (코드 4095 = 2.4994 V)
 #define R_LIM            10.0      // Ω = R_CS 0.5 x INA181A1 20 V/V
 // 제한 전류 오차: I_real = I_set x (1 ± I_ERR_REL) ± I_ERR_ABS
-#define I_ERR_REL        0.02      // INA181 이득 ±1 % + R_CS ±1 %
+#define I_ERR_REL        0.027     // INA181 이득 ±1 % + R_CS ±1 % + R_CS TCR ±100 ppm × 65 °C (±0.65 %)
 #define I_ERR_ABS        0.0022    // A: INA181 오프셋 1 mA + V_LIM 0.5 + DAC TUE·영점 0.5 + R3/R_ADJ 0.13
 // 노드 P 블리드: R_CS를 지나지만 부하로 가지 않는 전류 (R_PD 10k 1 % ∥ R_MON1+R_MON2 25k)
 #define R_BLEED          7143.0    // Ω. 5.12 V에서 0.72 mA. 보정 뒤 남는 오차 약 5 µA
@@ -209,7 +209,7 @@ float i_target(float i_user, float i_th, float i_bleed) {
 }
 ```
 
-- 0 V·85 °C: 열 한계 87.3 mA → 목표 83.4 mA. 70 °C·3.7 V: 195 → 189 mA. 25 °C·5.12 V에서 사용자 200 mA → 블리드 0.72 mA를 더해 목표 206.7 mA(V_ADJ 0.44 V)라 하드웨어 최대 251 mA 안입니다.
+- 0 V·85 °C: 열 한계 87.3 mA → 목표 82.9 mA. 70 °C·3.7 V: 195 → 188 mA. 25 °C·5.12 V에서 사용자 200 mA → 블리드 0.72 mA를 더해 목표 208.3 mA(V_ADJ 0.43 V)라 하드웨어 최대 251 mA 안입니다.
 - 블리드(`R_BLEED`)는 R_PD와 V_P_MON 분압기로 흐르는 전류입니다. R_CS를 지나 I_MON에는 잡히지만 부하로는 가지 않습니다. 전압에 비례하는 정해진 값이라 계산해서 뺍니다.
 
 ## 채널 루프 (10 ms마다, 채널 8개)
@@ -342,7 +342,7 @@ void board_init(void) {
 | `T_TRIP_MS` | 100 ms | LMH6321 열 시정수보다 충분히 짧은지 확인 |
 | `FAN_RISE_C_PER_MIN` | 10 °C/분 | 팬을 끈 상태의 실제 상승 속도로 맞춤 |
 | `R_BLEED` | 7143 Ω | 출력을 띄운 채(부하 없음) 0 V·2.5 V·5 V에서 I_MON을 읽어 기울기로 확인. 채널마다 저장해도 됨 |
-| `I_ERR_REL`, `I_ERR_ABS` | 2 %, 2.2 mA | 출고 시험: 채널마다 V_ADJ 0 / 1 / 2 V에서 단락 전류(공칭 251 / 151 / 51 mA)를 재서 확인. 126 mA 근처에서 멈추면 `V_ADJ` 배선 끊김 |
+| `I_ERR_REL`, `I_ERR_ABS` | 2.7 %, 2.2 mA | 출고 시험: 채널마다 V_ADJ 0 / 1 / 2 V에서 단락 전류(공칭 251 / 151 / 51 mA)를 재서 확인. 126 mA 근처에서 멈추면 `V_ADJ` 배선 끊김 |
 
 ## 팬 고장 감지
 
