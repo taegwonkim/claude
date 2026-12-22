@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 11:22:59 2026")
+    (date "Tue Dec 22 11:24:49 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -792,9 +792,11 @@
     (comp (ref "R307")
       (value "1k")
       (fields
-        (field (name "Design_Name") "R_CP2"))
+        (field (name "Design_Name") "R_CP2")
+        (field (name "Note") "Vishay CRCW06031K00FKEA, 1k 1% 0.1W 0603 (same part as R304); clamp divider bottom, ratio with R306 sets ILIM clamp"))
       (libsource (lib "BMS") (part "R") (description "Resistor"))
       (property (name "Design_Name") (value "R_CP2"))
+      (property (name "Note") (value "Vishay CRCW06031K00FKEA, 1k 1% 0.1W 0603 (same part as R304); clamp divider bottom, ratio with R306 sets ILIM clamp"))
       (property (name "Sheetname") (value "2 Precision current limit"))
       (property (name "Sheetfile") (value "ilim.kicad_sch"))
       (property (name "ki_description") (value "Resistor"))

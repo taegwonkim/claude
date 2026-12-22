@@ -765,6 +765,7 @@
   (property "Footprint" "" (at 55.88 144.78 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 55.88 144.78 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "R_CP2" (at 60.96 147.32 0) (effects (font (size 1.0 1.0) italic) (justify left)))
+  (property "Note" "Vishay CRCW06031K00FKEA, 1k 1% 0.1W 0603 (same part as R304); clamp divider bottom, ratio with R306 sets ILIM clamp" (at 55.88 153.67 0) (effects (font (size 1.0 1.0)) hide))
   (pin "1" (uuid 8a9386a4-2529-4c25-9be1-20a62a1398a1)) (pin "2" (uuid 2845615c-bb6d-406e-8384-a286ba545476))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/5a9b9e54-9c9b-41b8-b82d-fe05aae10644" (reference "R307") (unit 1)))))
 (wire (pts (xy 55.88 140.97) (xy 55.88 135.89)) (stroke (width 0) (type default)) (uuid 80d8976c-9e9b-4b87-b3b7-db0bfa3fb3ab))
