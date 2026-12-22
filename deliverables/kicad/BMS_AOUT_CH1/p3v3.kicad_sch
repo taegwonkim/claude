@@ -386,6 +386,7 @@
   (property "Footprint" "" (at 68.58 99.06 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 68.58 99.06 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "U16" (at 71.12 90.17 0) (effects (font (size 1.0 1.0) italic) (justify left)))
+  (property "Note" "TI TPS62933FDRLR (SOT-583)" (at 68.58 107.95 0) (effects (font (size 1.0 1.0)) hide))
   (pin "3" (uuid 95ee19e4-43bb-447f-bb91-c055a31ae833)) (pin "2" (uuid 1f576618-4f06-4a66-bc2f-b4f54e32610a)) (pin "1" (uuid 8a7cf34f-d5ae-4499-9cd0-42e66b7b0774)) (pin "6" (uuid e0748c89-35c3-4e65-be49-c83ebe57dfd1)) (pin "5" (uuid d05836e3-b232-4eb4-9905-969410373064)) (pin "8" (uuid a57f31f8-eae9-4c10-af2f-4bfa6460d9d3)) (pin "7" (uuid 8749c978-0a63-402a-ba39-1d43a4965abf)) (pin "4" (uuid 467ccfec-6bf3-4228-8a17-549b7c18799d))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/c6acada3-6c5a-4ea2-8e2e-f97739836434" (reference "U1201") (unit 1)))))
 (wire (pts (xy 55.88 93.98) (xy 50.8 93.98)) (stroke (width 0) (type default)) (uuid 28825d86-899c-40e9-9c57-4f3877204ff0))

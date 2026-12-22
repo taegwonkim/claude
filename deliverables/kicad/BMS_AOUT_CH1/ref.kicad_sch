@@ -390,6 +390,7 @@
   (property "Footprint" "" (at 63.5 109.22 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 63.5 109.22 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "U_RB" (at 66.04 83.82 0) (effects (font (size 1.0 1.0) italic) (justify left)))
+  (property "Note" "TI OPA189IDR (SOIC-8, reel)" (at 63.5 118.11 0) (effects (font (size 1.0 1.0)) hide))
   (pin "1" (uuid 6574f113-27fa-4a41-9245-81b81ac7cadf)) (pin "2" (uuid 49a40c43-9407-44fd-89e3-59202232ebc1)) (pin "3" (uuid 49c5d1a0-796b-4bc0-ba06-bb1b216ef917)) (pin "4" (uuid 159b14a9-866d-42b1-b4ef-4143978f3358)) (pin "5" (uuid 31e4bdd9-9910-40d1-8e36-9553d74091e1)) (pin "6" (uuid 1408da9a-a281-4c36-8d8a-ac5f20d365b9)) (pin "7" (uuid e07d9612-908d-46e8-a85d-0b9dba643f66)) (pin "8" (uuid 452101c9-fa2e-4519-98a8-47ab1796a904))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/40268071-ebd6-4b23-b3f0-6e2e134174de" (reference "U102") (unit 1)))))
 (wire (pts (xy 55.88 111.76) (xy 50.8 111.76)) (stroke (width 0) (type default)) (uuid 39bfba4f-a75b-40b5-bb33-061722876049))

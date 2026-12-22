@@ -761,6 +761,22 @@ DDPAK는 쓰지 않고 LMH6321MRX/NOPB(SO PowerPAD-8)를 유지합니다. 회로
 
 PCB에서 풋프린트를 바꿔야 하는 곳: C1201/C1202(10 µF 25 V)와 C1101/C1102/C1111(22 µF 25 V)은 값에 1206이라 적혀 있지만 품번이 1210입니다. C906 C_Y는 Murata GA352QR7GF102KW01L(1 nF, X1/Y2 안전 인증, SMD 2211, 값 `1n X1/Y2`)로 정했고 기본은 미실장입니다(풋프린트 2211). C709는 BOM과 맞춰 `10u 25V`로 값을 바꿨습니다.
 
+### IC·다이오드·커넥터·전해 커패시터 (일괄 지정)
+
+| 참조 | 품번 |
+|---|---|
+| U102, U202, U302 | TI OPA189IDR |
+| D201 | Nexperia BAS116-Q (D302와 같음) |
+| J501 | Phoenix Contact MC 1,5/ 4-G-3,81 (1803293), 케이블 플러그 MC 1,5/ 4-ST-3,81 (1803594) |
+| D501, D502 | TI TPD1E10B06DPYR |
+| D503, D504 | Nexperia BAV199,215 |
+| F801 / Q801 / D801 / D802 | Littelfuse 0454004.MR / AOS AOD4185 / onsemi MMSZ5242BT1G / Littelfuse SMBJ15A |
+| L901, L904 | TDK ACM7060-301-2PL-TL01 |
+| C901, C912 | Panasonic EEE-FK1E101P (100 µF 25 V) |
+| U1201 | TI TPS62933FDRLR |
+
+MCU는 STM32H743VIT6(LQFP100)로 정했습니다(회로도에는 없음, BOM 시트 7). J501은 PCB에서 Phoenix MC 1,5 3.81 mm 4핀 풋프린트로 지정합니다.
+
 ## 핀 배치 확인이 필요한 부품
 
 | 부품 | 근거 |

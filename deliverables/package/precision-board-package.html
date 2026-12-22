@@ -324,6 +324,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <ul class="notes">
       <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 4.4–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = (2.511 V − V_ADJ) / 10 Ω(V_ADJ 0 V에서 251 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
       <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
+      <li><b>품번 지정 — 나머지 부품 일괄:</b> BOM에서 제조사·주문 품번이 없던 부품을 모두 정했습니다. <b>MCU</b>: ST STM32H743VIT6(LQFP100, 82 GPIO, 480 MHz)로 DAC CS 9개, ADC 2개, I²C, 호스트 UART·nFAULT·nRST, ADC 감시 입력을 모두 받을 수 있습니다. KiCad 심볼 기준 VDD 핀은 11·27·50·75·100(5개)이라 C_VDD 100 nF × 5, VCAP 48·73에 2.2 µF × 2(GRM21BR71C225KA12L)입니다. LQFP100은 VDD33USB가 따로 나와 있지 않아 C_USB 두 개는 미실장(수량 0)으로 바꿨습니다. 시트 5의 "MCU" 행은 시트 7 U2와 같은 부품이라 수량 0의 안내 행으로 바꿔 중복 계산을 막았습니다. <b>출력 커넥터 J1</b>: Phoenix Contact MC 1,5/ 4-G-3,81(1803293, 4핀 3.81 mm, 8 A 320 V) 채널마다 1개, 케이블 쪽 MC 1,5/ 4-ST-3,81(1803594)입니다. 나사 고정이 필요하면 같은 계열 GF/STF(플랜지) 변형을 쓰고 주문 전에 품번을 확인합니다. <b>IC 주문 품번(릴)</b>: OPA189IDR, OPA2333AIDGKR, TPS62933FDRLR, TPS7A4901DGNR, ISO7742FDWR(기본 Low), ISO7710DR(기본 High), THVD1451DR, THVD1450DR, TPD1E10B06DPYR. <b>다이오드</b>: D5 Nexperia BAS116-Q(D_CP와 같음), BAV199,215, D_RST onsemi BAT54HT1G(SOD-323), D_Z onsemi MMSZ5242BT1G, D_IN Littelfuse SMBJ15A, 시트 6 D1 Littelfuse SMBJ6.0A. <b>전해 커패시터</b>: Panasonic FK 계열 C_B·C5 EEE-FK1E101P(100 µF 25 V), 시트 6 C0 EEE-FK1C101P(100 µF 16 V), C4 EEE-FK1A221P(220 µF 10 V). 링잉 감쇠용이라 ESR 약 0.26–0.36 Ω인 일반 저ESR 계열이 맞고, 초저ESR 폴리머는 쓰지 않습니다. RN_RB는 Vishay ORNTA1003AT1로 확정했습니다. BAT54HT1G와 THVD1450DR은 이번 검색에서 주문 품번 페이지를 직접 확인하지 못해 주문 전에 재확인합니다.</li>
       <li><b>확인 결과 — 시트 6 U1 TPS25947 (SLVSF71C):</b> 2.7–23 V, 5.5 A, 28 mΩ eFuse로 역전류 차단과 입력 역극성 보호가 들어 있습니다. 과전압 동작은 변형마다 다릅니다. TPS259470(A/L)은 외부 분압 OVLO, TPS259472(A/L)는 출력 과전압 클램프, TPS259474(A/L)는 OVLO + 회로 차단기입니다. BOM의 "OVC 5.7 V"에 맞는 것은 TPS259472이고, OVCSEL 핀을 개방하면 5.7 V(5.25–6.2 V)로 출력을 클램프합니다(GND 단락 3.8 V, 390 kΩ 13.8 V). 1차측 MCU 전원 입력이라 과전류 뒤 스스로 복구하는 자동 재시도(A)가 맞아 <b>TPS259472ARPWR</b>(VQFN-HR 10핀, RPW)로 정했습니다. 3 A에서 FET 손실은 약 0.25 W라 열 문제는 없습니다. 출력 쪽 용량(C2 0.1 µF + C3 22 µF × 2 + C4 220 µF ≈ 264 µF) 돌입을 줄이려고 dVdt–GND에 <b>C_dVdt 2.2 nF</b>(GCM1885C1H222JA16D, C0G; 데이터시트 식 C(pF) = 2000 / SR(V/ms))를 추가했습니다. 출력 상승 약 0.91 V/ms(0→5 V 약 5.5 ms), 돌입 전류 약 0.24 A로 I_LIM 3.76 A보다 충분히 작습니다. D1 SMBJ6.0A(VBR 최소 6.67 V)는 OVC 5.7 V보다 높아 정상 동작을 방해하지 않습니다. EN/UVLO 연결(IN 직결 또는 분압 UVLO)은 시트 6 회로를 그릴 때 정합니다.</li>
       <li><b>확인 결과 — R_ILIM (시트 6, TPS25947 SLVSF71C):</b> 전류 제한은 ILM–GND 저항으로 I_LIM(A) = 3334 / R_ILM(Ω)이고, 설정 범위 0.5–6 A, 정확도 ±10 %(1 A 초과), 빠른 차단은 2 × I_LIM입니다. +5V 부하 3 A에서 정확도 최저값으로도 차단되지 않도록 E96 887 Ω(Vishay CRCW0603887RFKEA, 1 % 0603)을 골랐습니다. 공칭 3.76 A, 소자·저항 오차를 합쳐 약 3.38–4.14 A라 3 A 대비 13 % 이상 여유가 있습니다. 최대 4.14 A와 빠른 차단 약 7.5 A는 F1 0454005.MR(5 A 슬로우)이 끊기 전에 eFuse가 먼저 막는 순서이고, L_CM ACM7060(5 A)·L1 XGL5050-222MEC(Isat 10.7 A)도 견딥니다. 931 Ω(3.58 A, 최저 3.22 A)은 여유가 7 %뿐이라 쓰지 않았습니다. ILM 핀 전압이 작아 0.1 W 0603으로 충분합니다.</li>
       <li><b>품번 지정 — C_Y (시트 5-2, C906):</b> Murata GA352QR7GF102KW01L(1 nF ±10 %, X7R, 250 VAC, X1/Y2 안전 인증, SMD 2211)로 정했습니다. U12 TEN 40-1212의 입출력 절연은 1.5 kVDC(1분 시험 1131 VAC) 기능 절연이고 상용 전원에 닿는 회로가 아니라, Y1(시험 4 kVAC)까지는 필요 없고 Y2(시험 1.5 kVAC)로 모듈 절연 시험 전압을 넘습니다. 일반 MLCC는 안전 인증이 없어 쓰지 않습니다. 모듈 자체 입출력 용량이 최대 1000–1500 pF라 C_Y를 달면 1차–2차 결합 용량이 약 2배가 되므로, 기본은 미실장(DNP)으로 두고 전도 EMI 시험에서 공통 모드 잡음이 문제일 때만 실장합니다. 실장할 때는 패드 사이 연면 거리(2211 기준 약 4 mm)를 유지하고 그 아래 동박을 비웁니다.</li>
@@ -3105,7 +3106,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     </div>
     <ul class="notes">
       <li><b>SPI 공유 버스:</b> DAC8830·MCP3564R 모드 0, DAC60508 모드 1(CPOL 0, CPHA 1). 모든 CS가 High일 때만 CPHA를 바꾸고 16 MHz 이하로 씁니다. DAC60508 읽기는 2프레임(읽기 명령 → NOP)입니다.</li>
-      <li><b>MCU 핀 (STM32H7, 품번 미정):</b> SPI_SCLK/SDI/SDO, CS <code>DAC_CS_CH1..8</code>·<code>ADC_CSA/B</code>·<code>DAC_CS_LIM</code>, I2C <code>I2C_SDA/SCL</code>(TMP1075 0x48), EXTI <code>TEMP_ALERT_N</code>·<code>BUF_EF_N</code>·<code>ADC_IRQA/B</code>, ADC <code>I_MON_CH1..8</code>·<code>V_P_MON_CH1..8</code>(16개).</li>
+      <li><b>MCU 핀 (STM32H743VIT6, LQFP100):</b> SPI_SCLK/SDI/SDO, CS <code>DAC_CS_CH1..8</code>·<code>ADC_CSA/B</code>·<code>DAC_CS_LIM</code>, I2C <code>I2C_SDA/SCL</code>(TMP1075 0x48), EXTI <code>TEMP_ALERT_N</code>·<code>BUF_EF_N</code>·<code>ADC_IRQA/B</code>, ADC <code>I_MON_CH1..8</code>·<code>V_P_MON_CH1..8</code>(16개).</li>
       <li><b>시제품에서 정할 값:</b> θJA 38 °C/W(8채널 동시 부하, 팬 켬/끔), 센서–LMH6321 차 5 °C, 방식 A 차단 100 ms, 팬 고장 기준 10 °C/분, 오차 2 %·2.4 mA(채널마다 V_ADJ 0/1/2 V 단락 전류 251/151/51 mA 확인).</li>
     </ul>
   </section>
@@ -3118,7 +3119,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <thead><tr><th>시트</th><th>기호</th><th>부품 / 품번</th><th>값 · 사양</th><th>수량</th><th>비고</th></tr></thead>
         <tbody>          <tr class="grp"><td colspan="6">시트 1 · DAC와 정밀 루프</td></tr>
           <tr><td>1</td><td class="ref">U5</td><td>TI DAC8830IDR</td><td>16비트 버퍼 없는 DAC, SOIC-8</td><td class="num">8</td><td>VDD +5V_A, VREF 4.096V, INL ±4 LSB (보정 없이 쓰면 ICDR ±1 LSB)</td></tr>
-          <tr><td>1</td><td class="ref">U3</td><td>TI OPA189</td><td>제로 드리프트 opamp</td><td class="num">8</td><td>U7과 묶어 OPA2189로 통합 가능</td></tr>
+          <tr><td>1</td><td class="ref">U3</td><td>TI OPA189IDR</td><td>제로 드리프트 opamp</td><td class="num">8</td><td>U7과 묶어 OPA2189로 통합 가능</td></tr>
           <tr><td>1</td><td class="ref">C (U3)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">16</td><td>V+, V− 핀 옆</td></tr>
           <tr><td>1</td><td class="ref">Rf</td><td>Vishay TNPW06032K50BEEA (박막 0603 0.1% 25ppm, AEC-Q200) — Rf·Rg 같은 릴</td><td>2.5kΩ 0.1% 25ppm (박막 저항 (매칭 네트워크 권장))</td><td class="num">8</td><td>이득 1.25</td></tr>
           <tr><td>1</td><td class="ref">Rg</td><td>Vishay TNPW060310K0BEEA (박막 0603 0.1% 25ppm, AEC-Q200) — Rf·Rg 같은 릴</td><td>10kΩ 0.1% 25ppm (박막 저항 (매칭 네트워크 권장))</td><td class="num">8</td><td></td></tr>
@@ -3126,7 +3127,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>1</td><td class="ref">C_HF</td><td>Murata GCM1885C1H102JA16D (C0G 0603 50V, AEC-Q200)</td><td>1nF (MLCC C0G)</td><td class="num">8</td><td>노드 P → U3 −IN 고주파 피드백 (4선식), R_HF와 직렬</td></tr>
           <tr><td>1</td><td class="ref">R_HF</td><td>Vishay CRCW06031K00FKEA (후막 0603 1%, AEC-Q200)</td><td>1kΩ (저항 0603 1%)</td><td class="num">8</td><td>C_HF 직렬, 위상 여유 약 60° (교류 해석)</td></tr>
           <tr><td>1</td><td class="ref">C_F</td><td>Murata GCM1885C1H102JA16D (C0G 0603 50V, AEC-Q200)</td><td>1nF (MLCC C0G)</td><td class="num">8</td><td>DAC 출력 RC</td></tr>
-          <tr><td>1</td><td class="ref">D5</td><td>BAS116</td><td>저누설 다이오드</td><td class="num">8</td><td>전류 제한 주입</td></tr>
+          <tr><td>1</td><td class="ref">D5</td><td>Nexperia BAS116-Q (SOT23, AEC-Q101)</td><td>저누설 다이오드</td><td class="num">8</td><td>전류 제한 주입, D_CP와 같은 품번</td></tr>
           <tr><td>1</td><td class="ref">R_CL</td><td>Vishay CRCW06031K00FKEA (후막 0603 1%, AEC-Q200)</td><td>1kΩ (저항)</td><td class="num">8</td><td></td></tr>
           <tr><td>1</td><td class="ref">C_DAC</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">8</td><td>DAC VDD 바이패스</td></tr>
           <tr><td>1</td><td class="ref">C_VREF</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">8</td><td>DAC VREF 핀 옆</td></tr>
@@ -3138,7 +3139,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>1-1</td><td class="ref">C6</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC)</td><td class="num">2</td><td>NR 핀</td></tr>
           <tr><td>1-1</td><td class="ref">C5</td><td>Murata GCM21BR71A106KE22L (X7R 0805 10V, AEC-Q200)</td><td>10µF (0603 가능, 0805 권장) (MLCC X7R 10V 이상)</td><td class="num">2</td><td>REF 출력, 1Ω과 직렬</td></tr>
           <tr><td>1-1</td><td class="ref">R_ESR</td><td>Vishay CRCW06031R00FKEA (후막 0603 1%, AEC-Q200)</td><td>1Ω (저항 0603)</td><td class="num">2</td><td>C5와 직렬, ESR 1–1.5Ω(데이터시트 권장, 1.5Ω 이하 안정). ESR 1–1.5Ω 탄탈이면 0Ω</td></tr>
-          <tr><td>1-1</td><td class="ref">U_RB</td><td>TI OPA189</td><td>기준 버퍼 (단위이득)</td><td class="num">2</td><td>REF당 1개</td></tr>
+          <tr><td>1-1</td><td class="ref">U_RB</td><td>TI OPA189IDR</td><td>기준 버퍼 (단위이득)</td><td class="num">2</td><td>REF당 1개</td></tr>
           <tr><td>1-1</td><td class="ref">C (U_RB)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">4</td><td>V+, V−</td></tr>
           <tr><td>1-1</td><td class="ref">R_ISO</td><td>Vishay CRCW060310R0FKEA (후막 0603 1%, AEC-Q200)</td><td>10Ω 1% (저항 0603)</td><td class="num">2</td><td>용량성 부하 분리</td></tr>
           <tr><td>1-1</td><td class="ref">RF (U_RB)</td><td>Vishay CRCW06031K00FKEA (후막 0603 1%, AEC-Q200)</td><td>1kΩ 1% (저항 0603)</td><td class="num">2</td><td>스타 분배점에서 켈빈</td></tr>
@@ -3146,7 +3147,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr class="grp"><td colspan="6">시트 2 · 정밀 전류 제한</td></tr>
           <tr><td>2</td><td class="ref">U6</td><td>TI INA181A1IDBVR</td><td>전류 센스 앰프, 이득 20, SOT-23-6</td><td class="num">8</td><td></td></tr>
           <tr><td>2</td><td class="ref">C_INA</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">8</td><td>INA181 바이패스</td></tr>
-          <tr><td>2</td><td class="ref">U7</td><td>TI OPA189</td><td>전류 제한 오차 앰프</td><td class="num">8</td><td></td></tr>
+          <tr><td>2</td><td class="ref">U7</td><td>TI OPA189IDR</td><td>전류 제한 오차 앰프</td><td class="num">8</td><td></td></tr>
           <tr><td>2</td><td class="ref">C (U7)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">16</td><td>V+, V− 핀 옆</td></tr>
           <tr><td>2</td><td class="ref">R1</td><td>Vishay TNPW060310K0BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>10.0kΩ 0.1% (박막 저항)</td><td class="num">8</td><td>V_LIM ≈ 1.256V (고정)</td></tr>
           <tr><td>2</td><td class="ref">R2</td><td>Vishay TNPW06034K42BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>4.42kΩ 0.1% (박막 저항)</td><td class="num">8</td><td>I_LIM = (2·V_LIM − V_ADJ) / 10Ω, V_ADJ 0V에서 251mA</td></tr>
@@ -3183,25 +3184,25 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>3</td><td class="ref">D2</td><td>ST SMA6J6.0A-TR (ST만)</td><td>TVS 600W, VRM 6.0V, IRM ≤20µA</td><td class="num">8</td><td>커넥터 옆</td></tr>
           <tr><td>3</td><td class="ref">F1</td><td>Bourns MF-NSMF050-2</td><td>PTC 홀드 0.5A, 트립 1A, 13.2V, 1206</td><td class="num">8</td><td>대안 Littelfuse 1206L050/15YR</td></tr>
           <tr><td>3</td><td class="ref">C_OUT</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (옵션) (MLCC X7R)</td><td class="num">8</td><td>안정성 확인 후 실장</td></tr>
-          <tr><td>3</td><td class="ref">J1</td><td>출력 커넥터 (잠금형)</td><td>4핀: F+, S+, S−, F−</td><td class="num">8</td><td>8채널 = 32핀, 커넥터 품번 미정 (확인)</td></tr>
+          <tr><td>3</td><td class="ref">J1</td><td>Phoenix Contact MC 1,5/ 4-G-3,81 (1803293)</td><td>4핀 3.81mm 직각 헤더: F+, S+, S−, F−, 8A 320V</td><td class="num">8</td><td>채널마다 1개(8채널 8개). 케이블 쪽 플러그 MC 1,5/ 4-ST-3,81(1803594). 나사 고정이 필요하면 GF/STF(플랜지) 변형</td></tr>
           <tr class="grp"><td colspan="6">시트 3-1 · 4선식 Sense 입력부</td></tr>
           <tr><td>3-1</td><td class="ref">U_S</td><td>TI INA188IDR</td><td>계측 증폭기 G=1 (RG 미연결), SOIC-8</td><td class="num">8</td><td>4선식 Sense. 공통모드 −3.2–7.5V 확인, 이득 드리프트 최대 5ppm/°C</td></tr>
           <tr><td>3-1</td><td class="ref">C (U_S)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">16</td><td>V+, V−</td></tr>
           <tr><td>3-1</td><td class="ref">R_S1/R_S2</td><td>Vishay CRCW12061K00FKEA (후막 1206 0.25W, AEC-Q200)</td><td>1kΩ 1% 0.25W (후막 저항 1206)</td><td class="num">16</td><td>입력 보호·RFI</td></tr>
           <tr><td>3-1</td><td class="ref">C_diff</td><td>Murata GCM1885C1H102JA16D (C0G 0603 50V, AEC-Q200)</td><td>1nF (MLCC C0G)</td><td class="num">8</td><td>차동 RFI 필터</td></tr>
           <tr><td>3-1</td><td class="ref">C_cm</td><td>Murata GCM1885C1H101FA16D (C0G 0603 50V ±1%, AEC-Q200 — 같은 계열 GCM1885C1H821FA16 ±1% 확인, 주문 전 품번 재확인)</td><td>100pF (MLCC C0G 1%)</td><td class="num">16</td><td>같은 로트, 대칭 배치</td></tr>
-          <tr><td>3-1</td><td class="ref">D_C1/D_C2</td><td>BAV199</td><td>저누설 듀얼 다이오드</td><td class="num">16</td><td>레일 클램프 (확인)</td></tr>
-          <tr><td>3-1</td><td class="ref">D_E1/D_E2</td><td>저누설 ESD (예: TI TPD1E10B06)</td><td>ESD 보호</td><td class="num">16</td><td>J1 옆, 극성·누설 확인 (확인)</td></tr>
+          <tr><td>3-1</td><td class="ref">D_C1/D_C2</td><td>Nexperia BAV199,215 (SOT23)</td><td>저누설 듀얼 다이오드</td><td class="num">16</td><td>레일 클램프</td></tr>
+          <tr><td>3-1</td><td class="ref">D_E1/D_E2</td><td>TI TPD1E10B06DPYR (X1SON 0402)</td><td>ESD 보호</td><td class="num">16</td><td>J1 옆, 양방향 ±6V 동작, 누설 최대 100nA급 → 센스 경로 오차 무시 가능 (시제품에서 확인)</td></tr>
           <tr><td>3-1</td><td class="ref">R_SL+/R_SL−</td><td>Vishay CRCW12061K00FKEA (1206)</td><td>1kΩ 1% ±100ppm 0.25W 200V</td><td class="num">16</td><td>Sense 선 끊김 대비. 센스 고장 때 최대 174 mW라 1206</td></tr>
           <tr><td>3-1</td><td class="ref">R_MON1</td><td>Vishay TNPW060315K0BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>15kΩ 0.1% 25ppm (박막 저항 0603)</td><td class="num">8</td><td>노드 P → V_P_MON (÷2.5), 배선 진단</td></tr>
           <tr><td>3-1</td><td class="ref">R_MON2</td><td>Vishay TNPW060310K0BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>10kΩ 0.1% 25ppm (박막 저항 0603)</td><td class="num">8</td><td>V_P_MON 하단</td></tr>
           <tr><td>3-1</td><td class="ref">C_MON</td><td>Murata GCM1885C1H103JA16D (C0G 0603, AEC-Q200)</td><td>10nF ±5% 50V</td><td class="num">8</td><td>V_P_MON → STM32 ADC</td></tr>
-          <tr><td>3-1</td><td class="ref">RN_RB</td><td>4소자 정합 박막 네트워크 (예: Vishay ORNTA1003AT1)</td><td>100kΩ ×4, 비 0.05%, 트래킹 5ppm/°C</td><td class="num">8</td><td>R507–R510: S+/S−를 RB_BIAS(1.2V) 주위로 ÷2 → 채널 버퍼 → MCP3564R (확인)</td></tr>
+          <tr><td>3-1</td><td class="ref">RN_RB</td><td>Vishay ORNTA1003AT1</td><td>100kΩ ×4, 비 0.05%, 트래킹 5ppm/°C</td><td class="num">8</td><td>R507–R510: S+/S−를 RB_BIAS(1.2V) 주위로 ÷2 → 채널 버퍼 → MCP3564R</td></tr>
           <tr><td>3-1</td><td class="ref">C_RB</td><td>Murata GCM1885C1H103JA16D (C0G 0603 50V, AEC-Q200)</td><td>10nF (MLCC C0G 0603 50V)</td><td class="num">8</td><td>리드백 차동 필터, ADC 핀 옆</td></tr>
           <tr class="grp"><td colspan="6">시트 3-2 · 정밀 리드백 ADC</td></tr>
           <tr><td>3-2</td><td class="ref">U_ADCA/U_ADCB</td><td>Microchip MCP3564R-E/ST</td><td>24비트 ΔΣ ADC, 8입력(차동 4쌍), MUX·SCAN, 내부 기준, TSSOP-20</td><td class="num">2</td><td>U_ADCA = 채널 1–4, U_ADCB = 채널 5–8 (차동 쌍 CH0/1, CH2/3, CH4/5, CH6/7 = SCAN 0x0F00). 핀: 1 AVDD, 2 AGND, 3 REFIN−, 4 REFIN+/OUT, 5–12 CH0–7, 13 CS, 14 SCK, 15 SDI, 16 SDO, 17 IRQ, 18 MCLK, 19 DGND, 20 DVDD (DS20006391C)</td></tr>
           <tr class="grp"><td colspan="6">시트 3-1 · 4선식 Sense 입력부</td></tr>
-          <tr><td>3-1</td><td class="ref">U_BUF1–8</td><td>TI OPA2333AIDGKR (또는 동급 제로 드리프트 듀얼)</td><td>제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC 전원</td><td class="num">8</td><td>RB_P/RB_N 팔로어 (채널마다 1개): ADC 입력은 이득 ×1에서 차동 260kΩ(스위치드 커패시터)라 100kΩ 네트워크에 직접 연결 불가</td></tr>
+          <tr><td>3-1</td><td class="ref">U_BUF1–8</td><td>TI OPA2333AIDGKR</td><td>제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC 전원</td><td class="num">8</td><td>RB_P/RB_N 팔로어 (채널마다 1개): ADC 입력은 이득 ×1에서 차동 260kΩ(스위치드 커패시터)라 100kΩ 네트워크에 직접 연결 불가</td></tr>
           <tr><td>3-1</td><td class="ref">R_AP/R_AN</td><td>Vishay CRCW0402100RFKED (후막 0402 1%, AEC-Q200)</td><td>100Ω (저항 0402 1%)</td><td class="num">16</td><td>ADC 입력 직렬. 정착 34µs, 평균 입력 전류로 이득 오차 약 −770ppm → 2점 보정으로 제거 (확인 완료)</td></tr>
           <tr><td>3-1</td><td class="ref">C_AD</td><td>Murata GRM1555C1H103JA01D (C0G 0402 50V, 상용 등급)</td><td>10nF (MLCC C0G 0402)</td><td class="num">8</td><td>채널마다 ADC 입력 쌍 사이 (MUX 앞, 버퍼가 계속 충전)</td></tr>
           <tr><td>3-1</td><td class="ref">C_OP</td><td>Murata GCM155R71C104KA55D (X7R 0402 16V, AEC-Q200)</td><td>0.1µF (MLCC X7R 0402)</td><td class="num">8</td><td>버퍼 V+ 핀 옆</td></tr>
@@ -3237,7 +3238,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>4</td><td class="ref">C_LOC</td><td>Murata GCM31CR71C106KA64L (X7R 1206 16V, AEC-Q200)</td><td>10µF (MLCC X7R)</td><td class="num">8</td><td>LMH6321 V+ 옆</td></tr>
           <tr><td>4</td><td class="ref">C_LOC2</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">8</td><td></td></tr>
           <tr class="grp"><td colspan="6">시트 5-5 · 2차측 3.3V 전원</td></tr>
-          <tr><td>5-5</td><td class="ref">U16</td><td>TI TPS62933F</td><td>3.8–30V 3A 동기 벅, FCCM, SOT-583</td><td class="num">1</td><td>+12V_ISO → 3.94V, 1.2MHz. 0.5A에서 손실 약 0.2W, TA 85°C에서 TJ 약 97–107°C (SLUSEA4D 확인)</td></tr>
+          <tr><td>5-5</td><td class="ref">U16</td><td>TI TPS62933FDRLR</td><td>3.8–30V 3A 동기 벅, FCCM, SOT-583</td><td class="num">1</td><td>+12V_ISO → 3.94V, 1.2MHz. 0.5A에서 손실 약 0.2W, TA 85°C에서 TJ 약 97–107°C (SLUSEA4D 확인)</td></tr>
           <tr><td>5-5</td><td class="ref">L1 (U16)</td><td>Coilcraft XGL4030-332MEC (3.3µH, Isat 7.5A, DCR 21.9mΩ max, 4×4mm)</td><td>3.3µH, Isat ≥ 5.8A, DCR ≤ 30mΩ (차폐형 파워 인덕터)</td><td class="num">1</td><td>리플 약 0.67A pp, 단락 시 HS 전류 제한 5.8A에도 포화 안 함 (SLUSEA4D 표 10-2)</td></tr>
           <tr><td>5-5</td><td class="ref">R_FBT</td><td>Vishay CRCW060339K2FKEA (후막 0603 1%, AEC-Q200)</td><td>39.2kΩ 1% (저항 0603)</td><td class="num">1</td><td>V_OUT = 0.8 × (1 + 39.2/10.0) = 3.94V (U11 TPS7A8101 입력)</td></tr>
           <tr><td>5-5</td><td class="ref">R_FBB</td><td>Vishay CRCW060310K0FKEA (후막 0603 1%, AEC-Q200)</td><td>10.0kΩ 1% (저항 0603)</td><td class="num">1</td><td></td></tr>
@@ -3274,44 +3275,44 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5</td><td class="ref">R_F2</td><td>Vishay CRCW060310R0FKEA (후막 0603 1%, AEC-Q200)</td><td>10Ω 1% 0.1W (저항 0603)</td><td class="num">8</td><td>−3V3_A(U2b) → 채널별 −3V3_A_CH1</td></tr>
           <tr><td>5</td><td class="ref">C (R_F2)</td><td>Murata GCM21BR71A106KE22L (X7R 0805 10V, AEC-Q200)</td><td>10µF (MLCC X7R)</td><td class="num">8</td><td></td></tr>
           <tr class="grp"><td colspan="6">시트 5-6 · 호스트 절연 인터페이스</td></tr>
-          <tr><td>5-6</td><td class="ref">U14</td><td>TI ISO7742F</td><td>4채널 디지털 아이솔레이터 (정2/역2), 기본 출력 Low</td><td class="num">1</td><td>호스트 ↔ STM32H7, nFAULT 페일세이프 (확인)</td></tr>
+          <tr><td>5-6</td><td class="ref">U14</td><td>TI ISO7742FDWR</td><td>4채널 디지털 아이솔레이터 (정2/역2), 기본 출력 Low</td><td class="num">1</td><td>호스트 ↔ STM32H7, nFAULT 페일세이프</td></tr>
           <tr><td>5-6</td><td class="ref">C (U14)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">2</td><td>VCC1·VCC2</td></tr>
           <tr><td>5-6</td><td class="ref">C (U14) 1µ</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC X7R)</td><td class="num">2</td><td>VCC1·VCC2</td></tr>
           <tr><td>5-6</td><td class="ref">J_HOST</td><td>JST SM12B-GHS-TB</td><td>GH 1.25mm 12핀 직각 SMD, 잠금형</td><td class="num">1</td><td>CMD±·RSP±·GND·TRIG±·FLT±·RST±·GND</td></tr>
           <tr><td>5-6</td><td class="ref">J_HOST 하우징</td><td>JST GHR-12V-S</td><td>GH 12핀 케이블 하우징</td><td class="num">1</td><td>케이블 쪽 (케이블 1개당)</td></tr>
           <tr><td>5-6</td><td class="ref">J_HOST 단자</td><td>JST SSHL-002T-P0.2</td><td>GH 크림프 단자 AWG 26–30</td><td class="num">12</td><td>케이블 쪽, 여유분 별도</td></tr>
           <tr><td>5-6</td><td class="ref">R_M</td><td>Vishay CRCW060322R0FKEA (후막 0603 1%, AEC-Q200)</td><td>22Ω 1% (저항 0603)</td><td class="num">5</td><td>MCU 쪽 직렬</td></tr>
-          <tr><td>5-6</td><td class="ref">U18</td><td>TI THVD1451</td><td>RS-485/422 전이중 트랜시버 3.3V</td><td class="num">1</td><td>CMD 수신 / RSP 송신</td></tr>
-          <tr><td>5-6</td><td class="ref">U19</td><td>TI THVD1451</td><td>RS-485/422 전이중 트랜시버 3.3V</td><td class="num">1</td><td>TRIG 수신 / FLT 송신</td></tr>
-          <tr><td>5-6</td><td class="ref">U20</td><td>TI THVD1450</td><td>RS-485 반이중 트랜시버 3.3V</td><td class="num">1</td><td>RST 수신 전용 (DE=0, /RE=0, D=GND)</td></tr>
+          <tr><td>5-6</td><td class="ref">U18</td><td>TI THVD1451DR</td><td>RS-485/422 전이중 트랜시버 3.3V</td><td class="num">1</td><td>CMD 수신 / RSP 송신</td></tr>
+          <tr><td>5-6</td><td class="ref">U19</td><td>TI THVD1451DR</td><td>RS-485/422 전이중 트랜시버 3.3V</td><td class="num">1</td><td>TRIG 수신 / FLT 송신</td></tr>
+          <tr><td>5-6</td><td class="ref">U20</td><td>TI THVD1450DR</td><td>RS-485 반이중 트랜시버 3.3V</td><td class="num">1</td><td>RST 수신 전용 (DE=0, /RE=0, D=GND)</td></tr>
           <tr><td>5-6</td><td class="ref">C (U18–U20)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">3</td><td>VCC 바이패스</td></tr>
           <tr><td>5-6</td><td class="ref">C (U18–U20) 1µ</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC X7R)</td><td class="num">1</td><td>+3.3V_P 로컬</td></tr>
           <tr><td>5-6</td><td class="ref">D_TVS</td><td>Semtech SM712 (SOT-23)</td><td>−7V/+12V 비대칭 TVS, 2선</td><td class="num">5</td><td>차동 쌍마다 1개, 커넥터 옆 PGND</td></tr>
           <tr><td>5-6</td><td class="ref">R_T</td><td>Panasonic ERJ-P06F1200V (0805 0.5W 내서지, AEC-Q200)</td><td>120Ω 1% 0.25W (저항 0805)</td><td class="num">3</td><td>CMD·TRIG·RST 수신 종단 (DNP 가능)</td></tr>
-          <tr><td>5-6</td><td class="ref">U17</td><td>TI ISO7710</td><td>단채널 디지털 아이솔레이터, 기본 출력 High</td><td class="num">1</td><td>nRST 하드웨어 리셋 (핀 배치 확인) (확인)</td></tr>
+          <tr><td>5-6</td><td class="ref">U17</td><td>TI ISO7710DR</td><td>단채널 디지털 아이솔레이터, 기본 출력 High</td><td class="num">1</td><td>nRST 하드웨어 리셋 (핀 배치 확인)</td></tr>
           <tr><td>5-6</td><td class="ref">C (U17)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">2</td><td>VCC1·VCC2</td></tr>
-          <tr><td>5-6</td><td class="ref">D_RST</td><td>BAT54 (SOD-323)</td><td>쇼트키 다이오드</td><td class="num">1</td><td>NRST에 Low만 전달</td></tr>
+          <tr><td>5-6</td><td class="ref">D_RST</td><td>onsemi BAT54HT1G (SOD-323)</td><td>쇼트키 다이오드</td><td class="num">1</td><td>NRST에 Low만 전달</td></tr>
           <tr><td>5-6</td><td class="ref">R_FLT</td><td>Vishay CRCW060310K0FKEA (후막 0603 1%, AEC-Q200)</td><td>10kΩ (저항 0603)</td><td class="num">1</td><td>nFAULT 풀다운 (MCU 리셋 중 Low)</td></tr>
           <tr><td>5-6</td><td class="ref">C_NRST</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td>STM32H7 NRST (로컬, ST 권장)</td></tr>
           <tr class="grp"><td colspan="6">시트 5 · 전원 분배</td></tr>
-          <tr><td>5</td><td class="ref">U15</td><td>TI TPS7A4901</td><td>+3.3V_P (1차측 VCC1)</td><td class="num">1</td><td>데이터시트 SBVS121E 확인 완료</td></tr>
+          <tr><td>5</td><td class="ref">U15</td><td>TI TPS7A4901DGNR</td><td>+3.3V_P (1차측 VCC1)</td><td class="num">1</td><td>데이터시트 SBVS121E 확인 완료</td></tr>
           <tr><td>5</td><td class="ref">R_P</td><td>Vishay CRCW251247R0FKEG (2512 1W, AEC-Q200)</td><td>47Ω 1% 1W (저항 2512)</td><td class="num">1</td><td>U15 입력 직렬, 열 분산 (70mA에서 0.23W)</td></tr>
           <tr><td>5</td><td class="ref">R1 (U15)</td><td>Vishay CRCW060317K8FKEA (후막 0603 1%, AEC-Q200)</td><td>17.8kΩ 1% (저항)</td><td class="num">1</td><td>≈ 3.29V (VFB 1.185V)</td></tr>
           <tr><td>5</td><td class="ref">R2 (U15)</td><td>Vishay CRCW060310K0FKEA (후막 0603 1%, AEC-Q200)</td><td>10.0kΩ 1% (저항)</td><td class="num">1</td><td></td></tr>
           <tr><td>5</td><td class="ref">C (U15)</td><td>Murata GCM32ER71E106KA57L (X7R 1210 25V, AEC-Q200)</td><td>10µF (MLCC X7R)</td><td class="num">2</td><td>입력·출력</td></tr>
           <tr><td>5</td><td class="ref">C (U15) 0.1</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">2</td><td>입력·출력</td></tr>
           <tr><td>5</td><td class="ref">C_Y</td><td>Murata GA352QR7GF102KW01L (SMD 2211, X1/Y2)</td><td>1nF ±10% 250VAC (옵션, DNP)</td><td class="num">1</td><td>EMI 시험에서 필요할 때만 실장</td></tr>
-          <tr><td>5</td><td class="ref">MCU</td><td>2차측 MCU</td><td>미정</td><td class="num">1</td><td>품번 미정 (확인)</td></tr>
+          <tr><td>5</td><td class="ref">MCU</td><td>시트 7 U2 STM32H743VIT6와 같은 부품</td><td>—</td><td class="num">0</td><td>중복 계산 방지용 안내 행 (수량 0)</td></tr>
           <tr class="grp"><td colspan="6">시트 5-1 · +12V 입력 보호</td></tr>
           <tr><td>5-1</td><td class="ref">F_IN</td><td>Littelfuse 0454004.MR</td><td>4A 슬로우 블로, 2410</td><td class="num">1</td><td></td></tr>
           <tr><td>5-1</td><td class="ref">Q1</td><td>AOS AOD4185</td><td>P-MOSFET −40V 15mΩ TO-252</td><td class="num">1</td><td>AOS 정품, 대안 AO4407A</td></tr>
-          <tr><td>5-1</td><td class="ref">D_Z</td><td>MMSZ5242B (또는 BZX84C12)</td><td>12V 제너</td><td class="num">1</td><td>필수</td></tr>
+          <tr><td>5-1</td><td class="ref">D_Z</td><td>onsemi MMSZ5242BT1G (SOD-123)</td><td>12V 제너</td><td class="num">1</td><td>필수</td></tr>
           <tr><td>5-1</td><td class="ref">R_G</td><td>Vishay CRCW060347K0FKEA (후막 0603 1%, AEC-Q200)</td><td>47kΩ (저항)</td><td class="num">1</td><td></td></tr>
           <tr><td>5-1</td><td class="ref">C_GS</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (선택) (MLCC X7R 25V)</td><td class="num">1</td><td>소프트 스타트</td></tr>
-          <tr><td>5-1</td><td class="ref">D_IN</td><td>SMBJ15A</td><td>TVS 600W</td><td class="num">1</td><td>Q1 뒤</td></tr>
+          <tr><td>5-1</td><td class="ref">D_IN</td><td>Littelfuse SMBJ15A (DO-214AA)</td><td>TVS 600W</td><td class="num">1</td><td>Q1 뒤</td></tr>
           <tr class="grp"><td colspan="6">시트 5-2 · 절연 모듈과 필터</td></tr>
           <tr><td>5-2</td><td class="ref">L_CM_IN</td><td>TDK ACM7060-301-2PL-TL01</td><td>5A, 10mΩ, 300Ω@100MHz</td><td class="num">1</td><td>대안 Laird CM7060R501R-10</td></tr>
-          <tr><td>5-2</td><td class="ref">C_B</td><td>알루미늄 전해</td><td>100µF 25V</td><td class="num">1</td><td>필수 (링잉 감쇠)</td></tr>
+          <tr><td>5-2</td><td class="ref">C_B</td><td>Panasonic EEE-FK1E101P</td><td>100µF 25V 알루미늄 전해 (FK, 6.3×7.7mm)</td><td class="num">1</td><td>필수 (링잉 감쇠)</td></tr>
           <tr><td>5-2</td><td class="ref">L1</td><td>Coilcraft XGL5050-103MEC (10µH, Isat 4.9A(30%), DCR 33.6mΩ max, 5.5×5.3mm)</td><td>10µH, Isat 4A 이상 (차폐형 파워 인덕터)</td><td class="num">1</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">C1</td><td>Murata GRM32ER71H106KA12L (X7R 1210 50V, 상용 등급)</td><td>10µF 50V (MLCC X7R)</td><td class="num">2</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">C2</td><td>Murata GRM31CR71H475KA12L (X7R 1206 50V, 상용 등급)</td><td>4.7µF 50V (MLCC X7R)</td><td class="num">1</td><td></td></tr>
@@ -3322,10 +3323,10 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5-2</td><td class="ref">L2</td><td>Coilcraft XGL5050-222MEC (2.2µH, Isat 10.7A(30%), DCR 8.2mΩ max, 5.5×5.3mm)</td><td>2.2µH, Isat 4A 이상 (차폐형 파워 인덕터)</td><td class="num">1</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">C4</td><td>Murata GRM32ER71E226KE15L (X7R 1210 25V, 상용 등급)</td><td>22µF 25V (MLCC X7R)</td><td class="num">2</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">L_CM_OUT</td><td>TDK ACM7060-301-2PL-TL01</td><td>5A, 10mΩ, 300Ω@100MHz</td><td class="num">1</td><td></td></tr>
-          <tr><td>5-2</td><td class="ref">C5</td><td>알루미늄 전해</td><td>100µF 25V</td><td class="num">1</td><td></td></tr>
+          <tr><td>5-2</td><td class="ref">C5</td><td>Panasonic EEE-FK1E101P</td><td>100µF 25V 알루미늄 전해 (FK, 6.3×7.7mm)</td><td class="num">1</td><td></td></tr>
           <tr class="grp"><td colspan="6">시트 5-3 · +9V_A/+5V_A 저잡음 LDO</td></tr>
-          <tr><td>5-3</td><td class="ref">U9</td><td>TI TPS7A4901</td><td>+9V_A 저잡음 LDO</td><td class="num">1</td><td>EN = IN</td></tr>
-          <tr><td>5-3</td><td class="ref">U10</td><td>TI TPS7A4901</td><td>+5V_A 저잡음 LDO</td><td class="num">1</td><td>EN = IN</td></tr>
+          <tr><td>5-3</td><td class="ref">U9</td><td>TI TPS7A4901DGNR</td><td>+9V_A 저잡음 LDO</td><td class="num">1</td><td>EN = IN</td></tr>
+          <tr><td>5-3</td><td class="ref">U10</td><td>TI TPS7A4901DGNR</td><td>+5V_A 저잡음 LDO</td><td class="num">1</td><td>EN = IN</td></tr>
           <tr><td>5-3</td><td class="ref">FB_IN</td><td>Murata BLM18KG601SN1D (600Ω@100MHz, 1.3A, DCR 0.15Ω, 0603)</td><td>600Ω@100MHz, 200mA 이상 (페라이트 비드)</td><td class="num">2</td><td></td></tr>
           <tr><td>5-3</td><td class="ref">C_IN</td><td>Murata GCM32ER71E106KA57L (X7R 1210 25V, AEC-Q200)</td><td>10µF 25V (MLCC X7R)</td><td class="num">2</td><td></td></tr>
           <tr><td>5-3</td><td class="ref">C_IN2</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">2</td><td></td></tr>
@@ -3367,9 +3368,9 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5-4</td><td class="ref">C7b</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">2</td><td></td></tr>
           <tr class="grp"><td colspan="6">시트 6 · +5V 3A 입력 보호</td></tr>
           <tr><td>6</td><td class="ref">F1</td><td>Littelfuse 0454005.MR</td><td>5A 슬로우 블로, 2410</td><td class="num">1</td><td></td></tr>
-          <tr><td>6</td><td class="ref">D1</td><td>SMBJ6.0A</td><td>TVS 600W</td><td class="num">1</td><td></td></tr>
+          <tr><td>6</td><td class="ref">D1</td><td>Littelfuse SMBJ6.0A (DO-214AA)</td><td>TVS 600W</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">L_CM</td><td>TDK ACM7060-301-2PL-TL01</td><td>또는 0Ω 점퍼 ×2</td><td class="num">1</td><td>초기에는 점퍼</td></tr>
-          <tr><td>6</td><td class="ref">C0</td><td>알루미늄 전해</td><td>100µF 16V</td><td class="num">1</td><td>링잉 감쇠</td></tr>
+          <tr><td>6</td><td class="ref">C0</td><td>Panasonic EEE-FK1C101P</td><td>100µF 16V 알루미늄 전해 (FK)</td><td class="num">1</td><td>링잉 감쇠</td></tr>
           <tr><td>6</td><td class="ref">C1</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF 25V (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">C1b</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">U1</td><td>TI TPS259472ARPWR</td><td>eFuse 5.5A 28mΩ, OVC 5.7V, 자동 재시도, RPW</td><td class="num">1</td><td>OVCSEL 개방 = 5.7V</td></tr>
@@ -3378,7 +3379,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>6</td><td class="ref">C2</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">L1</td><td>Coilcraft XGL5050-222MEC (2.2µH, Isat 10.7A(30%), DCR 8.2mΩ max, 5.5×5.3mm)</td><td>2.2µH, Isat 5A 이상, DCR 10mΩ 이하 (차폐형 파워 인덕터)</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">C3</td><td>Murata GCM31CR71A226KE02L (X7R 1206 10V, AEC-Q200)</td><td>22µF 10V (MLCC X7R)</td><td class="num">2</td><td></td></tr>
-          <tr><td>6</td><td class="ref">C4</td><td>알루미늄 전해</td><td>220µF 10V</td><td class="num">1</td><td></td></tr>
+          <tr><td>6</td><td class="ref">C4</td><td>Panasonic EEE-FK1A221P</td><td>220µF 10V 알루미늄 전해 (FK)</td><td class="num">1</td><td></td></tr>
           <tr class="grp"><td colspan="6">시트 7 · STM32H7 3.3V 전원</td></tr>
           <tr><td>7</td><td class="ref">FB1</td><td>Murata BLM18KG601SN1D (600Ω@100MHz, 1.3A, DCR 0.15Ω, 0603)</td><td>600Ω@100MHz, 1A 이상 (페라이트 비드)</td><td class="num">1</td><td>선택</td></tr>
           <tr><td>7</td><td class="ref">C1</td><td>Murata GCM31CR71C106KA64L (X7R 1206 16V, AEC-Q200)</td><td>10µF 16V (MLCC X7R)</td><td class="num">1</td><td></td></tr>
@@ -3387,17 +3388,17 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>7</td><td class="ref">C3</td><td>Murata GCM21BR71A106KE22L (X7R 0805 10V, AEC-Q200)</td><td>10µF 10V (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>7</td><td class="ref">C4</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>7</td><td class="ref">FB2</td><td>Murata BLM18KG601SN1D (600Ω@100MHz, 1.3A, DCR 0.15Ω, 0603)</td><td>600Ω@100MHz, 200mA 이상 (페라이트 비드)</td><td class="num">1</td><td>+3V3A 분리</td></tr>
-          <tr><td>7</td><td class="ref">C_VDD</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (VDD 핀마다) (MLCC X7R)</td><td class="num">입력</td><td>VDD 핀 수를 공용 수량에 입력 (확인)</td></tr>
+          <tr><td>7</td><td class="ref">C_VDD</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (VDD 핀마다)</td><td class="num">5</td><td>LQFP100 VDD 핀 11·27·50·75·100</td></tr>
           <tr><td>7</td><td class="ref">C_BULK</td><td>Murata GCM31CR71E475KA55L (X7R 1206 25V, AEC-Q200)</td><td>4.7µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>7</td><td class="ref">C_VDDA/VREF</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC X7R)</td><td class="num">2</td><td>VDDA, VREF+</td></tr>
           <tr><td>7</td><td class="ref">C_VDDA/VREF 0.1</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (MLCC X7R)</td><td class="num">2</td><td>VDDA, VREF+</td></tr>
           <tr><td>7</td><td class="ref">C_VBAT</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
-          <tr><td>7</td><td class="ref">C_USB</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC X7R)</td><td class="num">1</td><td>VDD33USB</td></tr>
-          <tr><td>7</td><td class="ref">C_USB 0.1</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (MLCC X7R)</td><td class="num">1</td><td>VDD33USB</td></tr>
-          <tr><td>7</td><td class="ref">C_VCAP</td><td>MLCC 저 ESR</td><td>데이터시트 지정값</td><td class="num">입력</td><td>모델별 수량 입력 (확인)</td></tr>
+          <tr><td>7</td><td class="ref">C_USB</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC X7R)</td><td class="num">0</td><td>VDD33USB: STM32H743VIT6(LQFP100)에는 핀이 없어 미실장(VDD와 내부 연결)</td></tr>
+          <tr><td>7</td><td class="ref">C_USB 0.1</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (MLCC X7R)</td><td class="num">0</td><td>VDD33USB: LQFP100에는 핀이 없어 미실장</td></tr>
+          <tr><td>7</td><td class="ref">C_VCAP</td><td>Murata GRM21BR71C225KA12L (X7R 0805 16V, 상용 등급)</td><td>2.2µF</td><td class="num">2</td><td>VCAP 핀 48·73에 하나씩 (데이터시트 CEXT 2.2µF)</td></tr>
           <tr><td>7</td><td class="ref">C_NRST</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>7</td><td class="ref">R_BOOT0</td><td>Vishay CRCW060310K0FKEA (후막 0603 1%, AEC-Q200)</td><td>10kΩ (저항)</td><td class="num">1</td><td>풀다운</td></tr>
-          <tr><td>7</td><td class="ref">U2</td><td>ST STM32H7</td><td>품번 미정</td><td class="num">1</td><td> (확인)</td></tr>
+          <tr><td>7</td><td class="ref">U2</td><td>ST STM32H743VIT6</td><td>Cortex-M7 480MHz, 2MB 플래시, 1MB RAM, LQFP100, 82 GPIO</td><td class="num">1</td><td>VDD33USB는 LQFP100에서 VDD와 내부 연결</td></tr>
         </tbody>
       </table>
     </div>
@@ -3411,9 +3412,9 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <thead><tr><th>시트</th><th>기호</th><th>부품 / 품번</th><th>값 · 사양</th><th>수량</th><th>비고</th></tr></thead>
         <tbody>
           <tr><td>5-7</td><td class="ref">JH1</td><td>JST SM12B-GHS-TB</td><td>GH 1.25mm 12핀 직각 SMD</td><td class="num">1</td><td>JST GH, 케이블 1:1</td></tr>
-          <tr><td>5-7</td><td class="ref">UH1</td><td>TI THVD1451</td><td>RS-485/422 전이중 트랜시버</td><td class="num">1</td><td>CMD 송신 / RSP 수신</td></tr>
-          <tr><td>5-7</td><td class="ref">UH2</td><td>TI THVD1451</td><td>RS-485/422 전이중 트랜시버</td><td class="num">1</td><td>TRIG 송신 / FLT 수신 (A·B 교차)</td></tr>
-          <tr><td>5-7</td><td class="ref">UH3</td><td>TI THVD1450</td><td>RS-485 반이중 트랜시버</td><td class="num">1</td><td>RST 송신 전용 (DE=1, /RE=1)</td></tr>
+          <tr><td>5-7</td><td class="ref">UH1</td><td>TI THVD1451DR</td><td>RS-485/422 전이중 트랜시버</td><td class="num">1</td><td>CMD 송신 / RSP 수신</td></tr>
+          <tr><td>5-7</td><td class="ref">UH2</td><td>TI THVD1451DR</td><td>RS-485/422 전이중 트랜시버</td><td class="num">1</td><td>TRIG 송신 / FLT 수신 (A·B 교차)</td></tr>
+          <tr><td>5-7</td><td class="ref">UH3</td><td>TI THVD1450DR</td><td>RS-485 반이중 트랜시버</td><td class="num">1</td><td>RST 송신 전용 (DE=1, /RE=1)</td></tr>
           <tr><td>5-7</td><td class="ref">C (UH1–UH3)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">3</td><td>VCC 바이패스</td></tr>
           <tr><td>5-7</td><td class="ref">C (UH) 10µ</td><td>Murata GCM21BR71A106KE22L (X7R 0805 10V, AEC-Q200)</td><td>10µF (MLCC X7R)</td><td class="num">1</td><td>+3.3V_H</td></tr>
           <tr><td>5-7</td><td class="ref">DH_TVS</td><td>Semtech SM712 (SOT-23)</td><td>−7V/+12V 비대칭 TVS, 2선</td><td class="num">5</td><td>커넥터 옆</td></tr>
