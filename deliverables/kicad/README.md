@@ -775,7 +775,7 @@ PCB에서 풋프린트를 바꿔야 하는 곳: C1201/C1202(10 µF 25 V)와 C110
 | C901, C912 | Panasonic EEE-FK1E101P (100 µF 25 V) |
 | U1201 | TI TPS62933FDRLR |
 
-MCU는 STM32H743VIT6(LQFP100)로 정했습니다(회로도에는 없음, BOM 시트 7). J501은 PCB에서 Phoenix MC 1,5 3.81 mm 4핀 풋프린트로 지정합니다.
+MCU는 STM32H743VIT6(LQFP100)로 정했습니다(회로도에는 없음, BOM 시트 5에 디커플링 포함; 시트 7은 1차측 MCU 선택안). J501은 PCB에서 Phoenix MC 1,5 3.81 mm 4핀 풋프린트로 지정합니다.
 
 ## 핀 배치 확인이 필요한 부품
 
