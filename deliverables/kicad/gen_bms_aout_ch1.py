@@ -396,8 +396,9 @@ add(S55,'C1209','C','10u 16V X7R 1206','C (U11 out)',{'1':'+3V3_D','2':'GND_PWR'
 add(S55,'FB1203','FerriteBead','600R@100MHz','FB_D',{'1':'+3V3_D','2':'+3V3_DA'},note='Murata BLM18KG601SN1D (600 ohm at 100MHz, 1.3A, 0.15 ohm, 0603)'); add(S55,'C1211','C','10u','C (+3.3V_DA)',{'1':'+3V3_DA','2':'GND_PWR'},note='Murata GCM21BR71A106KE22L (X7R 10V 0805, AEC-Q200)')
 add(S55,'FB1204','FerriteBead','600R@100MHz','FB_A',{'1':'+3V3_D','2':'VDDA'},note='Murata BLM18KG601SN1D (600 ohm at 100MHz, 1.3A, 0.15 ohm, 0603)')
 add(S55,'C1212','C','1u','C (VDDA)',{'1':'VDDA','2':'GND_PWR'},note='Murata GCM188R71E105KA64D (X7R 25V 0603, AEC-Q200)'); add(S55,'C1213','C','100n','C (VDDA) 0.1',{'1':'VDDA','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
-add(S55,'C1215','C','100n X7R','C_VIN (U_VREF)',{'1':'+3V3_D','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200); at U1203 IN pin: REF30 datasheet recommends 0.1 uF low-ESR ceramic VIN bypass')
-add(S55,'C1216','C','100n X7R','C_VREFP',{'1':'VREF_MCU','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200); at STM32H7 VREF+ pin; no 1 uF on REF3030 output (low-ESR high-C caution)')
+add(S55,'C1215','C','1u X7R','C_VIN (U_VREF)',{'1':'+3V3_D','2':'GND_PWR'},note='Murata GCM188R71E105KA64D (X7R 25V 0603, AEC-Q200); at U1203 IN pin: SBVS032K 8.3 bypass > 0.47 uF, 8.4 low-ESR ceramic')
+add(S55,'C1216','C','100n X7R','C_VREFP',{'1':'VREF_MCU','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200); at STM32H7 VREF+ pin')
+add(S55,'C1217','C','1u X7R','C_VREFP2',{'1':'VREF_MCU','2':'GND_PWR'},note='Murata GCM188R71E105KA64D (X7R 25V 0603, AEC-Q200); at STM32H7 VREF+ pin (ST 1 uF + 100 nF); REF30 app circuits use 1-10 uF on OUT (SBVS032K fig. 7-4, 8-2)')
 add(S55,'U1203','REF3030','REF3030AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU','3':'GND_PWR'},note='3.0 V reference for STM32H7 VREF+; dropout max 50 mV, runs from +3V3_D')
 
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
