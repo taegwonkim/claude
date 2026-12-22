@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 11:04:55 2026")
+    (date "Tue Dec 22 11:16:27 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -763,10 +763,10 @@
       (value "2.2k")
       (fields
         (field (name "Design_Name") "R_I")
-        (field (name "Note") "PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads"))
+        (field (name "Note") "Vishay CRCW06032K20FKEA, 2.2k 1% 0.1W 0603; PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads"))
       (libsource (lib "BMS") (part "R") (description "Resistor"))
       (property (name "Design_Name") (value "R_I"))
-      (property (name "Note") (value "PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads"))
+      (property (name "Note") (value "Vishay CRCW06032K20FKEA, 2.2k 1% 0.1W 0603; PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads"))
       (property (name "Sheetname") (value "2 Precision current limit"))
       (property (name "Sheetfile") (value "ilim.kicad_sch"))
       (property (name "ki_description") (value "Resistor"))

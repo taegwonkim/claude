@@ -726,7 +726,7 @@
   (property "Footprint" "" (at 208.28 106.68 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 208.28 106.68 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "R_I" (at 213.36 109.22 0) (effects (font (size 1.0 1.0) italic) (justify left)))
-  (property "Note" "PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads" (at 208.28 119.38 0) (effects (font (size 1.0 1.0)) hide))
+  (property "Note" "Vishay CRCW06032K20FKEA, 2.2k 1% 0.1W 0603; PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads" (at 208.28 119.38 0) (effects (font (size 1.0 1.0)) hide))
   (pin "1" (uuid d7f406bd-9272-4413-a414-187ec90b1cdf)) (pin "2" (uuid 7265ba5f-efaa-44ff-aaf7-6b163c5a636e))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/5a9b9e54-9c9b-41b8-b82d-fe05aae10644" (reference "R305") (unit 1)))))
 (wire (pts (xy 208.28 102.87) (xy 208.28 97.79)) (stroke (width 0) (type default)) (uuid d4597b58-c860-49e2-b406-eeeab8650d57))
