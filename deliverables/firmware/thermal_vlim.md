@@ -127,6 +127,10 @@ void vadj_check(void) {
 #define T_TEMP_PERIOD_MS 1000
 #define T_LOOP_PERIOD_MS 10
 #define T_TRIP_MS        100       // 방식 A: 허용 초과가 이만큼 이어지면 끊음
+#define R_PATH_MAX       1.0       // Ω, 노드 P → 부하 → 보드 GND 왕복 허용 저항 (F1 + 케이블 + 커넥터)
+#define V_SNS_MARGIN     0.10      // V, V_P_MON·리드백 오차 + 정착 과도분
+#define V_OV_MARGIN      0.15      // V, 노드 P 과전압 판정 여유
+#define T_SNS_MS         100       // 센스 이상이 이만큼 이어지면 채널 끔
 #define T_ALERT_OFF_MS   10000     // ALERT가 이만큼 이어지면 모든 채널 끔
 #define FAN_RISE_C_PER_MIN 10.0    // 팬 고장 판단
 ```
@@ -220,6 +224,7 @@ struct ch {
     float v_set;         // 사용자가 설정한 셀 전압
     float i_user;        // 사용자가 설정한 전류 제한 (≤ I_CAP)
     int   over_ms;       // 방식 A: 허용 초과 누적 시간
+    int   sns_ms;        // 센스 경로 이상 누적 시간
     bool  tripped;       // 방식 A로 끊김
 };
 
@@ -240,6 +245,7 @@ void ch_loop(struct ch *c, int n) {
     float i_bleed = fmaxf(c->v_set, v_meas) / R_BLEED; // 높은 쪽: 사용자 전류를 줄이지 않게
     float i_meas = i_rcs - v_meas / R_BLEED;           // 부하 전류 (보고·판정용)
     float v = fminf(c->v_set, v_meas);                 // 낮은 쪽이 손실이 큼 (단락이면 0 V)
+    if (sense_check(c, n, v_meas, i_meas)) return;      // 센스 고장이면 채널을 끄고 끝
     float i_th = i_allow(v, t_eff());
 
     if (vadj_ok) {                                         // 방식 B (기본)
@@ -277,6 +283,33 @@ void ch_set_v(struct ch *c, int n, float v_new) {
 - 전압을 내리는 순간 손실이 커지므로, 이전 전압과 새 전압 중 낮은 쪽으로 계산한 제한을 출력 DAC보다 먼저 씁니다. DAC60508 정착 시간은 수 µs라 바로 이어서 출력 DAC를 써도 됩니다.
 - 제한이 걸려 출력 전압이 내려가면 `v_meas`가 낮아져 다음 틱(10 ms)에 제한이 더 내려갑니다. 단락이면 0 V 기준 허용 전류(25 °C 약 200 mA 이상, 85 °C 83 mA)로 수렴합니다.
 - 방식 A에서 끊긴 채널은 사용자가 다시 켜거나, 온도가 내려가 `i_allow`가 측정 전류보다 커진 뒤 다시 켭니다(예: 5초 기다린 뒤 한 번만 자동 재시도).
+
+## 센스 경로 진단 (V_P_MON)
+
+정밀 루프(INA188)와 리드백(MCP3564R)은 둘 다 S+/S−를 봅니다. 센스선이 단락되거나(S+ = S−) 역결선되면 둘이 함께 "출력이 낮다"고 보고, 루프는 노드 P를 D2 클램프(약 6.7 V)까지 올려 셀 입력에 과전압이 걸립니다. S+/S−와 무관하게 노드 P를 직접 재는 것은 V_P_MON뿐이라 이것으로 잡습니다.
+
+```c
+// ch_loop()에서 10 ms마다. true면 채널을 껐다는 뜻
+bool sense_check(struct ch *c, int n, float v_p, float i_load) {
+    float v_rb  = rb_volts(n);                         // MCP3564R 리드백 (S+ − S−), 채널당 약 30 Hz 갱신
+    float drop  = fmaxf(i_load, 0.0f) * R_PATH_MAX;    // 정상일 때 V_P − V_LOAD의 최대값
+    bool  ov    = v_p > c->v_set + drop + V_OV_MARGIN; // 노드 P가 설정보다 높음 (리드백과 무관)
+    bool  gap   = (v_p - v_rb) > drop + V_SNS_MARGIN   // 리드백이 노드 P보다 너무 낮음 (센스 단락·역결선)
+               || (v_rb - v_p) > V_SNS_MARGIN;         // 리드백이 노드 P보다 높음 (다른 채널에 물림·외부 전원)
+    if (ov || gap) c->sns_ms += T_LOOP_PERIOD_MS;
+    else           c->sns_ms = 0;
+    if (c->sns_ms < T_SNS_MS) return false;
+    ch_off(n);                                         // on = false, V_ADJ 최대(제한 약 1 mA), 출력 DAC 0 V
+    report(FAULT_SENSE, n, v_p, v_rb, i_load);         // 사용자가 배선을 고치고 다시 켤 때까지 유지
+    return true;
+}
+```
+
+- **판정 기준:** 정상이면 V_P − V_LOAD = 부하 전류 × (F1 + 포스선 + 귀환선)입니다. `R_PATH_MAX` 1 Ω이면 200 mA에서 0.2 V까지 정상으로 봅니다. 긴 케이블을 쓰면 늘립니다.
+- **과전압 판정(`ov`)이 핵심:** 리드백 ADC까지 함께 틀린 경우에도 노드 P만으로 판정합니다. 설정 5 V·200 mA에서 노드 P가 5.35 V를 넘으면 걸립니다. D2 클램프 6.7 V보다 한참 아래입니다.
+- **시간 거름:** 전압 설정을 바꾸면 정착(약 40 µs)과 리드백 갱신 지연(약 33 ms) 동안 차이가 생기므로 100 ms 이어질 때만 끕니다. 그동안 셀 입력에 걸리는 전압은 최대 D2 클램프 수준이라 BMS 셀 입력 허용 범위를 시제품에서 확인하세요.
+- **감지선 끊김:** R_SL±(1 kΩ)가 커넥터 전압으로 대신 조정하므로 위험하지 않습니다. 이때 V_P − V_LOAD가 F1 강하 수준까지 줄어드는 것은 기존 배선 저항 진단(경고)이 맡습니다.
+- **채널을 켠 직후:** 리드백 첫 값이 들어오기 전(최대 약 33 ms)에는 `rb_volts()`가 이전 값을 줄 수 있으니, 켠 뒤 첫 갱신까지 `gap` 판정은 건너뜁니다(`ov`는 바로 적용).
 
 ## 경보와 차단
 

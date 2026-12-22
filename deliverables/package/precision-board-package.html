@@ -660,6 +660,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     </div>
     <ul class="notes">
       <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1 mV를 넘으면 재보정 경고. 전류 제한 중(I ≥ 제한 목표 × 0.973 − 2.2 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김(R_SL± 경로로 커넥터 전압을 읽는 상태)입니다.</li>
+      <li><b>V_P_MON을 두는 이유:</b> INA188과 리드백 ADC는 둘 다 S+/S−를 봅니다. 센스선이 단락·역결선되면 둘이 함께 "출력이 낮다"고 보고 루프가 노드 P를 D2 클램프(약 6.7 V)까지 올리므로, S±와 무관하게 노드 P를 재는 V_P_MON으로만 잡을 수 있습니다. 펌웨어 sense_check()가 노드 P가 설정 + I × 1 Ω + 0.15 V를 넘거나 리드백과 맞지 않는 상태가 100 ms 이어지면 채널을 끕니다.</li>
       <li><b>두 경로의 역할 분담:</b> MCP3564R(느리고 정밀, 30 Hz)은 부하 전압 검증과 보정, STM32 내장 ADC(I_MON 8개 + V_P_MON 8개, 빠름)는 과전류·배선 이상 같은 빠른 감지를 맡습니다.</li>
     </ul>
     <div class="seq">
@@ -1102,6 +1103,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>온도 센서 실패</td><td>I2C 오류·범위·급변 3회</td><td>85 °C로 가정해 보수적으로 제한, 경고</td><td>—</td></tr>
           <tr><td>DAC60508 이상</td><td>GAIN·STATUS·코드 불일치</td><td>방식 A로 전환, 고장 보고</td><td>제한 251 mA(코드 0) 또는 126 mA(배선 끊김)</td></tr>
           <tr><td>출력 오차·배선 이상</td><td>리드백 ±1 mV, 배선 저항</td><td>재보정 경고, 접촉 불량·센스선 끊김 보고</td><td>R_SL±가 커넥터 전압으로 조정</td></tr>
+          <tr><td>센스선 단락·역결선</td><td>V_P_MON &gt; 설정 + I × 1 Ω + 0.15 V, 또는 V_P_MON과 리드백 차이 (10 ms, 100 ms 지속)</td><td>채널 끔(DAC 0 V, V_ADJ 최대), 사용자가 다시 켤 때까지 유지</td><td>D2가 노드 P를 약 6.7 V 이하로 묶음</td></tr>
           <tr><td>팬 고장</td><td>1분 상승 10 °C 이상 (부하 일정)</td><td>경고</td><td>—</td></tr>
         </tbody>
       </table>

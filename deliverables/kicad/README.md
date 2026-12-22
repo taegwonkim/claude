@@ -90,7 +90,7 @@ HTML 회로도의 시트 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1–5-5를 KiCad 7 회�
 - 레지스터(두 칩 같음): CONFIG1 0x1C(OSR 4096), CONFIG2 0x8F(GAIN ×1, AZ_MUX), CONFIG3 0xF0(연속 SCAN, 채널 ID), IRQ 0x06, SCAN 0x600F00, TIMER 0, 마지막에 CONFIG0 0x63. 채널당 약 30 Hz, 부하 기준 잡음 6 µVrms.
 - V_LOAD = 2 × VIN(차동 쌍). 네트워크 두 다리 비 불일치(0.05 %)는 약 0.5 mV 고정 오프셋이라 채널별 2점 보정에서 없어집니다.
 - MCU 넷: `ADC_CSA`, `ADC_CSB`, `ADC_IRQA`, `ADC_IRQB`(EXTI), `SPI_SCLK/SDI/SDO`. 두 칩 SPI 주소가 모두 01이라 CS를 따로 씁니다. 채널 2–8의 `ADC_P/ADC_N_CH2..8`은 이 프로젝트 밖(채널 시트 반복)에서 들어오고, `RB_BIAS`·`REF_ADC`·`+3V3_ADC`는 8채널 공용입니다.
-- 보드 쪽 출력 전압 `V_P_MON_CH1` = V_P ÷ 2.5 (R505 15 kΩ / R506 10 kΩ, C506 10 nF) → STM32 ADC. 배선 저항과 감지선 끊김 진단용입니다.
+- 보드 쪽 출력 전압 `V_P_MON_CH1` = V_P ÷ 2.5 (R505 15 kΩ / R506 10 kΩ, C506 10 nF) → STM32 ADC. 배선 저항과 감지선 끊김 진단, 그리고 센스선 단락·역결선 때 출력 과전압 차단에 씁니다. INA188과 리드백 ADC는 둘 다 S+/S−를 보므로 센스 경로가 고장 나면 함께 틀리는데, V_P_MON은 S±와 무관하게 노드 P를 재는 유일한 측정이라 생략하지 않습니다(펌웨어 `sense_check()`, `firmware/thermal_vlim.md` '센스 경로 진단').
 - 근거와 진단·보정 절차: `deliverables/readback/output_voltage_readback.html`.
 
 ## 검증
