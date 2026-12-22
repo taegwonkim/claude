@@ -320,7 +320,7 @@ S51='pwr_in'; S52='iso'; S53='ldo_a'; S54='neg'; S55='p3v3'
 # 5-1 +12V input protection
 add(S51,'F801','Fuse','0454004.MR 4A slow','F_IN',{'1':'+12V_IN','2':'Q1_D'},note='Littelfuse 0454004.MR, 4A slow-blow NANO2 2410')
 add(S51,'Q801','Q_PMOS_GDS','AOD4185','Q1',{'1':'Q1_G','2':'Q1_D','3':'+12V_PRI'},note='AOS AOD4185 (TO-252); drain = input side, source = load side (reverse protection)')
-add(S51,'D801','D_Zener','MMSZ5242B 12V','D_Z',{'1':'+12V_PRI','2':'Q1_G'},note='onsemi MMSZ5242BT1G (SOD-123); cathode at source, clamps VGS')
+add(S51,'D801','D_Zener','MMSZ5242B 12V','D_Z',{'1':'+12V_PRI','2':'Q1_G'},note='onsemi SZMMSZ5242BT1G (SOD-123, AEC-Q101, 12V 5% 500mW); cathode at source, clamps VGS to about -12 V')
 add(S51,'R801','R','47k','R_G',{'1':'Q1_G','2':'PGND'},note='Vishay CRCW060347K0FKEA (1% 0.1W 0603, AEC-Q200)')
 add(S51,'C801','C','100n 25V','C_GS',{'1':'+12V_PRI','2':'Q1_G'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200); optional soft start')
 add(S51,'D802','D_TVS','SMBJ15A','D_IN',{'1':'+12V_PRI','2':'PGND'},note='Littelfuse SMBJ15A (DO-214AA); after Q1')

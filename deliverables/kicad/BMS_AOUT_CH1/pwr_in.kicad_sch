@@ -487,7 +487,7 @@
   (property "Footprint" "" (at 167.64 55.88 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 167.64 55.88 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "D_Z" (at 170.18 52.07 0) (effects (font (size 1.0 1.0) italic) (justify left)))
-  (property "Note" "onsemi MMSZ5242BT1G (SOD-123); cathode at source, clamps VGS" (at 167.64 64.77 0) (effects (font (size 1.0 1.0)) hide))
+  (property "Note" "onsemi SZMMSZ5242BT1G (SOD-123, AEC-Q101, 12V 5% 500mW); cathode at source, clamps VGS to about -12 V" (at 167.64 64.77 0) (effects (font (size 1.0 1.0)) hide))
   (pin "1" (uuid b02cf5dd-0eb1-490a-af29-b835e3fe0afc)) (pin "2" (uuid cb82ec6f-ccd4-4fd6-8b93-1753da9c7e80))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/674b80ce-0185-454e-99c1-0136fe25be2c" (reference "D801") (unit 1)))))
 (wire (pts (xy 163.83 55.88) (xy 158.75 55.88)) (stroke (width 0) (type default)) (uuid e67468c2-54ba-4013-9c6d-4f213dcf23c7))
