@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 12:09:48 2026")
+    (date "Tue Dec 22 12:12:09 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -2693,13 +2693,13 @@
       (sheetpath (names "/5-2 Isolated module and filters/") (tstamps "/30dfce9f-7d0b-4fb9-8b07-be36f515e129/"))
       (tstamps "7a5c50ac-662c-4c39-9b92-99c4f986b7ae"))
     (comp (ref "L902")
-      (value "10u Isat>4A")
+      (value "10u Isat>5.2A")
       (fields
         (field (name "Design_Name") "L1")
-        (field (name "Note") "Coilcraft XGL5050-103MEC (10uH, Isat 4.9A at 30% drop, DCR 33.6mohm max)"))
+        (field (name "Note") "Coilcraft XGL6060-103MEC (10uH, Isat 5.5A at 20% / 7.3A at 30% drop, DCR 20.4mohm max; replaces XGL5050-103MEC whose Isat is 3.7A at 20%)"))
       (libsource (lib "BMS") (part "L") (description "Inductor"))
       (property (name "Design_Name") (value "L1"))
-      (property (name "Note") (value "Coilcraft XGL5050-103MEC (10uH, Isat 4.9A at 30% drop, DCR 33.6mohm max)"))
+      (property (name "Note") (value "Coilcraft XGL6060-103MEC (10uH, Isat 5.5A at 20% / 7.3A at 30% drop, DCR 20.4mohm max; replaces XGL5050-103MEC whose Isat is 3.7A at 20%)"))
       (property (name "Sheetname") (value "5-2 Isolated module and filters"))
       (property (name "Sheetfile") (value "iso.kicad_sch"))
       (property (name "ki_description") (value "Inductor"))
