@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 11:19:57 2026")
+    (date "Tue Dec 22 11:22:59 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -779,10 +779,10 @@
       (value "1.8k")
       (fields
         (field (name "Design_Name") "R_CP1")
-        (field (name "Note") "anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ"))
+        (field (name "Note") "Vishay CRCW06031K80FKEA, 1.8k 1% 0.1W 0603; anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ"))
       (libsource (lib "BMS") (part "R") (description "Resistor"))
       (property (name "Design_Name") (value "R_CP1"))
-      (property (name "Note") (value "anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ"))
+      (property (name "Note") (value "Vishay CRCW06031K80FKEA, 1.8k 1% 0.1W 0603; anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ"))
       (property (name "Sheetname") (value "2 Precision current limit"))
       (property (name "Sheetfile") (value "ilim.kicad_sch"))
       (property (name "ki_description") (value "Resistor"))

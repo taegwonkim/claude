@@ -752,7 +752,7 @@
   (property "Footprint" "" (at 309.88 106.68 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 309.88 106.68 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "R_CP1" (at 314.96 109.22 0) (effects (font (size 1.0 1.0) italic) (justify left)))
-  (property "Note" "anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ" (at 309.88 119.38 0) (effects (font (size 1.0 1.0)) hide))
+  (property "Note" "Vishay CRCW06031K80FKEA, 1.8k 1% 0.1W 0603; anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ" (at 309.88 119.38 0) (effects (font (size 1.0 1.0)) hide))
   (pin "1" (uuid d49dbb09-2920-407e-9331-ef57b0053a5a)) (pin "2" (uuid 5dc67591-bb9a-45f6-9c4a-6f1d0a392d12))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/5a9b9e54-9c9b-41b8-b82d-fe05aae10644" (reference "R306") (unit 1)))))
 (wire (pts (xy 309.88 102.87) (xy 309.88 97.79)) (stroke (width 0) (type default)) (uuid a7c4f69c-8261-445d-8227-233b1b3923dd))
