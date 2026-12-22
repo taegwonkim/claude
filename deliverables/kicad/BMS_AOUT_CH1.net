@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 03:48:51 2026")
+    (date "Tue Dec 22 06:18:12 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -951,10 +951,10 @@
       (value "SMA6J6.0A")
       (fields
         (field (name "Design_Name") "D2")
-        (field (name "Note") "unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C"))
+        (field (name "Note") "ST SMA6J6.0A-TR only (Bourns SMA6J6.0A-Q has IR 800uA), unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C"))
       (libsource (lib "BMS") (part "D_Zener") (description "Zener diode"))
       (property (name "Design_Name") (value "D2"))
-      (property (name "Note") (value "unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C"))
+      (property (name "Note") (value "ST SMA6J6.0A-TR only (Bourns SMA6J6.0A-Q has IR 800uA), unidirectional TVS 600W, VRM 6.0V, IRM max 20uA@25C"))
       (property (name "Sheetname") (value "3 Output buffer and protection"))
       (property (name "Sheetfile") (value "output.kicad_sch"))
       (property (name "ki_description") (value "Zener diode"))
