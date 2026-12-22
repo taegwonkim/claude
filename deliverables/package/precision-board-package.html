@@ -324,6 +324,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <ul class="notes">
       <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 4.4–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = (2.511 V − V_ADJ) / 10 Ω(V_ADJ 0 V에서 251 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
       <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
+      <li><b>확인 결과 — 시트 6 U1 TPS25947 (SLVSF71C):</b> 2.7–23 V, 5.5 A, 28 mΩ eFuse로 역전류 차단과 입력 역극성 보호가 들어 있습니다. 과전압 동작은 변형마다 다릅니다. TPS259470(A/L)은 외부 분압 OVLO, TPS259472(A/L)는 출력 과전압 클램프, TPS259474(A/L)는 OVLO + 회로 차단기입니다. BOM의 "OVC 5.7 V"에 맞는 것은 TPS259472이고, OVCSEL 핀을 개방하면 5.7 V(5.25–6.2 V)로 출력을 클램프합니다(GND 단락 3.8 V, 390 kΩ 13.8 V). 1차측 MCU 전원 입력이라 과전류 뒤 스스로 복구하는 자동 재시도(A)가 맞아 <b>TPS259472ARPWR</b>(VQFN-HR 10핀, RPW)로 정했습니다. 3 A에서 FET 손실은 약 0.25 W라 열 문제는 없습니다. 출력 쪽 용량(C2 0.1 µF + C3 22 µF × 2 + C4 220 µF ≈ 264 µF) 돌입을 줄이려고 dVdt–GND에 <b>C_dVdt 2.2 nF</b>(GCM1885C1H222JA16D, C0G; 데이터시트 식 C(pF) = 2000 / SR(V/ms))를 추가했습니다. 출력 상승 약 0.91 V/ms(0→5 V 약 5.5 ms), 돌입 전류 약 0.24 A로 I_LIM 3.76 A보다 충분히 작습니다. D1 SMBJ6.0A(VBR 최소 6.67 V)는 OVC 5.7 V보다 높아 정상 동작을 방해하지 않습니다. EN/UVLO 연결(IN 직결 또는 분압 UVLO)은 시트 6 회로를 그릴 때 정합니다.</li>
       <li><b>확인 결과 — R_ILIM (시트 6, TPS25947 SLVSF71C):</b> 전류 제한은 ILM–GND 저항으로 I_LIM(A) = 3334 / R_ILM(Ω)이고, 설정 범위 0.5–6 A, 정확도 ±10 %(1 A 초과), 빠른 차단은 2 × I_LIM입니다. +5V 부하 3 A에서 정확도 최저값으로도 차단되지 않도록 E96 887 Ω(Vishay CRCW0603887RFKEA, 1 % 0603)을 골랐습니다. 공칭 3.76 A, 소자·저항 오차를 합쳐 약 3.38–4.14 A라 3 A 대비 13 % 이상 여유가 있습니다. 최대 4.14 A와 빠른 차단 약 7.5 A는 F1 0454005.MR(5 A 슬로우)이 끊기 전에 eFuse가 먼저 막는 순서이고, L_CM ACM7060(5 A)·L1 XGL5050-222MEC(Isat 10.7 A)도 견딥니다. 931 Ω(3.58 A, 최저 3.22 A)은 여유가 7 %뿐이라 쓰지 않았습니다. ILM 핀 전압이 작아 0.1 W 0603으로 충분합니다.</li>
       <li><b>품번 지정 — C_Y (시트 5-2, C906):</b> Murata GA352QR7GF102KW01L(1 nF ±10 %, X7R, 250 VAC, X1/Y2 안전 인증, SMD 2211)로 정했습니다. U12 TEN 40-1212의 입출력 절연은 1.5 kVDC(1분 시험 1131 VAC) 기능 절연이고 상용 전원에 닿는 회로가 아니라, Y1(시험 4 kVAC)까지는 필요 없고 Y2(시험 1.5 kVAC)로 모듈 절연 시험 전압을 넘습니다. 일반 MLCC는 안전 인증이 없어 쓰지 않습니다. 모듈 자체 입출력 용량이 최대 1000–1500 pF라 C_Y를 달면 1차–2차 결합 용량이 약 2배가 되므로, 기본은 미실장(DNP)으로 두고 전도 EMI 시험에서 공통 모드 잡음이 문제일 때만 실장합니다. 실장할 때는 패드 사이 연면 거리(2211 기준 약 4 mm)를 유지하고 그 아래 동박을 비웁니다.</li>
       <li><b>품번 지정 — 나머지 수동 소자 일괄:</b> 품번이 없던 저항·MLCC·페라이트 비드·인덕터 약 180행에 추천 품번을 넣었습니다. 후막 1 %는 Vishay CRCW(0603 FKEA, 0402 FKED, 1206 FKEA, 2512 FKEG, 0 Ω는 CRCW06030000Z0EA), 0.1 % 박막은 Vishay TNPW0603…BEEA(25 ppm), C0G는 Murata GCM1885C1H(1 nF 102, 2.2 nF 222, 10 nF 103, 100 pF 101), X7R 바이패스는 GCM188R71H104KA57D(0.1 µF 50 V)·GCM188R71E105KA64D(1 µF 25 V)·GCM188R71H224KA64D(220 nF), 0402 0.1 µF는 GCM155R71C104KA55D, 10 µF는 레일별로 GCM21BR71A106KE22L(10 V 0805)·GCM31CR71C106KA64L(16 V 1206)·GCM32ER71E106KA57L(25 V 1210), 22 µF는 GCM31CR71A226KE02L(10 V 1206)·GCM32ER71C226KE19L(16 V 1210), 페라이트 비드는 Murata BLM18KG601SN1D(600 Ω, 1.3 A, 0.15 Ω)로 통일했습니다. R_T·RH_T 120 Ω는 Panasonic ERJ-P06F1200V(0805 0.5 W 내서지), 인덕터는 Coilcraft XGL4030-332MEC(U16), XGL5050-103MEC(시트 5-2 L1), XGL5050-222MEC(시트 5-2 L2, 시트 6 L1)입니다. 자동차 등급(GCM) 품번을 찾지 못한 값(22 µF 25 V, 4.7 µF 50 V, 2.2 µF 25 V 0603, 10 µF 25 V 0805, 22 µF 10 V 0805, 10 µF 50 V, 10 nF C0G 0402, 10 µF X5R 0603)은 Murata GRM 상용 등급으로 넣었습니다. 1206 자리에 10 µF 25 V·22 µF 25 V가 필요한 곳과 0402 1 µF(C_AVB)는 풋프린트를 1210·0603으로 바꿔야 합니다. C_cm GCM1885C1H101FA16D(±1 %)는 같은 계열 ±1 % 품번만 확인했으니 주문 전에 재확인하고, R_ILIM은 887 Ω(CRCW0603887RFKEA)으로 정했습니다(아래 확인 결과).</li>
@@ -2955,7 +2956,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <text class="t" x="230" y="320" style="font-size:12px">R_ILIM 887Ω</text>
         <!-- OVC setting -->
         <path class="w" d="M322 210 V250" style="stroke-dasharray:4 3"/>
-        <text class="ts" x="300" y="266">5.7V 선택</text>
+        <text class="ts" x="300" y="266">OVCSEL 개방 5.7V</text>
         <!-- GND -->
         <path class="w" d="M382 210 V280"/>
         <circle class="dot" cx="382" cy="280" r="3.5"/>
@@ -3371,8 +3372,9 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>6</td><td class="ref">C0</td><td>알루미늄 전해</td><td>100µF 16V</td><td class="num">1</td><td>링잉 감쇠</td></tr>
           <tr><td>6</td><td class="ref">C1</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF 25V (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">C1b</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
-          <tr><td>6</td><td class="ref">U1</td><td>TI TPS25947</td><td>eFuse 5.5A, OVC 5.7V</td><td class="num">1</td><td>패키지·핀 확인 (확인)</td></tr>
+          <tr><td>6</td><td class="ref">U1</td><td>TI TPS259472ARPWR</td><td>eFuse 5.5A 28mΩ, OVC 5.7V, 자동 재시도, RPW</td><td class="num">1</td><td>OVCSEL 개방 = 5.7V</td></tr>
           <tr><td>6</td><td class="ref">R_ILIM</td><td>Vishay CRCW0603887RFKEA (후막 0603 1%)</td><td>887Ω 1%</td><td class="num">1</td><td>I_LIM 3.76 A (3.38–4.14 A)</td></tr>
+          <tr><td>6</td><td class="ref">C_dVdt</td><td>Murata GCM1885C1H222JA16D (C0G 0603 50V)</td><td>2.2nF</td><td class="num">1</td><td>기동 약 5.5ms, 돌입 약 0.24A</td></tr>
           <tr><td>6</td><td class="ref">C2</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">L1</td><td>Coilcraft XGL5050-222MEC (2.2µH, Isat 10.7A(30%), DCR 8.2mΩ max, 5.5×5.3mm)</td><td>2.2µH, Isat 5A 이상, DCR 10mΩ 이하 (차폐형 파워 인덕터)</td><td class="num">1</td><td></td></tr>
           <tr><td>6</td><td class="ref">C3</td><td>Murata GCM31CR71A226KE02L (X7R 1206 10V, AEC-Q200)</td><td>22µF 10V (MLCC X7R)</td><td class="num">2</td><td></td></tr>
@@ -3447,7 +3449,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <h2>제작 전 확인 (요약)</h2>
     <ul class="notes">
       <li>VFB 기준값: TPS7A3001(약 −1.18V 가정) → 분압 저항 재계산</li>
-      <li>LMH6321 시제품 확인(10nF 이상 부하·긴 케이블 루프 안정성, 251mA 단락 시 패드 온도) · TPS25947 OVC·패키지</li>
+      <li>LMH6321 시제품 확인(10nF 이상 부하·긴 케이블 루프 안정성, 251mA 단락 시 패드 온도)</li>
             <li>전류 제한 펌웨어 값(θJA, 센서–LMH6321 온도 차, 제한 오차)과 채널별 V_ADJ 0/1/2 V 단락 전류 251/151/51 mA</li>
       <li>TEN 40 단종 여부와 EMC 권장 필터 · STM32H7 품번별 전원 핀(VCAP, SMPS)</li>
       <li>정밀 출력 회로의 STM32H7은 2차측(전원 시트 5-5, 호스트 인터페이스 시트 5-6)입니다. 시트 7은 1차측 +5V 계통에 별도 MCU를 둘 때만 사용합니다</li>
