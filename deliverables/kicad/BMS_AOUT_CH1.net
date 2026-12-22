@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 13:00:19 2026")
+    (date "Tue Dec 22 13:07:42 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -2371,13 +2371,13 @@
       (sheetpath (names "/5 Power distribution/") (tstamps "/5dffe941-3b73-4986-bbe5-bb0ca100216f/"))
       (tstamps "067354a5-c738-4b18-bb6a-30c8e1e658f6"))
     (comp (ref "R704")
-      (value "47R 1% 1W 2512")
+      (value "62R 1% 1W 2512")
       (fields
         (field (name "Design_Name") "R_P")
-        (field (name "Note") "Vishay CRCW251247R0FKEG (1% 1W 2512, AEC-Q200); approx. 0.23W at 70mA"))
+        (field (name "Note") "Vishay CRCW251262R0FKEG (1% 1W 2512, AEC-Q200); approx. 0.31W at 70mA; U15 TJ approx. 118 C at 15 V in, TA 85 C"))
       (libsource (lib "BMS") (part "R") (description "Resistor"))
       (property (name "Design_Name") (value "R_P"))
-      (property (name "Note") (value "Vishay CRCW251247R0FKEG (1% 1W 2512, AEC-Q200); approx. 0.23W at 70mA"))
+      (property (name "Note") (value "Vishay CRCW251262R0FKEG (1% 1W 2512, AEC-Q200); approx. 0.31W at 70mA; U15 TJ approx. 118 C at 15 V in, TA 85 C"))
       (property (name "Sheetname") (value "5 Power distribution"))
       (property (name "Sheetfile") (value "power.kicad_sch"))
       (property (name "ki_description") (value "Resistor"))
