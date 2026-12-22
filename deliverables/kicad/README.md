@@ -731,7 +731,7 @@ DDPAK는 쓰지 않고 LMH6321MRX/NOPB(SO PowerPAD-8)를 유지합니다. 회로
 | R303, R308 | R3, R_ADJ | Vishay TNPW060310K0BEEA (10 kΩ 0.1 % 25 ppm, 같은 릴) | 비율 쌍. 비율 최악 0.2 % → 0.25 mA, I_ERR_ABS 2.4 mA에 포함 |
 | R305 | R_I | Vishay CRCW06032K20FKEA (2.2 kΩ 1 % 0603) | PI 영점 7.2 kHz, 직류 제한값과 무관 |
 | R304 | R_IM | Vishay CRCW06031K00FKEA (1 kΩ 1 % 0603) | ADC 직렬. 고장 최대 25 mW |
-| C309, C506 | C_IM, C_MON | Murata GCM1885C1H103JA16D (10 nF C0G 50 V 0603) | ADC 필터, 바이어스·온도 변화 없음 |
+| C304, C309, C506 | C_I, C_IM, C_MON | Murata GCM1885C1H103JA16D (10 nF C0G 50 V 0603) | 적분기(C_I)·ADC 필터, 바이어스·온도 변화 없음 |
 | D301 | D_IM | SMC BAT54S-A (AEC-Q101) | VDDA·AGND 클램프. 85 °C 누설로 I_MON 읽기 최대 +2.8 mA |
 | R401 | R_CL | (14.7 kΩ 1 %) | CL 286 mA, 전 온도 266–316 mA |
 | R403 | R_CS | TT Welwyn LR1206-R50FW | 0.5 Ω 1 % 0.5 W, ±100 ppm |

@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 11:16:27 2026")
+    (date "Tue Dec 22 11:19:57 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -600,11 +600,13 @@
       (sheetpath (names "/2 Precision current limit/") (tstamps "/5a9b9e54-9c9b-41b8-b82d-fe05aae10644/"))
       (tstamps "65c268e6-2c1e-437b-a165-e4a3698b7ce9"))
     (comp (ref "C304")
-      (value "10n")
+      (value "10n C0G")
       (fields
-        (field (name "Design_Name") "C_I"))
+        (field (name "Design_Name") "C_I")
+        (field (name "Note") "Murata GCM1885C1H103JA16D, 10nF 5% 50V C0G 0603; integrator cap, C0G required (no DC-bias loss, low DA)"))
       (libsource (lib "BMS") (part "C") (description "Unpolarized capacitor"))
       (property (name "Design_Name") (value "C_I"))
+      (property (name "Note") (value "Murata GCM1885C1H103JA16D, 10nF 5% 50V C0G 0603; integrator cap, C0G required (no DC-bias loss, low DA)"))
       (property (name "Sheetname") (value "2 Precision current limit"))
       (property (name "Sheetfile") (value "ilim.kicad_sch"))
       (property (name "ki_description") (value "Unpolarized capacitor"))
