@@ -339,13 +339,13 @@ add(S52,'C910','C','22u 25V','C4a',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32E
 add(S52,'L904','L_CM','ACM7060-301-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='TDK ACM7060-301-2PL-TL01')
 add(S52,'C912','C_Polarized','100u 25V Al','C5',{'1':'+12V_ISO','2':'GND_PWR'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
 # 5-3 +9V_A / +5V_A low-noise LDOs
-for i,(u,val,r1,out,cnr) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A','10n C0G'),('U10','+5V_A','31.6k 0.1%','+5V_A_LDO','1n C0G')]):
+for i,(u,val,r1,out,cnr) in enumerate([('U9','+9V_A','65.3k 1%','+9V_A','10n C0G'),('U10','+5V_A','31.6k 1%','+5V_A_LDO','1n C0G')]):
     b=1001+i*20; n=f'{u}'
     add(S53,f'FB{b}','FerriteBead','600R@100MHz',f'FB_IN ({u})',{'1':'+12V_ISO','2':f'{n}_IN'})
     add(S53,f'C{b}','C','10u 25V',f'C_IN ({u})',{'1':f'{n}_IN','2':'AGND'}); add(S53,f'C{b+1}','C','100n',f'C_IN2 ({u})',{'1':f'{n}_IN','2':'AGND'})
     add(S53,f'U{b}','TPS7A4901','TPS7A4901DGNR',u,{'8':f'{n}_IN','5':f'{n}_IN','1':out,'2':f'{n}_FB','6':f'{n}_NR','4':'AGND','9':'AGND'},note='EN = IN')
     add(S53,f'C{b+2}','C',cnr,f'C_NR ({u})',{'1':f'{n}_NR','2':'AGND'},note=('tSS = 1.4 ms/nF x C_NR = 1.4 ms: +5V_A (DAC VDD) up before REF5040/VREF_BUF_A' if u=='U10' else 'tSS = 14 ms'))
-    add(S53,f'R{b}','R',r1,f'R1 ({u})',{'1':out,'2':f'{n}_FB'},note='Kelvin from C_OUT pad'); add(S53,f'R{b+1}','R','10.0k 0.1%',f'R2 ({u})',{'1':f'{n}_FB','2':'AGND'})
+    add(S53,f'R{b}','R',r1,f'R1 ({u})',{'1':out,'2':f'{n}_FB'},note=('Vishay CRCW060365K3FKEA' if u=='U9' else 'Vishay CRCW060331K6FKEA')+' (1% 0.1W 0603, AEC-Q200); Kelvin from C_OUT pad'); add(S53,f'R{b+1}','R','10.0k 1%',f'R2 ({u})',{'1':f'{n}_FB','2':'AGND'},note='Vishay CRCW060310K0FKEA (1% 0.1W 0603, AEC-Q200)')
     add(S53,f'C{b+3}','C','10n C0G',f'C_FF ({u})',{'1':out,'2':f'{n}_FB'})
     add(S53,f'C{b+4}','C','10u',f'C_OUT ({u})',{'1':out,'2':'AGND'}); add(S53,f'C{b+5}','C','100n',f'C_OUT2 ({u})',{'1':out,'2':'AGND'})
 add(S53,'NT1001','NetTie_2','NetTie','single-point GND tie',{'1':'GND_PWR','2':'AGND'},note='only AGND-GND_PWR link on the board (x1, not per channel); place at U9/U10 C_IN ground next to C5 return of U12')
