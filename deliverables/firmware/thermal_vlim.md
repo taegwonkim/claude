@@ -317,6 +317,8 @@ void alert_task(void) {
 
 ```c
 void board_init(void) {
+    // 리셋 직후 SPI·CS 핀은 기본값(아날로그 입력, 고임피던스) 그대로 둠
+    delay_ms(T_RAIL_MS);               // +5V_A(DAC8830 VDD, +3V3_ADC 원천)가 오를 때까지 대기
     gpio_init();                       // 모든 CS High, SPI 모드 0, 16 MHz 이하
     dac8830_all(0.0);                  // 출력 DAC 8개 0 V (켜질 때 값은 DAC8830 POR)
     vadj_init();                       // GAIN 설정 + 모든 V_ADJ = 2.5 V (제한 약 1 mA), 점검
@@ -330,6 +332,7 @@ void board_init(void) {
 }
 ```
 
+- `T_RAIL_MS` = 20 ms: DAC8830 디지털 입력 절대 최대가 VDD + 0.3 V라, `+3V3_D`(MCU)가 `+5V_A_CH1`보다 먼저 올라온 상태에서 CS·SCLK·SDI를 High로 구동하면 DAC 입력 보호 다이오드로 전류가 흘러 꺼진 `+5V_A_CH1`를 거꾸로 띄웁니다. `+5V_A`는 `+12V_ISO`가 오른 뒤 약 1.4 ms(U10 C_NR 1 nF)에 올라오므로 20 ms면 넉넉합니다. MCP3564R(`+3V3_ADC`, `+5V_A`에서 만듦)도 같은 이유로 이 대기의 덕을 봅니다. 데이터시트의 "VDD 상승 → CS Low 최소 10 µs" 조건도 함께 만족합니다.
 - 출력 DAC를 0 V로 만들고 V_ADJ를 올린 뒤에 채널을 켭니다. `vadj_init()` 전까지는 V_ADJ가 0 V라 제한이 251 mA인데, 출력이 0 V이고 부하(셀 입력)는 전류를 거의 끌지 않아 문제없습니다.
 - 메인 루프: 10 ms마다 `tick_10ms()`, 1초마다 `ts_task()`, `alert_task()`, `vadj_check()`.
 
