@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 12:16:51 2026")
+    (date "Tue Dec 22 12:19:00 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -3625,13 +3625,13 @@
       (sheetpath (names "/5-5 Secondary 3.3V (buck + LDO)/") (tstamps "/c6acada3-6c5a-4ea2-8e2e-f97739836434/"))
       (tstamps "5694bd08-559c-4fb8-a560-1434b1b2419e"))
     (comp (ref "C1209")
-      (value "10u 10V X7R 0805")
+      (value "10u 16V X7R 1206")
       (fields
         (field (name "Design_Name") "C (U11 out)")
-        (field (name "Note") "Murata GCM21BR71A106KE22L (X7R 10V 0805, AEC-Q200)"))
+        (field (name "Note") "Murata GCM31CR71C106KA64L (X7R 16V 1206, AEC-Q200); effective >= 4.7uF at 3.3V"))
       (libsource (lib "BMS") (part "C") (description "Unpolarized capacitor"))
       (property (name "Design_Name") (value "C (U11 out)"))
-      (property (name "Note") (value "Murata GCM21BR71A106KE22L (X7R 10V 0805, AEC-Q200)"))
+      (property (name "Note") (value "Murata GCM31CR71C106KA64L (X7R 16V 1206, AEC-Q200); effective >= 4.7uF at 3.3V"))
       (property (name "Sheetname") (value "5-5 Secondary 3.3V (buck + LDO)"))
       (property (name "Sheetfile") (value "p3v3.kicad_sch"))
       (property (name "ki_description") (value "Unpolarized capacitor"))
