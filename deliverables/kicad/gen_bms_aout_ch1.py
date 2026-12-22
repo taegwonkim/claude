@@ -331,7 +331,7 @@ add(S52,'L902','L','10u Isat>4A','L1',{'1':'P12_CM','2':'P12_MOD'},note='Coilcra
 add(S52,'C902','C','10u 50V','C1a',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)'); add(S52,'C903','C','10u 50V','C1b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)')
 add(S52,'C904','C','4.7u 50V','C2',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM31CR71H475KA12L (X7R 50V 1206, commercial)'); add(S52,'C905','C','100n','C2b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S52,'PS901','TEN40-1212','TEN 40-1212','U12',{'1':'P12_MOD','2':'PGND_M','3':'NC','4':'ISO_P','5':'ISO_N','6':'NC'},note='ON/OFF and TRIM open')
-add(S52,'C906','C','1n Y1','C_Y',{'1':'PGND_M','2':'ISO_N'},dnp=True,note='Y1 safety capacitor 1 nF, part TBD (MLCC is not allowed here); option, Y-class next to module')
+add(S52,'C906','C','1n X1/Y2','C_Y',{'1':'PGND_M','2':'ISO_N'},dnp=True,note='Murata GA352QR7GF102KW01L, 1nF 10% X7R 250VAC X1/Y2 safety-certified SMD 2211; DNP by default (module I/O capacitance 1000-1500 pF), fit only if CM EMI needs it; keep pad clearance, no copper under it')
 add(S52,'C907','C','10u 25V','C3a',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)'); add(S52,'C908','C','10u 25V','C3b',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)')
 add(S52,'C909','C','100n','C3c',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S52,'L903','L','2.2u Isat>4A','L2',{'1':'ISO_P','2':'ISO_F'},note='Coilcraft XGL5050-222MEC (2.2uH, Isat 10.7A at 30% drop, DCR 8.2mohm max)')

@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 11:31:32 2026")
+    (date "Tue Dec 22 11:39:40 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -2558,13 +2558,13 @@
       (sheetpath (names "/5-2 Isolated module and filters/") (tstamps "/30dfce9f-7d0b-4fb9-8b07-be36f515e129/"))
       (tstamps "2e2a4c98-621b-4513-9d44-92ca88d71843"))
     (comp (ref "C906")
-      (value "1n Y1")
+      (value "1n X1/Y2")
       (fields
         (field (name "Design_Name") "C_Y")
-        (field (name "Note") "Y1 safety capacitor 1 nF, part TBD (MLCC is not allowed here); option, Y-class next to module"))
+        (field (name "Note") "Murata GA352QR7GF102KW01L, 1nF 10% X7R 250VAC X1/Y2 safety-certified SMD 2211; DNP by default (module I/O capacitance 1000-1500 pF), fit only if CM EMI needs it; keep pad clearance, no copper under it"))
       (libsource (lib "BMS") (part "C") (description "Unpolarized capacitor"))
       (property (name "Design_Name") (value "C_Y"))
-      (property (name "Note") (value "Y1 safety capacitor 1 nF, part TBD (MLCC is not allowed here); option, Y-class next to module"))
+      (property (name "Note") (value "Murata GA352QR7GF102KW01L, 1nF 10% X7R 250VAC X1/Y2 safety-certified SMD 2211; DNP by default (module I/O capacitance 1000-1500 pF), fit only if CM EMI needs it; keep pad clearance, no copper under it"))
       (property (name "Sheetname") (value "5-2 Isolated module and filters"))
       (property (name "Sheetfile") (value "iso.kicad_sch"))
       (property (name "dnp"))
