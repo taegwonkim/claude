@@ -325,7 +325,7 @@ add(S51,'R801','R','47k','R_G',{'1':'Q1_G','2':'PGND'},note='Vishay CRCW060347K0
 add(S51,'C801','C','100n 25V','C_GS',{'1':'+12V_PRI','2':'Q1_G'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200); optional soft start')
 add(S51,'D802','D_TVS','SMBJ15A','D_IN',{'1':'+12V_PRI','2':'PGND'},note='Littelfuse SMBJ15A (DO-214AA); after Q1')
 # 5-2 isolated module and filters
-add(S52,'L901','L_CM','ACM7060-301-2PL','L_CM_IN',{'1':'+12V_PRI','2':'P12_CM','3':'PGND','4':'PGND_M'},note='TDK ACM7060-301-2PL-TL01; map symbol pins to footprint per TDK datasheet')
+add(S52,'L901','L_CM','ACM7060-301-2PL','L_CM_IN',{'1':'+12V_PRI','2':'P12_CM','3':'PGND','4':'PGND_M'},note='TDK ACM7060-301-2PL-TL01')
 add(S52,'C901','C_Polarized','100u 25V Al','C_B',{'1':'P12_CM','2':'PGND_M'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
 add(S52,'L902','L','10u Isat>5.2A','L1',{'1':'P12_CM','2':'P12_MOD'},note='Coilcraft XGL6060-103MEC (10uH, Isat 5.5A at 20% / 7.3A at 30% drop, DCR 20.4mohm max; replaces XGL5050-103MEC whose Isat is 3.7A at 20%)')
 add(S52,'C902','C','10u 50V','C1a',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)'); add(S52,'C903','C','10u 50V','C1b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)')
@@ -335,8 +335,8 @@ add(S52,'C906','C','1n X1/Y2','C_Y',{'1':'PGND_M','2':'ISO_N'},dnp=True,note='Mu
 add(S52,'C907','C','10u 25V','C3a',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)'); add(S52,'C908','C','10u 25V','C3b',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)')
 add(S52,'C909','C','100n','C3c',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S52,'L903','L','2.2u Isat>4A','L2',{'1':'ISO_P','2':'ISO_F'},note='Coilcraft XGL5050-222MEC (2.2uH, Isat 10.7A at 30% drop, DCR 8.2mohm max)')
-add(S52,'C910','C','22u 25V','C4a',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial; footprint 1210)'); add(S52,'C911','C','22u 25V','C4b',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial; footprint 1210)')
-add(S52,'L904','L_CM','ACM7060-301-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='TDK ACM7060-301-2PL-TL01; map symbol pins to footprint per TDK datasheet')
+add(S52,'C910','C','22u 25V','C4a',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)'); add(S52,'C911','C','22u 25V','C4b',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)')
+add(S52,'L904','L_CM','ACM7060-301-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='TDK ACM7060-301-2PL-TL01')
 add(S52,'C912','C_Polarized','100u 25V Al','C5',{'1':'+12V_ISO','2':'GND_PWR'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
 # 5-3 +9V_A / +5V_A low-noise LDOs
 for i,(u,val,r1,out,cnr) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A','10n C0G'),('U10','+5V_A','31.6k 0.1%','+5V_A_LDO','1n C0G')]):
@@ -351,8 +351,8 @@ for i,(u,val,r1,out,cnr) in enumerate([('U9','+9V_A','65.3k 0.1%','+9V_A','10n C
 add(S53,'NT1001','NetTie_2','NetTie','single-point GND tie',{'1':'GND_PWR','2':'AGND'},note='only AGND-GND_PWR link on the board (x1, not per channel); place at U9/U10 C_IN ground next to C5 return of U12')
 # 5-4 negative supply
 add(S54,'FB1101','FerriteBead','600R@100MHz >=1A low DCR','FB1',{'1':'+12V_ISO','2':'INV_IN'},note='Murata BLM18KG601SN1D (600 ohm at 100MHz, 1.3A, 0.15 ohm, 0603); input current approx. 0.1 A; keep VIN slew below 0.1 V/us (SLVSD44A 6.3)')
-add(S54,'C1101','C','22u 25V X7R 1206','C_IN1a',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial; footprint 1210)'); add(S54,'C1102','C','22u 25V X7R 1206','C_IN1b',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial; footprint 1210)')
-add(S54,'C1111','C','22u 25V X7R 1206','C_IN1c',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial; footprint 1210)'); add(S54,'C1112','C','2.2u 25V X7R 0603','C_IN2',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM188R61E225KA12D (X5R 25V 0603, commercial); 0603 right at VIN/GND pins')
+add(S54,'C1101','C','22u 25V X7R 1206','C_IN1a',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)'); add(S54,'C1102','C','22u 25V X7R 1206','C_IN1b',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)')
+add(S54,'C1111','C','22u 25V X7R 1206','C_IN1c',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)'); add(S54,'C1112','C','2.2u 25V X7R 0603','C_IN2',{'1':'INV_IN','2':'GND_PWR'},note='Murata GRM188R61E225KA12D (X5R 25V 0603, commercial); 0603 right at VIN/GND pins')
 add(S54,'U1102','TPS63710','TPS63710DRRR','U13',{'12':'INV_IN','2':'INV_IN','3':'NC','1':'INV_VAUX','4':'INV_VREF','5':'INV_FB','6':'INV_CAP','7':'INV_OUT','8':'INV_SW','11':'INV_CP','10':'GND_PWR','9':'GND_PWR','13':'GND_PWR'},note='replaces NMA1205SC; EN = VIN, PG open; |VOUT| 5 V < 0.7 x 12 V; D approx. 42 %')
 add(S54,'C1113','C','10u 25V X7R 0805','C_CP1',{'1':'INV_CP','2':'INV_SW'},note='Murata GRM21BR61E106KA73L (X5R 25V 0805, commercial)'); add(S54,'C1114','C','10u 25V X7R 0805','C_CP2',{'1':'INV_CP','2':'INV_SW'},note='Murata GRM21BR61E106KA73L (X5R 25V 0805, commercial)')
 add(S54,'C1115','C','10u 25V X7R 0805','C_CP3',{'1':'INV_CP','2':'INV_SW'},note='Murata GRM21BR61E106KA73L (X5R 25V 0805, commercial); CCP: >= 4 uF effective at 12 V for 1 A (0.8 uF for 0.2 A), max 20 uF')
@@ -378,7 +378,7 @@ add(S54,'C1122','C','10n C0G','C_FF (U2b)',{'1':'-3V3_A','2':'NEGA_FB'},note='Mu
 add(S54,'C1123','C','10u','C_OUT (U2b)',{'1':'-3V3_A','2':'GND_PWR'},note='Murata GCM21BR71A106KE22L (X7R 10V 0805, AEC-Q200)'); add(S54,'C1124','C','100n','C_OUT2 (U2b)',{'1':'-3V3_A','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 # 5-5 secondary 3.3V (buck + LDO)
 add(S55,'FB1201','FerriteBead','low DCR >=1A','FB_IN',{'1':'+12V_ISO','2':'BUCK_IN'},note='Murata BLM18KG601SN1D (600 ohm at 100MHz, 1.3A, 0.15 ohm, 0603)')
-add(S55,'C1201','C','10u 25V 1206','C_IN1a',{'1':'BUCK_IN','2':'GND_PWR'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200; footprint 1210)'); add(S55,'C1202','C','10u 25V 1206','C_IN1b',{'1':'BUCK_IN','2':'GND_PWR'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200; footprint 1210)')
+add(S55,'C1201','C','10u 25V 1206','C_IN1a',{'1':'BUCK_IN','2':'GND_PWR'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)'); add(S55,'C1202','C','10u 25V 1206','C_IN1b',{'1':'BUCK_IN','2':'GND_PWR'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)')
 add(S55,'C1203','C','100n 25V','C_IN2',{'1':'BUCK_IN','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S55,'R1201','R','249k 1%','R_EN1',{'1':'BUCK_IN','2':'BUCK_EN'},note='Vishay CRCW0603249KFKEA (1% 0.1W 0603, AEC-Q200)'); add(S55,'R1205','R','39.0k 1%','R_EN2',{'1':'BUCK_EN','2':'GND_PWR'},note='Vishay CRCW060339K0FKEA (1% 0.1W 0603, AEC-Q200)')
 add(S55,'U1201','TPS62933F','TPS62933FDRLR','U16',{'3':'BUCK_IN','2':'BUCK_EN','1':'BUCK_RT','6':'BUCK_BST','5':'BUCK_SW','8':'BUCK_FB','7':'BUCK_SS','4':'GND_PWR'},note='TI TPS62933FDRLR (SOT-583)')
