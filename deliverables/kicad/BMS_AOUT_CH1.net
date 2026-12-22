@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Sat Dec 19 06:33:43 2026")
+    (date "Tue Dec 22 02:19:08 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -1014,7 +1014,7 @@
       (sheetpath (names "/3 Output buffer and protection/") (tstamps "/5ab31d2e-02e2-487c-8f9f-665862a6d60d/"))
       (tstamps "f3aaa11f-0c94-468e-a5ec-5b4b10d2e65e"))
     (comp (ref "R404")
-      (value "10k")
+      (value "10k 1%")
       (fields
         (field (name "Design_Name") "R_PD"))
       (libsource (lib "BMS") (part "R") (description "Resistor"))

@@ -115,6 +115,8 @@ void vadj_check(void) {
 // 제한 전류 오차: I_real = I_set x (1 ± I_ERR_REL) ± I_ERR_ABS
 #define I_ERR_REL        0.02      // INA181 이득 ±1 % + R_CS ±1 %
 #define I_ERR_ABS        0.0022    // A: INA181 오프셋 1 mA + V_LIM 0.5 + DAC TUE·영점 0.5 + R3/R_ADJ 0.13
+// 노드 P 블리드: R_CS를 지나지만 부하로 가지 않는 전류 (R_PD 10k 1 % ∥ R_MON1+R_MON2 25k)
+#define R_BLEED          7143.0    // Ω. 5.12 V에서 0.72 mA. 보정 뒤 남는 오차 약 5 µA
 
 // 온도 보정
 #define T_FALLBACK       85.0      // 센서를 못 읽을 때 쓰는 온도
@@ -197,17 +199,18 @@ float i_allow(float v_out, float t) {
     return (a - sqrtf(disc)) / (2 * R_SER);
 }
 
-// 하드웨어 제한 목표값 (공칭). 회로 오차를 넣어:
-//  - 열 한계는 실제 제한이 오차 위쪽 끝에서도 넘지 않게 낮추고,
-//  - 사용자 설정은 오차 아래쪽 끝에서도 그 전류가 나오게 올림 (200 mA 사양 보장).
-float i_target(float i_user, float i_th) {
+// 하드웨어 제한 목표값 (공칭). 제한은 R_CS 전류(= 부하 + 블리드)에 걸리므로:
+//  - 열 한계(i_th)는 LMH6321을 지나는 전체 전류라 그대로 쓰고, 오차 위쪽 끝에서도 넘지 않게 낮추고,
+//  - 사용자 설정은 부하 전류라 블리드를 더한 뒤 오차 아래쪽 끝에서도 그 전류가 나오게 올림 (200 mA 사양 보장).
+float i_target(float i_user, float i_th, float i_bleed) {
     float i_hi = (i_th - I_ERR_ABS) / (1 + I_ERR_REL);
-    float i_lo = i_user * (1 + I_ERR_REL) + I_ERR_ABS;
+    float i_lo = (i_user + i_bleed) * (1 + I_ERR_REL) + I_ERR_ABS;
     return fmaxf(0.0f, fminf(i_lo, i_hi));
 }
 ```
 
-- 0 V·85 °C: 열 한계 87.3 mA → 목표 83.4 mA. 70 °C·3.7 V: 195 → 189 mA. 25 °C에서 사용자 200 mA → 목표 206 mA(V_ADJ 0.45 V)라 하드웨어 최대 251 mA 안입니다.
+- 0 V·85 °C: 열 한계 87.3 mA → 목표 83.4 mA. 70 °C·3.7 V: 195 → 189 mA. 25 °C·5.12 V에서 사용자 200 mA → 블리드 0.72 mA를 더해 목표 206.7 mA(V_ADJ 0.44 V)라 하드웨어 최대 251 mA 안입니다.
+- 블리드(`R_BLEED`)는 R_PD와 V_P_MON 분압기로 흐르는 전류입니다. R_CS를 지나 I_MON에는 잡히지만 부하로는 가지 않습니다. 전압에 비례하는 정해진 값이라 계산해서 뺍니다.
 
 ## 채널 루프 (10 ms마다, 채널 8개)
 
@@ -232,20 +235,22 @@ void tick_10ms(void) {
 
 void ch_loop(struct ch *c, int n) {
     if (!c->on) return;                                // 꺼진 채널은 제한을 다시 올리지 않음
-    float i_meas = adc_read(I_MON[n]) / 10.0;          // MCU ADC, 10 V/A
+    float i_rcs  = adc_read(I_MON[n]) / 10.0;          // MCU ADC, 10 V/A: R_CS 전류 (부하 + 블리드)
     float v_meas = adc_read(V_P_MON[n]) * 2.5;         // MCU ADC, R505 15k / R506 10k
+    float i_bleed = fmaxf(c->v_set, v_meas) / R_BLEED; // 높은 쪽: 사용자 전류를 줄이지 않게
+    float i_meas = i_rcs - v_meas / R_BLEED;           // 부하 전류 (보고·판정용)
     float v = fminf(c->v_set, v_meas);                 // 낮은 쪽이 손실이 큼 (단락이면 0 V)
     float i_th = i_allow(v, t_eff());
 
     if (vadj_ok) {                                         // 방식 B (기본)
-        float i_set = i_target(c->i_user, i_th);
+        float i_set = i_target(c->i_user, i_th, i_bleed);
         vadj_write(n, V_LIM2 - i_set * R_LIM);         // I_LIM = (2.511 − V_ADJ) / 10 Ω
         return;
     }
     // 방식 A: 하드웨어 제한은 126 mA(DAC 없음)나 251 mA(DAC 0 V)로 고정
     if (c->tripped) return;
-    float i_lim = fminf(c->i_user, i_th);
-    if (i_meas > i_lim) {
+    // 사용자 제한은 부하 전류(i_meas), 열 한계는 LMH6321 전체 전류(i_rcs)로 판정
+    if (i_meas > c->i_user || i_rcs > i_th) {
         c->over_ms += T_LOOP_PERIOD_MS;
         if (c->over_ms >= T_TRIP_MS) {
             dac_write(n, 0.0);                         // 출력 0 V
@@ -259,9 +264,11 @@ void ch_loop(struct ch *c, int n) {
 
 // 셀 전압 설정 바꾸기: 제한을 먼저 쓰고 출력 DAC를 바꿈
 void ch_set_v(struct ch *c, int n, float v_new) {
-    float v = fminf(v_new, fminf(c->v_set, adc_read(V_P_MON[n]) * 2.5));
+    float v_p = adc_read(V_P_MON[n]) * 2.5;
+    float v = fminf(v_new, fminf(c->v_set, v_p));
+    float i_bleed = fmaxf(fmaxf(v_new, c->v_set), v_p) / R_BLEED;
     if (vadj_ok)
-        vadj_write(n, V_LIM2 - i_target(c->i_user, i_allow(v, t_eff())) * R_LIM);
+        vadj_write(n, V_LIM2 - i_target(c->i_user, i_allow(v, t_eff()), i_bleed) * R_LIM);
     c->v_set = v_new;
     dac_write(n, v_new);                               // DAC8830, SPI 모드 0
 }
@@ -334,6 +341,7 @@ void board_init(void) {
 | `T_GRAD` | 5 °C | 같은 시험에서 TMP1075 값과 LMH6321 옆 보드 온도의 차 |
 | `T_TRIP_MS` | 100 ms | LMH6321 열 시정수보다 충분히 짧은지 확인 |
 | `FAN_RISE_C_PER_MIN` | 10 °C/분 | 팬을 끈 상태의 실제 상승 속도로 맞춤 |
+| `R_BLEED` | 7143 Ω | 출력을 띄운 채(부하 없음) 0 V·2.5 V·5 V에서 I_MON을 읽어 기울기로 확인. 채널마다 저장해도 됨 |
 | `I_ERR_REL`, `I_ERR_ABS` | 2 %, 2.2 mA | 출고 시험: 채널마다 V_ADJ 0 / 1 / 2 V에서 단락 전류(공칭 251 / 151 / 51 mA)를 재서 확인. 126 mA 근처에서 멈추면 `V_ADJ` 배선 끊김 |
 
 ## 팬 고장 감지

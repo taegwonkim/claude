@@ -576,7 +576,7 @@
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/5ab31d2e-02e2-487c-8f9f-665862a6d60d" (reference "#PWR0014") (unit 1)))))
 (symbol (lib_id "BMS:R") (at 55.88 147.32 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 1572b266-9648-48f1-b047-73134968f0ef)
   (property "Reference" "R404" (at 60.96 144.78 0) (effects (font (size 1.27 1.27)) (justify left)))
-  (property "Value" "10k" (at 60.96 147.32 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "10k 1%" (at 60.96 147.32 0) (effects (font (size 1.27 1.27)) (justify left)))
   (property "Footprint" "" (at 55.88 147.32 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 55.88 147.32 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "R_PD" (at 60.96 149.86 0) (effects (font (size 1.0 1.0) italic) (justify left)))
