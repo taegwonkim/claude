@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 11:54:29 2026")
+    (date "Tue Dec 22 12:09:48 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -3796,10 +3796,10 @@
       (value "3.3u Isat>=5.8A")
       (fields
         (field (name "Design_Name") "L1")
-        (field (name "Note") "Coilcraft XGL4030-332MEC (3.3uH, Isat 7.5A, DCR 21.9mohm max)"))
+        (field (name "Note") "Coilcraft XGL5050-332MEC (3.3uH, Isat 6.4A at 20% / 8.6A at 30% drop, DCR 11.5mohm max; replaces XGL4030-332MEC whose Isat is 3.8A/5.3A)"))
       (libsource (lib "BMS") (part "L") (description "Inductor"))
       (property (name "Design_Name") (value "L1"))
-      (property (name "Note") (value "Coilcraft XGL4030-332MEC (3.3uH, Isat 7.5A, DCR 21.9mohm max)"))
+      (property (name "Note") (value "Coilcraft XGL5050-332MEC (3.3uH, Isat 6.4A at 20% / 8.6A at 30% drop, DCR 11.5mohm max; replaces XGL4030-332MEC whose Isat is 3.8A/5.3A)"))
       (property (name "Sheetname") (value "5-5 Secondary 3.3V (buck + LDO)"))
       (property (name "Sheetfile") (value "p3v3.kicad_sch"))
       (property (name "ki_description") (value "Inductor"))

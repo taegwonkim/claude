@@ -468,7 +468,7 @@
   (property "Footprint" "" (at 284.48 96.52 0) (effects (font (size 1.27 1.27)) hide))
   (property "Datasheet" "" (at 284.48 96.52 0) (effects (font (size 1.27 1.27)) hide))
   (property "Design_Name" "L1" (at 289.56 99.06 0) (effects (font (size 1.0 1.0) italic) (justify left)))
-  (property "Note" "Coilcraft XGL4030-332MEC (3.3uH, Isat 7.5A, DCR 21.9mohm max)" (at 284.48 105.41 0) (effects (font (size 1.0 1.0)) hide))
+  (property "Note" "Coilcraft XGL5050-332MEC (3.3uH, Isat 6.4A at 20% / 8.6A at 30% drop, DCR 11.5mohm max; replaces XGL4030-332MEC whose Isat is 3.8A/5.3A)" (at 284.48 105.41 0) (effects (font (size 1.0 1.0)) hide))
   (pin "1" (uuid 809babc2-aab7-47a6-819a-8a9ba83ee158)) (pin "2" (uuid 75e380ee-aa3a-422f-a42b-1e92d4d151ee))
   (instances (project "BMS_AOUT_CH1" (path "/e414a124-e977-408c-8234-7b4d532e7ad0/c6acada3-6c5a-4ea2-8e2e-f97739836434" (reference "L1201") (unit 1)))))
 (wire (pts (xy 284.48 92.71) (xy 284.48 87.63)) (stroke (width 0) (type default)) (uuid 9fbb79ee-2586-447e-a585-85e1452a5cf2))
