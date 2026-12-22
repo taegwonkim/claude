@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/claude/deliverables/kicad/BMS_AOUT_CH1/BMS_AOUT_CH1.kicad_sch")
-    (date "Tue Dec 22 12:28:13 2026")
+    (date "Tue Dec 22 12:47:56 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -1359,10 +1359,10 @@
       (value "BAV199")
       (fields
         (field (name "Design_Name") "D_C1")
-        (field (name "Note") "Nexperia BAV199,215 (SOT23) low-leakage rail clamp"))
+        (field (name "Note") "Nexperia BAV199-Q (SOT23, AEC-Q101) low-leakage rail clamp; pin 1 A1, 2 K2, 3 K1/A2"))
       (libsource (lib "BMS") (part "BAV199") (description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"))
       (property (name "Design_Name") (value "D_C1"))
-      (property (name "Note") (value "Nexperia BAV199,215 (SOT23) low-leakage rail clamp"))
+      (property (name "Note") (value "Nexperia BAV199-Q (SOT23, AEC-Q101) low-leakage rail clamp; pin 1 A1, 2 K2, 3 K1/A2"))
       (property (name "Sheetname") (value "3-1 4-wire sense input"))
       (property (name "Sheetfile") (value "sense.kicad_sch"))
       (property (name "ki_description") (value "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"))
@@ -1373,10 +1373,10 @@
       (value "BAV199")
       (fields
         (field (name "Design_Name") "D_C2")
-        (field (name "Note") "Nexperia BAV199,215 (SOT23) low-leakage rail clamp"))
+        (field (name "Note") "Nexperia BAV199-Q (SOT23, AEC-Q101) low-leakage rail clamp; pin 1 A1, 2 K2, 3 K1/A2"))
       (libsource (lib "BMS") (part "BAV199") (description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"))
       (property (name "Design_Name") (value "D_C2"))
-      (property (name "Note") (value "Nexperia BAV199,215 (SOT23) low-leakage rail clamp"))
+      (property (name "Note") (value "Nexperia BAV199-Q (SOT23, AEC-Q101) low-leakage rail clamp; pin 1 A1, 2 K2, 3 K1/A2"))
       (property (name "Sheetname") (value "3-1 4-wire sense input"))
       (property (name "Sheetfile") (value "sense.kicad_sch"))
       (property (name "ki_description") (value "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"))
