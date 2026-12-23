@@ -786,7 +786,7 @@ C906 C_Y는 Murata GA352QR7GF102KW01L(1 nF, X1/Y2 안전 인증, SMD 2211, 값 `
 | J501 | Phoenix Contact MC 1,5/ 4-G-3,81 (1803293), 케이블 플러그 MC 1,5/ 4-ST-3,81 (1803594) |
 | D501, D502 | TI TPD1E10B06DPYR |
 | D503, D504 | Nexperia BAV199-Q (AEC-Q101) |
-| F801 / Q801 / D801 / D802 | Littelfuse 0454004.MR / AOS AOD4185 / onsemi SZMMSZ5242BT1G / Littelfuse SMBJ15A |
+| F801 / Q801 / D801 / D802 | Littelfuse 0451008.MRL (8 A 속단) / AOS AOD4185 / onsemi SZMMSZ5242BT1G / Littelfuse SMBJ15A |
 | L901, L904 | TDK ACM7060-301-2PL-TL01 |
 | C901, C912 | Panasonic EEE-FK1E101P (100 µF 25 V) |
 | U1201 | TI TPS62933FDRLR |
@@ -813,7 +813,7 @@ MCU는 STM32H743VIT6(LQFP100)로 정했습니다(회로도에는 없음, BOM 시
 | TPS7A8101 (VSON-8 DRB) | SBVS179B 핀 기능 표로 확인: 1·2 OUT, 3 FB, 4 GND, 5 EN, 6 NR, 7·8 IN, 패드 GND |
 | TPS62933F (SOT-583 DRL) | 검색 결과: 1 RT, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST, 7 SS, 8 FB — 데이터시트 SLUSEA4 표 7-1로 확인 |
 | TPS63710 (WSON-12 DRR) | TI 데이터시트 SLVSD44A 표 1로 확인: 1 VAUX, 2 EN, 3 PG, 4 VREF, 5 FB, 6 CAP, 7 VOUT, 8 SW, 9·10 GND, 11 CP, 12 VIN, 패드 GND (NMA1205SC 대체) |
-| TEN 40-1212 | **TEN 40E 표를 차용.** 1 +VIN, 2 −VIN, 3 ON/OFF, 4 +VOUT, 5 −VOUT, 6 TRIM — 반드시 TRACO 데이터시트로 확인 (ON/OFF·TRIM은 개방) |
+| TEN 40-1212E | TRACO TEN 40E 데이터시트(2026-04)로 확인: 1 +Vin, 2 −Vin, 3 Remote On/Off, 4 +Vout, 5 −Vout, 6 Trim (Remote·Trim 개방) |
 | AOD4185 (TO-252) | KiCad `Q_PMOS_GDS`: 1 G, 2 D(탭), 3 S |
 | REF3030 (SOT-23-3 DBZ) | TI 데이터시트 SBVS032 표 5-1(검색 결과): 1 IN, 2 OUT, 3 GND |
 | MCP3564R (TSSOP-20) | Microchip 데이터시트 DS20006391C 표 3-1로 확인: 1 AVDD, 2 AGND, 3 REFIN−, 4 REFIN+/OUT, 5–12 CH0–CH7, 13 CS, 14 SCK, 15 SDI, 16 SDO, 17 IRQ/MDAT, 18 MCLK, 19 DGND, 20 DVDD |
