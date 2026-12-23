@@ -325,7 +325,7 @@ add(S51,'R801','R','47k','R_G',{'1':'Q1_G','2':'PGND'},note='Vishay CRCW060347K0
 add(S51,'C801','C','100n 25V','C_GS',{'1':'+12V_PRI','2':'Q1_G'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200); optional soft start')
 add(S51,'D802','D_TVS','SMBJ15A','D_IN',{'1':'+12V_PRI','2':'PGND'},note='Littelfuse SMBJ15A (DO-214AA, 600W, VRWM 15V, VBR 16.7-18.5V, VC 24.4V at 24.6A); after Q1; limits continuous input to 15 V')
 # 5-2 isolated module and filters
-add(S52,'L901','L_CM','CM7060R501R-10','L_CM_IN',{'1':'+12V_PRI','2':'P12_CM','3':'PGND','4':'PGND_M'},note='Laird CM7060R501R-10 (350ohm at 100MHz, 5A, DCR 10mohm max, -40 to 125C); second source TDK ACM7060-301-2PL-TL01 (85C max)')
+add(S52,'L901','L_CM','ACM90V-701-2PL','L_CM_IN',{'1':'+12V_PRI','2':'P12_CM','3':'PGND','4':'PGND_M'},note='TDK ACM90V-701-2PL-TL00 (700ohm at 100MHz, 5A, DCR 10mohm max, -40 to 125C, AEC-Q200); second source Laird CM7060R501R-10')
 add(S52,'C901','C_Polarized','100u 25V Al','C_B',{'1':'P12_CM','2':'PGND_M'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
 add(S52,'L902','L','10u Isat>5.2A','L1',{'1':'P12_CM','2':'P12_MOD'},note='Wurth 74439346100 (WE-XHMI 6060, 10uH, Isat 7.6A, Irms 5A, DCR 26.5mohm max, AEC-Q200); second source Wurth 74439358100; Coilcraft XGL6060-103MEC not listed at DigiKey; Bourns SRN6045-100M (Isat 3A) is NOT acceptable')
 add(S52,'C902','C','10u 50V','C1a',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)'); add(S52,'C903','C','10u 50V','C1b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)')
@@ -336,7 +336,7 @@ add(S52,'C907','C','10u 25V','C3a',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32E
 add(S52,'C909','C','100n','C3c',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S52,'L903','L','2.2u Isat>4A','L2',{'1':'ISO_P','2':'ISO_F'},note='Bourns SRP5030CA-2R2M (2.2uH, Isat 10A, Irms 9.7A, DCR 14.5mohm max, AEC-Q200); Coilcraft XGL5050-222MEC not listed at DigiKey')
 add(S52,'C910','C','22u 25V','C4a',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)'); add(S52,'C911','C','22u 25V','C4b',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)')
-add(S52,'L904','L_CM','ACM7060-301-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='TDK ACM7060-301-2PL-TL01')
+add(S52,'L904','L_CM','ACM90V-701-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='TDK ACM90V-701-2PL-TL00 (700ohm at 100MHz, 5A, DCR 10mohm max, -40 to 125C, AEC-Q200); second source Laird CM7060R501R-10')
 add(S52,'C912','C_Polarized','100u 25V Al','C5',{'1':'+12V_ISO','2':'GND_PWR'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
 # 5-3 +9V_A / +5V_A low-noise LDOs
 for i,(u,val,r1,out,cnr) in enumerate([('U9','+9V_A','65.3k 1%','+9V_A','10n C0G'),('U10','+5V_A','31.6k 1%','+5V_A_LDO','1n C0G')]):
