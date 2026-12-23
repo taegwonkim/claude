@@ -1370,7 +1370,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 <rect class="nbox" x="370" y="110" width="180" height="150" rx="3"/>
 <text class="tn" x="460" y="168" text-anchor="middle">U2</text>
 <text class="ts" x="460" y="186" text-anchor="middle">U1101</text>
-<text class="ts" x="460" y="201" text-anchor="middle">TPS7A3001DGNR</text>
+<text class="ts" x="460" y="201" text-anchor="middle">TPS7A3001MDGNTEP</text>
 <text class="ts" x="460" y="216" text-anchor="middle" style="font-size:10px">MSOP-8 PowerPAD</text>
 <text class="tpin" x="376" y="154">8 IN</text>
 <text class="tpin" x="376" y="194">5 EN</text>
@@ -1444,7 +1444,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 <rect class="nbox" x="370" y="390" width="180" height="150" rx="3"/>
 <text class="tn" x="460" y="448" text-anchor="middle">U2b</text>
 <text class="ts" x="460" y="466" text-anchor="middle">U1121</text>
-<text class="ts" x="460" y="481" text-anchor="middle">TPS7A3001DGNR</text>
+<text class="ts" x="460" y="481" text-anchor="middle">TPS7A3001MDGNTEP</text>
 <text class="ts" x="460" y="496" text-anchor="middle" style="font-size:10px">MSOP-8 PowerPAD</text>
 <text class="tpin" x="376" y="434">8 IN</text>
 <text class="tpin" x="376" y="474">5 EN</text>
@@ -1519,14 +1519,14 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 </svg>
       <div class="cap"><span>−5V(U13) → FB2 → NEG_IN (C5 10µF + C6 100nF, C_IN(U2b) 10µF) → U2 / U2b IN · R_EN 0Ω → EN · 출력: R1 18.2k ∥ C_FF 10nF, R2 10.0k, C_NR 10nF, 10µF + 100nF → −3V3 / −3V3_A · 연결은 KiCad 넷리스트와 같음</span><span>시트 5-4 세부</span></div>
     </div>
-    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U1101 U2</td><td>TPS7A3001DGNR</td><td>−5 V → −3V3, LMH6321 V− ×8 전용</td><td>PowerPAD(9) = GND_PWR</td></tr><tr><td class="ref">U1121 U2b</td><td>TPS7A3001DGNR</td><td>−5 V → −3V3_A, OPA189·INA188 V−</td><td>PowerPAD(9) = GND_PWR</td></tr><tr><td class="ref">FB1102 FB2</td><td>페라이트 비드 600Ω@100MHz</td><td>U13 출력 리플 차단</td><td>정격 300mA 이상</td></tr><tr><td class="ref">C1105 C5</td><td>10µF X7R</td><td>U2 입력 (NEG_IN)</td><td>U2 IN 핀 옆, 데이터시트 최소 2.2µF / 권장 10µF</td></tr><tr><td class="ref">C1106 C6</td><td>100nF X7R</td><td>U2 입력 고주파</td><td>IN 핀에 가장 가깝게</td></tr><tr><td class="ref">C1125 C_IN (U2b)</td><td>10µF X7R</td><td>U2b 입력</td><td>U2b IN 핀 옆</td></tr><tr><td class="ref">R1102 R_EN</td><td>0Ω</td><td>EN = IN (두 LDO 공통)</td><td>|VEN| ≤ |VIN|, 음의 EN 문턱 −2.0 V 이하에서 켜짐</td></tr><tr><td class="ref">R1103 / R1123 R1</td><td>18.2kΩ 1% (CRCW060318K2FKEA)</td><td>OUT–FB</td><td>분압 전류 약 118µA ≥ 5µA</td></tr><tr><td class="ref">R1104 / R1124 R2</td><td>10.0kΩ 1% (CRCW060310K0FKEA)</td><td>FB–GND</td><td></td></tr><tr><td class="ref">C1108 / C1122 C_FF</td><td>10nF C0G</td><td>R1과 병렬 (OUT–FB)</td><td>데이터시트 권장값, 잡음·과도 응답 개선</td></tr><tr><td class="ref">C1107 / C1121 C_NR</td><td>10nF C0G</td><td>NR/SS–GND</td><td>기준 잡음 필터 + 소프트 스타트</td></tr><tr><td class="ref">C1109 / C1123</td><td>10µF X7R</td><td>출력</td><td>최소 2.2µF / 권장 10µF</td></tr><tr><td class="ref">C1110 / C1124</td><td>100nF X7R</td><td>출력 고주파</td><td>OUT 핀 옆</td></tr><tr><td class="ref">NC 3 / DNC 7</td><td>비움</td><td>—</td><td>NC는 개방 또는 GND, DNC는 어떤 넷에도 연결 금지 (GND·IN 포함)</td></tr></tbody></table></div>
+    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U1101 U2</td><td>TPS7A3001MDGNTEP (EP)</td><td>−5 V → −3V3, LMH6321 V− ×8 전용</td><td>PowerPAD(9) = GND_PWR</td></tr><tr><td class="ref">U1121 U2b</td><td>TPS7A3001MDGNTEP (EP)</td><td>−5 V → −3V3_A, OPA189·INA188 V−</td><td>PowerPAD(9) = GND_PWR</td></tr><tr><td class="ref">FB1102 FB2</td><td>페라이트 비드 600Ω@100MHz</td><td>U13 출력 리플 차단</td><td>정격 300mA 이상</td></tr><tr><td class="ref">C1105 C5</td><td>10µF X7R</td><td>U2 입력 (NEG_IN)</td><td>U2 IN 핀 옆, 데이터시트 최소 2.2µF / 권장 10µF</td></tr><tr><td class="ref">C1106 C6</td><td>100nF X7R</td><td>U2 입력 고주파</td><td>IN 핀에 가장 가깝게</td></tr><tr><td class="ref">C1125 C_IN (U2b)</td><td>10µF X7R</td><td>U2b 입력</td><td>U2b IN 핀 옆</td></tr><tr><td class="ref">R1102 R_EN</td><td>0Ω</td><td>EN = IN (두 LDO 공통)</td><td>|VEN| ≤ |VIN|, 음의 EN 문턱 −2.0 V 이하에서 켜짐</td></tr><tr><td class="ref">R1103 / R1123 R1</td><td>18.2kΩ 1% (CRCW060318K2FKEA)</td><td>OUT–FB</td><td>분압 전류 약 118µA ≥ 5µA</td></tr><tr><td class="ref">R1104 / R1124 R2</td><td>10.0kΩ 1% (CRCW060310K0FKEA)</td><td>FB–GND</td><td></td></tr><tr><td class="ref">C1108 / C1122 C_FF</td><td>10nF C0G</td><td>R1과 병렬 (OUT–FB)</td><td>데이터시트 권장값, 잡음·과도 응답 개선</td></tr><tr><td class="ref">C1107 / C1121 C_NR</td><td>10nF C0G</td><td>NR/SS–GND</td><td>기준 잡음 필터 + 소프트 스타트</td></tr><tr><td class="ref">C1109 / C1123</td><td>10µF X7R</td><td>출력</td><td>최소 2.2µF / 권장 10µF</td></tr><tr><td class="ref">C1110 / C1124</td><td>100nF X7R</td><td>출력 고주파</td><td>OUT 핀 옆</td></tr><tr><td class="ref">NC 3 / DNC 7</td><td>비움</td><td>—</td><td>NC는 개방 또는 GND, DNC는 어떤 넷에도 연결 금지 (GND·IN 포함)</td></tr></tbody></table></div>
     <ul class="notes" style="margin-top:8px">
 <li><b>입력부:</b> U13 TPS63710 −5 V 출력(INV_OUT, C_O 22µF ×3)을 FB2로 한 번 거른 NEG_IN에 두 LDO의 IN(8번)을 함께 붙였습니다. U2 쪽은 C5 10µF + C6 100nF, U2b 쪽은 C_IN(U2b) 10µF를 각 IN 핀 옆에 둡니다. 입력 −4.99 V ±1.5 %라 드롭아웃(200 mA 최대 600 mV) 여유는 약 1.6 V입니다.</li>
 <li><b>EN:</b> R_EN 0Ω 하나로 두 EN(5번)을 NEG_IN에 묶어 −5 V가 서면 함께 켜집니다. 따로 끄고 싶으면 R_EN을 빼고 EN을 GND 쪽으로 당기면 됩니다.</li>
 <li><b>출력부:</b> R1(OUT–FB) 18.2k + R2(FB–GND) 10.0k로 −3.34 V, C_FF 10nF를 R1에 병렬로 둡니다. 출력은 10µF + 100nF. U2 출력 −3V3은 LMH6321 ×8의 V−(4번)와 노출 패드로 바로 가고, 채널마다 C403·C404가 로컬 바이패스입니다. U2b 출력 −3V3_A는 채널마다 R_F2 10Ω + 10µF를 거쳐 −3V3_A_CHn이 됩니다.</li>
 <li><b>NR/SS:</b> C_NR 10nF는 기준 전압 잡음을 줄이고 기동을 늦춥니다(데이터시트 권장값). C_NR 10nF를 쓰면 출력 잡음이 약 80 µVRMS에서 약 17 µVRMS로 줄고, C_FF(CBYP) 10nF는 10 Hz–200 kHz PSRR을 높입니다.</li>
 <li><b>보호·열 (SBVS174, TPS7A3001-EP):</b> 전류 제한 220–500 mA(보통 330 mA)라 U2 최대 156 mA에 여유가 있습니다. 열 차단 약 170 °C, 150 °C에서 복귀. θJA 69.3 °C/W(DGN)로 U2 최악 손실 약 0.28 W(|VIN| 5.06 V − |VOUT| 3.24 V, 156 mA)는 TA 85 °C에서 TJ 약 105 °C, U2b(47 mA)는 약 0.09 W로 TJ 약 91 °C입니다. 권장 TJ 최대 125 °C 안입니다.</li>
-<li><b>-EP 버전:</b> TPS7A3001MDGNTEP는 TJ −55–125 °C, 핀·패키지(DGN)·전기 특성이 같아 이 회로를 그대로 씁니다. 현재 BOM은 일반 등급 TPS7A3001DGNR입니다.</li>
+<li><b>-EP 버전:</b> TPS7A3001MDGNTEP는 TJ −55–125 °C, 핀·패키지(DGN)·전기 특성이 일반 등급 TPS7A3001DGNR과 같아 회로를 바꾸지 않고 U2·U2b를 이 품번으로 교체했습니다.</li>
 <li><b>배치 (데이터시트 Layout):</b> C_IN·C_OUT·C_NR·C_FF는 IC와 같은 면, 핀 바로 옆에 비아 없이 둡니다. 입력 쪽 접지와 출력 쪽 접지를 따로 끌어 GND 핀에서 만나게 하고, PowerPAD 아래 여러 개의 열 비아로 내층 GND_PWR에 붙입니다. U2(최대 약 0.29 W)는 U13·U2b와 조금 떨어뜨리고 LMH6321 줄과는 멀리 둡니다.</li>
 </ul>
   </section>
