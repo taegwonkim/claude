@@ -334,7 +334,7 @@ add(S52,'PS901','TEN40-1212','TEN 40-1212E','U12',{'1':'P12_MOD','2':'PGND_M','3
 add(S52,'C906','C','1n X1/Y2','C_Y',{'1':'PGND_M','2':'ISO_N'},dnp=True,note='Murata GA352QR7GF102KW01L, 1nF 10% X7R 250VAC X1/Y2 safety-certified SMD 2211; DNP by default (module I/O capacitance 1000-1500 pF), fit only if CM EMI needs it; keep pad clearance, no copper under it')
 add(S52,'C907','C','10u 25V','C3a',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)'); add(S52,'C908','C','10u 25V','C3b',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)')
 add(S52,'C909','C','100n','C3c',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
-add(S52,'L903','L','2.2u Isat>4A','L2',{'1':'ISO_P','2':'ISO_F'},note='Coilcraft XGL5050-222MEC (2.2uH, Isat 10.7A at 30% drop, DCR 8.2mohm max); alternative Bourns SRP5030CA-2R2M (Isat 10A, Irms 9.7A, DCR 14.5mohm max)')
+add(S52,'L903','L','2.2u Isat>4A','L2',{'1':'ISO_P','2':'ISO_F'},note='Coilcraft XGL5050-222MEC (2.2uH, Isat 10.7A at 30% drop, DCR 8.2mohm max); approved second source Bourns SRP5030CA-2R2M (Isat 10A, Irms 9.7A, DCR 14.5mohm max)')
 add(S52,'C910','C','22u 25V','C4a',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)'); add(S52,'C911','C','22u 25V','C4b',{'1':'ISO_F','2':'ISO_N'},note='Murata GRM32ER71E226KE15L (X7R 25V 1210, commercial)')
 add(S52,'L904','L_CM','ACM7060-301-2PL','L_CM_OUT',{'1':'ISO_F','2':'+12V_ISO','3':'ISO_N','4':'GND_PWR'},note='TDK ACM7060-301-2PL-TL01')
 add(S52,'C912','C_Polarized','100u 25V Al','C5',{'1':'+12V_ISO','2':'GND_PWR'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
