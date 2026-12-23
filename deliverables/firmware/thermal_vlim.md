@@ -119,7 +119,7 @@ void vadj_check(void) {
 #define R_BLEED          7143.0    // Ω. 5.12 V에서 0.72 mA. 보정 뒤 남는 오차 약 5 µA
 
 // 온도 보정
-#define T_FALLBACK       85.0      // 센서를 못 읽을 때 쓰는 온도
+#define T_FALLBACK       85.0      // 센서를 못 읽을 때 쓰는 최저 온도 (마지막 정상 값이 더 높으면 그 값)
 #define T_GRAD           5.0       // 센서 → LMH6321 주변 온도 차, 시제품에서 잼
 #define T_ALERT_FORCE    100.0     // ALERT 중 강제로 쓰는 온도
 
@@ -171,7 +171,8 @@ void ts_task(void) {
 }
 
 void ts_bad(void) {
-    if (++ts_fail >= 3) { t_board = T_FALLBACK; ts_seen = false; report(WARN_TS_LOST); }
+    // 마지막 정상 값이 더 뜨거우면 그대로 둠: 식었다는 근거 없이 온도를 낮춰 허용 전류를 올리지 않음
+    if (++ts_fail >= 3) { t_board = fmaxf(t_board, T_FALLBACK); ts_seen = false; report(WARN_TS_LOST); }
 }
 ```
 
@@ -270,7 +271,9 @@ void ch_loop(struct ch *c, int n) {
 }
 
 // 셀 전압 설정 바꾸기: 제한을 먼저 쓰고 출력 DAC를 바꿈
+// 꺼졌거나 방식 A로 끊긴 채널은 값만 저장하고 출력은 0 V로 둠 (다시 켜는 것은 ch_on()만)
 void ch_set_v(struct ch *c, int n, float v_new) {
+    if (!c->on || c->tripped) { c->v_set = v_new; return; }
     float v_p = adc_read(V_P_MON[n]) * 2.5;
     float v = fminf(v_new, fminf(c->v_set, v_p));
     float i_bleed = fmaxf(fmaxf(v_new, c->v_set), v_p) / R_BLEED;
@@ -279,11 +282,25 @@ void ch_set_v(struct ch *c, int n, float v_new) {
     c->v_set = v_new;
     dac_write(n, v_new);                               // DAC8830, SPI 모드 0
 }
+
+// 채널 켜기 (사용자 명령, 방식 A 자동 재시도): 보호 상태를 모두 지운 뒤
+// 0 V 기준 제한을 먼저 쓰고 출력 DAC를 씀. 출력을 다시 내는 경로는 이것 하나뿐
+void ch_on(struct ch *c, int n) {
+    c->tripped = false;
+    c->over_ms = 0;
+    c->sns_ms  = 0;
+    if (vadj_ok)
+        vadj_write(n, V_LIM2 - i_target(c->i_user, i_allow(0.0f, t_eff()), c->v_set / R_BLEED) * R_LIM);
+    c->on = true;
+    dac_write(n, c->v_set);
+}
 ```
+
+- **끊긴 채널 보호:** 방식 A로 끊긴 채널(`tripped`)은 `on`이 참이어도 `ch_loop()`가 바로 돌아가므로, 이때 출력 DAC를 쓰면 과부하·열 판정 없이 출력이 다시 나옵니다. 그래서 `ch_set_v()`는 꺼졌거나 끊긴 채널에서 값만 저장하고, 출력은 `ch_on()`으로만 다시 냅니다.
 
 - 전압을 내리는 순간 손실이 커지므로, 이전 전압과 새 전압 중 낮은 쪽으로 계산한 제한을 출력 DAC보다 먼저 씁니다. DAC60508 정착 시간은 수 µs라 바로 이어서 출력 DAC를 써도 됩니다.
 - 제한이 걸려 출력 전압이 내려가면 `v_meas`가 낮아져 다음 틱(10 ms)에 제한이 더 내려갑니다. 단락이면 0 V 기준 허용 전류(25 °C 약 200 mA 이상, 85 °C 83 mA)로 수렴합니다.
-- 방식 A에서 끊긴 채널은 사용자가 다시 켜거나, 온도가 내려가 `i_allow`가 측정 전류보다 커진 뒤 다시 켭니다(예: 5초 기다린 뒤 한 번만 자동 재시도).
+- 방식 A에서 끊긴 채널은 사용자가 다시 켜거나, 온도가 내려가 `i_allow`가 측정 전류보다 커진 뒤 `ch_on()`으로 다시 켭니다(예: 5초 기다린 뒤 한 번만 자동 재시도).
 
 ## 센스 경로 진단 (V_P_MON)
 
