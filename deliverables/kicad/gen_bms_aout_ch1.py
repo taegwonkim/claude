@@ -327,7 +327,7 @@ add(S51,'D802','D_TVS','SMBJ15A','D_IN',{'1':'+12V_PRI','2':'PGND'},note='Littel
 # 5-2 isolated module and filters
 add(S52,'L901','L_CM','ACM7060-301-2PL','L_CM_IN',{'1':'+12V_PRI','2':'P12_CM','3':'PGND','4':'PGND_M'},note='TDK ACM7060-301-2PL-TL01')
 add(S52,'C901','C_Polarized','100u 25V Al','C_B',{'1':'P12_CM','2':'PGND_M'},note='Panasonic EEE-FK1E101P, 100uF 25V Al electrolytic (FK, 6.3x7.7 mm), damping')
-add(S52,'L902','L','10u Isat>5.2A','L1',{'1':'P12_CM','2':'P12_MOD'},note='Coilcraft XGL6060-103MEC (10uH, Isat 5.5A at 20% / 7.3A at 30% drop, DCR 20.4mohm max; replaces XGL5050-103MEC whose Isat is 3.7A at 20%)')
+add(S52,'L902','L','10u Isat>5.2A','L1',{'1':'P12_CM','2':'P12_MOD'},note='Coilcraft XGL6060-103MEC (10uH, Isat 5.5A at 20% / 7.3A at 30% drop, DCR 20.4mohm max; replaces XGL5050-103MEC whose Isat is 3.7A at 20%); second source Wurth 74439346100; Bourns SRN6045-100M (Isat 3A) is NOT acceptable')
 add(S52,'C902','C','10u 50V','C1a',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)'); add(S52,'C903','C','10u 50V','C1b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)')
 add(S52,'C904','C','4.7u 50V','C2',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM31CR71H475KA12L (X7R 50V 1206, commercial)'); add(S52,'C905','C','100n','C2b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S52,'PS901','TEN40-1212','TEN 40-1212E','U12',{'1':'P12_MOD','2':'PGND_M','3':'NC','4':'ISO_P','5':'ISO_N','6':'NC'},note='TRACO TEN 40-1212E (9-18V in, 12V 3333mA, 91%, UVLO max 8.8V, surge 25V/1s, 1600VDC functional insulation); ON/OFF open = on, TRIM open')
