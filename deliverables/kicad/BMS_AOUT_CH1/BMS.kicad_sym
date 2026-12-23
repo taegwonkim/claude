@@ -1885,7 +1885,7 @@
  (property "Value" "TEN40-1212" (at 0 -10.16 0) (effects (font (size 1.27 1.27))))
  (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
  (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
- (property "ki_description" "40W 12V 3.3A isolated DC-DC 1.5kVDC (pinout to verify against TRACO TEN 40 datasheet)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+ (property "ki_description" "40W 12V 3.3A isolated DC-DC 1.6kVDC (pinout per TRACO TEN 40E datasheet, Apr 2026)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
  (symbol "TEN40-1212_0_1" (rectangle (start -10.16 7.62) (end 10.16 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
  (symbol "TEN40-1212_1_1" (pin power_in line (at -12.7 5.08 0) (length 2.54) (name "+VIN" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin power_in line (at -12.7 -5.08 0) (length 2.54) (name "-VIN" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))) (pin input line (at -12.7 0 0) (length 2.54) (name "ON/OFF" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27))))) (pin power_out line (at 12.7 5.08 180) (length 2.54) (name "+VOUT" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27))))) (pin power_out line (at 12.7 -5.08 180) (length 2.54) (name "-VOUT" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27))))) (pin input line (at 12.7 0 180) (length 2.54) (name "TRIM" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))))
 (symbol "TLV76701" (in_bom yes) (on_board yes)

@@ -325,6 +325,9 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <ul class="notes">
       <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 4.4–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = (2.511 V − V_ADJ) / 10 Ω(V_ADJ 0 V에서 251 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
       <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
+      <li><b>재확인 — U12 TEN 40E · F_IN (TRACO TEN 40E 데이터시트 2026-04 원문):</b> 기존 TEN 40-1212 대신 현행 <b>TEN 40-1212E</b>로 바꿨습니다. 입력 9–18 V, 12 V 3333 mA, 효율 91 %, 핀 1 +Vin·2 −Vin·3 Remote(개방 = 켜짐)·4 +Vout·5 −Vout·6 Trim(개방)으로 기존 연결 그대로이고, 1600 VDC 기능 절연, 동작 −40–85 °C입니다. 입력 서지 한계는 <b>25 V(1초)</b>로 이전에 가정한 값과 같아 D_IN SMBJ15A 클램프 24.4 V가 그 안입니다. 출력 용량 한계 2000 µF에 대해 +12V_ISO 쪽은 수백 µF입니다. <b>변경 — F_IN 4 A 슬로우 → 8 A 속단(Littelfuse 0451008.MRL):</b> 최대 부하 30 W에서 입력 전류는 9 V일 때 약 3.7 A라 4 A는 정격에 너무 가까웠고, 데이터시트도 12 V 입력 모델에 8 A fast acting을 권장합니다. 뒤의 L_CM_IN 5 A·L1 Isat ≥ 5.2 A·Q1은 그대로 맞습니다. <b>주의 — UVLO:</b> 최소 7·전형 8·최대 8.8 V입니다. 입력 9 V에서 최대 부하를 걸면 퓨즈·Q1·필터 강하(약 0.2 V)로 모듈 핀이 약 8.8 V가 되어, 최대 부하는 입력 9.5 V 이상에서 보장된다고 봅니다(시제품에서 확인).</li>
+      <li><b>재확인 — D_IN SMBJ15A · 시트 6 D1 SMBJ6.0A (Littelfuse 2026-11, SMC N0193 Rev. D 원문):</b> SMBJ15A는 VRWM 15 V, VBR 16.7–18.5 V(1 mA), VC 24.4 V(24.6 A), <b>누설 최대 1 µA(15 V)</b>입니다. SMBJ6.0A는 VRWM 6.0 V, VBR 6.67–7.37 V(10 mA), VC 10.3 V(58.3 A), <b>누설 최대 800 µA(6.0 V)</b>로 크지만 +5 V(최대 5.25 V)에서는 그보다 작고 대기 전류일 뿐입니다. 동작 −65–150 °C, 피크 전력은 25 °C 이후 감소(그림 3). 부품 변경 없음. SMC Diode Solutions SMBJ 시리즈는 같은 전압·클램프 값에 "-A" 접미가 AEC-Q101 품목입니다(SMBJ15A 누설 최대 5 µA, SMBJ6.0A 800 µA). 차량용 등급이 필요하면 이것으로 바꿀 수 있으며, 정확한 주문 품번은 유통사에서 확인하세요.</li>
+      <li><b>재확인 — D5·D_CP BAS116-Q (Nexperia 2025-02 원문):</b> SOT23 핀은 <b>1 A(애노드), 2 NC, 3 K(캐소드)</b>입니다. 회로도 다이오드 심볼은 일반 기호(1 = K, 2 = A)라, 부품 연결은 애노드·캐소드 이름으로 맞춰야 합니다. 역전류는 75 V에서 25 °C 전형 3 pA·최대 5 nA, 150 °C 전형 3 nA·최대 80 nA(그림 4로 85 °C 최대 약 20–30 nA)입니다. D_CP는 제한 중 역바이어스이고 최악 30 nA × R3 10 kΩ = 0.3 mV(제한 전류로 약 30 µA)라 무시할 수준입니다. D5는 평소 역바이어스로 DAC 출력(6.25 kΩ)에 붙어 있어 최악 30 nA × 6.25 kΩ ≈ 0.19 mV인데, 실제 역전압은 2–6 V라 75 V 조건보다 훨씬 작고 25 °C 전형은 pA 수준이라 1 mV 분해능에 영향이 없습니다. 그 밖에 VR 75 V, IF 215 mA, VF 최대 0.9 V(1 mA), AEC-Q101. 부품 변경 없음.</li>
       <li><b>교체 — 전이중 트랜시버를 THVD1450 ×2로 (MAX3490AE 대신, THVD14xx SLLSEY3E 원문 PDF):</b> 재고가 있는 THVD1450DR을 쌍마다 하나씩 써서 전이중을 만듭니다(데이터시트 10.1절: 전이중은 두 쌍, 한 쌍은 송신·한 쌍은 수신). 보드: U18 CMD 수신, U19 TRIG 수신(U20 RST와 같은 수신 전용 결선: 1 R, 2 /RE→GND, 3 DE→GND, 4 D→GND, 5 GND, 6 A, 7 B, 8 VCC), <b>U21 RSP 송신·U22 FLT 송신 추가</b>(1 R 미연결, 2 /RE→VCC, 3 DE→VCC, 4 D ← UART, 6 A = 기존 Y(+), 7 B = 기존 Z(−)). 호스트: UH1 CMD 송신, UH2 TRIG 송신, <b>UH4 RSP 수신·UH5 FLT 수신 추가</b>. 바이패스 0.1 µF도 보드·호스트 각각 3 → 5개입니다. <b>근거:</b> 3–5.5 V, 50 Mbps, 버스 핀 IEC 접촉 ±18 kV·공기 ±25 kV, 버스 절대 최대 ±18 V·동작 공통 모드 ±15 V로 THVD1451과 같은 보호 등급이고(MAX3490AE ±8 kV보다 높음), 수신기는 개방·단락·종단 유휴에서 High(표 2)라 보드 쪽 R_T 종단 수신에 맞습니다. 송신 전용 칩은 D 핀 내부 풀업이라 MCU 리셋 중에도 버스가 High(유휴)로 유지되고, DE를 VCC에 묶어 늘 구동하므로 점대점에서 충돌이 없습니다. 꺼둔 수신기의 버스 입력 부하는 1/8 UL이라 문제없습니다. <b>대가:</b> SOIC-8 2개라 보드·호스트 각각 2개씩 면적이 늘고, 대기 전류가 칩당 최대 약 3 mA(송신)·0.96 mA(수신)입니다. RS-485 부품이 THVD1450 한 종류로 통일되어 구매가 쉬워집니다. ADI MAX3490AEGSA+는 BOM에서 뺐습니다.</li>
       <li><b>교체 — U18·U19·UH1·UH2 SN65HVD1477DR → ADI(Maxim) MAX3490AEGSA+ (TI 대체품도 품절):</b> 타사 3.3 V 전이중 RS-485/422 트랜시버로, 드라이버·수신기가 항상 켜져 있고(DE·/RE 핀 없음) 업계 표준 전이중 SOIC-8 핀(1 VCC, 2 RO, 3 DI, 4 GND, 5 Y, 6 Z, 7 B, 8 A)이라 회로·배선 변경이 없습니다. <b>페일세이프:</b> 수신기는 입력 개방·단락·종단된 유휴 버스에서 RO High입니다. 보드 쪽 수신 쌍(CMD·TRIG)은 R_T 120 Ω로 종단되어 케이블이 빠지면 A–B가 0 V가 되므로 이 "유휴 페일세이프"가 꼭 필요하며, 그래서 개방 페일세이프만 있는 옛 MAX3490E·ADM3490E(단종 예정) 대신 AE 개정판을 골랐습니다. <b>속도·보호:</b> 최대 12 Mbps로 사용 속도(최대 1 Mbps)에 충분합니다. 버스 핀 ESD는 HBM ±20 kV, IEC 61000-4-2 공기 ±15 kV·접촉 ±8 kV로 TI 부품(±16–18 kV)보다 낮아, 커넥터 옆 SM712(−7/+12 V)를 그대로 유지해 먼저 클램프하게 합니다. 전원 3.3 V 단일(보드 +3V3_P, 호스트 +3.3V_H)이라 맞습니다. <b>차선책:</b> ADI MAX3077EESA+(3.3 V 전이중, 인에이블 없음, 16 Mbps, 개방·단락 페일세이프, HBM ±15 kV, SOIC-8). 재고는 주문 직전에 다시 확인하세요. 핀 배치·버스 핀 절대 최대값은 데이터시트 원문으로 다시 볼 값에 남겼습니다.</li>
       <li><b>교체 — U18·U19·UH1·UH2 THVD1451DR → SN65HVD1477DR (재고 없음):</b> 같은 TI 3.3 V 전이중 RS-485/422 트랜시버로, 드라이버·수신기가 항상 켜져 있고(DE·/RE 핀 없음) SOIC-8 전이중 표준 핀(1 VCC, 2 R, 3 D, 4 GND, 5 Y, 6 Z, 7 B, 8 A)이라 회로·배선 변경이 없습니다. 최대 50 Mbps(THVD1451과 같음)라 사용 속도(최대 1 Mbps)에 여유가 크고, 수신기는 개방·단락·유휴에서 High(페일세이프)라 케이블이 끊겨도 UART 유휴·트리거 없음 상태가 유지됩니다. 버스 핀 ESD는 IEC 61000-4-2 접촉 ±16 kV, HBM ±30 kV로 THVD1451(±18 kV)보다 조금 낮지만 커넥터 옆 SM712가 먼저 클램프합니다. 전원은 3.0–3.6 V 전용이며 보드(+3V3_P)와 호스트(+3.3V_H) 모두 3.3 V라 맞습니다(5 V로는 못 씀). 차선책은 SN65HVD77DR(같은 핀·50 Mbps, IEC ±12 kV)입니다. 재고는 주문 전에 다시 확인하세요. 핀 배치와 버스 핀 절대 최대값은 데이터시트(SLLSEJ8) 원문으로 다시 볼 값에 남겼습니다.</li>
@@ -735,7 +738,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <circle class="dot" cx="160" cy="200" r="3.5"/>
         <text class="ts" x="142" y="138">+12V_PRI</text>
         <rect class="pbox" x="180" y="150" width="150" height="100" rx="4"/>
-        <text class="tp" x="190" y="172">U12 TEN 40-1212</text>
+        <text class="tp" x="190" y="172">U12 TEN 40-1212E</text>
         <text class="ts" x="190" y="190">입·출력 π 필터</text>
         <text class="ts" x="190" y="206">12 V 3.3 A 절연</text>
         <text class="ts" x="190" y="222">1.5 kVDC (시트 5-2)</text>
@@ -846,7 +849,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td class="ref">+5V_A (+3V3_ADC 포함)</td><td>U10 TPS7A4901</td><td>DAC8830 ×8, INA181 ×8, DAC60508, MCP3564R ×2, OPA2333 ×8, OPA388</td><td class="num">약 15 mA + 10 mA</td><td class="num">0.03 A</td></tr>
           <tr><td class="ref ng">−3V3 / −3V3_A</td><td>U13 TPS63710 → U2 / U2b</td><td>LMH6321 V− ×8 / OPA189·INA188 V−</td><td class="num">typ 150 / 최대 200 mA (−5 V)</td><td class="num">약 0.1 A</td></tr>
           <tr><td class="ref">+3V3_D</td><td>U16 TPS62933F → U11 TPS7A8101</td><td>STM32H7, 절연기 VCC2, 주변</td><td class="num">≤ 0.5 A</td><td class="num">약 0.19 A</td></tr>
-          <tr><td><b>합계</b></td><td>U12 TEN 40-1212 (3.3 A)</td><td></td><td></td><td class="num"><b>약 2.1 A / 최대 약 2.5 A</b></td></tr>
+          <tr><td><b>합계</b></td><td>U12 TEN 40-1212E (3.3 A)</td><td></td><td></td><td class="num"><b>약 2.1 A / 최대 약 2.5 A</b></td></tr>
           <tr><td class="ref">+3V3_P (1차측)</td><td>R_P 62 Ω → U15 TPS7A4901</td><td>절연기 VCC1, RS-485 드라이버</td><td class="num">약 70 mA</td><td class="num">+12V_PRI에서 직접</td></tr>
         </tbody>
       </table>
@@ -1178,7 +1181,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <text class="t" x="20" y="30">① 전원 입력 (보드 1장)</text>
         <rect class="pbox" x="20" y="40" width="280" height="76" rx="4"/>
         <text class="tp" x="30" y="60">+12V 입력 (시트 5-1)</text>
-        <text class="ts" x="30" y="78">F_IN 4 A · Q1 P-FET 역접속 차단</text>
+        <text class="ts" x="30" y="78">F_IN 8 A · Q1 P-FET 역접속 차단</text>
         <text class="ts" x="30" y="94">D_Z 12 V 게이트 보호 · D_IN SMBJ15A</text>
         <text class="ts" x="30" y="110">(TVS는 Q1 뒤: 역접속 때 퓨즈 보호)</text>
         <path class="w" d="M300 78 H330"/>
@@ -1260,7 +1263,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <div class="cap"><span>보호는 다섯 영역에 겹겹이 있습니다. 출력 채널은 전류 제한 루프(정밀, 느림) → LMH6321 CL(빠름, 양방향) → F1 PTC(외부 전원 고장) 순서로 전류를 막고, 노드 P의 D1·D2가 전압을 묶습니다. 센스·측정 입력은 직렬 저항과 클램프로, 호스트는 TVS와 절연으로, 열은 TMP1075·EF·펌웨어로 지킵니다.</span><span>원리</span></div>
     </div>
     <div class="formula">
-      <div>전류 계층: 루프 1.1–251 mA (V_ADJ, 0 V에서 244–257 mA) &lt; LMH6321 CL 266–316 mA &lt; F1 트립 1 A &lt; TLV767 1.1 A &lt; F_IN 4 A</div>
+      <div>전류 계층: 루프 1.1–251 mA (V_ADJ, 0 V에서 244–257 mA) &lt; LMH6321 CL 266–316 mA &lt; F1 트립 1 A &lt; TLV767 1.1 A &lt; F_IN 8 A</div>
       <div>센스 입력: 보드 전원이 꺼진 채 S+에 외부 전압 V가 걸려도 (V − 0.3 V) / R_S 1 kΩ ≤ 10 mA → 약 10 V까지 INA188 입력 조건 안</div>
       <div>LMH6321 입력: 출력이 꺼진 상태에서 |DRV − 출력| &gt; 5 V면 내부 클램프 도통 → R_IN 2.2 kΩ로 약 1.8 mA 이하(권장 1 mA, 최대 5 mA)</div>
     </div>
@@ -2041,7 +2044,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <text class="t" x="8" y="50">+12V</text>
         <path class="w" d="M25 70 H45 M85 70 H100 M160 70 H230 M270 70 H300"/>
         <rect class="pbox" x="45" y="62" width="40" height="16" rx="2"/>
-        <text class="tp" x="44" y="98">F_IN</text><text class="ts" x="44" y="112" style="font-size:10px">0454004</text>
+        <text class="tp" x="44" y="98">F_IN</text><text class="ts" x="44" y="112" style="font-size:10px">0451008</text>
         <rect class="pbox" x="100" y="56" width="60" height="28" rx="2"/>
         <text class="tp" x="108" y="75">Q1</text>
         <text class="ts" x="98" y="98">AOD4185</text>
@@ -2223,7 +2226,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <text class="t" x="14" y="80">+12V 입력</text>
         <path class="w" d="M35 100 H60 M110 100 H170"/>
         <rect class="pbox" x="60" y="92" width="50" height="16" rx="2"/>
-        <text class="tp" x="66" y="128">F_IN</text><text class="ts" x="40" y="142">0454004.MR 4A</text>
+        <text class="tp" x="66" y="128">F_IN</text><text class="ts" x="40" y="142">0451008.MRL 8A</text>
 
         <!-- Q1 -->
         <rect class="ic" x="170" y="70" width="100" height="60" rx="3"/>
@@ -2333,7 +2336,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <!-- module -->
         <rect class="ic" x="380" y="70" width="200" height="220" rx="3"/>
         <text class="ta" x="400" y="170">U12</text>
-        <text class="ts" x="400" y="188">TEN 40-1212</text>
+        <text class="ts" x="400" y="188">TEN 40-1212E</text>
         <text class="ts" x="400" y="204">(또는 후속 모델)</text>
         <text class="tpin" x="386" y="104">+Vin</text>
         <text class="tpin" x="386" y="264">−Vin</text>
@@ -3156,7 +3159,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>1</td><td class="ref">C_HF</td><td>Murata GCM1885C1H102JA16D (C0G 0603 50V, AEC-Q200)</td><td>1nF (MLCC C0G)</td><td class="num">8</td><td>노드 P → U3 −IN 고주파 피드백 (4선식), R_HF와 직렬</td></tr>
           <tr><td>1</td><td class="ref">R_HF</td><td>Vishay CRCW06031K00FKEA (후막 0603 1%, AEC-Q200)</td><td>1kΩ (저항 0603 1%)</td><td class="num">8</td><td>C_HF 직렬, 위상 여유 약 60° (교류 해석)</td></tr>
           <tr><td>1</td><td class="ref">C_F</td><td>Murata GCM1885C1H102JA16D (C0G 0603 50V, AEC-Q200)</td><td>1nF (MLCC C0G)</td><td class="num">8</td><td>DAC 출력 RC</td></tr>
-          <tr><td>1</td><td class="ref">D5</td><td>Nexperia BAS116-Q (SOT23, AEC-Q101)</td><td>저누설 다이오드</td><td class="num">8</td><td>전류 제한 주입, D_CP와 같은 품번</td></tr>
+          <tr><td>1</td><td class="ref">D5</td><td>Nexperia BAS116-Q (SOT23, AEC-Q101)</td><td>저누설 다이오드</td><td class="num">8</td><td>전류 제한 주입, D_CP와 같은 품번. 패키지 핀: 1 A, 2 NC, 3 K</td></tr>
           <tr><td>1</td><td class="ref">R_CL</td><td>Vishay CRCW06031K00FKEA (후막 0603 1%, AEC-Q200)</td><td>1kΩ (저항)</td><td class="num">8</td><td></td></tr>
           <tr><td>1</td><td class="ref">C_DAC</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">8</td><td>DAC VDD 바이패스</td></tr>
           <tr><td>1</td><td class="ref">C_VREF</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">8</td><td>DAC VREF 핀 옆</td></tr>
@@ -3190,7 +3193,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>2</td><td class="ref">R_I</td><td>Vishay CRCW06032K20FKEA (후막 0603, AEC-Q200)</td><td>2.2kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>C_I 직렬 PI 영점 7.2kHz, 단락 시 위상 여유 확보</td></tr>
           <tr><td>2</td><td class="ref">R_CP1</td><td>Vishay CRCW06031K80FKEA (후막 0603)</td><td>1.8kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>적분기 포화 방지 클램프 분압 (ILIM 약 4.4–6.8V, V_ADJ와 무관)</td></tr>
           <tr><td>2</td><td class="ref">R_CP2</td><td>Vishay CRCW06031K00FKEA (후막 0603, AEC-Q200)</td><td>1kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>클램프 분압, R_IM과 같은 품번</td></tr>
-          <tr><td>2</td><td class="ref">D_CP</td><td>Nexperia BAS116-Q</td><td>저누설 다이오드, SOT23</td><td class="num">8</td><td>클램프, 애노드 분압점 → 캐소드 U7 −IN. VF 데이터시트 확인 완료</td></tr>
+          <tr><td>2</td><td class="ref">D_CP</td><td>Nexperia BAS116-Q</td><td>저누설 다이오드, SOT23</td><td class="num">8</td><td>클램프, 애노드 분압점 → 캐소드 U7 −IN. 패키지 핀: 1 A, 2 NC, 3 K. IR 최대 5nA(25°C)·80nA(150°C) @75V</td></tr>
           <tr><td>2</td><td class="ref">R_IM</td><td>Vishay CRCW06031K00FKEA (후막 0603, AEC-Q200)</td><td>1kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>I_MON → ADC 보호, C_IM과 15.9kHz 저역 통과</td></tr>
           <tr><td>2</td><td class="ref">D_IM</td><td>SMC BAT54S-A</td><td>듀얼 쇼트키 SOT-23, AEC-Q101</td><td class="num">8</td><td>VDDA·AGND 클램프 (MCU ADC 입력). 마킹 KL4</td></tr>
           <tr><td>2</td><td class="ref">C_IM</td><td>Murata GCM1885C1H103JA16D (C0G 0603, AEC-Q200)</td><td>10nF ±5% 50V</td><td class="num">8</td><td>I_MON_CH1 ADC 핀 옆, R_IM 1kΩ와 15.9kHz 저역 통과</td></tr>
@@ -3341,12 +3344,12 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5</td><td class="ref">C_MCU_VBAT</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF</td><td class="num">1</td><td>VBAT(6번)는 +3V3_D에 연결</td></tr>
           <tr><td>5</td><td class="ref">R_MCU_BOOT0</td><td>Vishay CRCW060310K0FKEA (후막 0603 1%, AEC-Q200)</td><td>10kΩ</td><td class="num">1</td><td>BOOT0(94번) 풀다운, 플래시 부팅</td></tr>
           <tr class="grp"><td colspan="6">시트 5-1 · +12V 입력 보호</td></tr>
-          <tr><td>5-1</td><td class="ref">F_IN</td><td>Littelfuse 0454004.MR</td><td>4A 슬로우 블로, 2410</td><td class="num">1</td><td></td></tr>
+          <tr><td>5-1</td><td class="ref">F_IN</td><td>Littelfuse 0451008.MRL</td><td>8A 속단(very fast-acting) NANO2, 2410, 125V</td><td class="num">1</td><td>TRACO TEN 40E 12V 입력 모델 권장 퓨즈 8A 속단. 입력 9V·최대 부하 30W에서 약 3.7A라 기존 4A는 정격에 너무 가까웠음</td></tr>
           <tr><td>5-1</td><td class="ref">Q1</td><td>AOS AOD4185</td><td>P-MOSFET −40V 15mΩ TO-252</td><td class="num">1</td><td>AOS 정품, 대안 AO4407A</td></tr>
           <tr><td>5-1</td><td class="ref">D_Z</td><td>onsemi SZMMSZ5242BT1G (SOD-123, AEC-Q101)</td><td>12V ±5% 제너, 500mW</td><td class="num">1</td><td>필수. Q1 VGS를 약 −12V로 제한 (AOD4185 VGS ±20V). R_G 47kΩ로 15V에서 약 0.06mA</td></tr>
           <tr><td>5-1</td><td class="ref">R_G</td><td>Vishay CRCW060347K0FKEA (후막 0603 1%, AEC-Q200)</td><td>47kΩ (저항)</td><td class="num">1</td><td></td></tr>
           <tr><td>5-1</td><td class="ref">C_GS</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (선택) (MLCC X7R 25V)</td><td class="num">1</td><td>소프트 스타트</td></tr>
-          <tr><td>5-1</td><td class="ref">D_IN</td><td>Littelfuse SMBJ15A (DO-214AA)</td><td>TVS 단방향 600W, VRWM 15V, VBR 16.7–18.5V, VC 24.4V(24.6A)</td><td class="num">1</td><td>Q1 뒤. 연속 입력은 15V 이하(정격 12V ±10%). VC 24.4V가 TEN 40 입력 서지 한계 안</td></tr>
+          <tr><td>5-1</td><td class="ref">D_IN</td><td>Littelfuse SMBJ15A (DO-214AA)</td><td>TVS 단방향 600W, VRWM 15V, VBR 16.7–18.5V, VC 24.4V(24.6A)</td><td class="num">1</td><td>Q1 뒤. 연속 입력은 15V 이하(정격 12V ±10%). IR 최대 1µA @15V. VC 24.4V &lt; TEN 40E 입력 서지 25V(1초). AEC-Q101이 필요하면 SMC SMBJ15A &quot;-A&quot;(누설 최대 5µA)</td></tr>
           <tr class="grp"><td colspan="6">시트 5-2 · 절연 모듈과 필터</td></tr>
           <tr><td>5-2</td><td class="ref">L_CM_IN</td><td>TDK ACM7060-301-2PL-TL01</td><td>5A, 10mΩ, 300Ω@100MHz</td><td class="num">1</td><td>대안 Laird CM7060R501R-10</td></tr>
           <tr><td>5-2</td><td class="ref">C_B</td><td>Panasonic EEE-FK1E101P</td><td>100µF 25V 알루미늄 전해 (FK, 6.3×7.7mm)</td><td class="num">1</td><td>필수 (링잉 감쇠)</td></tr>
@@ -3354,7 +3357,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5-2</td><td class="ref">C1</td><td>Murata GRM32ER71H106KA12L (X7R 1210 50V, 상용 등급)</td><td>10µF 50V (MLCC X7R)</td><td class="num">2</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">C2</td><td>Murata GRM31CR71H475KA12L (X7R 1206 50V, 상용 등급)</td><td>4.7µF 50V (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">C2b</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
-          <tr><td>5-2</td><td class="ref">U12</td><td>TRACO TEN 40-1212</td><td>12V 3.3A 절연, 1.5kVDC</td><td class="num">1</td><td>후속 모델(TEN 40E/40N) 검토 (확인)</td></tr>
+          <tr><td>5-2</td><td class="ref">U12</td><td>TRACO TEN 40-1212E</td><td>입력 9–18V, 12V 3333mA 절연, 효율 91%, 1600VDC 기능 절연</td><td class="num">1</td><td>핀: 1 +Vin, 2 −Vin, 3 Remote(개방=켜짐), 4 +Vout, 5 −Vout, 6 Trim(개방). 입력 서지 25V(1초), UVLO 최대 8.8V, 출력 용량 최대 2000µF</td></tr>
           <tr><td>5-2</td><td class="ref">C3</td><td>Murata GCM32ER71E106KA57L (X7R 1210 25V, AEC-Q200)</td><td>10µF 25V (MLCC X7R)</td><td class="num">2</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">C3b</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">1</td><td></td></tr>
           <tr><td>5-2</td><td class="ref">L2</td><td>Coilcraft XGL5050-222MEC (2.2µH, Isat 10.7A(30%), DCR 8.2mΩ max, 5.5×5.3mm)</td><td>2.2µH, Isat 4A 이상 (차폐형 파워 인덕터)</td><td class="num">1</td><td></td></tr>
@@ -3405,7 +3408,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td>5-4</td><td class="ref">C7b</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">2</td><td></td></tr>
           <tr class="grp"><td colspan="6">시트 6 · +5V 3A 입력 보호</td></tr>
           <tr><td>6</td><td class="ref">F1</td><td>Littelfuse 0454005.MR</td><td>5A 슬로우 블로, 2410</td><td class="num">1</td><td></td></tr>
-          <tr><td>6</td><td class="ref">D1</td><td>Littelfuse SMBJ6.0A (DO-214AA)</td><td>TVS 단방향 600W, VRWM 6.0V, VBR 6.67–7.37V, VC 10.3V(58.3A)</td><td class="num">1</td><td>F1 뒤 +5V–PGND. 5V ±5%에서 꺼짐(누설은 대기 전류일 뿐). VC 10.3V &lt; U1 IN 정격 23V</td></tr>
+          <tr><td>6</td><td class="ref">D1</td><td>Littelfuse SMBJ6.0A (DO-214AA)</td><td>TVS 단방향 600W, VRWM 6.0V, VBR 6.67–7.37V, VC 10.3V(58.3A)</td><td class="num">1</td><td>F1 뒤 +5V–PGND. IR 최대 800µA @6.0V(데이터시트), 5.25V에서는 그보다 작고 대기 전류일 뿐. VC 10.3V &lt; U1 IN 정격 23V. AEC-Q101이 필요하면 SMC SMBJ6.0A &quot;-A&quot;(같은 값)</td></tr>
           <tr><td>6</td><td class="ref">L_CM</td><td>TDK ACM7060-301-2PL-TL01</td><td>또는 0Ω 점퍼 ×2</td><td class="num">1</td><td>초기에는 점퍼</td></tr>
           <tr><td>6</td><td class="ref">C0</td><td>Panasonic EEE-FK1C101P</td><td>100µF 16V 알루미늄 전해 (FK)</td><td class="num">1</td><td>링잉 감쇠</td></tr>
           <tr><td>6</td><td class="ref">C1</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF 25V (MLCC X7R)</td><td class="num">1</td><td></td></tr>
@@ -3481,7 +3484,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td class="num">7</td><td>JST</td><td class="ref">GHR-12V-S</td><td>GH 12핀 케이블 하우징</td><td>5-6 J_HOST 하우징</td><td><a href="https://www.digikey.com/en/products/result?keywords=GHR-12V-S" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GHR-12V-S" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">8</td><td>JST</td><td class="ref">SM12B-GHS-TB</td><td>GH 1.25mm 12핀 직각 SMD, 잠금형</td><td>5-6 J_HOST, 호스트 5-7 JH1</td><td><a href="https://www.digikey.com/en/products/result?keywords=SM12B-GHS-TB" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=SM12B-GHS-TB" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">9</td><td>JST</td><td class="ref">SSHL-002T-P0.2</td><td>GH 크림프 단자 AWG 26–30</td><td>5-6 J_HOST 단자</td><td><a href="https://www.digikey.com/en/products/result?keywords=SSHL-002T-P0.2" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=SSHL-002T-P0.2" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">10</td><td>Littelfuse</td><td class="ref">0454004.MR</td><td>4A 슬로우 블로, 2410</td><td>5-1 F_IN</td><td><a href="https://www.digikey.com/en/products/result?keywords=0454004.MR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=0454004.MR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">10</td><td>Littelfuse</td><td class="ref">0451008.MRL</td><td>8A 속단(very fast-acting) NANO2, 2410, 125V</td><td>5-1 F_IN</td><td><a href="https://www.digikey.com/en/products/result?keywords=0451008.MRL" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=0451008.MRL" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">11</td><td>Littelfuse</td><td class="ref">0454005.MR</td><td>5A 슬로우 블로, 2410</td><td>6 F1</td><td><a href="https://www.digikey.com/en/products/result?keywords=0454005.MR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=0454005.MR" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">12</td><td>Littelfuse</td><td class="ref">SMBJ15A</td><td>TVS 단방향 600W, VRWM 15V, VBR 16.7–18.5V, VC 24.4V(24.6A) · DO-214AA</td><td>5-1 D_IN</td><td><a href="https://www.digikey.com/en/products/result?keywords=SMBJ15A" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=SMBJ15A" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">13</td><td>Littelfuse</td><td class="ref">SMBJ6.0A</td><td>TVS 단방향 600W, VRWM 6.0V, VBR 6.67–7.37V, VC 10.3V(58.3A) · DO-214AA</td><td>6 D1</td><td><a href="https://www.digikey.com/en/products/result?keywords=SMBJ6.0A" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=SMBJ6.0A" target="_blank" rel="noopener">Mouser</a></td></tr>
@@ -3551,7 +3554,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
           <tr><td class="num">77</td><td>Texas Instruments</td><td class="ref">TPS7A3001DGNR</td><td>−5V → −3.3V (LMH6321 V− ×8)</td><td>5-4 U2, 5-4 U2b</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A3001DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A3001DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">78</td><td>Texas Instruments</td><td class="ref">TPS7A4901DGNR</td><td>+3.3V_P (1차측 VCC1)</td><td>5 U15, 5-3 U9, 5-3 U10</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A4901DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A4901DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">79</td><td>Texas Instruments</td><td class="ref">TPS7A8101DRBR</td><td>1A 저드롭아웃 가변 LDO, VSON-8 3×3</td><td>5-5 U11</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A8101DRBR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A8101DRBR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">80</td><td>TRACO Power</td><td class="ref">TEN 40-1212</td><td>12V 3.3A 절연, 1.5kVDC</td><td>5-2 U12</td><td><a href="https://www.digikey.com/en/products/result?keywords=TEN%2040-1212" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TEN%2040-1212" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">80</td><td>TRACO Power</td><td class="ref">TEN 40-1212E</td><td>입력 9–18V, 12V 3333mA 절연, 효율 91%, 1600VDC 기능 절연</td><td>5-2 U12</td><td><a href="https://www.digikey.com/en/products/result?keywords=TEN%2040-1212E" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TEN%2040-1212E" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">81</td><td>TT Electronics (Welwyn)</td><td class="ref">LR1206-R50FW</td><td>0.5Ω 1% 0.5W 1206, ±100ppm/°C</td><td>3 R_CS</td><td><a href="https://www.digikey.com/en/products/result?keywords=LR1206-R50FW" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=LR1206-R50FW" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">82</td><td>Vishay</td><td class="ref">CRCW0402100RFKED</td><td>100Ω (저항 0402 1%) · 후막 0402 1%, AEC-Q200</td><td>3-1 R_AP/R_AN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0402100RFKED" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0402100RFKED" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">83</td><td>Vishay</td><td class="ref">CRCW040210K0FKED</td><td>10kΩ (저항 0402 1%) · 후막 0402 1%, AEC-Q200</td><td>3-2 R_MCLK</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW040210K0FKED" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW040210K0FKED" target="_blank" rel="noopener">Mouser</a></td></tr>
@@ -3618,7 +3621,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <ul class="notes">
       <li><b>보드 입력:</b> +12V_IN 9–15 V(정격 12 V ±10 %). 15 V를 넘겨 계속 쓰면 D_IN SMBJ15A가 전류를 흘립니다.</li>
       <li><b>시제품에서 확인:</b> LMH6321 루프 안정성(10 nF 이상 부하·긴 케이블)과 단락 때 패드 온도, 전류 제한 펌웨어 값(θJA 38 °C/W, 센서–LMH6321 온도 차 5 °C, 차단 100 ms), 채널별 V_ADJ 0/1/2 V 단락 전류 251/151/51 mA, 전원 차단 때 +5V_A·+3V3_D 하강 순서, INA181 음전압 고장 때 입력 핀 전류, 채널 간 기준전압 간섭, STM32 내부 HSI로 −40 °C·85 °C UART 오류율, J_HOST RST 개방 때 NRST가 눌리지 않는지(THVD1450 페일세이프), 전체 소비 전력과 TEN 40 여유.</li>
-      <li><b>데이터시트 원문으로 다시 볼 값:</b> BAS116-Q 핀 배치와 고온 누설, SMBJ15A·SMBJ6.0A 누설 최대값, TEN 40 입력 서지 한계(약 25 V로 계산)와 단종 여부.</li>
+      <li><b>데이터시트 원문으로 다시 볼 값:</b> 없음. 검색 결과로만 확인했던 값은 모두 받은 PDF 원문으로 대조했습니다.</li>
       <li><b>주문 품번:</b> BAS116-Q·BAV199-Q(릴 접미사), NSVBAT54HT1G, SZMMSZ5242BT1G는 구매 목록 링크로 주문 품번을 확인합니다.</li>
       <li><b>아직 정하지 않은 것:</b> 호스트 명령·응답 형식(프로토콜)과 고장 등급 정책.</li>
       <li>정밀 출력 회로의 STM32H7은 2차측(전원 시트 5-5, 호스트 인터페이스 시트 5-6)입니다. 시트 7은 1차측 +5V 계통에 별도 MCU를 둘 때만 사용합니다.</li>

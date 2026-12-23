@@ -112,7 +112,7 @@ SYMS['NMA1205SC']=custom('NMA1205SC','PS',10.16,7.62,[
 SYMS['TEN40-1212']=custom('TEN40-1212','PS',10.16,7.62,[
   pin('power_in',-12.7,5.08,0,'+VIN',1),pin('power_in',-12.7,-5.08,0,'-VIN',2),pin('input',-12.7,0,0,'ON/OFF',3),
   pin('power_out',12.7,5.08,180,'+VOUT',4),pin('power_out',12.7,-5.08,180,'-VOUT',5),pin('input',12.7,0,180,'TRIM',6)],
-  '40W 12V 3.3A isolated DC-DC 1.5kVDC (pinout to verify against TRACO TEN 40 datasheet)')
+  '40W 12V 3.3A isolated DC-DC 1.6kVDC (pinout per TRACO TEN 40E datasheet, Apr 2026)')
 # REF3030 SOT-23-3 (DBZ): 1 IN 2 OUT 3 GND (TI SBVS032 table 5-1)
 SYMS['REF3030']=custom('REF3030','U',7.62,5.08,[
   pin('power_in',-10.16,0,0,'IN',1),pin('power_out',10.16,0,180,'OUT',2),pin('power_in',0,-7.62,90,'GND',3)],
@@ -318,7 +318,7 @@ add(S5,'C709','C','10u 25V','C (U15) out',{'1':'+3V3_P','2':'PGND'},note='Murata
 
 S51='pwr_in'; S52='iso'; S53='ldo_a'; S54='neg'; S55='p3v3'
 # 5-1 +12V input protection
-add(S51,'F801','Fuse','0454004.MR 4A slow','F_IN',{'1':'+12V_IN','2':'Q1_D'},note='Littelfuse 0454004.MR, 4A slow-blow NANO2 2410')
+add(S51,'F801','Fuse','0451008.MRL 8A fast','F_IN',{'1':'+12V_IN','2':'Q1_D'},note='Littelfuse 0451008.MRL, 8A very fast-acting NANO2 2410; TRACO TEN 40E 12Vin recommended input fuse 8A fast acting; input up to ~3.7A at 9V/30W')
 add(S51,'Q801','Q_PMOS_GDS','AOD4185','Q1',{'1':'Q1_G','2':'Q1_D','3':'+12V_PRI'},note='AOS AOD4185 (TO-252); drain = input side, source = load side (reverse protection)')
 add(S51,'D801','D_Zener','MMSZ5242B 12V','D_Z',{'1':'+12V_PRI','2':'Q1_G'},note='onsemi SZMMSZ5242BT1G (SOD-123, AEC-Q101, 12V 5% 500mW); cathode at source, clamps VGS to about -12 V')
 add(S51,'R801','R','47k','R_G',{'1':'Q1_G','2':'PGND'},note='Vishay CRCW060347K0FKEA (1% 0.1W 0603, AEC-Q200)')
@@ -330,7 +330,7 @@ add(S52,'C901','C_Polarized','100u 25V Al','C_B',{'1':'P12_CM','2':'PGND_M'},not
 add(S52,'L902','L','10u Isat>5.2A','L1',{'1':'P12_CM','2':'P12_MOD'},note='Coilcraft XGL6060-103MEC (10uH, Isat 5.5A at 20% / 7.3A at 30% drop, DCR 20.4mohm max; replaces XGL5050-103MEC whose Isat is 3.7A at 20%)')
 add(S52,'C902','C','10u 50V','C1a',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)'); add(S52,'C903','C','10u 50V','C1b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM32ER71H106KA12L (X7R 50V 1210, commercial)')
 add(S52,'C904','C','4.7u 50V','C2',{'1':'P12_MOD','2':'PGND_M'},note='Murata GRM31CR71H475KA12L (X7R 50V 1206, commercial)'); add(S52,'C905','C','100n','C2b',{'1':'P12_MOD','2':'PGND_M'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
-add(S52,'PS901','TEN40-1212','TEN 40-1212','U12',{'1':'P12_MOD','2':'PGND_M','3':'NC','4':'ISO_P','5':'ISO_N','6':'NC'},note='TRACO TEN 40-1212; ON/OFF and TRIM open')
+add(S52,'PS901','TEN40-1212','TEN 40-1212E','U12',{'1':'P12_MOD','2':'PGND_M','3':'NC','4':'ISO_P','5':'ISO_N','6':'NC'},note='TRACO TEN 40-1212E (9-18V in, 12V 3333mA, 91%, UVLO max 8.8V, surge 25V/1s, 1600VDC functional insulation); ON/OFF open = on, TRIM open')
 add(S52,'C906','C','1n X1/Y2','C_Y',{'1':'PGND_M','2':'ISO_N'},dnp=True,note='Murata GA352QR7GF102KW01L, 1nF 10% X7R 250VAC X1/Y2 safety-certified SMD 2211; DNP by default (module I/O capacitance 1000-1500 pF), fit only if CM EMI needs it; keep pad clearance, no copper under it')
 add(S52,'C907','C','10u 25V','C3a',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)'); add(S52,'C908','C','10u 25V','C3b',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)')
 add(S52,'C909','C','100n','C3c',{'1':'ISO_P','2':'ISO_N'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
@@ -409,8 +409,8 @@ SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_
         (S32,'3-2 Readback ADC (2 x MCP3564R)','U_ADCA = channels 1-4, U_ADCB = channels 5-8, one differential pair per channel: V_LOAD = 2 x VIN; REF5030 3.0 V shared, RB_BIAS 1.2 V, +3V3_ADC LDO; CS and IRQ per ADC to MCU GPIO'),
         (S4,'4 Channel +10.5V LDO','TLV76701: VOUT = 0.8 x (1 + 243k/20.0k) = 10.5 V -> FB_OUT -> +10V5_CH1 (LMH6321 V+, R_CL); one per channel'),
         (S5,'5 Power distribution','+5V_A star (FB1), channel RC filters R_F1/R_F2/R_F3, primary +3V3_P (R_P + U15), C_Y; U9/U10/U12/U13/U2/U11/U16 on sheets 5-1 to 5-5'),
-        (S51,'5-1 +12V input protection','F_IN 4A, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
-        (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212 -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
+        (S51,'5-1 +12V input protection','F_IN 8A fast, Q1 P-MOSFET reverse-polarity protection (VGS clamp D_Z, R_G), D_IN TVS after Q1 -> +12V_PRI'),
+        (S52,'5-2 Isolated module and filters','L_CM_IN -> C_B -> L1 -> C1/C2 -> U12 TEN 40-1212E -> C3 -> L2 -> C4 -> L_CM_OUT -> C5 -> +12V_ISO; C_Y option'),
         (S53,'5-3 +9V_A and +5V_A low-noise LDOs','TPS7A4901 (SBVS121E): VOUT = 1.185 x (1 + R1/R2); U9 65.3k -> 8.92 V, U10 31.6k -> 4.93 V, +-2.5 %; tSS = 1.4 ms/nF x C_NR: U9 10 nF 14 ms, U10 1 nF 1.4 ms (DAC VDD before VREF); NT1001 = board single-point AGND-GND_PWR tie'),
         (S54,'5-4 Negative supply','U13 TPS63710 -5V (inverting buck) -> FB2 -> U2 -3V3 (LMH6321 x8), U2b -3V3_A (analog); -1.184 x (1 + 18.2k/10.0k) = -3.34 V'),
         (S55,'5-5 Secondary 3.3V (buck + LDO)','U16 TPS62933F FCCM: VOUT = 0.8 x (1 + 39.2k/10.0k) = 3.94 V -> FB_POST -> U11 TPS7A8101 (30.9k/10.0k) -> +3V3_D; FB_D -> +3V3_DA, FB_A -> VDDA')]
