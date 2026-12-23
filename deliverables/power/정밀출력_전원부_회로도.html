@@ -1,0 +1,1154 @@
+<title>정밀출력 전원부 회로도</title>
+<meta name="claude:search" content="8채널 정밀 출력 보드의 전원부 회로도만 모은 페이지. 전원 분배 개요와 시트 4, 5, 5-1부터 5-5, 6, 7의 회로도를 범례와 설명, 부품 표와 함께 보여 줍니다. 전원 회로도 묶음, 파워 스키매틱.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 단일 칼럼 회로도 패키지 — 목차 → 시트 1–7 → 통합 BOM */
+:root {
+  --bg: #f5f7f9;
+  --panel: #ffffff;
+  --fg: #17202b;
+  --muted: #5b6878;
+  --line: #d6dde5;
+  --wire: #1d2a3a;
+  --accent: #1f5fbf;
+  --neg: #6a3fb5;
+  --prot: #b4530a;
+  --prot-bg: #fdf1e6;
+  --ok: #1d7a4a;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --panel: #161d25; --fg: #e3e9ef; --muted: #98a6b5; --line: #2a3541;
+    --wire: #d3dce6; --accent: #7aaeff; --neg: #b49aff; --prot: #f2a65a; --prot-bg: #2a1f14; --ok: #5cc98d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --panel: #161d25; --fg: #e3e9ef; --muted: #98a6b5; --line: #2a3541;
+  --wire: #d3dce6; --accent: #7aaeff; --neg: #b49aff; --prot: #f2a65a; --prot-bg: #2a1f14; --ok: #5cc98d; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.65; }
+.wrap { max-width: 1600px; margin: 0 auto; padding-block: 32px 64px; padding-inline: 32px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
+.wrap > *, .sheetsec > *, header > * { min-width: 0; }
+ul.notes > li { min-width: 0; overflow-wrap: anywhere; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: 28px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h2 { font-size: 19px; margin: 0 0 12px; text-wrap: balance; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); }
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; margin: 0; }
+.spec > div { padding: 12px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 2px; min-width: 0; margin: 0 -1px -1px 0; }
+.spec dt { font-size: 12px; color: var(--muted); }
+.spec dd { margin: 0; font-family: var(--font-mono); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; max-width: 74ch; }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+.sheet svg { display: block; min-width: 880px; width: 100%; height: auto; }
+.sheet svg[viewBox^="0 0 1000 "] { max-width: 1250px; margin-inline: auto; }
+.sheet .cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 0; }
+.w { stroke: var(--wire); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.n { stroke: var(--neg); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.p { stroke: var(--prot); stroke-width: 2.2; fill: none; stroke-linejoin: round; }
+.pf { fill: var(--prot); stroke: var(--prot); stroke-width: 1.5; }
+.wf { fill: var(--wire); stroke: var(--wire); stroke-width: 1.5; }
+.box { fill: var(--panel); stroke: var(--wire); stroke-width: 2; }
+.nbox { fill: var(--panel); stroke: var(--neg); stroke-width: 2.2; }
+.pbox { fill: var(--prot-bg); stroke: var(--prot); stroke-width: 2.2; }
+.ic { fill: var(--panel); stroke: var(--accent); stroke-width: 2.4; }
+.fb { fill: var(--muted); stroke: var(--wire); stroke-width: 1.5; }
+.dot { fill: var(--wire); }
+.ndot { fill: var(--neg); }
+.t { fill: var(--fg); font-family: var(--font-mono); font-size: 13px; }
+.ts { fill: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
+.tpin { fill: var(--fg); font-family: var(--font-mono); font-size: 11px; }
+.tp { fill: var(--prot); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.ta { fill: var(--accent); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.tn { fill: var(--neg); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.tk { fill: var(--fg); font-family: var(--font-body); font-size: 12px; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 660px; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; letter-spacing: .04em; color: var(--muted); font-weight: 500; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+tr.grp td { background: var(--bg); font-size: 12px; color: var(--muted); letter-spacing: .04em; padding-block: 6px; }
+tr.pick td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+td.ref { font-family: var(--font-mono); font-weight: 500; white-space: nowrap; }
+td.ref.pr { color: var(--prot); }
+td.ref.ng { color: var(--neg); }
+td.num { font-family: var(--font-mono); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); }
+.pill.no { color: var(--prot); }
+.pill.mid { color: var(--muted); }
+.sub { color: var(--muted); font-size: 13px; }
+.budget { display: grid; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.budget h3 { margin-bottom: 4px; }
+.bar { display: grid; grid-template-columns: 10rem 1fr 4.5rem; gap: 12px; align-items: center; font-size: 13.5px; }
+.bar .track { height: 14px; background: var(--bg); border-radius: 3px; position: relative; overflow: hidden; }
+.bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.bar .v { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .bar { grid-template-columns: 6.8rem 1fr 3.8rem; font-size: 12.5px; } }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.two > * { min-width: 0; }
+.verdict { font-size: 13.5px; color: var(--muted); }
+.formula { font-family: var(--font-mono); font-size: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; display: grid; gap: 6px; overflow-x: auto; }
+.calc > div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.calc dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; }
+.calc dt { color: var(--muted); }
+.calc dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.seq { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; }
+.seq > div { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.seq .k { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.seq p { font-size: 14px; }
+ul.notes { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 74ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 22px; height: 0; border-top: 2.4px solid; display: inline-block; }
+.src { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+.src a { color: var(--accent); }
+
+.verdict-box { margin-top:16px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 6px; padding: 16px 18px; display:grid; gap:4px; }
+.opt { display:grid; gap:10px; padding-top: 8px; border-top: 2px solid var(--line); }
+.opt h2 { margin: 0; }
+.opt-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--panel); background: var(--accent); border-radius: 4px; padding: 2px 10px; justify-self: start; }
+.opt-tag.b { background: var(--ok); }
+h3.sheet-title { font-size: 16px; margin: 0 0 10px; }
+.checkcol { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display:grid; gap:8px; align-content:start; }
+
+.toc { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 6px 16px; background: var(--panel); border:1px solid var(--line); border-radius:6px; padding: 14px 18px; }
+.toc a { color: var(--fg); text-decoration: none; font-size: 14px; }
+.toc a:hover, .toc a:focus-visible { color: var(--accent); text-decoration: underline; }
+.toc .n { font-family: var(--font-mono); color: var(--accent); display:inline-block; min-width: 3.2em; }
+.sheetsec { display:grid; gap:10px; }
+.sheetsec h2 { margin:0; }
+.sheetsec .note { font-size: 13px; color: var(--muted); }
+table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); white-space: nowrap; }
+</style><style>
+.rbfig{--w:#1b2a6b;--pt:#7a1f2b;--ic:#fff7d6;--icl:#8a6a00;--rail:#b4361d;--gnd:#226b3a;--gp:#6b3a8a;--flag:#0f6c7a;--dot:#1b2a6b;--cab:#9aa3b5;--reg:#c4cce0;--treg:#7480a0;--dnp:#a0a6b4;--nw:#1240e0;--sbg:#ffffff;--sink:#0d1222;--smut:#5a6275;--spane:#eef2ff;overflow-x:auto;background:var(--sbg);border-radius:4px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rbfig{--w:#9fb4ff;--pt:#ff9aa6;--ic:#2a2410;--icl:#e8c75a;--rail:#ff8a6a;--gnd:#6fd391;--gp:#d19bf2;--flag:#5fd0e0;--dot:#c9d6ff;--cab:#5b6580;--reg:#2c3654;--treg:#7d89ab;--dnp:#5d6478;--nw:#7f9dff;--sbg:#0a0d18;--sink:#e8ecf8;--smut:#9aa4bd;--spane:#121a33}}
+:root[data-theme="dark"] .rbfig{--w:#9fb4ff;--pt:#ff9aa6;--ic:#2a2410;--icl:#e8c75a;--rail:#ff8a6a;--gnd:#6fd391;--gp:#d19bf2;--flag:#5fd0e0;--dot:#c9d6ff;--cab:#5b6580;--reg:#2c3654;--treg:#7d89ab;--dnp:#5d6478;--nw:#7f9dff;--sbg:#0a0d18;--sink:#e8ecf8;--smut:#9aa4bd;--spane:#121a33}
+.rbfig svg{display:block;width:100%;min-width:900px;height:auto}
+.rbfig .w{fill:none;stroke:var(--w);stroke-width:2} .rbfig .pt{fill:none;stroke:var(--pt);stroke-width:2} .rbfig .pt.body{fill:var(--sbg)}
+.rbfig .fillw{fill:var(--pt)} .rbfig .plate{stroke-width:3} .rbfig .dnp{stroke:var(--dnp)} .rbfig .x{stroke:var(--rail);stroke-width:2}
+.rbfig .ic{fill:var(--ic);stroke:var(--icl);stroke-width:2} .rbfig .rail{fill:none;stroke:var(--rail);stroke-width:2}
+.rbfig .gnd{fill:none;stroke:var(--gnd);stroke-width:2} .rbfig .gndp{fill:none;stroke:var(--gp);stroke-width:2} .rbfig .gndp.fillp{fill:var(--gp)}
+.rbfig .flag{fill:var(--sbg);stroke:var(--flag);stroke-width:1.6} .rbfig .dot{fill:var(--dot)}
+.rbfig .cable{fill:none;stroke:var(--cab);stroke-width:3;stroke-dasharray:10 5} .rbfig .load{fill:var(--spane);stroke:var(--cab);stroke-width:2} .rbfig .term{fill:var(--cab)}
+.rbfig .reg{fill:none;stroke:var(--reg);stroke-width:1.2;stroke-dasharray:6 5}
+.rbfig text{font-family:inherit;fill:var(--sink)} .rbfig .treg{font-size:13px;fill:var(--treg);font-weight:600}
+.rbfig .tn{font-size:12.5px;font-weight:600;fill:var(--pt)} .rbfig .ti{font-size:14px;font-weight:600;fill:var(--icl)}
+.rbfig .tv{font-size:11.5px} .rbfig .tr{font-size:10.5px;fill:var(--smut)} .rbfig .tp{font-size:10.5px;fill:var(--icl);font-weight:500}
+.rbfig .tpn{font-size:9.5px;fill:var(--smut)} .rbfig .trl{font-size:11px;fill:var(--rail);font-weight:600} .rbfig .tf{font-size:11px;fill:var(--flag);font-weight:600}
+.rbfig .tnet{font-size:11px;fill:var(--w);font-style:italic} .rbfig .th{font-size:14px;font-weight:600}
+.rbfig .pt.nw{stroke:var(--nw)} .rbfig .fillw.nw{fill:var(--nw)} .rbfig .ic.nw{stroke:var(--nw)} .rbfig .tn.nw,.rbfig .ti.nw{fill:var(--nw)}
+</style>
+<style>.intro{padding:24px 0 8px}.intro h1{margin:0 0 8px}.intro p{margin:4px 0;color:var(--muted)}</style>
+</head><body><div class="wrap">
+<header class="intro"><h1>정밀출력 전원부 회로도</h1>
+<p>전원부 시트(4, 5, 5-1–5-5)와 별도·옵션 회로(시트 6, 7)의 회로도만 모았습니다. 그림과 부품 값은 통합 패키지 페이지와 같습니다.</p>
+<p>설명·전류 예산·발열은 <b>정밀출력 전원부</b> 문서(deliverables/power/정밀출력_전원부.html), KiCad 원본 도면은 deliverables/power/정밀출력_전원부_회로도.pdf(시트 4, 5, 5-1–5-5)에 있습니다.</p></header>
+<nav class="toc" aria-label="목차"><a href="#pw_dist"><span class="n">개요</span>전원 분배 개요</a><a href="#s5"><span class="n">회로도</span>시트 5 절연 전원과 분배</a><a href="#s5_1"><span class="n">회로도</span>시트 5-1 입력 보호</a><a href="#s5_2"><span class="n">회로도</span>시트 5-2 절연 모듈 필터</a><a href="#s4"><span class="n">회로도</span>시트 4 채널별 +10.5 V</a><a href="#s5_3"><span class="n">회로도</span>시트 5-3 +9V_A / +5V_A</a><a href="#s5_4"><span class="n">회로도</span>시트 5-4 음전원</a><a href="#s5_5"><span class="n">회로도</span>시트 5-5 디지털 3.3 V</a><a href="#s6"><span class="n">회로도</span>시트 6 +5 V eFuse</a><a href="#s7"><span class="n">회로도</span>시트 7 1차측 MCU 3.3 V</a></nav>
+<main><section class="sheetsec" id="pw_dist">
+    <h2>전원 분배의 원리와 신호 흐름</h2>
+    <p class="sub">시트 4·5·5-1–5-5와 3-2(+3V3_ADC)에 흩어진 전원을 한 장으로 모았습니다. 넷 이름은 KiCad 기준이고, 근거는 <code>deliverables/kicad/README.md</code>의 전원 넷 표와 각 레귤레이터 데이터시트 점검 절입니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>양전원</span>
+      <span><i class="sw" style="color:var(--neg)"></i>음전원</span>
+      <span><i class="sw" style="color:var(--prot)"></i>입력 보호·절연 경계</span>
+      <span><i class="sw" style="color:var(--accent)"></i>레귤레이터</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 420" role="img" aria-label="전원 분배 블록도: +12V 입력 보호와 TEN 40 절연 모듈 뒤 +12V_ISO에서 채널 LDO, 저잡음 LDO, 반전 벅, 디지털 벅+LDO로 갈라지는 구조">
+        <!-- input chain -->
+        <rect class="pbox" x="20" y="160" width="120" height="80" rx="4"/>
+        <text class="tp" x="30" y="182">+12V_IN</text>
+        <text class="ts" x="30" y="200">F_IN, Q1 P-FET</text>
+        <text class="ts" x="30" y="216">역접속 보호</text>
+        <text class="ts" x="30" y="232">(시트 5-1)</text>
+        <path class="w" d="M140 200 H180"/>
+        <circle class="dot" cx="160" cy="200" r="3.5"/>
+        <text class="ts" x="142" y="138">+12V_PRI</text>
+        <rect class="pbox" x="180" y="150" width="150" height="100" rx="4"/>
+        <text class="tp" x="190" y="172">U12 TEN 40-1212E</text>
+        <text class="ts" x="190" y="190">입·출력 π 필터</text>
+        <text class="ts" x="190" y="206">12 V 3.3 A 절연</text>
+        <text class="ts" x="190" y="222">1.6 kVDC (시트 5-2)</text>
+        <path class="p" d="M255 40 V145 M255 255 V400" stroke-dasharray="6 5"/>
+        <text class="tp" x="196" y="34">1차 | 2차</text>
+        <text class="ts" x="262" y="275">C_Y 1 nF (옵션)</text>
+        <text class="ts" x="262" y="291">PGND ↔ GND_PWR</text>
+        <!-- primary +3V3_P -->
+        <path class="w" d="M160 200 V310"/>
+        <rect class="box" x="20" y="310" width="225" height="62" rx="4"/>
+        <text class="ts" x="30" y="330">R_P 62 Ω → U15 TPS7A4901</text>
+        <text class="t" x="30" y="348">+3V3_P (1차측, 약 70 mA)</text>
+        <text class="ts" x="30" y="364">→ 절연기 VCC1, RS-485 (시트 5-6)</text>
+        <!-- +12V_ISO bus -->
+        <path class="w" d="M330 200 H400"/>
+        <text class="t" x="336" y="192">+12V_ISO</text>
+        <path class="w" d="M400 60 V340"/>
+        <circle class="dot" cx="400" cy="200" r="3.5"/>
+        <!-- row 1: +10V5 -->
+        <path class="w" d="M400 60 H430"/>
+        <rect class="ic" x="430" y="40" width="140" height="44" rx="4"/>
+        <text class="ta" x="438" y="59">U8a–h TLV767 ×8</text>
+        <text class="ts" x="438" y="76">채널별 10.52 V</text>
+        <path class="w" d="M570 62 H590"/>
+        <rect class="box" x="590" y="40" width="395" height="44" rx="4"/>
+        <text class="t" x="600" y="59">+10V5_CH1–8</text>
+        <text class="ts" x="600" y="76">→ LMH6321 V+, R_CL (채널당 출력 ≤ 251 mA + 대기 전류)</text>
+        <!-- row 2: +9V_A -->
+        <circle class="dot" cx="400" cy="120" r="3.5"/>
+        <path class="w" d="M400 120 H430"/>
+        <rect class="ic" x="430" y="98" width="140" height="44" rx="4"/>
+        <text class="ta" x="438" y="117">U9 TPS7A4901</text>
+        <text class="ts" x="438" y="134">8.92 V, 기동 14 ms</text>
+        <path class="w" d="M570 120 H590"/>
+        <rect class="box" x="590" y="98" width="395" height="44" rx="4"/>
+        <text class="t" x="600" y="117">+9V_A → R_F1 10 Ω ×8 → +9V_A_CHn</text>
+        <text class="ts" x="600" y="134">→ OPA189 ×2, INA188, BAV199 · REF5040, U_RB, REF5030</text>
+        <!-- row 3: +5V_A -->
+        <path class="w" d="M400 180 H430"/>
+        <circle class="dot" cx="400" cy="180" r="3.5"/>
+        <rect class="ic" x="430" y="156" width="140" height="44" rx="4"/>
+        <text class="ta" x="438" y="175">U10 TPS7A4901</text>
+        <text class="ts" x="438" y="192">4.93 V, 기동 1.4 ms</text>
+        <path class="w" d="M570 178 H590"/>
+        <rect class="box" x="590" y="156" width="395" height="60" rx="4"/>
+        <text class="t" x="600" y="175">+5V_A (FB1 뒤 스타)</text>
+        <text class="ts" x="600" y="192">→ R_F3 10 Ω ×8 → +5V_A_CHn: DAC8830, INA181</text>
+        <text class="ts" x="600" y="208">→ U303 DAC60508 · U_LDOA TLV76733 → +3V3_ADC (ADC·버퍼)</text>
+        <!-- row 4: negative -->
+        <circle class="dot" cx="400" cy="260" r="3.5"/>
+        <path class="w" d="M400 260 H430"/>
+        <rect class="nbox" x="430" y="236" width="140" height="60" rx="4"/>
+        <text class="tn" x="438" y="255">U13 TPS63710</text>
+        <text class="ts" x="438" y="272">반전 벅 −4.99 V</text>
+        <text class="ts" x="438" y="288">→ FB2</text>
+        <path class="n" d="M570 266 H590"/>
+        <rect class="nbox" x="590" y="230" width="395" height="72" rx="4"/>
+        <text class="tn" x="600" y="249">U2 TPS7A3001 → −3V3</text>
+        <text class="ts" x="600" y="265">→ LMH6321 V− ×8 (typ 112 / 최대 156 mA)</text>
+        <text class="tn" x="600" y="282">U2b TPS7A3001 → −3V3_A → R_F2 10 Ω ×8</text>
+        <text class="ts" x="600" y="297">→ OPA189·INA188 V− (typ 35 / 최대 47 mA)</text>
+        <!-- row 5: digital -->
+        <circle class="dot" cx="400" cy="340" r="3.5"/>
+        <path class="w" d="M400 340 H430"/>
+        <rect class="ic" x="430" y="318" width="140" height="60" rx="4"/>
+        <text class="ta" x="438" y="337">U16 TPS62933F</text>
+        <text class="ts" x="438" y="354">벅 3.94 V, FCCM</text>
+        <text class="ts" x="438" y="370">→ U11 TPS7A8101</text>
+        <path class="w" d="M570 346 H590"/>
+        <rect class="box" x="590" y="318" width="395" height="78" rx="4"/>
+        <text class="t" x="600" y="337">+3V3_D (3.27 V, ≤ 0.5 A)</text>
+        <text class="ts" x="600" y="354">→ STM32H7, 절연기 VCC2, TMP1075·I2C 풀업</text>
+        <text class="ts" x="600" y="370">→ DAC60508 VIO, R_EF, U_VREF REF3030 → VREF+</text>
+        <text class="ts" x="600" y="386">→ FB_D → +3V3_DA (정밀부 로직) · FB_A → VDDA</text>
+        <text class="ts" x="20" y="410">접지: PGND(1차) · GND_PWR(2차 전력, LMH6321·벅·음전원) · AGND(정밀 아날로그) — GND_PWR와 AGND는 NT1001 한 점에서만 연결</text>
+      </svg>
+      <div class="cap"><span>+12V 입력은 역접속 보호를 거쳐 TEN 40 절연 모듈로 2차측 +12V_ISO가 됩니다. 여기서 다섯 갈래로 나뉩니다: 큰 전류는 채널별 LDO(+10V5)와 −3V3로, 정밀 아날로그는 저잡음 LDO(+9V_A·+5V_A·−3V3_A)와 채널별 10 Ω RC 필터로, 디지털은 벅 + LDO(+3V3_D)로 갑니다. 1차측에는 호스트 절연기용 +3V3_P만 남습니다.</span><span>원리</span></div>
+    </div>
+    <div class="formula">
+      <div>스위칭(TEN 40, TPS63710, TPS62933F) → 페라이트·π 필터 → 저잡음 LDO → 채널별 R_F 10 Ω + C → 부하 &nbsp;(잡음을 단계마다 걸러냄)</div>
+      <div>+10V5 = 0.8 V × (1 + 243k / 20.0k) = 10.52 V &nbsp;·&nbsp; +9V_A = 1.185 V × (1 + 65.3k / 10.0k) = 8.92 V &nbsp;·&nbsp; +5V_A = 1.185 V × (1 + 31.6k / 10.0k) = 4.93 V</div>
+      <div>−5V = TPS63710 (R1 130k / R2 24.0k) −4.99 V &nbsp;·&nbsp; +4V0_SW = 0.8 V × (1 + 39.2k / 10.0k) = 3.94 V &nbsp;·&nbsp; +3V3_D = TPS7A8101 (30.9k / 10.0k) 3.27 V</div>
+    </div>
+    <div class="two">
+      <div class="checkcol">
+        <h3>큰 전류와 정밀 아날로그를 나눈 이유</h3>
+        <ul class="notes">
+          <li>LMH6321은 채널당 최대 약 0.25 A를 수시로 바꿔 흘립니다. 같은 레일에 OPA189·REF가 있으면 그 전류 변동이 기준과 오차 앰프 전원에 섞입니다.</li>
+          <li>그래서 양쪽 모두 분리했습니다: +10V5_CHn(채널별 TLV767) ↔ +9V_A, −3V3(U2) ↔ −3V3_A(U2b). 음전원 LDO를 둘로 나눈 것도 이 때문입니다.</li>
+          <li>채널별 10 Ω + 커패시터(R_F1·R_F2·R_F3)가 채널 사이 간섭을 한 번 더 막습니다.</li>
+        </ul>
+      </div>
+      <div class="checkcol">
+        <h3>디지털 3.3 V를 벅 + LDO로 만든 이유</h3>
+        <ul class="notes">
+          <li>12 V → 3.3 V를 LDO 한 번에 내리면 0.5 A에서 4.35 W가 납니다.</li>
+          <li>벅으로 3.94 V까지 내리고 TPS7A8101(드롭아웃 최대 250 mV)로 마무리하면 LDO 손실 0.34 W, 최악 TJ 약 108 °C입니다.</li>
+          <li>TPS62933F는 FCCM이라 경부하에서도 1.2 MHz 고정 주파수로 동작해 리플이 한곳에 모이고, LDO가 그 리플을 한 번 더 거릅니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>레일</th><th>레귤레이터</th><th>부하</th><th>전류 (추정)</th><th>+12V_ISO 쪽 (추정)</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">+10V5_CH1–8</td><td>U8a–h TLV767 ×8</td><td>LMH6321 V+ (출력 전류 + 대기 약 14 mA)</td><td class="num">8 × 약 0.21 A (200 mA 출력) / 8 × 약 0.27 A (251 mA 제한)</td><td class="num">1.7 A / 2.1 A</td></tr>
+          <tr><td class="ref">+9V_A</td><td>U9 TPS7A4901</td><td>OPA189 ×16, INA188 ×8, REF5040·U_RB ×2, REF5030</td><td class="num">약 60 mA</td><td class="num">0.06 A</td></tr>
+          <tr><td class="ref">+5V_A (+3V3_ADC 포함)</td><td>U10 TPS7A4901</td><td>DAC8830 ×8, INA181 ×8, DAC60508, MCP3564R ×2, OPA2333 ×8, OPA388</td><td class="num">약 15 mA + 10 mA</td><td class="num">0.03 A</td></tr>
+          <tr><td class="ref ng">−3V3 / −3V3_A</td><td>U13 TPS63710 → U2 / U2b</td><td>LMH6321 V− ×8 / OPA189·INA188 V−</td><td class="num">typ 150 / 최대 200 mA (−5 V)</td><td class="num">약 0.1 A</td></tr>
+          <tr><td class="ref">+3V3_D</td><td>U16 TPS62933F → U11 TPS7A8101</td><td>STM32H7, 절연기 VCC2, 주변</td><td class="num">≤ 0.5 A</td><td class="num">약 0.19 A</td></tr>
+          <tr><td><b>합계</b></td><td>U12 TEN 40-1212E (3.3 A)</td><td></td><td></td><td class="num"><b>약 2.1 A / 최대 약 2.5 A</b></td></tr>
+          <tr><td class="ref">+3V3_P (1차측)</td><td>R_P 62 Ω → U15 TPS7A4901</td><td>절연기 VCC1, RS-485 드라이버</td><td class="num">약 70 mA</td><td class="num">+12V_PRI에서 직접</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>전류 추정 가정:</b> 8채널 모두 같은 전류를 흘리는 최악 조건이고, 벅·반전 벅 효율은 약 0.85로 잡았습니다. LMH6321 CL 동작(채널당 최대 316 mA, 수 ms)까지 겹쳐도 TEN 40 정격 3.3 A 안입니다. 실제 값은 시제품에서 확인합니다.</li>
+      <li><b>발열:</b> 레귤레이터 손실은 TLV767 채널당 0.30 W(200 mA)–0.47 W(316 mA), U9 0.18 W, U10 0.1 W, U11 0.34 W, U16 약 0.2 W입니다. 보드 전체 열의 대부분은 LMH6321(8채널 합계 13–18 W)이라 함체 공랭이 필수입니다.</li>
+      <li><b>접지:</b> PGND(1차)와 GND_PWR(2차)는 C_Y(옵션, Y급 1 nF)로만 이어집니다. 2차측에서 U9·U10은 AGND 기준, U13·U2·벅·U11과 LMH6321은 GND_PWR 기준이고, 둘은 U9·U10 입력 커패시터 접지 옆 NT1001 한 점에서만 만납니다. F− 귀환 전류가 AGND를 지나지 않게 하려는 것입니다.</li>
+    </ul>
+    <div class="seq">
+      <div><span class="k">1 · 입력</span><p>+12V_IN → F_IN·Q1 → 입력 필터 → TEN 40이 기동해 +12V_ISO가 섭니다. 1차측 U15가 +3V3_P를 만듭니다.</p></div>
+      <div><span class="k">2 · +5V_A 먼저</span><p>U10(C_NR 1 nF)이 약 1.4 ms에 +5V_A를 올립니다. DAC8830 VDD가 VREF보다 먼저 서야 하기 때문입니다.</p></div>
+      <div><span class="k">3 · +9V_A</span><p>U9(C_NR 10 nF)가 약 14 ms에 걸쳐 오르고, REF5040 → U_RB → VREF_BUF_A가 그 뒤를 따라 VDD를 넘지 않습니다.</p></div>
+      <div><span class="k">4 · 출력단 전원</span><p>TLV767 ×8(+10V5)과 TPS63710 → U2/U2b(−3V3, −3V3_A)가 EN = IN으로 함께 섭니다. DAC8830은 POR 0 코드라 출력은 0 V입니다.</p></div>
+      <div><span class="k">5 · 디지털</span><p>U16(약 1.45 ms) → U11(약 1.7 ms)로 +3V3_D가 서고 STM32H7이 부팅해 모든 CS High, DAC8830 0 V, V_ADJ 2.5 V(채널 끔)부터 씁니다.</p></div>
+      <div><span class="k">6 · 측정 준비</span><p>REF5030 기동(약 4 ms)을 고려해 10 ms 이상 기다린 뒤 MCP3564R을 설정하고, 채널마다 V_ADJ → DAC 순서로 켭니다.</p></div>
+    </div>
+  </section>
+<section class="sheetsec" id="s5">
+    <h2>시트 5: 절연 전원과 전원 분배</h2>
+    <div class="note">보드 1장 · U9·U10 상세는 5-3, U13·U2 상세는 5-4 · +5V_A는 FB1 뒤 스타 분배 후 채널별 R_F3 10Ω + 10µF를 거쳐 DAC·INA181로</div>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>양전원·신호</span>
+      <span><i class="sw" style="color:var(--neg)"></i>음전원</span>
+      <span><i class="sw" style="color:var(--prot)"></i>입력 보호·절연 경계</span>
+      <span><i class="sw" style="color:var(--muted)"></i>인덕터·페라이트·초크</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 720" role="img" aria-label="시트 5: 절연형 DC-DC와 LDO">
+        <!-- isolation barrier -->
+        <path d="M340 10 V700" style="stroke:var(--prot);stroke-width:2;stroke-dasharray:8 6;fill:none"/>
+        <text class="tp" x="20" y="22">1차측 (주 전원, PGND)</text>
+        <text class="tp" x="520" y="22">2차측 (절연, 8채널 공통 GND)</text>
+        <text class="ts" x="276" y="714">절연 경계 1.5kVDC</text>
+
+        <!-- primary input chain -->
+        <circle class="box" cx="20" cy="70" r="5"/>
+        <text class="t" x="8" y="50">+12V</text>
+        <path class="w" d="M25 70 H45 M85 70 H100 M160 70 H230 M270 70 H300"/>
+        <rect class="pbox" x="45" y="62" width="40" height="16" rx="2"/>
+        <text class="tp" x="44" y="98">F_IN</text><text class="ts" x="44" y="112" style="font-size:10px">0451008</text>
+        <rect class="pbox" x="100" y="56" width="60" height="28" rx="2"/>
+        <text class="tp" x="108" y="75">Q1</text>
+        <text class="ts" x="98" y="98">AOD4185</text>
+        <text class="ts" x="96" y="112" style="font-size:10px">(5-1)</text>
+        <circle class="dot" cx="180" cy="70" r="3.5"/><circle class="dot" cx="205" cy="70" r="3.5"/>
+        <path class="p" d="M180 70 V84 M180 102 V114"/>
+        <polygon class="pf" points="171,102 189,102 180,86"/>
+        <path class="p" d="M170 84 H190"/>
+        <path class="w" d="M171 114 H189 M175 120 H185 M178 126 H182"/>
+        <path class="w" d="M205 70 V88 M205 94 V114 M196 88 H214 M196 94 H214"/>
+        <path class="w" d="M196 114 H214 M200 120 H210 M203 126 H207"/>
+        <text class="ts" x="146" y="144">D_IN·C_IN</text>
+        <rect class="fb" x="230" y="63" width="40" height="14" rx="2"/>
+        <text class="t" x="232" y="56">L_IN</text>
+        <circle class="dot" cx="285" cy="70" r="3.5"/>
+        <path class="w" d="M285 70 V88 M285 94 V114 M276 88 H294 M276 94 H294"/>
+        <path class="w" d="M276 114 H294 M280 120 H290 M283 126 H287"/>
+        <text class="ts" x="236" y="144">입력 필터 (5-2)</text>
+
+        <!-- U12 isolated module across barrier -->
+        <rect class="ic" x="300" y="40" width="90" height="70" rx="3"/>
+        <text class="ta" x="306" y="62">U12</text>
+        <text class="ts" x="306" y="80">TEN 40-</text>
+        <text class="ts" x="306" y="95">1212</text>
+        <text class="ts" x="296" y="128">12V 3.3A</text>
+
+        <!-- secondary output filter -->
+        <path class="w" d="M390 70 H420 M460 70 H500"/>
+        <rect class="fb" x="420" y="63" width="40" height="14" rx="2"/>
+        <text class="t" x="420" y="56">L_CM</text>
+        <circle class="dot" cx="478" cy="70" r="3.5"/>
+        <path class="w" d="M478 70 V88 M478 94 V114 M469 88 H487 M469 94 H487"/>
+        <path class="w" d="M469 114 H487 M473 120 H483 M476 126 H480"/>
+        <text class="ts" x="398" y="144">출력 필터 (5-2)</text>
+        <path class="w" d="M500 70 V620"/>
+        <text class="ta" x="508" y="62">+12V_ISO</text>
+
+        <!-- primary-side LDO U15 for isolator VCC1 (tap before L_IN) -->
+        <path class="w" d="M220 70 V158 M220 186 V200 H210"/>
+        <rect class="box" x="213" y="158" width="14" height="28" rx="2"/>
+        <text class="ts" x="232" y="170" style="font-size:10px">R_P 62Ω</text><text class="ts" x="232" y="183" style="font-size:10px">2512 1W</text>
+        <circle class="dot" cx="220" cy="70" r="3.5"/>
+        <rect class="ic" x="110" y="180" width="100" height="40" rx="3"/>
+        <text class="ta" x="116" y="196">U15</text><text class="ts" x="116" y="212">TPS7A4901</text>
+        <path class="w" d="M110 200 H80 V300 H280"/>
+        <text class="t" x="20" y="194">+3.3V_P</text>
+        <text class="ts" x="20" y="210">(1차측)</text>
+
+        <!-- digital isolator U14 across barrier -->
+        <rect class="ic" x="280" y="270" width="120" height="70" rx="3"/>
+        <text class="ta" x="288" y="290">U14·U17</text>
+        <text class="tpin" x="286" y="304">VCC1</text>
+        <text class="tpin" x="394" y="332" text-anchor="end">VCC2</text>
+        <circle class="box" cx="20" cy="320" r="5"/>
+        <text class="t" x="8" y="350">J_HOST</text>
+        <text class="ts" x="8" y="366">RS-485 ×5쌍 (5-6)</text>
+        <path class="w" d="M25 320 H280" style="stroke-width:3.5"/>
+        <path class="w" d="M400 305 H410" style="stroke-width:3.5"/>
+        <rect class="box" x="410" y="285" width="70" height="45" rx="3"/>
+        <text class="t" x="416" y="306" style="font-size:11px">STM32H7</text>
+        <text class="ts" x="416" y="322">2차측 (5-6)</text>
+        <text class="ts" x="400" y="352">SPI ×8 → DAC</text>
+        <text class="ts" x="400" y="366">ADC ← I_MON ×8</text>
+
+        <!-- Y cap across barrier -->
+        <path class="w" d="M290 440 H335 M345 440 H390" style="stroke-dasharray:4 3"/>
+        <path class="w" d="M335 425 V455 M345 425 V455"/>
+        <path class="w" d="M290 440 V452 M280 452 H300 M284 458 H296 M287 464 H293"/>
+        <path class="w" d="M390 440 V452 M380 452 H400 M384 458 H396 M387 464 H393"/>
+        <text class="ts" x="250" y="484">PGND</text><text class="ts" x="376" y="484">GND_ISO</text>
+        <text class="t" x="300" y="418">C_Y</text>
+        <text class="ts" x="270" y="500">1nF (옵션, Y급)</text>
+
+        <!-- secondary LDO rows -->
+        <g>
+          <circle class="dot" cx="500" cy="150" r="3.5"/>
+          <path class="w" d="M500 150 H540 M650 150 H900"/>
+          <rect class="ic" x="540" y="132" width="110" height="36" rx="3"/>
+          <text class="ta" x="546" y="147">U8a·U8b</text><text class="ts" x="546" y="162">TLV767 ×2</text>
+          <circle class="box" cx="905" cy="150" r="5"/>
+          <text class="t" x="680" y="142">+10V5_CH1, +10V5_CH2 (채널별)</text>
+        </g>
+        <g>
+          <circle class="dot" cx="500" cy="200" r="3.5"/>
+          <path class="w" d="M500 200 H540 M650 200 H900"/>
+          <rect class="ic" x="540" y="182" width="110" height="36" rx="3"/>
+          <text class="ta" x="546" y="197">U8c·U8d</text><text class="ts" x="546" y="212">TLV767 ×2</text>
+          <circle class="box" cx="905" cy="200" r="5"/>
+          <text class="t" x="680" y="192">+10V5_CH3, +10V5_CH4 (채널별)</text>
+        </g>
+        <g>
+          <circle class="dot" cx="500" cy="250" r="3.5"/>
+          <path class="w" d="M500 250 H540 M650 250 H900"/>
+          <rect class="ic" x="540" y="232" width="110" height="36" rx="3"/>
+          <text class="ta" x="546" y="247">U8e·U8f</text><text class="ts" x="546" y="262">TLV767 ×2</text>
+          <circle class="box" cx="905" cy="250" r="5"/>
+          <text class="t" x="680" y="242">+10V5_CH5, +10V5_CH6 (채널별)</text>
+        </g>
+        <g>
+          <circle class="dot" cx="500" cy="300" r="3.5"/>
+          <path class="w" d="M500 300 H540 M650 300 H900"/>
+          <rect class="ic" x="540" y="282" width="110" height="36" rx="3"/>
+          <text class="ta" x="546" y="297">U8g·U8h</text><text class="ts" x="546" y="312">TLV767 ×2</text>
+          <circle class="box" cx="905" cy="300" r="5"/>
+          <text class="t" x="680" y="292">+10V5_CH7, +10V5_CH8 (채널별)</text>
+        </g>
+        <g>
+          <circle class="dot" cx="500" cy="370" r="3.5"/>
+          <path class="w" d="M500 370 H540 M650 370 H900"/>
+          <rect class="ic" x="540" y="352" width="110" height="36" rx="3"/>
+          <text class="ta" x="546" y="367">U9</text><text class="ts" x="546" y="382">TPS7A4901</text>
+          <circle class="box" cx="905" cy="370" r="5"/>
+          <text class="t" x="680" y="362">+9V_A → 채널별 R_F1 → U3·U7·REF</text>
+        </g>
+        <g>
+          <circle class="dot" cx="500" cy="430" r="3.5"/>
+          <path class="w" d="M500 430 H540 M650 430 H700 M740 430 H900"/>
+          <rect class="ic" x="540" y="412" width="110" height="36" rx="3"/>
+          <text class="ta" x="546" y="427">U10</text><text class="ts" x="546" y="442">TPS7A4901</text>
+          <rect class="fb" x="700" y="423" width="40" height="14" rx="2"/>
+          <text class="ts" x="704" y="416">FB1</text>
+          <circle class="box" cx="905" cy="430" r="5"/>
+          <text class="t" x="752" y="422">+5V_A → DAC·INA181</text>
+        </g>
+        <g>
+          <circle class="dot" cx="500" cy="490" r="3.5"/>
+          <path class="w" d="M500 490 H508 M532 490 H540 M650 490 H900"/>
+          <rect class="ic" x="508" y="482" width="24" height="16" rx="2"/>
+          <text class="ts" x="500" y="476" style="font-size:10px">U16 벅</text>
+          <rect class="ic" x="540" y="472" width="110" height="36" rx="3"/>
+          <text class="ta" x="546" y="487">U11</text><text class="ts" x="546" y="502">TPS7A8101</text>
+          <circle class="box" cx="905" cy="490" r="5"/>
+          <text class="t" x="680" y="482">+3.3V_D → STM32H7, U14 VCC2</text>
+          <text class="ts" x="680" y="512">벅 3.9V + LDO, 상세는 시트 5-5</text>
+        </g>
+
+        <!-- negative rail: TPS63710 + TPS7A3001 x2 -->
+        <circle class="dot" cx="500" cy="580" r="3.5"/>
+        <path class="w" d="M500 580 H530"/>
+        <rect class="nbox" x="530" y="560" width="110" height="40" rx="3"/>
+        <text class="tn" x="536" y="576">U13</text><text class="ts" x="536" y="592">TPS63710</text>
+        <!-- +5V output to dummy load -->
+        <path class="w" d="M585 560 V540 H620"/>
+        <rect class="box" x="620" y="532" width="44" height="16" rx="2"/>
+        <path class="w" d="M664 540 H676 V552 M666 552 H686 M670 557 H682 M673 562 H679"/>
+        <text class="ts" x="620" y="528">R_DUMMY 470Ω</text>
+        <!-- -5V out -->
+        <path class="n" d="M640 590 H670 M710 590 H750 M850 590 H900"/>
+        <circle class="ndot" cx="655" cy="590" r="3.5"/>
+        <path class="n" d="M655 590 V604 M655 610 V620 M646 604 H664 M646 610 H664"/>
+        <path class="w" d="M646 620 H664 M650 625 H660 M653 630 H657"/>
+        <rect class="fb" x="670" y="583" width="40" height="14" rx="2"/>
+        <text class="ts" x="672" y="618">FB2</text>
+        <circle class="ndot" cx="730" cy="590" r="3.5"/>
+        <path class="n" d="M730 590 V604 M730 610 V620 M721 604 H739 M721 610 H739"/>
+        <path class="w" d="M721 620 H739 M725 625 H735 M728 630 H732"/>
+        <text class="tn" x="644" y="574" style="font-size:11px">−5V</text>
+        <rect class="nbox" x="750" y="570" width="100" height="40" rx="3"/>
+        <text class="tn" x="756" y="586">U2</text><text class="ts" x="756" y="602">TPS7A3001</text>
+        <circle class="box" cx="905" cy="590" r="5"/>
+        <text class="tn" x="560" y="660">−3.3V → LMH6321 ×8 V− · 채널마다 R_F2 → −3.3V_A</text>
+        <text class="ts" x="560" y="678">TPS63710 입력은 +12V_ISO(안정화된 12V)에서 받음</text>
+      </svg>
+      <div class="cap"><span>음전원은 TPS63710 반전 벅(−5V, 1A급) → FB2 → TPS7A3001 2개(−3.3V: LMH6321 ×8, −3.3V_A: 아날로그)</span><span>시트 5</span></div>
+    </div>
+  </section>
+<section class="sheetsec" id="s5_1">
+    <h2>시트 5-1: +12V 입력 보호</h2>
+    <div class="note">보드 1장</div>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>전원 경로</span>
+      <span><i class="sw" style="color:var(--prot)"></i>보호 소자</span>
+      <span><i class="sw" style="color:var(--accent)"></i>MOSFET</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="시트 5-1: P채널 MOSFET 역전압 보호와 TVS">
+        <circle class="box" cx="30" cy="100" r="5"/>
+        <text class="t" x="14" y="80">+12V 입력</text>
+        <path class="w" d="M35 100 H60 M110 100 H170"/>
+        <rect class="pbox" x="60" y="92" width="50" height="16" rx="2"/>
+        <text class="tp" x="66" y="128">F_IN</text><text class="ts" x="40" y="142">0451008.MRL 8A</text>
+
+        <!-- Q1 -->
+        <rect class="ic" x="170" y="70" width="100" height="60" rx="3"/>
+        <text class="ta" x="200" y="96">Q1</text>
+        <text class="ts" x="190" y="112">AOD4185</text>
+        <text class="tpin" x="176" y="124">D</text>
+        <text class="tpin" x="260" y="124">S</text>
+        <text class="tpin" x="226" y="142">G</text>
+        <text class="ts" x="160" y="60">P채널 −40V, 15mΩ, DPAK</text>
+
+        <!-- source line -->
+        <path class="w" d="M270 100 H900"/>
+        <circle class="dot" cx="320" cy="100" r="3.5"/>
+        <circle class="dot" cx="380" cy="100" r="3.5"/>
+        <circle class="dot" cx="470" cy="100" r="3.5"/>
+
+        <!-- gate network -->
+        <path class="w" d="M220 130 V170"/>
+        <circle class="dot" cx="220" cy="170" r="3.5"/>
+        <path class="w" d="M220 170 H380"/>
+        <circle class="dot" cx="320" cy="170" r="3.5"/>
+        <!-- zener G-S: anode at gate (bottom), cathode at source (top) -->
+        <path class="p" d="M320 170 V152 M320 130 V100"/>
+        <polygon class="pf" points="310,152 330,152 320,132"/>
+        <path class="p" d="M310 130 H330 M310 130 L306 125 M330 130 L334 135"/>
+        <text class="tp" x="336" y="146">D_Z</text>
+        <text class="ts" x="336" y="160">12V</text>
+        <!-- optional C_GS -->
+        <path class="w" d="M380 170 V146 M380 138 V100" style="stroke-dasharray:4 3"/>
+        <path class="w" d="M368 146 H392 M368 138 H392"/>
+        <text class="t" x="372" y="194">C_GS</text>
+        <text class="ts" x="372" y="208">100nF (선택)</text>
+        <!-- R_G to PGND -->
+        <path class="w" d="M220 170 V185 M220 230 V245"/>
+        <rect class="box" x="211" y="185" width="18" height="45" rx="2"/>
+        <path class="w" d="M205 245 H235 M211 252 H229 M216 259 H224"/>
+        <text class="t" x="236" y="204">R_G</text><text class="ts" x="236" y="220">47kΩ</text>
+        <text class="ts" x="196" y="282">PGND</text>
+
+        <!-- TVS after Q1 -->
+        <path class="p" d="M470 100 V148 M470 170 V215"/>
+        <polygon class="pf" points="458,170 482,170 470,150"/>
+        <path class="p" d="M456 148 H484 M456 148 L452 142 M484 148 L488 154"/>
+        <path class="w" d="M455 215 H485 M461 222 H479 M466 229 H474"/>
+        <text class="tp" x="494" y="166">D_IN</text>
+        <text class="ts" x="494" y="180">SMBJ15A</text>
+
+        <circle class="box" cx="905" cy="100" r="5"/>
+        <text class="t" x="700" y="86">→ 입력 필터 C_B·L1 (시트 5-2)</text>
+        <text class="ts" x="580" y="150">정상 접속: 바디 다이오드로 먼저 도통</text>
+        <text class="ts" x="580" y="166">→ VGS ≈ −12V → Q1 완전 ON</text>
+        <text class="ts" x="580" y="190">역접속: 게이트가 소스보다 높아져 Q1 OFF</text>
+        <text class="ts" x="580" y="206">→ 바디 다이오드도 역방향, 전류 차단</text>
+        <text class="ts" x="580" y="230">TVS는 Q1 뒤: 역접속 때 TVS가 순방향으로</text>
+        <text class="ts" x="580" y="246">도통해 퓨즈가 끊어지는 것을 방지</text>
+      </svg>
+      <div class="cap"><span>드레인 = 입력 쪽, 소스 = 부하 쪽 · D_Z는 서지 때 VGS를 ±25V 정격 안으로 제한 · C_GS(선택)는 R_G와 함께 소프트 스타트</span><span>시트 5-1</span></div>
+    </div>
+  </section>
+<section class="sheetsec" id="s5_2">
+    <h2>시트 5-2: 절연 모듈 입출력 필터</h2>
+    <div class="note">보드 1장</div>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>전원 경로</span>
+      <span><i class="sw" style="color:var(--muted)"></i>인덕터·공통모드 초크</span>
+      <span><i class="sw" style="color:var(--prot)"></i>절연 경계</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 400" role="img" aria-label="시트 5-2: TEN 40 입력·출력 노이즈 필터">
+        <path d="M480 20 V390" style="stroke:var(--prot);stroke-width:2;stroke-dasharray:8 6;fill:none"/>
+        <text class="tp" x="20" y="30">1차측 · 입력 필터</text>
+        <text class="tp" x="620" y="30">2차측 · 출력 필터</text>
+        <text class="ts" x="500" y="60">절연 경계</text>
+
+        <!-- rails primary -->
+        <circle class="box" cx="20" cy="100" r="5"/>
+        <text class="t" x="6" y="80">+12V</text><text class="ts" x="6" y="140">(보호 후)</text>
+        <path class="w" d="M25 100 H45 M95 100 H160 M220 100 H380"/>
+        <circle class="box" cx="20" cy="260" r="5"/>
+        <text class="t" x="6" y="312">PGND</text>
+        <path class="w" d="M25 260 H45 M95 260 H380"/>
+        <!-- L_CM_IN at connector side (right after TVS) -->
+        <rect class="fb" x="45" y="93" width="50" height="14" rx="2"/>
+        <rect class="fb" x="45" y="253" width="50" height="14" rx="2"/>
+        <path d="M70 110 V250" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3;fill:none"/>
+        <text class="t" x="44" y="86">L_CM_IN</text>
+        <text class="ts" x="40" y="290">ACM90V</text>
+        <!-- C_B electrolytic -->
+        <circle class="dot" cx="125" cy="100" r="3.5"/><circle class="dot" cx="125" cy="260" r="3.5"/>
+        <path class="w" d="M125 100 V172 M125 182 V260 M113 172 H137"/>
+        <path class="w" d="M113 184 Q125 178 137 184"/>
+        <text class="ts" x="109" y="166">+</text>
+        <text class="t" x="133" y="160">C_B</text><text class="ts" x="133" y="214">100µF</text><text class="ts" x="133" y="228">전해</text>
+        <!-- L1 -->
+        <rect class="fb" x="160" y="93" width="60" height="14" rx="2"/>
+        <text class="t" x="182" y="86">L1</text><text class="ts" x="166" y="124">10µH 5.2A</text>
+        <!-- C1 -->
+        <circle class="dot" cx="255" cy="100" r="3.5"/><circle class="dot" cx="255" cy="260" r="3.5"/>
+        <path class="w" d="M255 100 V172 M255 180 V260 M243 172 H267 M243 180 H267"/>
+        <text class="t" x="261" y="160">C1</text><text class="ts" x="261" y="214">10µF×2</text><text class="ts" x="261" y="228">50V</text>
+        <!-- C2 -->
+        <circle class="dot" cx="330" cy="100" r="3.5"/><circle class="dot" cx="330" cy="260" r="3.5"/>
+        <path class="w" d="M330 100 V172 M330 180 V260 M318 172 H342 M318 180 H342"/>
+        <text class="t" x="336" y="160">C2</text><text class="ts" x="336" y="214" style="font-size:10px">4.7µF</text><text class="ts" x="336" y="228" style="font-size:10px">+0.1µF</text>
+
+        <!-- module -->
+        <rect class="ic" x="380" y="70" width="200" height="220" rx="3"/>
+        <text class="ta" x="400" y="170">U12</text>
+        <text class="ts" x="400" y="188">TEN 40-1212E</text>
+        <text class="ts" x="400" y="204">(또는 후속 모델)</text>
+        <text class="tpin" x="386" y="104">+Vin</text>
+        <text class="tpin" x="386" y="264">−Vin</text>
+        <text class="tpin" x="574" y="104" text-anchor="end">+Vout</text>
+        <text class="tpin" x="574" y="264" text-anchor="end">−Vout</text>
+
+        <!-- C_Y below module -->
+        <circle class="dot" cx="360" cy="260" r="3.5"/><circle class="dot" cx="600" cy="260" r="3.5"/>
+        <path class="w" d="M360 260 V340 H475 M485 340 H600 V260"/>
+        <path class="w" d="M475 326 V354 M485 326 V354"/>
+        <text class="t" x="460" y="318">C_Y</text>
+        <text class="ts" x="420" y="372">1nF Y1/Y2 (옵션)</text>
+
+        <!-- rails secondary -->
+        <path class="w" d="M580 100 H650 M710 100 H770 M830 100 H925"/>
+        <path class="w" d="M580 260 H770 M830 260 H925"/>
+        <!-- C3 -->
+        <circle class="dot" cx="620" cy="100" r="3.5"/><circle class="dot" cx="620" cy="260" r="3.5"/>
+        <path class="w" d="M620 100 V172 M620 180 V260 M608 172 H632 M608 180 H632"/>
+        <text class="t" x="626" y="160">C3</text><text class="ts" x="626" y="214">10µF×2</text><text class="ts" x="626" y="228">+0.1µF</text>
+        <!-- L2 -->
+        <rect class="fb" x="650" y="93" width="60" height="14" rx="2"/>
+        <text class="t" x="666" y="86">L2</text><text class="ts" x="656" y="124">2.2µH 4A</text>
+        <!-- C4 -->
+        <circle class="dot" cx="740" cy="100" r="3.5"/><circle class="dot" cx="740" cy="260" r="3.5"/>
+        <path class="w" d="M740 100 V172 M740 180 V260 M728 172 H752 M728 180 H752"/>
+        <text class="t" x="746" y="160">C4</text><text class="ts" x="746" y="214">22µF×2</text>
+        <!-- L_CM_OUT -->
+        <rect class="fb" x="770" y="93" width="60" height="14" rx="2"/>
+        <rect class="fb" x="770" y="253" width="60" height="14" rx="2"/>
+        <path d="M800 110 V250" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3;fill:none"/>
+        <text class="t" x="768" y="86">L_CM_OUT</text><text class="ts" x="776" y="290">ACM90V</text>
+        <!-- C5 electrolytic -->
+        <circle class="dot" cx="870" cy="100" r="3.5"/><circle class="dot" cx="870" cy="260" r="3.5"/>
+        <path class="w" d="M870 100 V172 M870 182 V260 M858 172 H882"/>
+        <path class="w" d="M858 184 Q870 178 882 184"/>
+        <text class="ts" x="854" y="166">+</text>
+        <text class="t" x="878" y="160">C5</text><text class="ts" x="878" y="214">100µF</text><text class="ts" x="878" y="228">전해</text>
+        <circle class="box" cx="930" cy="100" r="5"/>
+        <text class="t" x="900" y="80">+12V_ISO</text>
+        <circle class="box" cx="930" cy="260" r="5"/>
+        <text class="t" x="900" y="290">GND_ISO</text>
+      </svg>
+      <div class="cap"><span>입력: L_CM_IN(커넥터 쪽, TVS 바로 뒤) → C_B(감쇠) → L1 → C1 → C2(핀 옆) · 출력: C3(핀 옆) → L2 → C4 → L_CM_OUT → C5(감쇠) · C_Y는 모듈 바로 옆에서 −Vin과 −Vout을 연결</span><span>시트 5-2</span></div>
+    </div>
+  </section>
+<section class="sheetsec" id="s4">
+    <h2>시트 4: 채널별 +10.5V LDO (TLV767)</h2>
+    <div class="note">채널마다</div>
+    <div class="legend">
+      <span><i class="sw" style="color:var(--wire)"></i>전원</span>
+      <span><i class="sw" style="color:var(--muted)"></i>페라이트 비드</span>
+      <span><i class="sw" style="color:var(--accent)"></i>IC</span>
+    </div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="시트 4: TLV767 10.5V LDO 전단·후단 회로">
+        <!-- input -->
+        <circle class="box" cx="30" cy="100" r="5"/>
+        <text class="t" x="10" y="80">+12V_ISO</text>
+        <path class="w" d="M35 100 H60 M100 100 H240"/>
+        <rect class="fb" x="60" y="93" width="40" height="14" rx="2"/>
+        <text class="ts" x="54" y="130">FB_IN</text><text class="ts" x="54" y="144">(선택)</text>
+        <circle class="dot" cx="130" cy="100" r="3.5"/><circle class="dot" cx="170" cy="100" r="3.5"/>
+        <path class="w" d="M130 100 V180 M130 188 V230 M118 180 H142 M118 188 H142"/>
+        <path class="w" d="M118 230 H142 M123 237 H137 M127 244 H133"/>
+        <path class="w" d="M170 100 V180 M170 188 V230 M158 180 H182 M158 188 H182"/>
+        <path class="w" d="M158 230 H182 M163 237 H177 M167 244 H173"/>
+        <text class="t" x="104" y="268">C_IN1</text><text class="ts" x="94" y="284">10µF 25V</text>
+        <text class="t" x="160" y="300">C_IN2</text><text class="ts" x="160" y="316">0.1µF</text>
+        <!-- EN tied to IN -->
+        <circle class="dot" cx="210" cy="100" r="3.5"/>
+        <path class="w" d="M210 100 V150 H240"/>
+
+        <!-- IC -->
+        <rect class="ic" x="240" y="70" width="160" height="130" rx="3"/>
+        <text class="ta" x="290" y="124">U8n</text>
+        <text class="ts" x="276" y="140">TLV76701DGNR</text>
+        <text class="tpin" x="246" y="104">IN</text>
+        <text class="tpin" x="246" y="154">EN</text>
+        <text class="tpin" x="394" y="104" text-anchor="end">OUT</text>
+        <text class="tpin" x="394" y="164" text-anchor="end">FB</text>
+        <text class="tpin" x="320" y="194" text-anchor="middle">GND / PowerPAD</text>
+        <path class="w" d="M320 200 V230 M305 230 H335 M311 237 H329 M316 244 H324"/>
+
+        <!-- output caps -->
+        <path class="w" d="M400 100 H700 M750 100 H900"/>
+        <!-- divider + CFF right next to IC -->
+        <circle class="dot" cx="440" cy="100" r="3.5"/><circle class="dot" cx="520" cy="100" r="3.5"/>
+        <path class="w" d="M440 100 V110 M440 150 V175 M440 215 V230"/>
+        <rect class="box" x="431" y="110" width="18" height="40" rx="2"/>
+        <rect class="box" x="431" y="175" width="18" height="40" rx="2"/>
+        <path class="w" d="M425 230 H455 M431 237 H449 M436 244 H444"/>
+        <path class="w" d="M400 160 H520"/>
+        <circle class="dot" cx="440" cy="160" r="3.5"/>
+        <path class="w" d="M520 100 V126 M520 134 V160 M508 126 H532 M508 134 H532"/>
+        <text class="t" x="454" y="126">R1</text><text class="ts" x="454" y="142">243kΩ</text>
+        <text class="t" x="454" y="196">R2</text><text class="ts" x="454" y="212">20.0kΩ</text>
+        <text class="t" x="538" y="126">CFF</text><text class="ts" x="538" y="142">100pF</text>
+        <text class="ts" x="420" y="60">VOUT = 0.8 × (1 + R1/R2) = 10.52V</text>
+
+        <!-- output caps -->
+        <circle class="dot" cx="610" cy="100" r="3.5"/><circle class="dot" cx="650" cy="100" r="3.5"/>
+        <path class="w" d="M610 100 V180 M610 188 V230 M598 180 H622 M598 188 H622"/>
+        <path class="w" d="M598 230 H622 M603 237 H617 M607 244 H613"/>
+        <path class="w" d="M650 100 V180 M650 188 V230 M638 180 H662 M638 188 H662"/>
+        <path class="w" d="M638 230 H662 M643 237 H657 M647 244 H653"/>
+        <text class="t" x="580" y="268">C_OUT1</text><text class="ts" x="580" y="284">10µF 16V</text>
+        <text class="t" x="640" y="300">C_OUT2</text><text class="ts" x="640" y="316">0.1µF</text>
+
+        <!-- output ferrite + local caps -->
+        <rect class="fb" x="700" y="93" width="50" height="14" rx="2"/>
+        <text class="ts" x="704" y="86">FB_OUT</text>
+        <circle class="dot" cx="790" cy="100" r="3.5"/><circle class="dot" cx="830" cy="100" r="3.5"/>
+        <path class="w" d="M790 100 V180 M790 188 V230 M778 180 H802 M778 188 H802"/>
+        <path class="w" d="M778 230 H802 M783 237 H797 M787 244 H793"/>
+        <path class="w" d="M830 100 V180 M830 188 V230 M818 180 H842 M818 188 H842"/>
+        <path class="w" d="M818 230 H842 M823 237 H837 M827 244 H833"/>
+        <text class="t" x="770" y="268">C_LOC</text><text class="ts" x="754" y="284">10µF + 0.1µF</text>
+        <circle class="box" cx="905" cy="100" r="5"/>
+        <text class="t" x="840" y="80">+10V5_CHn</text>
+        <text class="ts" x="850" y="130">→ 시트 3 U1 V+</text>
+      </svg>
+      <div class="cap"><span>채널마다 1개(U8a–U8h) · EN은 IN에 직결(상시 켜짐) · 입력은 반드시 안정화된 +12V_ISO · C_LOC는 출력단 IC V+ 핀 바로 옆 · 데이터시트 확인: FB = 2번, 분압 전류 40µA(≥5µA라 CFF 필수 아님, CFF×R1 = 24µs), COUT 약 20µF(1–220µF 범위), 0.3A 손실 0.45W(RθJA 60.1°C/W)</span><span>시트 4</span></div>
+    </div>
+  </section>
+<section class="sheetsec" id="s5_3">
+    <h2>시트 5-3: +9V_A / +5V_A 저잡음 LDO (TPS7A4901)</h2>
+    <div class="note">보드 1장 · 그림은 +9V_A(U9). +5V_A(U10)는 R1 31.6kΩ만 다름</div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 380" role="img" aria-label="TPS7A4901 저잡음 구성 회로도">
+        <!-- input -->
+        <circle class="box" cx="30" cy="110" r="5"/>
+        <text class="t" x="10" y="90">+12V_ISO</text>
+        <path class="w" d="M35 110 H60 M100 110 H220"/>
+        <rect class="fb" x="60" y="103" width="40" height="14" rx="2"/>
+        <text class="ts" x="62" y="136">FB_IN</text>
+        <circle class="dot" cx="130" cy="110" r="3.5"/><circle class="dot" cx="165" cy="110" r="3.5"/>
+        <path class="w" d="M130 110 V202 M130 210 V290 M118 202 H142 M118 210 H142"/>
+        <path class="w" d="M165 110 V202 M165 210 V290 M153 202 H177 M153 210 H177"/>
+        <text class="t" x="96" y="190" style="font-size:12px">C_IN1</text><text class="ts" x="96" y="250" style="font-size:10px">10µF 25V</text>
+        <text class="t" x="170" y="190" style="font-size:12px">C_IN2</text><text class="ts" x="170" y="250" style="font-size:10px">0.1µF</text>
+        <!-- EN -->
+        <circle class="dot" cx="200" cy="110" r="3.5"/>
+        <path class="w" d="M200 110 V150 H220"/>
+        <!-- IC -->
+        <rect class="ic" x="220" y="80" width="160" height="120" rx="3"/>
+        <text class="ta" x="276" y="132">U9</text>
+        <text class="ts" x="258" y="148">TPS7A4901</text>
+        <text class="tpin" x="226" y="114">IN</text>
+        <text class="tpin" x="226" y="154">EN</text>
+        <text class="tpin" x="374" y="114" text-anchor="end">OUT</text>
+        <text class="tpin" x="374" y="174" text-anchor="end">FB</text>
+        <text class="tpin" x="260" y="194" text-anchor="middle">NR/SS</text>
+        <text class="tpin" x="330" y="194" text-anchor="middle">GND</text>
+        <!-- NR cap -->
+        <path class="w" d="M260 200 V232 M260 240 V290 M248 232 H272 M248 240 H272"/>
+        <text class="t" x="196" y="272" style="font-size:12px">C_NR</text><text class="ts" x="180" y="286" style="font-size:10px">10nF C0G</text>
+        <!-- GND pin -->
+        <path class="w" d="M330 200 V290"/>
+        <!-- output -->
+        <path class="w" d="M380 110 H700 M760 110 H900"/>
+        <circle class="dot" cx="625" cy="110" r="3.5"/><circle class="dot" cx="660" cy="110" r="3.5"/>
+        <path class="w" d="M625 110 V202 M625 210 V290 M613 202 H637 M613 210 H637"/>
+        <path class="w" d="M660 110 V202 M660 210 V290 M648 202 H672 M648 210 H672"/>
+        <text class="t" x="590" y="314" style="font-size:12px">C_OUT1</text><text class="ts" x="594" y="328" style="font-size:10px">10µF</text>
+        <text class="t" x="648" y="314" style="font-size:12px">C_OUT2</text><text class="ts" x="652" y="328" style="font-size:10px">0.1µF</text>
+        <!-- divider with Kelvin top -->
+        <circle class="dot" cx="520" cy="110" r="3.5"/><circle class="dot" cx="580" cy="110" r="3.5"/>
+        <path class="w" d="M520 110 V130 M520 180 V200 M520 200 V215 M520 265 V290"/>
+        <rect class="box" x="511" y="130" width="18" height="50" rx="2"/>
+        <rect class="box" x="511" y="215" width="18" height="50" rx="2"/>
+        <path class="w" d="M380 170 H480 V200 H580"/>
+        <circle class="dot" cx="520" cy="200" r="3.5"/>
+        <path class="w" d="M580 110 V148 M580 156 V200 M568 148 H592 M568 156 H592"/>
+        <text class="t" x="534" y="150" style="font-size:12px">R1</text><text class="ts" x="534" y="164" style="font-size:10px">65.3k</text>
+        <text class="t" x="534" y="236" style="font-size:12px">R2</text><text class="ts" x="534" y="250" style="font-size:10px">10.0k</text>
+        <text class="t" x="596" y="150" style="font-size:12px">C_FF</text><text class="ts" x="596" y="164" style="font-size:10px">10nF C0G</text>
+        <text class="ts" x="470" y="96">켈빈 감지점 (C_OUT1 옆 패드에서)</text>
+        <!-- post RC filter -->
+        <rect class="box" x="700" y="100" width="60" height="20" rx="2"/>
+        <text class="t" x="708" y="94" style="font-size:12px">R_F1</text><text class="ts" x="716" y="136">10Ω</text>
+        <circle class="dot" cx="800" cy="110" r="3.5"/><circle class="dot" cx="835" cy="110" r="3.5"/>
+        <path class="w" d="M800 110 V202 M800 210 V290 M788 202 H812 M788 210 H812"/>
+        <path class="w" d="M835 110 V202 M835 210 V290 M823 202 H847 M823 210 H847"/>
+        <text class="t" x="770" y="314" style="font-size:12px">C_F1</text><text class="ts" x="774" y="328" style="font-size:10px">22µF</text>
+        <text class="t" x="828" y="314" style="font-size:12px">C_F2</text><text class="ts" x="830" y="328" style="font-size:10px">0.1µF</text>
+        <circle class="box" cx="905" cy="110" r="5"/>
+        <text class="ta" x="850" y="94">+9V_A_CHn</text>
+        <text class="ts" x="860" y="140">→ OPA189 ×2</text>
+        <text class="ts" x="520" y="360">후단 RC는 채널마다 1세트 (스타 분배 후). 차단 주파수 ≈ 720 Hz</text>
+        <!-- GND rail -->
+        <path class="w" d="M120 290 H850"/>
+        <path class="w" d="M330 290 V298 M315 298 H345 M321 305 H339 M326 312 H334"/>
+        <text class="ts" x="350" y="312">아날로그 GND (U9 GND 핀 기준)</text>
+      </svg>
+      <div class="cap"><span>+12V_ISO → FB_IN·C_IN → U9 (EN = IN, C_NR 10nF) → C_OUT → R1/R2 분압(켈빈) + C_FF 10nF → 채널별 R_F1 10Ω + C_F1 22µF → 부하 · VFB 1.185V: U9 8.92V, U10 4.93V(±2.5%) · tSS = 1.4ms/nF × C_NR: U9 10nF 14ms, U10 1nF 1.4ms(+5V_A가 먼저 올라와 DAC VREF ≤ VDD 유지)</span><span>저잡음 LDO</span></div>
+    </div>
+  </section>
+<section class="sheetsec" id="s5_4">
+    <h2>시트 5-4: 음전원 (TPS63710 → TPS7A3001 ×2)</h2>
+    <div class="note">보드 1장</div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 420" role="img" aria-label="TPS63710 반전 벅과 TPS7A3001 두 개로 된 음전원 회로">
+        <circle class="box" cx="25" cy="90" r="5"/><text class="t" x="8" y="72">+12V_ISO</text>
+        <path class="w" d="M30 90 H55 M95 90 H215"/><rect class="fb" x="55" y="83" width="40" height="14" rx="2"/><text class="ts" x="55" y="116">FB1 ≥1A</text>
+        <circle class="dot" cx="125" cy="90" r="3.5"/><circle class="dot" cx="170" cy="90" r="3.5"/><path class="w" d="M125 90 V118 M125 126 V154 M113 118 H137 M113 126 H137"/><text class="t" x="80" y="178" style="font-size:12px">C_IN1</text><text class="ts" x="80" y="192" style="font-size:10px">22µF 25V ×3</text><path class="w" d="M170 90 V118 M170 126 V154 M158 118 H182 M158 126 H182"/><text class="t" x="150" y="210" style="font-size:12px">C_IN2</text><text class="ts" x="150" y="224" style="font-size:10px">2.2µF 0603</text><path class="w" d="M110 154 H215 M590 230 H740 M600 200 V230 M710 200 V230"/><text class="ts" x="20" y="150">GND_PWR</text><text class="tpin" x="221" y="150">GND</text><text class="ts" x="640" y="246">GND_PWR</text>
+        <rect class="nbox" x="215" y="55" width="150" height="150" rx="3"/><text class="tn" x="270" y="125">U13</text><text class="ts" x="252" y="141">TPS63710</text><text class="ts" x="246" y="157">반전 벅 1.5MHz</text>
+        <text class="tpin" x="221" y="94">VIN</text><text class="tpin" x="221" y="114">EN</text><path class="w" d="M200 90 V110 H215"/><circle class="dot" cx="200" cy="90" r="3"/>
+        <text class="tpin" x="359" y="74" text-anchor="end">CP</text><text class="tpin" x="359" y="104" text-anchor="end">SW</text><text class="tpin" x="359" y="134" text-anchor="end">VOUT</text>
+        <text class="tpin" x="221" y="174">VAUX</text><text class="tpin" x="270" y="199" text-anchor="middle">VREF</text><text class="tpin" x="310" y="199" text-anchor="middle">FB</text><text class="tpin" x="350" y="199" text-anchor="middle">CAP</text>
+        <path class="w" d="M365 70 H420 V82 M420 90 V100 M408 82 H432 M408 90 H432 M365 100 H470"/><text class="t" x="430" y="74" style="font-size:12px">C_CP 10µF 25V ×3</text>
+        <path class="n" d="M470 100 H490"/><path class="n" d="M490 100 q7 -12 14 0 q7 -12 14 0 q7 -12 14 0 q7 -12 14 0"/><path class="n" d="M546 100 H600 V130 M365 130 H600"/><text class="t" x="488" y="122" style="font-size:12px">L 4.7µH</text><text class="ts" x="466" y="152">XFL4020-472ME</text>
+        <circle class="ndot" cx="600" cy="130" r="3.5"/>
+        <path class="n" d="M600 130 V164 M600 172 V200 M588 164 H612 M588 172 H612"/><text class="t" x="616" y="166" style="font-size:12px">C_O</text><text class="ts" x="616" y="180" style="font-size:10px">22µF 10V ×3</text>
+        <path class="n" d="M600 130 H640 M680 130 H710"/><rect class="fb" x="640" y="123" width="40" height="14" rx="2"/><text class="ts" x="642" y="117">FB2</text><text class="tn" x="612" y="122" style="font-size:12px">−5V</text>
+        <circle class="ndot" cx="710" cy="130" r="3.5"/><path class="n" d="M710 130 V164 M710 172 V200 M698 164 H722 M698 172 H722"/><text class="t" x="726" y="166" style="font-size:12px">C5</text><text class="ts" x="726" y="180" style="font-size:10px">10µF</text>
+        <path class="w" d="M270 205 V230"/><path class="w" d="M270 230 V242 M270 282 V294"/><rect class="box" x="261" y="242" width="18" height="40" rx="2"/><text class="t" x="284" y="260" style="font-size:12px">R1</text><text class="ts" x="284" y="274" style="font-size:10px">130k</text><path class="w" d="M270 294 H310 V205"/><circle class="dot" cx="270" cy="294" r="3"/>
+        <path class="w" d="M270 294 V306 M270 346 V358"/><rect class="box" x="261" y="306" width="18" height="40" rx="2"/><text class="t" x="284" y="324" style="font-size:12px">R2</text><text class="ts" x="284" y="338" style="font-size:10px">24.0k</text><path class="w" d="M262 358 H278"/>
+        <path class="w" d="M350 205 V240"/><path class="w" d="M350 240 V268 M350 276 V304 M338 268 H362 M338 276 H362"/><text class="t" x="366" y="270" style="font-size:12px">C_CAP</text><text class="ts" x="366" y="284" style="font-size:10px">220nF (램프 약 10ms)</text>
+        <path class="w" d="M215 170 H190 V240"/><path class="w" d="M190 240 V268 M190 276 V304 M178 268 H202 M178 276 H202"/><text class="t" x="120" y="270" style="font-size:12px">C_AUX</text><text class="ts" x="120" y="284" style="font-size:10px">220nF</text>
+        <text class="ts" x="215" y="390">VOUT = −0.778 × (1 + 130k/24.0k) = −4.99V · PG 미사용</text>
+        <path class="n" d="M710 130 H760 V220 H800"/><circle class="ndot" cx="760" cy="220" r="3"/>
+        <rect class="nbox" x="800" y="200" width="110" height="60" rx="3"/><text class="tn" x="840" y="228">U2</text><text class="ts" x="818" y="244">TPS7A3001</text>
+        <path class="n" d="M910 220 H960"/><circle class="box" cx="965" cy="220" r="5"/><text class="tn" x="925" y="212" style="font-size:12px">−3.3V</text><text class="ts" x="760" y="280" style="font-size:10px">LMH6321 ×8 V− (최대 약 156mA)</text>
+        <path class="n" d="M760 320 H800"/><circle class="ndot" cx="760" cy="320" r="3"/>
+        <rect class="nbox" x="800" y="300" width="110" height="60" rx="3"/><text class="tn" x="840" y="328">U2b</text><text class="ts" x="818" y="344">TPS7A3001</text>
+        <path class="n" d="M910 320 H960"/><circle class="box" cx="965" cy="320" r="5"/><text class="tn" x="925" y="312" style="font-size:12px">−3.3V_A</text><text class="ts" x="760" y="380" style="font-size:10px">R_F2 → OPA189·INA188 V− (최대 약 45mA)</text>
+        <path class="n" d="M760 220 V320"/>
+      </svg>
+      <div class="cap"><span>+12V_ISO → FB1 → C_IN(22µF ×3 + 2.2µF) → U13 TPS63710 (EN = VIN, C_CP 10µF ×3, L 4.7µH, C_O 22µF ×3, R1 130k / R2 24.0k → −4.99V) → FB2 → C5 → U2 TPS7A3001 → −3.3V(LMH6321 ×8) / U2b TPS7A3001 → −3.3V_A(아날로그) · TPS7A3001 PowerPAD = GND · TPS63710 노출 패드 = GND, 열 비아</span><span>음전원</span></div>
+    <ul class="notes" style="margin-top:8px"><li><b>U13 발열:</b> −5 V, VIN 12 V 효율 약 71–77 %(그림 14, 0.15–0.2 A)로 손실은 부하와 거의 상관없이 약 0.3 W입니다. RθJA 44.3 °C/W로 TA 85 °C에서 TJ 약 99 °C(0.4 W로 잡아도 103 °C)라 권장 125 °C 안입니다. U2(최대 약 0.26 W)와 붙어 있으니 GND_PWR 동박과 패드 열 비아를 넉넉히 둡니다.</li><li><b>U2 발열:</b> (4.99 − 3.34) V × 최대 156 mA ≈ 0.26 W, 전압 공차까지 넣으면 0.29 W. θJA 69.3 °C/W로 TA 85 °C에서 TJ 약 103–105 °C라 권장 125 °C 안입니다. LMH6321 ×8과는 멀리 둡니다.</li></ul>
+    </div>
+  </section>
+<section class="sheetsec" id="s5_5">
+    <h2>시트 5-5: 2차측 3.3V 전원 (벅 + LDO)</h2>
+    <div class="note">+12V_ISO 계통 · 2차측 · STM32H7을 2차측에 둘 때 기존 U11(TLV767 + R_S5 33Ω) 대체</div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 430" role="img" aria-label="시트 5-5: 2차측 3.3V 전원, 벅 3.9V와 LDO 3.3V">
+<circle class="box" cx="30" cy="100" r="5"/>
+<text class="ta" x="8" y="128" style="font-size:12px">+12V_ISO</text>
+<text class="ts" x="8" y="144" style="font-size:10px">(U12 출력 π 필터 뒤)</text>
+<path class="w" d="M35 100 H60 M100 100 H230"/>
+<rect class="fb" x="60" y="93" width="40" height="14" rx="2"/>
+<text class="ts" x="60" y="86" style="font-size:10px">FB_IN</text>
+<circle class="dot" cx="130" cy="100" r="3.5"/>
+<path class="w" d="M130 100 V122 M130 130 V144 M120 122 H140 M120 130 H140"/>
+<path class="w" d="M118 144 H142 M122 150 H138 M126 156 H134"/>
+<text class="ts" x="100" y="176" style="font-size:10px">C_IN1 10µF×2</text>
+<circle class="dot" cx="185" cy="100" r="3.5"/>
+<path class="w" d="M185 100 V122 M185 130 V144 M175 122 H195 M175 130 H195"/>
+<path class="w" d="M173 144 H197 M177 150 H193 M181 156 H189"/>
+<text class="ts" x="172" y="190" style="font-size:10px">0.1µF</text>
+<path class="w" d="M210 160 H230"/>
+<text class="ts" x="118" y="240" style="font-size:10px">R_EN1 249k → VIN</text><text class="ts" x="118" y="253" style="font-size:10px">R_EN2 39k → GND</text>
+<path class="w" d="M210 160 V226"/>
+<text class="ts" x="140" y="180" style="font-size:10px"></text>
+<rect class="ic" x="230" y="60" width="110" height="150" rx="3"/>
+<text class="ta" x="285" y="128" text-anchor="middle">U16</text>
+<text class="ts" x="285" y="146" text-anchor="middle">TPS62933F</text>
+<text class="ts" x="285" y="162" text-anchor="middle" style="font-size:10px">FCCM 벅</text>
+<text class="tpin" x="236" y="104">VIN</text>
+<text class="tpin" x="236" y="164">EN</text>
+<text class="tpin" x="334" y="74" text-anchor="end">BST</text>
+<text class="tpin" x="334" y="104" text-anchor="end">SW</text>
+<text class="tpin" x="334" y="194" text-anchor="end">FB</text>
+<text class="tpin" x="255" y="204">SS</text>
+<text class="tpin" x="300" y="204">RT</text>
+<path class="w" d="M262 210 V232"/>
+<path class="w" d="M254 232 H270 M254 240 H270 M262 240 V250"/>
+<path class="w" d="M250 250 H274 M254 256 H270 M258 262 H266"/>
+<text class="ts" x="236" y="282" style="font-size:10px">C_SS 10nF</text>
+<path class="w" d="M307 210 V222"/>
+<rect class="box" x="298" y="222" width="18" height="26" rx="2"/>
+<text class="ts" x="316" y="239" style="font-size:10px">R_RT 0Ω</text>
+<path class="w" d="M307 248 V256"/>
+<path class="w" d="M295 256 H319 M299 262 H315 M303 268 H311"/>
+<path class="w" d="M340 70 H372 V78 M364 78 H380 M364 86 H380 M372 86 V100"/>
+<text class="ts" x="386" y="84" style="font-size:10px">C_BST 0.1µF</text>
+<path class="w" d="M340 100 H400 M460 100 H560"/>
+<circle class="dot" cx="372" cy="100" r="3.5"/>
+<path class="w" d="M400 100 q7.5 -14 15 0 q7.5 -14 15 0 q7.5 -14 15 0 q7.5 -14 15 0"/>
+<text class="ts" x="400" y="124" style="font-size:10px">L1 3.3µH</text>
+<text class="ts" x="400" y="138" style="font-size:10px">차폐형 Isat≥5.8A</text>
+<circle class="dot" cx="490" cy="100" r="3.5"/>
+<path class="w" d="M490 100 V122 M490 130 V144 M480 122 H500 M480 130 H500"/>
+<path class="w" d="M478 144 H502 M482 150 H498 M486 156 H494"/>
+<text class="ts" x="462" y="172" style="font-size:10px">C_O1 22µF×2</text>
+<circle class="dot" cx="545" cy="100" r="3.5"/>
+<path class="w" d="M545 100 V112"/>
+<rect class="box" x="536" y="112" width="18" height="38" rx="2"/>
+<text class="ts" x="556" y="135" style="font-size:10px">R_FBT 39.2k</text>
+<path class="w" d="M545 150 V190"/>
+<circle class="dot" cx="545" cy="190" r="3.5"/>
+<path class="w" d="M545 190 V198"/>
+<rect class="box" x="536" y="198" width="18" height="34" rx="2"/>
+<text class="ts" x="556" y="219" style="font-size:10px">R_FBB 10.0k</text>
+<path class="w" d="M545 232 V240"/>
+<path class="w" d="M533 240 H557 M537 246 H553 M541 252 H549"/>
+<path class="w" d="M545 190 H340"/>
+<text class="ta" x="470" y="82" style="font-size:11px">+4V0_SW</text>
+<path class="w" d="M545 100 H600 M640 100 H710"/>
+<rect class="fb" x="600" y="93" width="40" height="14" rx="2"/>
+<text class="ts" x="600" y="86" style="font-size:10px">FB_POST</text>
+<circle class="dot" cx="668" cy="100" r="3.5"/>
+<path class="w" d="M668 100 V122 M668 130 V144 M658 122 H678 M658 130 H678"/>
+<path class="w" d="M656 144 H680 M660 150 H676 M664 156 H672"/>
+<text class="ts" x="676" y="132" style="font-size:10px">22µF</text>
+<rect class="ic" x="710" y="78" width="110" height="60" rx="3"/>
+<text class="ta" x="718" y="98">U11</text>
+<text class="ts" x="718" y="114" style="font-size:10px">TPS7A8101DRBR</text>
+<text class="ts" x="718" y="130" style="font-size:10px">3.27V 가변 1A</text>
+<path class="w" d="M765 138 V150"/>
+<path class="w" d="M753 150 H777 M757 156 H773 M761 162 H769"/>
+<path class="w" d="M820 100 H900"/>
+<circle class="dot" cx="860" cy="100" r="3.5"/>
+<path class="w" d="M860 100 V122 M860 130 V144 M850 122 H870 M850 130 H870"/>
+<path class="w" d="M848 144 H872 M852 150 H868 M856 156 H864"/>
+<text class="ts" x="830" y="172" style="font-size:10px">10µF+0.1µF</text>
+<circle class="box" cx="905" cy="100" r="5"/>
+<text class="ta" x="840" y="82" style="font-size:12px">+3.3V_D</text>
+<text class="ts" x="600" y="200" style="font-size:10px">→ STM32H7 VDD (각 핀 0.1µF), U14 ISO7742F VCC2</text>
+<circle class="dot" cx="890" cy="100" r="3.5"/>
+<path class="w" d="M890 100 V290 H760"/>
+<rect class="fb" x="720" y="283" width="40" height="14" rx="2"/>
+<text class="ts" x="720" y="276" style="font-size:10px">FB_D</text>
+<path class="w" d="M720 290 H650"/>
+<circle class="dot" cx="690" cy="290" r="3.5"/>
+<path class="w" d="M690 290 V312 M690 320 V334 M680 312 H700 M680 320 H700"/>
+<path class="w" d="M678 334 H702 M682 340 H698 M686 346 H694"/>
+<text class="ts" x="698" y="322" style="font-size:10px">10µF</text>
+<circle class="box" cx="645" cy="290" r="5"/>
+<text class="ta" x="590" y="276" style="font-size:12px">+3.3V_DA</text>
+<text class="ts" x="560" y="360" style="font-size:10px">→ 정밀부 로직</text>
+<text class="t" x="10" y="330" style="font-size:12px">STM32H7 VDDA / VREF+ :</text>
+<text class="ts" x="10" y="350" style="font-size:10px">+3.3V_D → FB_A → VDDA (1µF+0.1µF)</text>
+<text class="ts" x="10" y="368" style="font-size:10px">VREF+ ← 외부 기준 REF3030 3.0 V (내장 ADC 감시용, 입출력 0.1µF)</text>
+<text class="ts" x="10" y="410" style="font-size:10px">접지: 벅 고전류 루프(VIN–SW–GND)는 작게, 정밀 아날로그부와 떨어진 보드 가장자리에 배치. GND는 U12 출력 커패시터 근처 한 점에서 AGND와 연결</text>
+</svg>
+      <div class="cap"><span>+12V_ISO → FB_IN + C_IN → U16 TPS62933F (FCCM, 3.94V) → L1 3.3µH + C_O → FB_POST + 22µF → U11 TPS7A8101 (30.9k/10.0k, 3.27V) → +3.3V_D (MCU) / FB_D → +3.3V_DA (ADC 로직)</span><span>시트 5-5</span></div>
+    </div>
+    <div class="tbl" style="margin-top:12px">
+      <table>
+        <thead><tr><th>부하 (+3.3V_D)</th><th>설계 전류</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>STM32H7 (코어 + 주변장치)</td><td class="num">≤ 400 mA</td><td>480 MHz 전체 동작 기준 여유값. 실제 값은 모델·클럭으로 확인</td></tr>
+          <tr><td>U14 ISO7742F VCC2, LED 등</td><td class="num">≤ 50 mA</td><td></td></tr>
+          <tr><td><b>합계 (설계 최대)</b></td><td class="num"><b>500 mA</b></td><td>U11 손실 (3.94 − 3.27) × 0.5 = 0.34 W</td></tr>
+          <tr><td>+12V_ISO 쪽 전류</td><td class="num">약 0.2 A</td><td>3.94V × 0.5A ÷ 효율 0.85 ÷ 12V. 이전 방식(LDO 직결)이면 4.3 W 발열</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes" style="margin-top:8px">
+      <li><b>왜 벅 + LDO인가:</b> 12V에서 3.3V로 LDO 한 번에 내리면 0.5 A에서 4.35 W가 나서 소형 패키지로는 불가능합니다. 벅으로 3.94 V까지 내리고 LDO로 마무리하면 발열은 0.34 W로 줄고 LDO가 스위칭 리플을 한 번 더 걸러 줍니다.</li>
+      <li><b>FCCM(TPS62933F):</b> 경부하에서도 고정 주파수로 동작해 리플 스펙트럼이 한곳에 모입니다. PFM(버스트) 버전은 가변 저주파 리플이 생길 수 있어 정밀 아날로그 옆에서는 피합니다.</li>
+      <li><b>출력 전압:</b> V_OUT = 0.8 V × (1 + 39.2k / 10.0k) ≈ 3.94 V (VFB 784–816 mV → 3.86–4.02 V). C_SS 10 nF → 약 1.45 ms. 데이터시트 SLUSEA4D로 확인했습니다.</li>
+      <li><b>EN:</b> 이전 R_EN 100k는 EN을 12 V로 끌어올려 절대 최대 6 V를 넘었습니다. R_EN1 249k + R_EN2 39.0k(EN–GND) 분압으로 바꿨습니다: 기동 약 8.8 V, 정지 약 8.1 V, 12 V에서 VEN ≈ 1.7 V.</li>
+      <li><b>RT:</b> RT를 GND에 직접(&lt; 1 kΩ) 연결하면 1.2 MHz입니다(표 9-1). R_RT를 0 Ω으로 정했습니다.</li>
+      <li><b>L1:</b> 3.3 µH, Isat ≥ 5.8 A(표 10-2). 리플 약 0.67 A pp로 하한 0.3 A보다 여유가 있고, HS 전류 제한 5.8 A에서도 포화되지 않아 출력 단락에 견딥니다. 이전 6.8 µH는 리플 0.33 A로 하한에 붙어 있었습니다.</li>
+      <li><b>U11 TPS7A8101:</b> TLV76733은 0.5 A 드롭아웃이 최대 0.75 V라 벅을 4.5 V로 올려야 했고, 최악 손실 0.71 W에서 TJ 약 128 °C(TA 85 °C)였습니다. 드롭아웃 최대 250 mV(0.5 A)인 TPS7A8101DRBR로 바꾸고 벅을 3.94 V로 낮춰 최악 0.48 W, TJ 약 108 °C(RθJA 47.8 °C/W)가 됐습니다. 출력은 30.9k/10.0k로 3.27 V(정확도 ±3 %), C_NR 10 nF(기동 약 1.7 ms), C_OUT 10 µF 10 V X7R 0805. 패드는 GND_PWR 동박과 비아에 붙입니다.</li>
+      <li><b>U16 발열:</b> 12 V → 3.94 V, 0.5 A에서 효율 약 90–92 %(그림 8-19), 손실 약 0.2 W. RθJA 60–112 °C/W로 TA 85 °C에서 TJ 약 97–107 °C라 권장 150 °C보다 충분히 낮습니다.</li>
+      <li><b>배치:</b> U16과 L1은 정밀 아날로그(시트 1–3)에서 멀리, U12 절연 모듈 출력 가까이에 둡니다. 스위칭 노드(SW) 동박은 작게 하고 아날로그 신호선 아래를 지나지 않게 합니다.</li>
+      <li><b>호스트 절연:</b> STM32H7은 2차측에 있고 외부 호스트와는 U14 ISO7742F로 절연됩니다(시트 5-6). 시트 7(+5V 계통 STM32H7 전원)은 1차측에 별도 MCU를 둘 때만 필요합니다.</li>
+    </ul>
+  </section>
+<section class="sheetsec" id="s6">
+    <h2>시트 6: +5V 3A 입력 보호 (eFuse)</h2>
+    <div class="note">별도 회로 · 1차측</div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="+5V 3A 입력 보호 회로, eFuse 방식">
+        <!-- rails -->
+        <circle class="box" cx="30" cy="100" r="5"/>
+        <text class="t" x="14" y="80">+5V 입력</text>
+        <path class="w" d="M35 100 H40 M80 100 H115 M155 100 H230 M410 100 H460 M520 100 H905"/>
+        <circle class="box" cx="30" cy="280" r="5"/>
+        <text class="t" x="14" y="306">PGND</text>
+        <path class="w" d="M35 280 H115 M155 280 H905"/>
+        <circle class="box" cx="910" cy="100" r="5"/>
+        <circle class="box" cx="910" cy="280" r="5"/>
+        <text class="t" x="822" y="80">+5V_OUT</text><text class="ts" x="834" y="128">최대 3A</text>
+        <text class="t" x="840" y="306">PGND</text>
+
+        <!-- fuse -->
+        <rect class="pbox" x="40" y="92" width="40" height="16" rx="2"/>
+        <text class="tp" x="50" y="128">F1</text><text class="ts" x="26" y="142" style="font-size:10px">0454005</text>
+
+        <!-- TVS -->
+        <circle class="dot" cx="100" cy="100" r="3.5"/><circle class="dot" cx="100" cy="280" r="3.5"/>
+        <path class="p" d="M100 100 V170 M100 192 V280"/>
+        <polygon class="pf" points="88,192 112,192 100,172"/>
+        <path class="p" d="M86 170 H114 M86 170 L82 164 M114 170 L118 176"/>
+        <text class="tp" x="62" y="226">D1</text><text class="ts" x="40" y="242">SMBJ6.0A</text>
+        <!-- L_CM with 0-ohm bypass pads -->
+        <rect class="fb" x="115" y="93" width="40" height="14" rx="2"/>
+        <rect class="fb" x="115" y="273" width="40" height="14" rx="2"/>
+        <path d="M135 110 V270" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3;fill:none"/>
+        <text class="t" x="112" y="86" style="font-size:12px">L_CM</text>
+
+        <!-- C0 electrolytic at connector side -->
+        <circle class="dot" cx="172" cy="100" r="3.5"/><circle class="dot" cx="172" cy="280" r="3.5"/>
+        <path class="w" d="M172 100 V182 M172 192 V280 M162 182 H182"/>
+        <path class="w" d="M162 194 Q172 188 182 194"/>
+        <text class="t" x="156" y="304" style="font-size:12px">C0</text><text class="ts" x="156" y="318">100µF 전해</text>
+        <text class="ts" x="100" y="60">L_CM: ACM90V 또는 0Ω 점퍼 (양 권선)</text>
+        <!-- C_IN -->
+        <circle class="dot" cx="195" cy="100" r="3.5"/><circle class="dot" cx="195" cy="280" r="3.5"/>
+        <path class="w" d="M195 100 V182 M195 190 V280 M183 182 H207 M183 190 H207"/>
+        <text class="t" x="200" y="226">C1</text><text class="ts" x="200" y="242">1µF</text><text class="ts" x="200" y="256">+0.1µF</text>
+
+        <!-- eFuse -->
+        <rect class="ic" x="230" y="70" width="180" height="140" rx="3"/>
+        <text class="ta" x="290" y="132">U1</text>
+        <text class="ts" x="272" y="148">TPS25947</text>
+        <text class="tpin" x="236" y="104">IN</text>
+        <text class="tpin" x="404" y="104" text-anchor="end">OUT</text>
+        <text class="tpin" x="236" y="164">EN/UVLO</text>
+        <text class="tpin" x="262" y="204" text-anchor="middle">ILIM</text>
+        <text class="tpin" x="322" y="204" text-anchor="middle">OVC</text>
+        <text class="tpin" x="382" y="204" text-anchor="middle">GND</text>
+        <!-- EN tied to IN through divider top -->
+        <path class="w" d="M215 100 V160 H230"/>
+        <circle class="dot" cx="215" cy="100" r="3.5"/>
+        <!-- ILIM resistor -->
+        <path class="w" d="M262 210 V222 M262 262 V280"/>
+        <rect class="box" x="253" y="222" width="18" height="40" rx="2"/>
+        <circle class="dot" cx="262" cy="280" r="3.5"/>
+        <text class="t" x="230" y="320" style="font-size:12px">R_ILIM 887Ω</text>
+        <!-- OVC setting -->
+        <path class="w" d="M322 210 V250" style="stroke-dasharray:4 3"/>
+        <text class="ts" x="300" y="266">OVCSEL 개방 5.7V</text>
+        <!-- GND -->
+        <path class="w" d="M382 210 V280"/>
+        <circle class="dot" cx="382" cy="280" r="3.5"/>
+
+        <!-- output filter -->
+        <rect class="fb" x="460" y="93" width="60" height="14" rx="2"/>
+        <text class="t" x="476" y="86">L1</text><text class="ts" x="456" y="128">2.2µH ≥5A</text>
+        <circle class="dot" cx="440" cy="100" r="3.5"/><circle class="dot" cx="440" cy="280" r="3.5"/>
+        <path class="w" d="M440 100 V182 M440 190 V280 M428 182 H452 M428 190 H452"/>
+        <text class="t" x="446" y="232" style="font-size:12px">C2</text><text class="ts" x="446" y="246">0.1µF</text>
+        <circle class="dot" cx="580" cy="100" r="3.5"/><circle class="dot" cx="580" cy="280" r="3.5"/>
+        <path class="w" d="M580 100 V182 M580 190 V280 M568 182 H592 M568 190 H592"/>
+        <text class="t" x="590" y="176">C3</text><text class="ts" x="590" y="214">22µF ×2</text><text class="ts" x="590" y="228">X7R 10V</text>
+        <circle class="dot" cx="690" cy="100" r="3.5"/><circle class="dot" cx="690" cy="280" r="3.5"/>
+        <path class="w" d="M690 100 V182 M690 192 V280 M678 182 H702"/>
+        <path class="w" d="M678 194 Q690 188 702 194"/>
+        <text class="ts" x="674" y="176">+</text>
+        <text class="t" x="700" y="176">C4</text><text class="ts" x="700" y="214">220µF 10V</text><text class="ts" x="700" y="228">전해 (감쇠)</text>
+      </svg>
+      <div class="cap"><span>F1 → D1(TVS) → L_CM(공통모드 초크 / 0Ω) → C0(링잉 감쇠) → C1 → U1(eFuse: 역극성·과전압·전류 제한·역전류 차단) → C2 → L1 → C3·C4 → 부하</span><span>권장안</span></div>
+    </div>
+  </section>
+<section class="sheetsec" id="s7">
+    <h2>시트 7: STM32H7 3.3V 전원 (TLV76733)</h2>
+    <div class="note">+5V 계통 · 1차측 · STM32H7을 2차측에 두면 시트 5-5를 쓰고, 이 시트는 1차측에 MCU를 둘 때만 사용</div>
+    <div class="sheet">
+      <svg viewBox="0 0 1000 470" role="img" aria-label="TLV76733 3.3V LDO와 STM32H7 전원 분배">
+        <!-- input -->
+        <circle class="box" cx="30" cy="100" r="5"/>
+        <text class="t" x="10" y="80">+5V_OUT</text>
+        <text class="ts" x="10" y="150">(+5V 보호 회로)</text>
+        <path class="w" d="M35 100 H60 M100 100 H230"/>
+        <rect class="fb" x="60" y="93" width="40" height="14" rx="2"/>
+        <text class="ts" x="66" y="126">FB1</text>
+        <circle class="dot" cx="135" cy="100" r="3.5"/><circle class="dot" cx="170" cy="100" r="3.5"/>
+        <path class="w" d="M135 100 V172 M135 180 V230 M123 172 H147 M123 180 H147"/>
+        <path class="w" d="M170 100 V172 M170 180 V230 M158 172 H182 M158 180 H182"/>
+        <text class="t" x="110" y="160" style="font-size:12px">C1</text><text class="ts" x="96" y="212" style="font-size:10px">10µF</text>
+        <text class="t" x="176" y="160" style="font-size:12px">C2</text><text class="ts" x="176" y="212" style="font-size:10px">0.1µF</text>
+        <!-- EN tied to IN -->
+        <circle class="dot" cx="205" cy="100" r="3.5"/>
+        <path class="w" d="M205 100 V150 H230"/>
+        <!-- LDO -->
+        <rect class="ic" x="230" y="70" width="160" height="120" rx="3"/>
+        <text class="ta" x="282" y="124">U1</text>
+        <text class="ts" x="252" y="140">TLV76733DGNR</text>
+        <text class="ts" x="268" y="156">3.3V 고정</text>
+        <text class="tpin" x="236" y="104">IN</text>
+        <text class="tpin" x="236" y="154">EN</text>
+        <text class="tpin" x="384" y="104" text-anchor="end">OUT</text>
+        <text class="tpin" x="310" y="184" text-anchor="middle">GND / PAD</text>
+        <path class="w" d="M310 190 V230"/>
+        <!-- GND rail for LDO section -->
+        <path class="w" d="M120 230 H500"/>
+        <path class="w" d="M310 230 V238 M295 238 H325 M301 245 H319 M306 252 H314"/>
+        <text class="ts" x="330" y="250">GND</text>
+        <!-- output -->
+        <path class="w" d="M390 100 H960"/>
+        <circle class="dot" cx="430" cy="100" r="3.5"/><circle class="dot" cx="465" cy="100" r="3.5"/>
+        <path class="w" d="M430 100 V172 M430 180 V230 M418 172 H442 M418 180 H442"/>
+        <path class="w" d="M465 100 V172 M465 180 V230 M453 172 H477 M453 180 H477"/>
+        <text class="t" x="404" y="160" style="font-size:12px">C3</text><text class="ts" x="400" y="212" style="font-size:10px">10µF</text>
+        <text class="t" x="471" y="160" style="font-size:12px">C4</text><text class="ts" x="471" y="212" style="font-size:10px">0.1µF</text>
+        <circle class="box" cx="965" cy="100" r="5"/>
+        <text class="ta" x="900" y="86">+3V3</text>
+
+        <!-- branch: VDD digital -->
+        <circle class="dot" cx="570" cy="100" r="3.5"/>
+        <path class="w" d="M570 100 V300"/>
+        <rect class="box" x="510" y="300" width="130" height="60" rx="3"/>
+        <text class="t" x="520" y="322">VDD ×n</text>
+        <text class="ts" x="520" y="340">핀마다 100nF</text>
+        <text class="ts" x="520" y="354">+ 벌크 4.7µF ×1</text>
+
+        <!-- branch: VDDA / VREF+ via ferrite -->
+        <circle class="dot" cx="730" cy="100" r="3.5"/>
+        <path class="w" d="M730 100 V200 M730 240 V300"/>
+        <rect class="fb" x="723" y="200" width="14" height="40" rx="2"/>
+        <text class="t" x="744" y="214" style="font-size:12px">FB2</text>
+        <text class="ts" x="744" y="230">600Ω@100MHz</text>
+        <rect class="box" x="660" y="300" width="150" height="60" rx="3"/>
+        <text class="t" x="670" y="322">VDDA · VREF+</text>
+        <text class="ts" x="670" y="340">각각 1µF + 100nF</text>
+        <text class="ts" x="670" y="354">(아날로그 레일 +3V3A)</text>
+
+        <!-- branch: VBAT / VDD33USB -->
+        <circle class="dot" cx="890" cy="100" r="3.5"/>
+        <path class="w" d="M890 100 V300"/>
+        <rect class="box" x="826" y="300" width="168" height="60" rx="3"/>
+        <text class="t" x="836" y="322">VBAT · USB</text>
+        <text class="ts" x="836" y="340">VBAT 100nF</text>
+        <text class="ts" x="836" y="354">VDD33USB 1µF+100nF</text>
+
+        <!-- MCU-local items -->
+        <rect class="ic" x="40" y="390" width="954" height="64" rx="3"/>
+        <text class="ta" x="52" y="410">U2 STM32H7 (핀에서 직접 GND로 연결하는 부품)</text>
+        <text class="ts" x="52" y="428">VCAP: 내부 LDO 사용 모델은 데이터시트 지정값(예: 핀당 2.2µF, 저 ESR) · NRST 100nF</text>
+        <text class="ts" x="52" y="444">BOOT0 10kΩ 풀다운 · SMPS 내장 모델(H7xx...SMPS)은 데이터시트의 SMPS 회로를 따름</text>
+
+        <!-- test point -->
+        <circle class="box" cx="520" cy="100" r="4"/>
+        <text class="ts" x="506" y="86">TP</text>
+      </svg>
+      <div class="cap"><span>+5V_OUT → FB1 → C1·C2 → U1 TLV76733 (EN = IN) → C3·C4 → +3V3 → VDD(디지털) / FB2 → VDDA·VREF+(아날로그) / VBAT·USB</span><span>3.3V 전원</span></div>
+    </div>
+  </section></main></div></body></html>
