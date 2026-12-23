@@ -152,7 +152,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 <header class="intro"><h1>정밀출력 전원부 회로도</h1>
 <p>전원부 시트(4, 5, 5-1–5-5)와 별도·옵션 회로(시트 6, 7)의 회로도만 모았습니다. 그림과 부품 값은 통합 패키지 페이지와 같습니다.</p>
 <p>설명·전류 예산·발열은 <b>정밀출력 전원부</b> 문서(deliverables/power/정밀출력_전원부.html), KiCad 원본 도면은 deliverables/power/정밀출력_전원부_회로도.pdf(시트 4, 5, 5-1–5-5)에 있습니다.</p></header>
-<nav class="toc" aria-label="목차"><a href="#pw_dist"><span class="n">개요</span>전원 분배 개요</a><a href="#s5"><span class="n">회로도</span>시트 5 절연 전원과 분배</a><a href="#s5_1"><span class="n">회로도</span>시트 5-1 입력 보호</a><a href="#s5_2"><span class="n">회로도</span>시트 5-2 절연 모듈 필터</a><a href="#s4"><span class="n">회로도</span>시트 4 채널별 +10.5 V</a><a href="#s4c"><span class="n">회로도</span>시트 4 세부 TLV76701 입력·출력</a><a href="#s5_3"><span class="n">회로도</span>시트 5-3 +9V_A / +5V_A</a><a href="#s5_3c"><span class="n">회로도</span>시트 5-3·5 세부 TPS7A4901 입력·출력</a><a href="#s5_4"><span class="n">회로도</span>시트 5-4 음전원</a><a href="#s5_4c"><span class="n">회로도</span>시트 5-4 세부 TPS63710 입력·출력</a><a href="#s5_4d"><span class="n">회로도</span>시트 5-4 세부 TPS7A3001 입력·출력</a><a href="#s5_5"><span class="n">회로도</span>시트 5-5 디지털 3.3 V</a><a href="#s5_5c"><span class="n">회로도</span>시트 5-5 세부 TPS62933F 입력·출력</a><a href="#s5_5d"><span class="n">회로도</span>시트 5-5 세부 TPS7A8101 입력·출력</a><a href="#s6"><span class="n">회로도</span>시트 6 +5 V eFuse</a><a href="#s6c"><span class="n">회로도</span>시트 6 세부 TPS259472A 입력·출력</a><a href="#s7"><span class="n">회로도</span>시트 7 1차측 MCU 3.3 V</a></nav>
+<nav class="toc" aria-label="목차"><a href="#pw_dist"><span class="n">개요</span>전원 분배 개요</a><a href="#s5"><span class="n">회로도</span>시트 5 절연 전원과 분배</a><a href="#s5_1"><span class="n">회로도</span>시트 5-1 입력 보호</a><a href="#s5_2"><span class="n">회로도</span>시트 5-2 절연 모듈 필터</a><a href="#s4"><span class="n">회로도</span>시트 4 채널별 +10.5 V</a><a href="#s4c"><span class="n">회로도</span>시트 4 세부 TLV76701 입력·출력</a><a href="#s5_3"><span class="n">회로도</span>시트 5-3 +9V_A / +5V_A</a><a href="#s5_3c"><span class="n">회로도</span>시트 5-3·5 세부 TPS7A4901 입력·출력</a><a href="#s5_4"><span class="n">회로도</span>시트 5-4 음전원</a><a href="#s5_4c"><span class="n">회로도</span>시트 5-4 세부 TPS63710 입력·출력</a><a href="#s5_4d"><span class="n">회로도</span>시트 5-4 세부 TPS7A3001 입력·출력</a><a href="#s5_5"><span class="n">회로도</span>시트 5-5 디지털 3.3 V</a><a href="#s5_5c"><span class="n">회로도</span>시트 5-5 세부 TPS62933F 입력·출력</a><a href="#s5_5d"><span class="n">회로도</span>시트 5-5 세부 TPS7A8101 입력·출력</a><a href="#s6"><span class="n">회로도</span>시트 6 +5 V eFuse</a><a href="#s6c"><span class="n">회로도</span>시트 6 세부 LM74502 입력·출력</a><a href="#s7"><span class="n">회로도</span>시트 7 1차측 MCU 3.3 V</a></nav>
 <main><section class="sheetsec" id="pw_dist">
     <h2>전원 분배의 원리와 신호 흐름</h2>
     <p class="sub">시트 4·5·5-1–5-5와 3-2(+3V3_ADC)에 흩어진 전원을 한 장으로 모았습니다. 넷 이름은 KiCad 기준이고, 근거는 <code>deliverables/kicad/README.md</code>의 전원 넷 표와 각 레귤레이터 데이터시트 점검 절입니다.</p>
@@ -1972,10 +1972,10 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 </ul>
   </section>
 <section class="sheetsec" id="s6">
-    <h2>시트 6: +5V 3A 입력 보호 (eFuse)</h2>
+    <h2>시트 6: +5V 3A 입력 보호 (역극성·과전압 차단)</h2>
     <div class="note">선택 품목 · 1차측 · 1차측에 MCU를 따로 둘 때(시트 7)만 사용 · 구매 목록 주문 수량에서 제외</div>
     <div class="sheet">
-      <svg viewBox="0 0 1000 330" role="img" aria-label="+5V 3A 입력 보호 회로, eFuse 방식">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="+5V 3A 입력 보호 회로, LM74502와 역직렬 N-MOSFET 방식">
         <!-- rails -->
         <circle class="box" cx="30" cy="100" r="5"/>
         <text class="t" x="14" y="80">+5V 입력</text>
@@ -2015,15 +2015,15 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <path class="w" d="M195 100 V182 M195 190 V280 M183 182 H207 M183 190 H207"/>
         <text class="t" x="200" y="226">C1</text><text class="ts" x="200" y="242">1µF</text><text class="ts" x="200" y="256">+0.1µF</text>
 
-        <!-- eFuse -->
+        <!-- LM74502 + Q1/Q2 -->
         <rect class="ic" x="230" y="70" width="180" height="140" rx="3"/>
-        <text class="ta" x="290" y="132">U1</text>
-        <text class="ts" x="272" y="148">TPS25947</text>
+        <text class="ta" x="300" y="132">U1</text>
+        <text class="ts" x="262" y="148">LM74502</text><text class="ts" x="306" y="184" style="font-size:10px">+ Q1·Q2 AOD4184A</text>
         <text class="tpin" x="236" y="104">IN</text>
         <text class="tpin" x="404" y="104" text-anchor="end">OUT</text>
         <text class="tpin" x="236" y="164">EN/UVLO</text>
-        <text class="tpin" x="262" y="204" text-anchor="middle">ILIM</text>
-        <text class="tpin" x="322" y="204" text-anchor="middle">OVC</text>
+        <text class="tpin" x="262" y="204" text-anchor="middle">OV</text>
+        <text class="tpin" x="322" y="204" text-anchor="middle">GATE</text>
         <text class="tpin" x="382" y="204" text-anchor="middle">GND</text>
         <!-- EN tied to IN through divider top -->
         <path class="w" d="M215 100 V160 H230"/>
@@ -2032,10 +2032,10 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <path class="w" d="M262 210 V222 M262 262 V280"/>
         <rect class="box" x="253" y="222" width="18" height="40" rx="2"/>
         <circle class="dot" cx="262" cy="280" r="3.5"/>
-        <text class="t" x="230" y="320" style="font-size:12px">R_ILIM 887Ω</text>
+        <text class="t" x="230" y="320" style="font-size:12px">R_OV 100k/26.1k</text>
         <!-- OVC setting -->
-        <path class="w" d="M322 210 V250" style="stroke-dasharray:4 3"/>
-        <text class="ts" x="300" y="266">OVCSEL 개방 5.7V</text>
+        <path class="w" d="M322 210 V226" style="stroke-dasharray:4 3"/>
+        <text class="ts" x="322" y="242" text-anchor="middle" style="font-size:9.5px">R_G 1k</text><text class="ts" x="322" y="256" text-anchor="middle" style="font-size:9.5px">C_dVdt 47nF</text>
         <!-- GND -->
         <path class="w" d="M382 210 V280"/>
         <circle class="dot" cx="382" cy="280" r="3.5"/>
@@ -2055,128 +2055,136 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
         <text class="ts" x="674" y="176">+</text>
         <text class="t" x="700" y="176">C4</text><text class="ts" x="700" y="214">220µF 10V</text><text class="ts" x="700" y="228">전해 (감쇠)</text>
       </svg>
-      <div class="cap"><span>F1 → D1(TVS) → L_CM(공통모드 초크 / 0Ω) → C0(링잉 감쇠) → C1 → U1(eFuse: 역극성·과전압·전류 제한·역전류 차단) → C2 → L1 → C3·C4 → 부하</span><span>권장안</span></div>
+      <div class="cap"><span>F1 → D1(TVS) → L_CM(공통모드 초크 / 0Ω) → C0(링잉 감쇠) → C1 → U1 LM74502 + Q1·Q2(역극성 차단 · 6.0V 과전압 차단 · 돌입 0.34A, 과전류는 F1) → C2 → L1 → C3·C4 → 부하</span><span>권장안</span></div>
     </div>
   </section>
 <section class="sheetsec" id="s6c">
-    <h2>시트 6 세부: TPS259472A 입력부·출력부 (U1)</h2>
-    <div class="note">선택 품목 · 1차측 · 시트 6은 KiCad 프로젝트에 없어 BOM과 시트 6 도면 기준 · 주황 글씨는 이번에 추가한 연결</div>
+    <h2>시트 6 세부: LM74502 + Q1·Q2 입력부·출력부 (U1)</h2>
+    <div class="note">선택 품목 · 1차측 · 시트 6은 KiCad 프로젝트에 없어 BOM과 시트 6 도면 기준 · 데이터시트 SNOSDE5A로 대조</div>
     <div class="legend">
       <span><i class="sw" style="color:var(--wire)"></i>전원·PGND</span>
-      <span><i class="sw" style="color:var(--accent)"></i>IC</span>
+      <span><i class="sw" style="color:var(--accent)"></i>IC·MOSFET</span>
     </div>
     <div class="sheet">
-      <svg viewBox="0 0 1000 600" role="img" aria-label="TPS259472A eFuse U1의 입력부와 출력부 세부 회로">
-<text class="ts" x="500" y="28" text-anchor="middle" style="font-size:11px">I_LIM = 3334 / R_ILM = 3334 / 887 Ω ≈ 3.76 A · SR = 2000 / C_dVdt(pF) ≈ 0.91 V/ms · OVCSEL 개방 → 5.7 V 클램프</text>
-<text class="ts" x="500" y="44" text-anchor="middle" style="font-size:10.5px;fill:var(--warn,#b45309)">주황 글씨 = 이번에 추가한 연결 (EN/UVLO·PGTH 임계값은 데이터시트로 확인)</text>
+      <svg viewBox="0 0 1000 620" role="img" aria-label="LM74502 역극성·과전압 보호 U1과 Q1·Q2의 입력부와 출력부 세부 회로">
+<text class="ts" x="500" y="28" text-anchor="middle" style="font-size:11px">과전압 차단 V_OV = 1.25 V × (100k + 26.1k) / 26.1k ≈ 6.04 V · UVLO 켜짐 1.24 V × (10k + 4.02k) / 4.02k ≈ 4.32 V · 돌입 = 60 µA × 264 µF / 47 nF ≈ 0.34 A</text>
+<text class="ts" x="500" y="44" text-anchor="middle" style="font-size:10.5px">데이터시트 SNOSDE5A 그림 9-1(역직렬 MOSFET)과 그림 8-2(돌입 전류 제한) 기준 · 전류 제한 기능 없음 → 과전류는 F1</text>
 <circle class="box" cx="20" cy="140" r="5"/>
 <text class="t" x="8" y="118">+5V 입력</text>
-<path class="w" d="M25 140 H45 M85 140 H360"/>
-<rect class="box" x="45" y="132" width="40" height="16" rx="8"/>
-<text class="ts" x="40" y="164" style="font-size:10px">F1 0454005</text>
-<text class="ts" x="40" y="177" style="font-size:10px">5A 슬로우</text>
-<circle class="dot" cx="110" cy="140" r="3.5"/>
-<path class="w" d="M110 140 V180 M100 180 H120 M100 196 H120 L110 180 L100 196 M110 196 V224"/>
-<path class="w" d="M110 224 V230"/>
-<path class="w" d="M98 230 H122 M103 235 H117 M107 240 H113"/>
-<text class="t" x="124" y="200" style="font-size:12px">D1</text>
-<text class="ts" x="124" y="214" style="font-size:10.5px">SMBJ6.0A</text>
-<rect class="fb" x="150" y="132" width="40" height="16" rx="2"/>
-<text class="ts" x="150" y="126" style="font-size:10px">L_CM</text>
-<text class="ts" x="150" y="166" style="font-size:10px">ACM90V/0Ω</text>
-<path class="w" d="M150 140 H190"/>
-<circle class="dot" cx="215" cy="140" r="3.5"/>
-<path class="w" d="M215 140 V181 M215 189 V224"/>
-<path class="w" d="M204 181 H226 M204 189 H226"/>
-<path class="w" d="M215 224 V230"/>
-<path class="w" d="M203 230 H227 M208 235 H222 M212 240 H218"/>
-<text class="ts" x="200" y="258" style="font-size:10px">C0 100µF</text>
-<text class="ts" x="200" y="271" style="font-size:10px">전해 (감쇠)</text>
-<circle class="dot" cx="270" cy="140" r="3.5"/>
-<path class="w" d="M270 140 V181 M270 189 V224"/>
-<path class="w" d="M259 181 H281 M259 189 H281"/>
-<path class="w" d="M270 224 V230"/>
-<path class="w" d="M258 230 H282 M263 235 H277 M267 240 H273"/>
-<circle class="dot" cx="305" cy="140" r="3.5"/>
-<path class="w" d="M305 140 V181 M305 189 V224"/>
-<path class="w" d="M294 181 H316 M294 189 H316"/>
-<path class="w" d="M305 224 V230"/>
-<path class="w" d="M293 230 H317 M298 235 H312 M302 240 H308"/>
-<text class="ts" x="262" y="258" style="font-size:10px">C1 1µF 25V</text>
-<text class="ts" x="262" y="271" style="font-size:10px">+ C1b 0.1µF</text>
-<text class="t" x="225" y="130" style="font-size:11px">VIN</text>
-<circle class="dot" cx="335" cy="140" r="3.5"/>
-<path class="w" d="M335 140 V177 M335 213 V250"/>
-<rect class="box" x="326" y="177" width="18" height="36" rx="2"/>
-<text class="t" x="351" y="189" style="font-size:12px"></text>
-<text class="ts" x="351" y="203" style="font-size:10.5px"></text>
-<circle class="dot" cx="335" cy="250" r="3.5"/>
-<path class="w" d="M335 250 V277 M335 313 V334"/>
-<rect class="box" x="326" y="277" width="18" height="36" rx="2"/>
-<path class="w" d="M335 334 V340"/>
-<path class="w" d="M323 340 H347 M328 345 H342 M332 350 H338"/>
-<text class="t" x="351" y="289" style="font-size:12px"></text>
-<text class="ts" x="351" y="303" style="font-size:10.5px"></text>
-<text class="ts" x="395" y="372" text-anchor="end" style="font-size:10.5px;fill:var(--warn,#b45309)">R_EN1 100k / R_EN2 40.2k</text>
-<path class="w" d="M335 250 H400"/>
-<rect class="ic" x="400" y="100" width="200" height="260" rx="3"/>
-<text class="tn" x="500" y="180" text-anchor="middle" style="fill:var(--accent)">U1</text>
-<text class="ts" x="500" y="198" text-anchor="middle">TPS259472ARPWR</text>
-<text class="ts" x="500" y="213" text-anchor="middle" style="font-size:10px">VQFN-HR 10 (RPW)</text>
-<text class="ts" x="500" y="228" text-anchor="middle" style="font-size:10px">28 mΩ · 역전류 차단</text>
-<text class="tpin" x="406" y="144">5 IN</text>
-<text class="tpin" x="406" y="254">1 EN/UVLO</text>
-<text class="tpin" x="406" y="314">2 OVCSEL</text>
-<text class="tpin" x="594" y="144" text-anchor="end">OUT 6</text>
-<text class="tpin" x="594" y="204" text-anchor="end">PG 3</text>
-<text class="tpin" x="594" y="264" text-anchor="end">PGTH 4</text>
-<text class="tpin" x="430" y="354" text-anchor="middle" style="font-size:10px">DVDT 7</text>
-<text class="tpin" x="480" y="354" text-anchor="middle" style="font-size:10px">ILM 9</text>
-<text class="tpin" x="530" y="354" text-anchor="middle" style="font-size:10px">ITIMER 10</text>
-<text class="tpin" x="580" y="354" text-anchor="middle" style="font-size:10px">GND 8</text>
-<path class="w" d="M400 310 H375"/>
-<circle class="box" cx="370" cy="310" r="4"/>
-<text class="ts" x="348" y="298" style="font-size:9.5px">개방 5.7V</text>
-<path class="w" d="M430 360 V401 M430 409 V444"/>
-<path class="w" d="M419 401 H441 M419 409 H441"/>
-<path class="w" d="M430 444 V450"/>
-<path class="w" d="M418 450 H442 M423 455 H437 M427 460 H433"/>
-<text class="t" x="418" y="400" style="font-size:12px" text-anchor="end">C_dVdt</text>
-<text class="ts" x="418" y="414" style="font-size:10.5px" text-anchor="end">2.2nF C0G</text>
-<text class="ts" x="418" y="427" style="font-size:10px" text-anchor="end">GCM1885C1H222JA16D</text>
-<path class="w" d="M480 360 V387 M480 423 V444"/>
-<rect class="box" x="471" y="387" width="18" height="36" rx="2"/>
-<path class="w" d="M480 444 V450"/>
-<path class="w" d="M468 450 H492 M473 455 H487 M477 460 H483"/>
-<text class="t" x="496" y="399" style="font-size:12px"></text>
-<text class="ts" x="496" y="413" style="font-size:10.5px"></text>
-<text class="t" x="480" y="488" text-anchor="middle" style="font-size:11px">R_ILIM 887Ω 1%</text>
-<path class="w" d="M560 400 V441 M560 449 V484"/>
-<path class="w" d="M549 441 H571 M549 449 H571"/>
-<path class="w" d="M560 484 V490"/>
-<path class="w" d="M548 490 H572 M553 495 H567 M557 500 H563"/>
-<path class="w" d="M530 360 V400 H560"/>
-<circle class="dot" cx="560" cy="400" r="3.5"/>
-<text class="t" x="572" y="436" style="font-size:12px;fill:var(--warn,#b45309)">C_ITIMER</text>
-<text class="ts" x="572" y="450" style="font-size:10.5px">2.2nF (≈1.8 ms)</text>
-<path class="w" d="M580 360 V374 H620 V384"/>
-<path class="w" d="M620 384 V390"/>
-<path class="w" d="M608 390 H632 M613 395 H627 M617 400 H623"/>
-<text class="ts" x="632" y="394" style="font-size:10px">PGND</text>
-<path class="w" d="M600 140 H790 M850 140 H985"/>
+<path class="w" d="M25 140 H40 M80 140 H425 M475 140 H545 M595 140 H790 M850 140 H985"/>
+<rect class="box" x="40" y="132" width="40" height="16" rx="8"/>
+<text class="ts" x="34" y="164" style="font-size:10px">F1 0454005</text>
+<text class="ts" x="34" y="177" style="font-size:10px">5A 슬로우</text>
+<circle class="dot" cx="100" cy="140" r="3.5"/>
+<path class="w" d="M100 140 V192 M90 192 H110 M90 208 H110 L100 192 L90 208 M100 208 V234"/>
+<path class="w" d="M100 234 V240"/>
+<path class="w" d="M88 240 H112 M93 245 H107 M97 250 H103"/>
+<text class="ts" x="30" y="258" style="font-size:10px">D1 SMBJ6.0A</text>
+<rect class="fb" x="125" y="132" width="40" height="16" rx="2"/>
+<text class="ts" x="122" y="126" style="font-size:10px">L_CM</text>
+<text class="ts" x="118" y="166" style="font-size:10px">ACM90V/0Ω</text>
+<circle class="dot" cx="190" cy="140" r="3.5"/>
+<path class="w" d="M190 140 V181 M190 189 V224"/>
+<path class="w" d="M179 181 H201 M179 189 H201"/>
+<path class="w" d="M190 224 V230"/>
+<path class="w" d="M178 230 H202 M183 235 H197 M187 240 H193"/>
+<circle class="dot" cx="220" cy="140" r="3.5"/>
+<path class="w" d="M220 140 V181 M220 189 V224"/>
+<path class="w" d="M209 181 H231 M209 189 H231"/>
+<path class="w" d="M220 224 V230"/>
+<path class="w" d="M208 230 H232 M213 235 H227 M217 240 H223"/>
+<circle class="dot" cx="248" cy="140" r="3.5"/>
+<path class="w" d="M248 140 V181 M248 189 V224"/>
+<path class="w" d="M237 181 H259 M237 189 H259"/>
+<path class="w" d="M248 224 V230"/>
+<path class="w" d="M236 230 H260 M241 235 H255 M245 240 H251"/>
+<text class="ts" x="150" y="258" style="font-size:10px">C0 100µF 전해</text>
+<text class="ts" x="150" y="271" style="font-size:10px">C1 1µF · C1b 0.1µF</text>
+<text class="t" x="190" y="130" style="font-size:11px">VIN</text>
+<rect class="ic" x="400" y="250" width="220" height="230" rx="3"/>
+<text class="tn" x="525" y="370" text-anchor="middle" style="fill:var(--accent)">U1</text>
+<text class="ts" x="525" y="388" text-anchor="middle">LM74502DDFR</text>
+<text class="ts" x="525" y="403" text-anchor="middle" style="font-size:10px">SOT-23-8 (DDF)</text>
+<text class="ts" x="525" y="418" text-anchor="middle" style="font-size:10px">IQ 45 µA · 게이트 약 12 V</text>
+<text class="tpin" x="406" y="274">5 VS</text>
+<text class="tpin" x="406" y="324">4 VCAP</text>
+<text class="tpin" x="406" y="364">7 OV</text>
+<text class="tpin" x="406" y="444">1 EN/UVLO</text>
+<text class="tpin" x="510" y="266" text-anchor="middle">SRC 8</text>
+<text class="tpin" x="570" y="280" text-anchor="middle">GATE 6</text>
+<text class="tpin" x="450" y="474" text-anchor="middle" style="font-size:10px">3 N.C</text>
+<text class="tpin" x="540" y="474" text-anchor="middle" style="font-size:10px">2 GND</text>
+<path class="w" d="M450 480 V496"/>
+<circle class="box" cx="450" cy="500" r="4"/>
+<text class="ts" x="460" y="504" style="font-size:9.5px">개방</text>
+<path class="w" d="M540 480 V504"/>
+<path class="w" d="M540 504 V510"/>
+<path class="w" d="M528 510 H552 M533 515 H547 M537 520 H543"/>
+<circle class="dot" cx="375" cy="140" r="3.5"/>
+<path class="w" d="M375 140 V270 H400"/>
+<circle class="dot" cx="375" cy="270" r="3.5"/>
+<path class="w" d="M375 270 V291 M375 299 V320 H400 M364 291 H386 M364 299 H386"/>
+<text class="ts" x="331" y="338" style="font-size:9.5px">C_VCAP</text>
+<text class="ts" x="331" y="350" style="font-size:9.5px">0.22µF</text>
+<circle class="dot" cx="325" cy="140" r="3.5"/>
+<path class="w" d="M325 140 V192 M325 228 V360 H400"/>
+<rect class="box" x="316" y="192" width="18" height="36" rx="2"/>
+<circle class="dot" cx="325" cy="360" r="3.5"/>
+<path class="w" d="M325 360 V372 M325 408 V414"/>
+<rect class="box" x="316" y="372" width="18" height="36" rx="2"/>
+<path class="w" d="M325 414 V420"/>
+<path class="w" d="M313 420 H337 M318 425 H332 M322 430 H328"/>
+<text class="t" x="309" y="206" style="font-size:11.5px" text-anchor="end">R_OV1</text>
+<text class="ts" x="309" y="219" style="font-size:10px" text-anchor="end">100k</text>
+<text class="t" x="338" y="386" style="font-size:11.5px">R_OV2</text>
+<text class="ts" x="338" y="399" style="font-size:10px">26.1k</text>
+<circle class="dot" cx="290" cy="140" r="3.5"/>
+<path class="w" d="M290 140 V282 M290 318 V440 H400"/>
+<rect class="box" x="281" y="282" width="18" height="36" rx="2"/>
+<circle class="dot" cx="290" cy="440" r="3.5"/>
+<path class="w" d="M290 440 V472 M290 508 V514"/>
+<rect class="box" x="281" y="472" width="18" height="36" rx="2"/>
+<path class="w" d="M290 514 V520"/>
+<path class="w" d="M278 520 H302 M283 525 H297 M287 530 H293"/>
+<text class="t" x="274" y="296" style="font-size:11.5px" text-anchor="end">R_EN1</text>
+<text class="ts" x="274" y="309" style="font-size:10px" text-anchor="end">10.0k</text>
+<text class="t" x="274" y="486" style="font-size:11.5px" text-anchor="end">R_EN2</text>
+<text class="ts" x="274" y="499" style="font-size:10px" text-anchor="end">4.02k</text>
+<rect class="ic" x="425" y="125" width="50" height="30" rx="3"/>
+<text class="ts" x="450" y="145" text-anchor="middle" style="font-size:11px;fill:var(--accent)">Q1</text>
+<text class="tpin" x="428" y="136" style="font-size:9px">D</text>
+<text class="tpin" x="472" y="136" text-anchor="end" style="font-size:9px">S</text>
+<text class="tpin" x="454" y="166" style="font-size:9px">G</text>
+<rect class="ic" x="545" y="125" width="50" height="30" rx="3"/>
+<text class="ts" x="570" y="145" text-anchor="middle" style="font-size:11px;fill:var(--accent)">Q2</text>
+<text class="tpin" x="548" y="136" style="font-size:9px">S</text>
+<text class="tpin" x="592" y="136" text-anchor="end" style="font-size:9px">D</text>
+<text class="tpin" x="574" y="166" style="font-size:9px">G</text>
+<text class="ts" x="450" y="112" style="font-size:10px">AOD4184A ×2 (역직렬)</text>
+<path class="w" d="M450 155 V190 H505 M515 190 H570 V250"/>
+<path class="w" d="M505 190 a5 5 0 0 1 10 0"/>
+<circle class="dot" cx="510" cy="140" r="3.5"/>
+<path class="w" d="M510 140 V250"/>
+<circle class="dot" cx="570" cy="190" r="3.5"/>
+<text class="ts" x="516" y="176" style="font-size:9.5px">SRC</text>
+<circle class="dot" cx="570" cy="215" r="3.5"/>
+<path class="w" d="M570 215 H602 M638 215 H680"/>
+<rect class="box" x="602" y="206" width="36" height="18" rx="2"/>
+<circle class="dot" cx="680" cy="215" r="3.5"/>
+<path class="w" d="M680 215 V253 M680 261 V294"/>
+<path class="w" d="M669 253 H691 M669 261 H691"/>
+<path class="w" d="M680 294 V300"/>
+<path class="w" d="M668 300 H692 M673 305 H687 M677 310 H683"/>
+<text class="t" x="620" y="240" text-anchor="middle" style="font-size:11px">R_G 1k</text>
+<text class="t" x="694" y="252" style="font-size:11.5px">C_dVdt</text>
+<text class="ts" x="694" y="265" style="font-size:10px">47nF X7R</text>
 <circle class="dot" cx="760" cy="140" r="3.5"/>
 <path class="w" d="M760 140 V181 M760 189 V224"/>
 <path class="w" d="M749 181 H771 M749 189 H771"/>
 <path class="w" d="M760 224 V230"/>
 <path class="w" d="M748 230 H772 M753 235 H767 M757 240 H763"/>
 <text class="ts" x="772" y="190" style="font-size:10px">C2 0.1µF</text>
-<text class="t" x="640" y="130" style="font-size:11px">+5V_EF</text>
-<path class="w" d="M600 200 H630"/>
-<circle class="box" cx="635" cy="200" r="4"/>
-<text class="ts" x="612" y="222" style="font-size:10px;fill:var(--warn,#b45309)">PG: R_PG 100k 풀업 · TP</text>
-<path class="w" d="M600 260 H630"/>
-<circle class="box" cx="635" cy="260" r="4"/>
-<text class="ts" x="612" y="282" style="font-size:10px;fill:var(--warn,#b45309)">PGTH: R_PGT1 100k / R_PGT2 40.2k</text>
+<text class="t" x="612" y="130" style="font-size:11px">+5V_PROT</text>
 <path class="n" d="M790 140 q7.5 -13 15 0 q7.5 -13 15 0 q7.5 -13 15 0 q7.5 -13 15 0"/>
 <text class="ts" x="860" y="112" text-anchor="end" style="font-size:10px">L1 SRP5030CA-2R2M</text>
 <text class="ts" x="860" y="125" text-anchor="end" style="font-size:10px">2.2µH, DCR 14.5mΩ</text>
@@ -2198,18 +2206,20 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 <text class="ts" x="994" y="258" text-anchor="end" style="font-size:10.5px">C3 22µF 10V ×2 + C4 220µF 전해</text>
 <circle class="box" cx="990" cy="140" r="5"/>
 <text class="t" x="994" y="118" text-anchor="end" style="font-size:12px">+5V_OUT 최대 3 A</text>
-<text class="ts" x="30" y="560" style="font-size:10.5px">보호: 입력 역극성 차단·역전류 차단 내장 · 과전압 클램프 5.7 V (5.25–6.2 V) · 전류 제한 3.38–4.14 A, 빠른 차단 ≈ 7.5 A · 자동 재시도 · 3 A에서 손실 ≈ 0.25 W</text>
-<text class="ts" x="30" y="576" style="font-size:10.5px">시트 6은 KiCad 프로젝트에 없음 → BOM과 패키지 시트 6 도면 기준. 노출 패드 없음, IN·OUT 동박이 방열 경로</text>
+<text class="ts" x="640" y="572" text-anchor="middle" style="font-size:10.5px">보호: 입력 역극성 차단(Q1) · 과전압 차단 5.63–6.44 V, 복귀 ≈ 5.52 V · UVLO 켜짐 4.32 V(최대 4.60 V) / 꺼짐 3.98 V</text>
+<text class="ts" x="640" y="588" text-anchor="middle" style="font-size:10.5px">과전류는 F1 5 A가 차단 · 3 A에서 Q1+Q2 손실 ≈ 0.13 W · 게이트 구동 시작 지연 ≈ 4.8 ms 뒤 약 3.9 ms에 걸쳐 0 → 5 V</text>
+<text class="ts" x="640" y="604" text-anchor="middle" style="font-size:10.5px">시트 6은 KiCad 프로젝트에 없음 → BOM과 패키지 시트 6 도면 기준</text>
 </svg>
-      <div class="cap"><span>+5V 입력 → F1 → D1 → L_CM → C0 + C1 + C1b → U1 IN · ILM 887Ω (3.76 A) · DVDT 2.2nF · OVCSEL 개방 (5.7 V) · OUT → C2 → L1 2.2µH → C3 ×2 + C4 → +5V_OUT 최대 3 A · EN/UVLO 100k/40.2k · PG 100k 풀업 · PGTH 100k/40.2k · ITIMER 2.2nF</span><span>시트 6 세부</span></div>
+      <div class="cap"><span>+5V 입력 → F1 → D1 → L_CM → C0 + C1 + C1b → Q1 → Q2(역직렬, U1 LM74502 구동) → C2 → L1 2.2µH → C3 ×2 + C4 → +5V_OUT 최대 3 A · OV 100k/26.1k (6.04 V 차단) · EN/UVLO 10.0k/4.02k (4.32 V) · VCAP 0.22µF · R_G 1k + C_dVdt 47nF (돌입 0.34 A)</span><span>시트 6 세부</span></div>
     </div>
-    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호·핀</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U1</td><td>TI TPS259472ARPWR (VQFN-HR 10, RPW)</td><td>+5V 입력 eFuse: 28 mΩ, 2.7–23 V, 5.5 A</td><td>역극성·역전류 차단, 과전압 클램프, 자동 재시도</td></tr><tr><td class="ref">F1</td><td>Littelfuse 0454005.MR</td><td>5 A 슬로우 블로 퓨즈</td><td>eFuse 앞 최종 보호</td></tr><tr><td class="ref">D1</td><td>Littelfuse SMBJ6.0A</td><td>입력 TVS</td><td>VC 10.3 V < U1 IN 정격 23 V</td></tr><tr><td class="ref">L_CM</td><td>TDK ACM90V-701-2PL-TL00 또는 0Ω ×2</td><td>공통모드 초크</td><td>처음엔 0Ω 점퍼</td></tr><tr><td class="ref">C0 / C1·C1b</td><td>100µF 전해 / 1µF 25V + 0.1µF</td><td>입력 감쇠·바이패스</td><td>C1·C1b는 IN 핀 바로 옆</td></tr><tr><td class="ref">EN/UVLO (1)</td><td>R_EN1 100k / R_EN2 40.2k</td><td>입력 저전압 차단</td><td>임계값 약 1.2 V로 가정하면 약 4.2 V. 데이터시트 VUVLO로 확인 필요</td></tr><tr><td class="ref">OVCSEL (2)</td><td>개방</td><td>과전압 클램프 선택</td><td>개방 = 5.7 V (5.25–6.2 V)</td></tr><tr><td class="ref">PG (3) / PGTH (4)</td><td>R_PG 100k 풀업 + R_PGT1 100k / R_PGT2 40.2k</td><td>전원 양호 출력</td><td>PG 임계 약 4.2 V로 가정, 데이터시트 VPGTH로 확인 필요</td></tr><tr><td class="ref">DVDT (7)</td><td>C_dVdt 2.2nF C0G</td><td>출력 상승 속도</td><td>SR ≈ 0.91 V/ms, 0→5 V 약 5.5 ms, 돌입 약 0.24 A</td></tr><tr><td class="ref">ILM (9)</td><td>R_ILIM 887Ω 1%</td><td>전류 제한·전류 감시</td><td>I_LIM = 3334/R ≈ 3.76 A (3.38–4.14 A)</td></tr><tr><td class="ref">ITIMER (10)</td><td>C_ITIMER 2.2nF C0G</td><td>과전류 허용 시간</td><td>t = ΔV × C / 1.8 µA ≈ 1.8 ms (데이터시트 예제 값)</td></tr><tr><td class="ref">C2</td><td>0.1µF</td><td>OUT 바이패스</td><td>OUT 핀 옆</td></tr><tr><td class="ref">L1</td><td>Bourns SRP5030CA-2R2M (2.2µH, Isat 10A)</td><td>출력 필터</td><td>3 A에서 강하 44 mV</td></tr><tr><td class="ref">C3 ×2 / C4</td><td>22µF 10V X7R / 220µF 10V 전해</td><td>출력 저장·감쇠</td><td>+5V_OUT</td></tr></tbody></table></div>
+    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호·핀</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U1</td><td>TI LM74502DDFR (SOT-23-8, DDF)</td><td>역극성·과전압 보호 컨트롤러</td><td>VS 4–60 V(절대 ±65 V), 게이트 구동 60 µA, 꺼질 때 2.37 A로 빠르게 방전</td></tr><tr><td class="ref">Q1, Q2</td><td>AOS AOD4184A ×2 (TO-252)</td><td>역직렬 N-MOSFET 스위치</td><td>40 V, < 7 mΩ @10 V, VGS ±20 V(게이트 최대 13.9 V < 15 V 조건 충족)</td></tr><tr><td class="ref">F1</td><td>Littelfuse 0454005.MR</td><td>5 A 슬로우 블로 퓨즈</td><td>U1에 전류 제한이 없어 과전류·단락 보호를 맡음</td></tr><tr><td class="ref">D1</td><td>Littelfuse SMBJ6.0A</td><td>입력 TVS</td><td>VC 10.3 V < VS 정격 65 V · Q1/Q2 40 V</td></tr><tr><td class="ref">L_CM</td><td>TDK ACM90V-701-2PL-TL00 또는 0Ω ×2</td><td>공통모드 초크</td><td>처음엔 0Ω 점퍼</td></tr><tr><td class="ref">C0 / C1·C1b</td><td>100µF 전해 / 1µF 25V + 0.1µF</td><td>입력 감쇠·바이패스</td><td>C1b는 VS(5)–GND(2) 바로 옆 (데이터시트: 100 nF, 최소 22 nF)</td></tr><tr><td class="ref">VCAP (4)</td><td>C_VCAP 0.22µF 25V X7R (VCAP–VS)</td><td>차지 펌프 저장</td><td>≥ 10 × Ciss(Q1+Q2 ≈ 3.6 nF). VCAP–VS 11.6–12.4 V 유지</td></tr><tr><td class="ref">OV (7)</td><td>R_OV1 100k / R_OV2 26.1k (입력 쪽 분압)</td><td>과전압 차단</td><td>V_OVR 1.165–1.333 V → 5.63–6.44 V, 복귀 1.143 V → 5.52 V. 5.25 V(+5 %)보다 높음</td></tr><tr><td class="ref">EN/UVLO (1)</td><td>R_EN1 10.0k / R_EN2 4.02k</td><td>입력 저전압 차단</td><td>켜짐 4.32 V(최대 4.60 V < 4.75 V), 꺼짐 3.98 V. 낮은 저항으로 내부 싱크 5 µA 영향 ≈ 0.05 V</td></tr><tr><td class="ref">GATE (6)</td><td>Q1·Q2 게이트 + R_G 1k → C_dVdt 47nF → GND</td><td>돌입 전류 제한</td><td>C_dVdt = 60 µA × 264 µF / I_INRUSH → 약 0.34 A, 0→5 V 약 3.9 ms</td></tr><tr><td class="ref">SRC (8)</td><td>Q1·Q2 공통 소스</td><td>게이트 기준점</td><td>음전압을 견딤</td></tr><tr><td class="ref">N.C (3)</td><td>개방</td><td>—</td><td>연결 없음</td></tr><tr><td class="ref">C2</td><td>0.1µF</td><td>출력 바이패스</td><td>Q2 드레인 옆</td></tr><tr><td class="ref">L1</td><td>Bourns SRP5030CA-2R2M (2.2µH, Isat 10A)</td><td>출력 필터</td><td>3 A에서 강하 44 mV</td></tr><tr><td class="ref">C3 ×2 / C4</td><td>22µF 10V X7R / 220µF 10V 전해</td><td>출력 저장·감쇠</td><td>+5V_OUT (C2+C3+C4 ≈ 264 µF가 돌입 계산 기준)</td></tr></tbody></table></div>
     <ul class="notes" style="margin-top:8px">
-<li><b>입력부:</b> +5V 입력 → F1 5 A → D1 SMBJ6.0A(TVS) → L_CM(또는 0Ω) → C0 100µF 전해 + C1 1µF + C1b 0.1µF → IN(5). D1 클램프 10.3 V는 U1 IN 정격 23 V보다 낮고, 역극성은 U1이 막습니다.</li>
-<li><b>설정 핀:</b> ILM(9) R_ILIM 887Ω → 전류 제한 약 3.76 A, DVDT(7) 2.2nF → 약 0.91 V/ms 소프트 스타트, OVCSEL(2) 개방 → 출력 5.7 V 클램프.</li>
-<li><b>출력부:</b> OUT(6) → C2 0.1µF → L1 2.2µH → C3 22µF ×2 + C4 220µF → +5V_OUT(최대 3 A). 입력 4.75 V일 때 출력 약 4.62 V.</li>
-<li><b>추가한 연결 (주황):</b> 기존 시트 6에는 EN/UVLO, PG, PGTH, ITIMER 처리가 없어 BOM에 6개를 넣었습니다. R_EN1 100k / R_EN2 40.2k(입력 UVLO), R_PG 100k(PG 풀업, 테스트 포인트), R_PGT1 100k / R_PGT2 40.2k(PGTH 출력 분압), C_ITIMER 2.2 nF(데이터시트 예제 값, 약 1.8 ms). 두 분압은 임계값을 약 1.2 V로 가정해 약 4.2 V로 잡았고, 데이터시트 VUVLO·VPGTH로 확인할 항목으로 BOM '확인' 칸에 '임계값'을 적었습니다.</li>
-<li><b>열·배치:</b> 3 A에서 손실 약 0.25 W. 노출 패드가 없어 IN·OUT 핀 동박을 넓게 하고 비아로 방열합니다. C1·C1b는 IN–GND 핀 바로 옆, R_ILIM·C_dVdt·C_ITIMER는 해당 핀 가까이 두고 GND 핀으로 바로 돌아오게 합니다.</li>
+<li><b>왜 바꿨나:</b> 기존 TPS259472A(VQFN-HR)는 바닥 패드형이라 장착이 어렵고, 대안 TPS26631은 재고가 없었습니다. LM74502는 SOT-23-8 리드형이고 MOSFET은 TO-252라 손납땜이 쉽습니다.</li>
+<li><b>LM74502H가 아니라 일반형 LM74502:</b> 데이터시트 8.3.3.1에 따르면 GATE–C_dVdt 돌입 전류 제한 회로는 LM74502H에 쓸 수 없습니다(H형 게이트 구동 11 mA). 출력에 약 264 µF가 있어 돌입 제한이 필요하므로, 같은 핀 배치의 일반형(게이트 60 µA)을 골랐습니다. 꺼질 때 방전 전류(2.37 A)와 과전압 차단 지연(최대 1 µs)은 두 형이 같습니다.</li>
+<li><b>입력부:</b> +5V 입력 → F1 5 A → D1 SMBJ6.0A → L_CM(또는 0Ω) → C0 + C1 + C1b → Q1 드레인. VS(5)와 두 분압 저항은 같은 입력 노드(VIN)에 연결합니다. 분압을 입력 쪽에 연결하면 과전압 시 차단, 출력 쪽에 연결하면 클램프 동작입니다(데이터시트 9.2.2.3). 여기서는 차단으로 썼습니다.</li>
+<li><b>잃는 기능:</b> TPS259472A와 달리 전류 제한, 켜진 상태의 역전류 차단, 전원 양호(PG) 출력이 없습니다. 과전류와 단락은 F1이 막습니다. 이 +5 V 경로에는 거꾸로 전압을 거는 전원이 없어 역전류 차단이 빠져도 영향은 작습니다. 기존 PG·PGTH·ITIMER·ILM 부품(R_PG, R_PGT1/2, C_ITIMER, R_ILIM)은 BOM에서 뺐습니다.</li>
+<li><b>출력부:</b> Q2 드레인 → C2 0.1µF → L1 2.2µH → C3 22µF ×2 + C4 220µF → +5V_OUT(최대 3 A). 입력 4.75 V일 때 출력 약 4.66 V(MOSFET 42 mV + L1 44 mV 강하).</li>
+<li><b>배치:</b> C_VCAP는 VCAP–VS 핀 바로 옆에 두되 MOSFET 열에서 떨어뜨립니다(데이터시트 배치 권장). Q1·Q2 소스를 짧게 묶고 그 점에서 SRC로 한 선을 뺍니다. R_G·C_dVdt는 GATE 핀 가까이 둡니다. 3 A에서 MOSFET 손실은 각 약 0.06 W라 TO-252 기본 동박으로 충분합니다.</li>
 </ul>
   </section>
 <section class="sheetsec" id="s7">
