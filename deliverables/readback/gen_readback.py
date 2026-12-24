@@ -169,8 +169,9 @@ opamp('U_BIAS', BX + 35, Y2 + 40, 'U_BIAS', 'OPA388', top='-', at=(BX + 85, Y2 -
 W((BX, Y2 + 40), (BX + 17, Y2 + 40), (BX + 17, Y2 + 65), (BX + 35, Y2 + 65))
 W((BX + 135, Y2 + 40), (BX + 150, Y2 + 40), (BX + 150, Y2 - 15), (BX + 23, Y2 - 15), (BX + 23, Y2 + 15), (BX + 35, Y2 + 15))
 rail((BX + 75, Y2 + 10), '+3V3_ADC', 'u', 'r'); gnd((BX + 75, Y2 + 70))
-W((BX + 150, Y2 + 40), (BX + 150, Y2 + 120), (BX + 230, Y2 + 120)); new(C, 'C_BIAS', (BX + 190, Y2 + 120), (BX + 190, Y2 + 175), 'C_BIAS', '1µF', at=(BX + 202, Y2 + 156, 'start')); gnd((BX + 190, Y2 + 175))
-flag((BX + 230, Y2 + 120), 'RB_BIAS', 'r', 'RB_BIAS 1.2 V → RN_RB ×8')
+W((BX + 150, Y2 + 40), (BX + 150, Y2 + 120)); new(R, 'R_ISO', (BX + 150, Y2 + 120), (BX + 210, Y2 + 120), 'R_ISO', '100Ω', at=(BX + 180, Y2 + 82, 'middle'))
+W((BX + 210, Y2 + 120), (BX + 280, Y2 + 120)); new(C, 'C_BIAS', (BX + 245, Y2 + 120), (BX + 245, Y2 + 175), 'C_BIAS', '1µF', at=(BX + 257, Y2 + 156, 'start')); gnd((BX + 245, Y2 + 175))
+flag((BX + 280, Y2 + 120), 'RB_BIAS', 'r', 'RB_BIAS 1.2 V → RN_RB ×8')
 # LDO
 Y3 = 420
 new(box, 'U_LDOA', 220, Y3 - 25, 140, 130, 'TLV76733DGNR', '', 'U_LDOA', [('8', 'IN', 'L', 25), ('5', 'EN', 'L', 75), ('1', 'OUT', 'R', 25), ('2', 'SNS', 'R', 60), ('4', 'GND', 'B', 70)])
