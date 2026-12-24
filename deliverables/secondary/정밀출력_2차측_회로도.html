@@ -92,7 +92,7 @@ td.num { font-family: var(--font-mono); font-size: 13.5px; font-variant-numeric:
 .bar .track { height: 14px; background: var(--bg); border-radius: 3px; position: relative; overflow: hidden; }
 .bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 .bar .v { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .bar { grid-template-columns: 6.8rem 1fr 3.8rem; font-size: 12.5px; } }
+
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .two > * { min-width: 0; }
 .verdict { font-size: 13.5px; color: var(--muted); }
@@ -146,13 +146,26 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 .rbfig .tpn{font-size:9.5px;fill:var(--smut)} .rbfig .trl{font-size:11px;fill:var(--rail);font-weight:600} .rbfig .tf{font-size:11px;fill:var(--flag);font-weight:600}
 .rbfig .tnet{font-size:11px;fill:var(--w);font-style:italic} .rbfig .th{font-size:14px;font-weight:600}
 .rbfig .pt.nw{stroke:var(--nw)} .rbfig .fillw.nw{fill:var(--nw)} .rbfig .ic.nw{stroke:var(--nw)} .rbfig .tn.nw,.rbfig .ti.nw{fill:var(--nw)}
+</style><style>
+body{min-width:1180px}
+.wrap.desk{max-width:1880px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;padding-left:28px;padding-right:28px}
+.desk aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 12px 28px 0;border-right:1px solid var(--line)}
+.desk aside .t{font-weight:700;font-size:15px;margin:0 0 6px;font-family:inherit;letter-spacing:0}
+.desk main>section+section{margin-top:36px}
+.desk aside .g{font-size:12px;letter-spacing:.04em;color:var(--muted);margin:16px 0 4px;font-weight:600}
+.desk aside a{display:block;color:var(--fg);text-decoration:none;font-size:13.5px;padding:4px 10px;border-radius:5px}
+.desk aside a.d{padding-left:24px;font-size:13px;color:var(--muted)}
+.desk aside a:hover{background:var(--panel)}.desk aside a.on{background:var(--panel);color:var(--accent);font-weight:600}
+.desk .intro{padding:28px 0 8px}.desk .intro h1{margin:0 0 8px}.desk .intro p{margin:4px 0;color:var(--muted);max-width:130ch}
+.desk main p,.desk main ul,.desk main ol{max-width:130ch}
+html{scroll-padding-top:16px}
 </style>
-<style>.intro{padding:24px 0 8px}.intro h1{margin:0 0 8px}.intro p{margin:4px 0;color:var(--muted)}</style>
-</head><body><div class="wrap">
-<header class="intro"><h1>정밀출력 2차측 회로도</h1>
+<script>addEventListener("DOMContentLoaded",()=>{const L=[...document.querySelectorAll("aside a")],H=L.map(a=>document.getElementById(a.hash.slice(1)));const f=()=>{let i=0;H.forEach((h,j)=>{if(h&&h.getBoundingClientRect().top<140)i=j});L.forEach((a,j)=>a.classList.toggle("on",j===i))};addEventListener("scroll",f,{passive:true});f()})</script>
+</head><body><div class="wrap desk">
+<aside><p class="t">정밀출력 2차측 회로도</p><p class="g">원리</p><a class="s" href="#loop">정밀 전압 루프</a><a class="s" href="#ilim_loop">전류 제한 루프</a><a class="s" href="#rb_path">리드백 경로</a><p class="g">채널 신호</p><a class="s" href="#s1">1 DAC와 정밀 루프</a><a class="s" href="#s1_1">1-1 기준전압과 버퍼</a><a class="s" href="#s2">2 정밀 전류 제한</a><a class="s" href="#s3">3 출력 버퍼와 보호</a><a class="s" href="#s3_1">3-1 4선식 Sense</a><a class="s" href="#s3_2">3-2 리드백 ADC</a><p class="g">2차측 전원</p><a class="s" href="#s4">4 채널별 +10.5 V</a><a class="d" href="#s4c">세부 TLV76701</a><a class="s" href="#s5">5 전원 분배 (2차측 부분)</a><a class="s" href="#s5_2">5-2 모듈 출력 필터 (2차측 부분)</a><a class="s" href="#s5_3">5-3 +9V_A / +5V_A</a><a class="d" href="#s5_3c">세부 TPS7A4901</a><a class="s" href="#s5_4">5-4 음전원</a><a class="d" href="#s5_4c">세부 TPS63710</a><a class="d" href="#s5_4d">세부 TPS7A3001</a><a class="s" href="#s5_5">5-5 디지털 3.3 V</a><a class="d" href="#s5_5c">세부 TPS62933F</a><a class="d" href="#s5_5d">세부 TPS7A8101</a><p class="g">호스트 인터페이스</p><a class="s" href="#s5_6">5-6 호스트 인터페이스 (MCU 쪽)</a></aside>
+<div><header class="intro"><h1>정밀출력 2차측 회로도</h1>
 <p>절연 2차측(+12V_ISO 이후) 회로도만 모았습니다: 시트 1–4, 5-3–5-5와 시트 5·5-2·5-6의 2차측 부분, 원리 그림 3개. 1차측 시트 5-1과 5-7은 뺐습니다. 그림과 부품 값은 통합 패키지 페이지와 같습니다.</p>
 <p>시트 5·5-2·5-6 그림에는 1차측 부분도 함께 있어 주황 줄로 범위를 표시했습니다. 설명·경계·부품 목록은 <b>정밀출력 2차측</b> 문서(deliverables/secondary/정밀출력_2차측.html), KiCad 원본 도면은 정밀출력_2차측_회로도.pdf(시트 5-1을 뺀 13장)에 있습니다.</p></header>
-<nav class="toc" aria-label="목차"><a href="#loop"><span class="n">원리</span>정밀 전압 루프 원리</a><a href="#ilim_loop"><span class="n">원리</span>전류 제한 루프 원리</a><a href="#rb_path"><span class="n">원리</span>리드백 경로 원리</a><a href="#s1"><span class="n">회로도</span>시트 1 DAC와 정밀 루프</a><a href="#s1_1"><span class="n">회로도</span>시트 1-1 기준전압과 버퍼</a><a href="#s2"><span class="n">회로도</span>시트 2 정밀 전류 제한</a><a href="#s3"><span class="n">회로도</span>시트 3 출력 버퍼와 보호</a><a href="#s3_1"><span class="n">회로도</span>시트 3-1 4선식 Sense</a><a href="#s3_2"><span class="n">회로도</span>시트 3-2 리드백 ADC</a><a href="#s4"><span class="n">회로도</span>시트 4 채널별 +10.5 V</a><a href="#s4c"><span class="n">회로도</span>시트 4 세부 TLV76701</a><a href="#s5"><span class="n">회로도</span>시트 5 전원 분배 (2차측 부분)</a><a href="#s5_2"><span class="n">회로도</span>시트 5-2 모듈 출력 필터 (2차측 부분)</a><a href="#s5_3"><span class="n">회로도</span>시트 5-3 +9V_A / +5V_A</a><a href="#s5_3c"><span class="n">회로도</span>시트 5-3 세부 TPS7A4901</a><a href="#s5_4"><span class="n">회로도</span>시트 5-4 음전원</a><a href="#s5_4c"><span class="n">회로도</span>시트 5-4 세부 TPS63710</a><a href="#s5_4d"><span class="n">회로도</span>시트 5-4 세부 TPS7A3001</a><a href="#s5_5"><span class="n">회로도</span>시트 5-5 디지털 3.3 V</a><a href="#s5_5c"><span class="n">회로도</span>시트 5-5 세부 TPS62933F</a><a href="#s5_5d"><span class="n">회로도</span>시트 5-5 세부 TPS7A8101</a><a href="#s5_6"><span class="n">회로도</span>시트 5-6 호스트 인터페이스 (MCU 쪽)</a></nav>
 <main><section class="sheetsec" id="loop">
     <h2>정밀 전압 루프의 원리와 신호 흐름</h2>
     <p class="sub">시트 1(DAC·U3), 시트 3(LMH6321·R_CS), 시트 3-1(INA188)에 걸친 한 루프를 채널 1 KiCad 넷 이름으로 정리했습니다. 근거는 <code>deliverables/kicad/README.md</code>의 "정밀 루프 안정성"과 "INA188 센스 앰프 점검"입니다.</p>
@@ -3012,4 +3025,4 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
       <li><b>+3.3V_P 전류:</b> 드라이버 2개가 120Ω 종단을 구동하면 각 약 20–30 mA, 합계 약 70 mA입니다. U15 TPS7A4901(+12V → 3.3V) 손실이 약 0.6 W이므로 그래서 U15 앞에 R_P 62Ω(2512, 1W)을 넣어 열을 나눴습니다(시트 5). 70 mA에서 R_P 4.4 V 강하·0.31 W, 입력 12 V에서 U15 입력 약 7.6 V·손실 약 0.31 W, 15 V에서 약 10.6 V·약 0.52 W입니다. 입력이 10.8 V(−10%)여도 U15 입력은 약 7.5 V로 여유가 있습니다.</li>
       <li><b>케이블·커넥터:</b> J_HOST는 JST GH 12핀 SM12B-GHS-TB(직각 SMD)입니다. 차폐 꼬임쌍 케이블(5쌍 이상)을 쓰고 각 차동 쌍은 같은 꼬임쌍에 넣습니다. 차폐는 호스트 쪽 섀시에 한 점 접지합니다. 케이스 밖 패널 연결이면 D-sub 15(금속 셸)가 낫습니다.</li>
     </ul>
-  </section></main></div></body></html>
+  </section></main></div></div></body></html>
