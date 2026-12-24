@@ -91,7 +91,7 @@ td.num { font-family: var(--font-mono); font-size: 13.5px; font-variant-numeric:
 .bar .track { height: 14px; background: var(--bg); border-radius: 3px; position: relative; overflow: hidden; }
 .bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 .bar .v { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .bar { grid-template-columns: 6.8rem 1fr 3.8rem; font-size: 12.5px; } }
+
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .two > * { min-width: 0; }
 .verdict { font-size: 13.5px; color: var(--muted); }
@@ -128,49 +128,73 @@ h3.sheet-title { font-size: 16px; margin: 0 0 10px; }
 .sheetsec .note { font-size: 13px; color: var(--muted); }
 table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); white-space: nowrap; }
 </style>
+<style id="pkgdesk">
+body{min-width:1180px}
+.wrap.pkgdesk{max-width:1900px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;padding-left:28px;padding-right:28px}
+.pkgdesk>aside.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 12px 28px 0;border-right:1px solid var(--line)}
+.pkgdesk>aside{font-family:var(--font-body)}
+.pkgdesk>aside .t{font-weight:700;font-size:15px;margin:0 0 4px;max-width:none}
+.pkgdesk>aside .g{font-size:12px;letter-spacing:.04em;color:var(--muted);margin:16px 0 4px;font-weight:600;max-width:none}
+.pkgdesk>aside a{display:block;color:var(--fg);text-decoration:none;font-size:13.5px;padding:4px 10px;border-radius:5px;line-height:1.45}
+.pkgdesk>aside a .n{font-family:var(--font-mono);color:var(--accent);display:inline-block;min-width:3em;font-size:12.5px}
+.pkgdesk>aside a.d{padding-left:46px;font-size:13px;color:var(--muted)}
+.pkgdesk>aside a:hover{background:var(--panel)}.pkgdesk>aside a.on{background:var(--panel);color:var(--accent);font-weight:600}
+.pkmain{display:grid;gap:28px;align-content:start;min-width:0}
+.pkmain p{max-width:130ch}.pkmain ul.notes,.pkmain ol.steps{max-width:130ch}
+html{scroll-padding-top:16px}
+</style>
+<script>addEventListener("DOMContentLoaded",()=>{const L=[...document.querySelectorAll("aside.side a")],H=L.map(a=>document.getElementById(a.hash.slice(1)));const f=()=>{let i=0;H.forEach((h,j)=>{if(h&&h.getBoundingClientRect().top<140)i=j});L.forEach((a,j)=>a.classList.toggle("on",j===i))};addEventListener("scroll",f,{passive:true});f()})</script>
 
-<div class="wrap">
+
+<div class="wrap pkgdesk">
+  <aside class="side"><p class="t">정밀 출력 보드</p>
+    <p class="g">원리</p>
+    <a class="s" href="#loop">정밀 전압 루프</a>
+    <a class="s" href="#ilim_loop">전류 제한 루프</a>
+    <a class="s" href="#rb_path">리드백 측정 경로</a>
+    <a class="s" href="#pw_dist">전원 분배</a>
+    <a class="s" href="#host_if">호스트 인터페이스</a>
+    <a class="s" href="#fw_arch">펌웨어 동작</a>
+    <a class="s" href="#prot">보호 회로</a>
+    <p class="g">채널 회로 (시트 1–3-2)</p>
+    <a class="s" href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
+    <a class="s" href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
+    <a class="s" href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
+    <a class="s" href="#s3"><span class="n">3</span>출력 버퍼와 보호 회로</a>
+    <a class="s" href="#s3_1"><span class="n">3-1</span>4선식 Sense 입력부</a>
+    <a class="s" href="#s3_2"><span class="n">3-2</span>정밀 리드백 ADC (MCP3564R ×2)</a>
+    <p class="g">전원 (시트 4–5-5)</p>
+    <a class="s" href="#s4"><span class="n">4</span>채널별 +10.5V LDO (TLV767)</a>
+    <a class="d" href="#s4c">세부 TLV76701</a>
+    <a class="s" href="#s5"><span class="n">5</span>절연 전원과 전원 분배</a>
+    <a class="s" href="#s5_1"><span class="n">5-1</span>+12V 입력 보호</a>
+    <a class="s" href="#s5_2"><span class="n">5-2</span>절연 모듈 입출력 필터</a>
+    <a class="s" href="#s5_3"><span class="n">5-3</span>+9V_A / +5V_A 저잡음 LDO (TPS7A4901)</a>
+    <a class="d" href="#s5_3c">세부 TPS7A4901</a>
+    <a class="s" href="#s5_4"><span class="n">5-4</span>음전원 (TPS63710 → TPS7A3001 ×2)</a>
+    <a class="d" href="#s5_4c">세부 TPS63710</a>
+    <a class="d" href="#s5_4d">세부 TPS7A3001</a>
+    <a class="s" href="#s5_5"><span class="n">5-5</span>2차측 3.3V 전원</a>
+    <a class="d" href="#s5_5c">세부 TPS62933F</a>
+    <a class="d" href="#s5_5d">세부 TPS7A8101</a>
+    <p class="g">호스트·펌웨어</p>
+    <a class="s" href="#s5_6"><span class="n">5-6</span>호스트 인터페이스 (RS-485)</a>
+    <a class="s" href="#s5_7"><span class="n">5-7</span>호스트 쪽 RS-485 (참고)</a>
+    <a class="s" href="#fw"><span class="n">FW</span>펌웨어: 온도 기반 전류 제한</a>
+    <p class="g">BOM·파일</p>
+    <a class="s" href="#bom"><span class="n">BOM</span>통합 부품표</a>
+    <a class="s" href="#bom_host"><span class="n">BOM</span>호스트 보드</a>
+    <a class="s" href="#purchase"><span class="n">BOM</span>구매 목록 (제조사·공급사)</a>
+    <a class="s" href="#files"><span class="n">DIR</span>저장소 폴더와 상태</a>
+  </aside>
+<div class="pkmain">
   <header>
-    <div class="eyebrow">8채널 정밀 출력 회로 · 4선식 원격 감지 · +5V 입력 · STM32H7 전원 · 채택안만 수록</div>
+    <div class="eyebrow">8채널 정밀 출력 회로 · 4선식 원격 감지 · +12V 입력 · 절연 전원 · STM32H7 · 채택안만 수록</div>
     <h1>정밀 출력 보드 회로도·BOM</h1>
-    <p class="lead">지금까지 확정한 회로도 17장(4선식 원격 감지, 기준 버퍼, 정밀 리드백 ADC, 2차측 3.3V 벅, RS-485 호스트 인터페이스와 호스트 쪽 참고 회로 포함)과 통합 BOM입니다. BOM은 엑셀 BOM(정밀출력보드_BOM.xlsx)과 같은 부품 목록에서 생성했습니다. 2026-12-23 최종 정리: 부품마다 데이터시트를 확인한 결과를 각 시트에 적었고, 제조사 품번별 구매 목록(DigiKey·Mouser 링크)과 남은 확인 항목을 맨 아래에 모았습니다. 전체 안내는 deliverables/README.md입니다. 설명과 비교, 대안 회로는 빼고 제작에 필요한 그림과 부품 목록만 모았습니다. 각 시트의 근거와 계산은 기존 설계 페이지를 참고하세요.</p>
+    <p class="lead">지금까지 확정한 회로도 15장과 레귤레이터 세부 회로도 6장(4선식 원격 감지, 기준 버퍼, 정밀 리드백 ADC, 2차측 3.3V 벅, RS-485 호스트 인터페이스와 호스트 쪽 참고 회로 포함)과 통합 BOM입니다. BOM은 엑셀 BOM(정밀출력보드_BOM.xlsx)과 같은 부품 목록에서 생성했습니다. 2026-12-23 최종 정리: 부품마다 데이터시트를 확인한 결과를 각 시트에 적었고, 제조사 품번별 구매 목록(DigiKey·Mouser 링크)과 남은 확인 항목을 맨 아래에 모았습니다. 전체 안내는 deliverables/README.md입니다. 설명과 비교, 대안 회로는 빼고 제작에 필요한 그림과 부품 목록만 모았습니다. 각 시트의 근거와 계산은 기존 설계 페이지를 참고하세요.</p>
   </header>
 
-  <nav class="toc" aria-label="목차">
-    <a href="#loop"><span class="n">원리</span>정밀 전압 루프의 원리와 신호 흐름</a>
-    <a href="#ilim_loop"><span class="n">원리</span>전류 제한 루프의 원리와 신호 흐름</a>
-    <a href="#rb_path"><span class="n">원리</span>리드백 측정 경로의 원리와 신호 흐름</a>
-    <a href="#pw_dist"><span class="n">원리</span>전원 분배의 원리와 신호 흐름</a>
-    <a href="#host_if"><span class="n">원리</span>호스트 인터페이스의 원리와 신호 흐름</a>
-    <a href="#fw_arch"><span class="n">원리</span>펌웨어 동작 원리와 신호 흐름</a>
-    <a href="#prot"><span class="n">원리</span>보호 회로의 원리와 신호 흐름</a>
-    <a href="#s1"><span class="n">1</span>DAC와 정밀 루프</a>
-    <a href="#s1_1"><span class="n">1-1</span>기준전압과 버퍼</a>
-    <a href="#s2"><span class="n">2</span>정밀 전류 제한 루프</a>
-    <a href="#s3"><span class="n">3</span>출력 버퍼와 보호 회로</a>
-    <a href="#s3_1"><span class="n">3-1</span>4선식 Sense 입력부</a>
-    <a href="#s3_2"><span class="n">3-2</span>정밀 리드백 ADC (MCP3564R ×2)</a>
-    <a href="#s4"><span class="n">4</span>채널별 +10.5V LDO (TLV767)</a>
-    <a href="#s4c"><span class="n">4</span>시트 4 세부: TLV76701 입력부·출력부</a>
-    <a href="#s5"><span class="n">5</span>절연 전원과 전원 분배</a>
-    <a href="#s5_1"><span class="n">5-1</span>+12V 입력 보호</a>
-    <a href="#s5_2"><span class="n">5-2</span>절연 모듈 입출력 필터</a>
-    <a href="#s5_3"><span class="n">5-3</span>+9V_A / +5V_A 저잡음 LDO (TPS7A4901)</a>
-    <a href="#s5_3c"><span class="n">5-3</span>시트 5-3·5 세부: TPS7A4901 입력부·출력부</a>
-    <a href="#s5_4"><span class="n">5-4</span>음전원 (TPS63710 → TPS7A3001 ×2)</a>
-    <a href="#s5_4c"><span class="n">5-4</span>시트 5-4 세부: TPS63710 입력부·출력부</a>
-    <a href="#s5_4d"><span class="n">5-4</span>시트 5-4 세부: TPS7A3001 입력부·출력부</a>
-    <a href="#s5_5"><span class="n">5-5</span>2차측 3.3V 전원</a>
-    <a href="#s5_5c"><span class="n">5-5</span>시트 5-5 세부: TPS62933F 입력부·출력부</a>
-    <a href="#s5_5d"><span class="n">5-5</span>시트 5-5 세부: TPS7A8101 입력부·출력부</a>
-    <a href="#s5_6"><span class="n">5-6</span>호스트 인터페이스 (RS-485)</a>
-    <a href="#s5_7"><span class="n">5-7</span>호스트 쪽 RS-485 (참고)</a>
-    <a href="#fw"><span class="n">FW</span>펌웨어: 온도 기반 전류 제한</a>
-    <a href="#bom"><span class="n">BOM</span>통합 부품표</a>
-    <a href="#bom_host"><span class="n">BOM</span>호스트 보드</a>
-    <a href="#purchase"><span class="n">BOM</span>구매 목록 (제조사·공급사)</a>
-    <a href="#files"><span class="n">DIR</span>저장소 폴더와 상태</a>
-  </nav>
+
 
   <section class="sheetsec" id="loop">
     <h2>정밀 전압 루프의 원리와 신호 흐름</h2>
@@ -329,6 +353,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     <ul class="notes">
       <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 4.4–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = (2.511 V − V_ADJ) / 10 Ω(V_ADJ 0 V에서 251 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
       <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
+      <li><b>배치 — 컴퓨터 화면 기준:</b> 목차를 왼쪽 고정 사이드바(원리, 채널 회로, 전원, 호스트·펌웨어, BOM·파일)로 옮기고 세부 회로도는 해당 시트 밑에 들여 썼습니다. 본문 폭을 넓히고 휴대폰용 규칙은 뺐습니다. 머리말의 회로도 수(17장 → 15장 + 세부 6장)와 "+5V 입력", 구매 목록 설명의 품번 수(116종 → 109종)를 현재 구성에 맞게 고쳤습니다. 회로와 부품은 바꾸지 않았습니다.</li>
       <li><b>문서 추가 — 정밀출력 2차측:</b> 1차측(시트 5-1 입력 보호, 모듈 입력 필터, +3V3_P, RS-485 트랜시버·커넥터, 시트 5-7·호스트 보드)을 빼고 절연 2차측(+12V_ISO 이후)만 <code>deliverables/secondary/</code>에 따로 모았습니다. 설명 문서(1차·2차 경계, 2차측 시트별 회로, 레일, 부품 목록), 회로도 HTML(원리 3개 + 시트 1–4, 5-3–5-5, 시트 5·5-2·5-6의 2차측 부분; 1차측 부분은 주황 줄로 표시), KiCad PDF(시트 5-1을 뺀 13장), BOM 엑셀(210행·품번 93종, 구매 목록 검산 일치). 경계 부품 U12 TEN 40-1212E, U14 ISO7742F, U17 ISO7710, C_Y는 따로 묶었고 절연기 바이패스는 VCC2 몫만 셌습니다. 이 페이지와 통합 BOM은 바꾸지 않았습니다.</li>
       <li><b>최종본 정리 — 대체 회로(시트 6·7) 제외:</b> 1차측에 MCU를 따로 둘 때만 쓰는 시트 6(+5V 3A 입력 보호, LM74502 + Q1·Q2)과 시트 7(1차측 MCU 3.3 V 전원 TLV76733 + STM32H7)을 회로도·BOM·구매 목록·전원부 문서(회로도, BOM 엑셀)에서 뺐습니다. 도면과 부품 목록은 <code>archive/sheet6_7/</code>에 보관했습니다. 통합 BOM 277행 → 240행, 보드당 부품 976개, 구매 목록 120종 → 109종(검산 일치), 전원부 BOM 148행 → 111행·70종 → 54종. KiCad 프로젝트에는 원래 시트 6·7이 없어 바뀌지 않았습니다. 아래 이력의 시트 6·7 항목은 기록으로 남깁니다.</li>
       <li><b>교체 — 시트 6 U1 TPS259472A → LM74502 + Q1·Q2 AOD4184A (역직렬 N-MOSFET):</b> TPS259472A(VQFN-HR)는 장착이 어렵고 TPS26631은 재고가 없고 ADI 부품은 구입이 어려워, 리드 패키지 구성으로 바꿨습니다(데이터시트 SNOSDE5A로 대조). U1 LM74502DDFR(SOT-23-8), Q1·Q2 AOD4184A(TO-252, 40 V, &lt; 7 mΩ). 과전압 차단 R_OV1 100k / R_OV2 26.1k → 6.04 V(5.63–6.44 V), UVLO R_EN1 10.0k / R_EN2 4.02k → 켜짐 4.32 V, VCAP 0.22 µF, 돌입 제한 R_G 1k + C_dVdt 47 nF → 약 0.34 A. LM74502H는 돌입 제한 회로를 쓸 수 없어(데이터시트 8.3.3.1) 같은 핀 배치의 일반형을 골랐습니다. 전류 제한·역전류 차단·PG가 없어지며 과전류는 F1 5 A가 맡습니다. R_ILIM, C_ITIMER, R_PG, R_PGT1/2는 BOM에서 뺐습니다. 시트 6 도면과 세부 회로도를 새로 그렸습니다. 구매 목록 117종 → 120종(선택 품목이라 주문 수량 0).</li>
@@ -4295,7 +4320,7 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 
   <section id="purchase">
     <h2>구매 목록 (제조사 품번별 합산 · 공급사)</h2>
-    <p class="sub" style="margin-bottom:12px">정밀 출력 보드와 호스트 보드의 부품을 제조사 품번으로 합친 주문용 목록입니다(품번 116종). 수량과 여유분 계산은 <code>정밀출력보드_BOM.xlsx</code>의 "구매 목록" 시트에 수식으로 들어 있어, 채널 수·생산 보드 수를 바꾸면 따라 바뀝니다. 공급사 칸은 DigiKey·Mouser의 제조사 품번 검색 링크이며, 공급사 주문 번호·재고·가격·최소 주문 수량은 주문할 때 확인하세요. "선택"으로 표시한 부품(시트 5-1 C_GS 등)은 엑셀 주문 수량에서 뺐습니다.</p>
+    <p class="sub" style="margin-bottom:12px">정밀 출력 보드와 호스트 보드의 부품을 제조사 품번으로 합친 주문용 목록입니다(품번 109종). 수량과 여유분 계산은 <code>정밀출력보드_BOM.xlsx</code>의 "구매 목록" 시트에 수식으로 들어 있어, 채널 수·생산 보드 수를 바꾸면 따라 바뀝니다. 공급사 칸은 DigiKey·Mouser의 제조사 품번 검색 링크이며, 공급사 주문 번호·재고·가격·최소 주문 수량은 주문할 때 확인하세요. "선택"으로 표시한 부품(시트 5-1 C_GS 등)은 엑셀 주문 수량에서 뺐습니다.</p>
     <div class="tbl">
       <table class="bomt">
         <thead><tr><th>No</th><th>제조사</th><th>제조사 품번</th><th>설명 · 사양</th><th>사용 위치 (시트 기호)</th><th>공급사</th></tr></thead>
@@ -4449,4 +4474,5 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
     </ul>
   </section>
 
+</div>
 </div>
