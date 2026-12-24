@@ -240,4 +240,5 @@ html = f'''<title>출력 전압 리드백 방안</title>
 document.querySelectorAll('.zb').forEach(b=>b.addEventListener('click',()=>{{const f=document.getElementById(b.dataset.f);const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);f.classList.toggle('big',on);b.textContent=on?'화면에 맞추기':'실제 크기로 보기';}}));
 }}</script>
 '''
+exec(open('desk_readback.py').read())
 open(sys.argv[1], 'w').write(html)
