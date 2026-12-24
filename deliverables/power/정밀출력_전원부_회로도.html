@@ -1,5 +1,5 @@
 <title>정밀출력 전원부 회로도</title>
-<meta name="claude:search" content="8채널 정밀 출력 보드의 전원부 회로도만 모은 페이지. 전원 분배 개요와 시트 4, 5, 5-1부터 5-5, 6, 7의 회로도를 범례와 설명, 부품 표와 함께 보여 줍니다. 전원 회로도 묶음, 파워 스키매틱.">
+<meta name="claude:search" content="8채널 정밀 출력 보드의 전원부 회로도만 모은 페이지. 전원 분배 개요와 시트 4, 5, 5-1부터 5-5와 레귤레이터 세부 회로도를 범례와 설명, 부품 표와 함께 보여 줍니다. 전원 회로도 묶음, 파워 스키매틱.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -92,7 +92,7 @@ td.num { font-family: var(--font-mono); font-size: 13.5px; font-variant-numeric:
 .bar .track { height: 14px; background: var(--bg); border-radius: 3px; position: relative; overflow: hidden; }
 .bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 .bar .v { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .bar { grid-template-columns: 6.8rem 1fr 3.8rem; font-size: 12.5px; } }
+
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .two > * { min-width: 0; }
 .verdict { font-size: 13.5px; color: var(--muted); }
@@ -146,13 +146,26 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 .rbfig .tpn{font-size:9.5px;fill:var(--smut)} .rbfig .trl{font-size:11px;fill:var(--rail);font-weight:600} .rbfig .tf{font-size:11px;fill:var(--flag);font-weight:600}
 .rbfig .tnet{font-size:11px;fill:var(--w);font-style:italic} .rbfig .th{font-size:14px;font-weight:600}
 .rbfig .pt.nw{stroke:var(--nw)} .rbfig .fillw.nw{fill:var(--nw)} .rbfig .ic.nw{stroke:var(--nw)} .rbfig .tn.nw,.rbfig .ti.nw{fill:var(--nw)}
+</style><style>
+body{min-width:1180px}
+.wrap.desk{max-width:1880px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;padding-left:28px;padding-right:28px}
+.desk aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 12px 28px 0;border-right:1px solid var(--line)}
+.desk aside .t{font-weight:700;font-size:15px;margin:0 0 6px;font-family:inherit;letter-spacing:0}
+.desk main>section+section{margin-top:36px}
+.desk aside .g{font-size:12px;letter-spacing:.04em;color:var(--muted);margin:16px 0 4px;font-weight:600}
+.desk aside a{display:block;color:var(--fg);text-decoration:none;font-size:13.5px;padding:4px 10px;border-radius:5px}
+.desk aside a.d{padding-left:24px;font-size:13px;color:var(--muted)}
+.desk aside a:hover{background:var(--panel)}.desk aside a.on{background:var(--panel);color:var(--accent);font-weight:600}
+.desk .intro{padding:28px 0 8px}.desk .intro h1{margin:0 0 8px}.desk .intro p{margin:4px 0;color:var(--muted);max-width:130ch}
+.desk main p,.desk main ul,.desk main ol{max-width:130ch}
+html{scroll-padding-top:16px}
 </style>
-<style>.intro{padding:24px 0 8px}.intro h1{margin:0 0 8px}.intro p{margin:4px 0;color:var(--muted)}</style>
-</head><body><div class="wrap">
-<header class="intro"><h1>정밀출력 전원부 회로도</h1>
-<p>전원부 시트(4, 5, 5-1–5-5)의 회로도만 모았습니다. 그림과 부품 값은 통합 패키지 페이지와 같습니다.</p>
+<script>addEventListener("DOMContentLoaded",()=>{const L=[...document.querySelectorAll("aside a")],H=L.map(a=>document.getElementById(a.hash.slice(1)));const f=()=>{let i=0;H.forEach((h,j)=>{if(h&&h.getBoundingClientRect().top<140)i=j});L.forEach((a,j)=>a.classList.toggle("on",j===i))};addEventListener("scroll",f,{passive:true});f()})</script>
+</head><body><div class="wrap desk">
+<aside><p class="t">정밀출력 전원부 회로도</p><p class="g">개요</p><a class="s" href="#pw_dist">전원 분배 개요</a><p class="g">입력과 절연</p><a class="s" href="#s5">5 절연 전원과 분배</a><a class="s" href="#s5_1">5-1 입력 보호</a><a class="s" href="#s5_2">5-2 절연 모듈 필터</a><p class="g">2차측 레귤레이터</p><a class="s" href="#s4">4 채널별 +10.5 V</a><a class="d" href="#s4c">세부 TLV76701</a><a class="s" href="#s5_3">5-3 +9V_A / +5V_A</a><a class="d" href="#s5_3c">세부 TPS7A4901</a><a class="s" href="#s5_4">5-4 음전원</a><a class="d" href="#s5_4c">세부 TPS63710</a><a class="d" href="#s5_4d">세부 TPS7A3001</a><a class="s" href="#s5_5">5-5 디지털 3.3 V</a><a class="d" href="#s5_5c">세부 TPS62933F</a><a class="d" href="#s5_5d">세부 TPS7A8101</a></aside>
+<div><header class="intro"><h1>정밀출력 전원부 회로도</h1>
+<p>전원부 시트(4, 5, 5-1–5-5)의 회로도와 레귤레이터 세부 회로도를 모았습니다. 그림과 부품 값은 통합 패키지 페이지와 같습니다.</p>
 <p>설명·전류 예산·발열은 <b>정밀출력 전원부</b> 문서(deliverables/power/정밀출력_전원부.html), KiCad 원본 도면은 deliverables/power/정밀출력_전원부_회로도.pdf(시트 4, 5, 5-1–5-5)에 있습니다.</p></header>
-<nav class="toc" aria-label="목차"><a href="#pw_dist"><span class="n">개요</span>전원 분배 개요</a><a href="#s5"><span class="n">회로도</span>시트 5 절연 전원과 분배</a><a href="#s5_1"><span class="n">회로도</span>시트 5-1 입력 보호</a><a href="#s5_2"><span class="n">회로도</span>시트 5-2 절연 모듈 필터</a><a href="#s4"><span class="n">회로도</span>시트 4 채널별 +10.5 V</a><a href="#s4c"><span class="n">회로도</span>시트 4 세부 TLV76701 입력·출력</a><a href="#s5_3"><span class="n">회로도</span>시트 5-3 +9V_A / +5V_A</a><a href="#s5_3c"><span class="n">회로도</span>시트 5-3·5 세부 TPS7A4901 입력·출력</a><a href="#s5_4"><span class="n">회로도</span>시트 5-4 음전원</a><a href="#s5_4c"><span class="n">회로도</span>시트 5-4 세부 TPS63710 입력·출력</a><a href="#s5_4d"><span class="n">회로도</span>시트 5-4 세부 TPS7A3001 입력·출력</a><a href="#s5_5"><span class="n">회로도</span>시트 5-5 디지털 3.3 V</a><a href="#s5_5c"><span class="n">회로도</span>시트 5-5 세부 TPS62933F 입력·출력</a><a href="#s5_5d"><span class="n">회로도</span>시트 5-5 세부 TPS7A8101 입력·출력</a></nav>
 <main><section class="sheetsec" id="pw_dist">
     <h2>전원 분배의 원리와 신호 흐름</h2>
     <p class="sub">시트 4·5·5-1–5-5와 3-2(+3V3_ADC)에 흩어진 전원을 한 장으로 모았습니다. 넷 이름은 KiCad 기준이고, 근거는 <code>deliverables/kicad/README.md</code>의 전원 넷 표와 각 레귤레이터 데이터시트 점검 절입니다.</p>
@@ -1970,4 +1983,4 @@ table.bomt td:first-child { font-family: var(--font-mono); color: var(--muted); 
 <li><b>열:</b> 0.5 A에서 보통 0.34 W(TJ 약 101 °C), 최악 0.48 W(TJ 약 108 °C), RθJA 47.8 °C/W, 열 차단 160 °C(복귀 140 °C).</li>
 <li><b>배치 (10.1·10.4절):</b> C_POST·C1209·C1210은 IN·OUT 핀 바로 옆, 같은 면에 둡니다. 노출 패드를 GND_PWR 동박에 붙이고 비아로 내층 GND 면에 연결합니다. 입력·출력 접지를 따로 끌어 GND 핀에서 만나게 하면 PSRR과 잡음이 좋아집니다. FB 분압 저항은 FB 핀 가까이 둡니다.</li>
 </ul>
-  </section></main></div></body></html>
+  </section></main></div></div></body></html>
