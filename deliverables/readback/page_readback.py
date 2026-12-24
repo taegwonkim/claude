@@ -44,7 +44,7 @@ COMMON = [
  ('U_ADCA, U_ADCB (U1301, U1302)', 'Microchip MCP3564R-E/ST', '24비트 ΔΣ ADC, 8입력 = 차동 4쌍, TSSOP-20', 2, 'A = 채널 1–4, B = 채널 5–8. SCAN 0x0F00', ''),
  ('C_AV, C_DV, C_RF (C1301·03·05, C1311·13·15)', 'MLCC X7R 0402', '0.1 µF', 6, 'AVDD 1번·DVDD 20번·REFIN+ 4번 핀 옆', ''),
  ('C_DVB, C_RFB (C1304·06, C1314·16)', 'MLCC X5R 0603 10 V', '10 µF', 4, 'DVDD·REFIN+ 벌크', ''),
- ('C_AVB (C1302, C1312)', 'MLCC X7R 0402', '1 µF', 2, 'AVDD 벌크', ''),
+ ('C_AVB (C1302, C1312)', 'MLCC X7R 0603', '1 µF', 2, 'AVDD 벌크', ''),
  ('R_MCLKA, R_MCLKB (R1301, R1302)', '저항 0402 1%', '10 kΩ', 2, 'MCLK 풀다운 (설정 전 기본 CLK_SEL = 00은 외부 클록 입력)', ''),
  ('U_RREF (U1303)', 'TI REF5030IDR', '3.0 V, 고정밀 ±0.05 %, 최대 3 ppm/°C', 1, '리드백 전용 기준 (DAC 기준과 독립), 두 ADC 공용. 출력 용량 약 30 µF: 데이터시트 범위 1–50 µF 안', ''),
  ('C_RI, C_RN (C1321, C1322)', 'MLCC X7R 0603', '1 µF', 2, 'U_RREF VIN, NR', ''),
@@ -174,7 +174,7 @@ html = f'''<title>출력 전압 리드백 방안</title>
 <thead><tr><th>비교</th><th>정상</th><th>벗어나면</th></tr></thead>
 <tbody>
 <tr><td>V_LOAD − V_SET</td><td>±1 mV 이내 (전류 제한이 아닐 때)</td><td>INA188·감지 경로 오차 또는 드리프트 → 재보정 경고</td></tr>
-<tr><td>I ≥ 제한 목표 × 0.973 − 2.2 mA</td><td>–</td><td>전류 제한 중. 이때는 V_LOAD &lt; V_SET가 정상. 제한 목표는 펌웨어가 V_ADJ로 쓴 값(I_LIM = (2.511 V − V_ADJ) / 10 Ω, 최대 251 mA, 온도에 따라 낮아짐; <code>firmware/thermal_vlim.md</code>의 <code>i_target</code>), 0.98과 2.2 mA는 회로 오차</td></tr>
+<tr><td>I ≥ 제한 목표 × 0.973 − 2.4 mA</td><td>–</td><td>전류 제한 중. 이때는 V_LOAD &lt; V_SET가 정상. 제한 목표는 펌웨어가 V_ADJ로 쓴 값(I_LIM = (2.511 V − V_ADJ) / 10 Ω, 최대 251 mA, 온도에 따라 낮아짐; <code>firmware/thermal_vlim.md</code>의 <code>i_target</code>), 0.973과 2.4 mA는 회로 오차(상대 ±2.7 %, 절대 ±2.4 mA: <code>I_ERR_REL</code>, <code>I_ERR_ABS</code>)</td></tr>
 <tr><td>(V_P − V_LOAD) ÷ I = 배선 저항</td><td>처음 연결 때 학습한 값 ± 여유</td><td>크게 늘면 접촉 불량·F1 가열. F1 저항 수준까지 줄면 감지선 끊김(루프가 R_SL을 통해 보드 쪽 전압을 보고 있음)</td></tr>
 <tr><td>V_LOAD ≈ 0, I ≈ 제한값</td><td>–</td><td>출력 단락</td></tr>
 </tbody></table></div>
