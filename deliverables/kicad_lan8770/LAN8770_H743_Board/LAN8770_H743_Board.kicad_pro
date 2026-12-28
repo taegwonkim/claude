@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "filename": "LAN8770_H743_Board.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "drawing": {
+      "default_line_thickness": 6.0
+    }
+  },
+  "sheets": [
+    [
+      "4fcc374d-2676-5f03-810c-d106f7b0c788",
+      ""
+    ],
+    [
+      "284ee10e-f5e9-5b4c-ac84-b9851ba36887",
+      "power"
+    ],
+    [
+      "b80d3d20-e332-5f2a-8b57-795a54fa897a",
+      "mcu"
+    ],
+    [
+      "b281d63b-6d3d-5748-9094-657796115a49",
+      "eth"
+    ],
+    [
+      "5ec59a0b-c7ee-5904-a77c-fc3ade1b4192",
+      "usb_uart"
+    ],
+    [
+      "33c6c1b7-bb39-5ce4-b569-fd8d3c7c69e5",
+      "can"
+    ]
+  ]
+}

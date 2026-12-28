@@ -1,0 +1,94 @@
+"""KiCad 넷리스트를 손으로 적은 연결표와 비교한다: python3 check_netlist.py LAN8770_H743_Board.net
+연결표는 생성기와 따로 적었다. 넷 하나에 붙은 핀 집합이 정확히 같아야 통과한다."""
+import re,sys,os
+t=open(sys.argv[1]).read()
+def blocks(t,key):
+    i=0
+    while (i:=t.find('('+key,i))>=0:
+        d=0;q=False
+        for j in range(i,len(t)):
+            c=t[j]
+            if c=='"' and t[j-1]!='\\': q=not q
+            if not q:
+                d+=(c=='(')-(c==')')
+                if d==0: break
+        yield t[i:j+1]; i=j
+got={}; 
+for b in blocks(t,'net '):
+    got[re.search(r'\(name "([^"]*)"',b)[1].split('/')[-1]]={f'{a}.{p}' for a,p in re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"',b)}
+fps=dict(re.findall(r'\(comp \(ref "([^"]+)"\).*?\(footprint "([^"]+)"\)',t,re.S)); refs=set(re.findall(r'\(comp \(ref "([^"]+)"',t))
+E='''GND U1.16 U1.38 U1.51 U1.61 U1.83 U1.94 U1.107 U1.120 U1.130 U1.31 SW1.1 C40.2 R18.2 X1.2 X1.4 C10.2 C11.2 C33.2 C34.2 J17.3 J17.5 J17.9 C20.2 C21.2 C22.2 C23.2 C24.2 C25.2 C26.2 C27.2 C28.2 C29.2 C30.2 C39.2 C38.2 C31.2 C32.2 C35.2 C36.2 C37.2 Y1.2 C3.2 J10.6 J10.9 C1.2 C2.2 R11.2 J14.A1 J14.A12 J14.B1 J14.B12 J14.S1 D10.2 R14.2 R15.2 C4.2 C5.2 C6.2 U2.7 U2.18 U2.21 U2.25 U2.26 R16.2 U3.2 C9.2 C7.2 C8.2 D11.3 J15.3 J16.2 D12.2 C41.2 C42.2 U4.1 C43.2 C44.2 D13.1
++3V3 U1.6 U1.17 U1.30 U1.39 U1.52 U1.62 U1.72 U1.84 U1.108 U1.121 U1.131 U1.144 U1.95 U1.143 JP2.1 J17.1 C20.1 C21.1 C22.1 C23.1 C24.1 C25.1 C26.1 C27.1 C28.1 C29.1 C30.1 C39.1 C38.1 C31.1 C32.1 FB3.1 FB1.1 J10.10 C1.1 C2.1 U3.5 C8.1 U4.2 C43.1 C44.1 R19.1
++5V F1.2 D12.1 C41.1 C42.1 U4.3 C9.1 C7.1 U3.3
+* J16.1 F1.1
+* R19.2 D13.2
+VDDA U1.33 U1.32 FB3.2 C35.1 C36.1 C37.1
+NRST U1.25 SW1.2 C40.1 J17.10
+BOOT0 U1.138 JP2.2 R18.1
+OSC_IN U1.23 X1.1 C10.1
+OSC_OUT U1.24 X1.3 C11.1
+VCAP1 U1.71 C33.1
+VCAP2 U1.106 C34.1
+SWDIO U1.105 J17.2
+SWCLK U1.109 J17.4
+SWO U1.133 J17.6
+RMII_TX_EN U1.126 R1.1
+RMII_TXD0 U1.128 R2.1
+RMII_TXD1 U1.74 R3.1
+TX_EN_R R1.2 J10.1
+TXD0_R R2.2 J10.2
+TXD1_R R3.2 J10.3
+RMII_RXD0 U1.44 J11.4
+RMII_RXD1 U1.45 J11.3
+RMII_CRS_DV U1.43 J11.6
+MDC U1.27 J11.7
+MDIO U1.36 J11.8
+PHY_nINT U1.86 J11.9
+MCU_PHY_nRST U1.85 R6.1
+PHY_nRST R6.2 J11.10
+* FB1.2 Y1.4 Y1.1 C3.1
+CLK50 Y1.3 R4.1 R5.1 R7.2
+REF_CLK R4.2 U1.35
+PHY_CLK R5.2 J10.8
+MCO2 U1.99 R7.1
+MCU_PHY_EN U1.118 R8.1
+ENABLE R8.2 J11.11
+MCU_WAKE_IN U1.119 R9.1
+WAKE_IN R9.2 J11.1
+MCU_INH U1.122 R10.1
+INH R10.2 J11.2 R11.1
+USB_VBUS J14.A4 J14.A9 J14.B4 J14.B9 D10.5 FB2.1
+USB_5V_F FB2.2 U2.20 C4.1 C5.1
+USB_DM_C J14.A7 J14.B7 D10.1
+USB_DP_C J14.A6 J14.B6 D10.3
+USB_DM D10.6 U2.16
+USB_DP D10.4 U2.15
+CC1 J14.A5 R14.1
+CC2 J14.B5 R15.1
+FT_3V3 U2.17 U2.4 C6.1
+* U2.1 R13.1
+MCU_RX R13.2 U1.78
+* U2.5 R12.1
+MCU_TX R12.2 U1.77
+CAN_TX U1.115 U3.1
+CAN_RX U1.114 U3.4
+CAN_STBY U1.117 U3.8 R16.1
+CANH U3.7 JP1.2 D11.1 J15.1
+CANL U3.6 R17.2 D11.2 J15.2
+* JP1.1 R17.1'''
+bad=0; n=0; used=set()
+for l in E.split('\n'):
+    name,*p=l.split(); p=set(p); n+=len(p)
+    hit=[k for k,v in got.items() if v&p]
+    if len(hit)!=1 or got[hit[0]]!=p or (name!='*' and hit[0]!=name): bad+=1; print('불일치',name,hit,'없음',p-set().union(*(got[h] for h in hit)),'초과',set().union(*(got[h] for h in hit))-p)
+    used|=set(hit)
+for k,v in got.items():
+    if k not in used and len(v)>1: bad+=1; print('연결표에 없는 넷',k,v)
+F='/usr/share/kicad/footprints/'
+if os.path.isdir(F):
+    for r in sorted(refs):
+        lib,_,fp=fps.get(r,'').partition(':'); path=f'{F}{lib}.pretty/{fp}.kicad_mod'
+        if not os.path.exists(path): bad+=1; print('풋프린트 없음',r,fps.get(r)); continue
+        pads=set(re.findall(r'\(pad "?([^" ]+)"? ',open(path).read())); pins={x.split('.')[1] for v in got.values() for x in v if x.startswith(r+'.')}
+        if pins-pads: bad+=1; print('패드 번호 불일치',r,pins-pads)
+print(f'부품 {len(refs)}개, 넷 {len(E.splitlines())}개, 핀 연결 {n}개 비교, 문제 {bad}건'); sys.exit(bool(bad))
