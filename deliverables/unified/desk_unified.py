@@ -7,7 +7,7 @@ def one(a, b):
     global s; assert s.count(a) == 1, a[:70]; s = s.replace(a, b)
 
 regs = re.findall(r'<rect class="reg" x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"[^>]*/><text class="treg"[^>]*>([^<]*)', s)
-assert len(regs) == 8, len(regs)
+assert len(regs) == 9, len(regs)
 def short(t):
     t = html.unescape(t)
     m = re.match(r'(시트 [\d-]+) (.*?)( — (.*))?$', t)

@@ -272,6 +272,20 @@ C('C606', (850, 1780), (850, 1840), 'C_LOC', '10µF', at=(830, 1815, 'end')); gn
 C('C607', (760, 1780), (760, 1840), 'C_LOC2', '100nF', at=(740, 1815, 'end')); gnd((760, 1840), 'P')
 T(80, 1900, 'VOUT = 0.8 V × (1 + 243k / 20.0k) = 10.5 V → LMH6321 V+, R_CL', 'tnet')
 T(80, 1920, 'EN High(≥ 1.2 V) = 켬, Low(≤ 0.4 V) = 끔 · MCU 리셋·부팅 중 GPIO Hi-Z → R_EN이 끔', 'tnet')
+# --- sheet 5-3: per-channel analog supply filters (shared rail -> channel 1; 8 sets per board) ---
+for k, (rr, cc, rin, rout, dn, cvals) in enumerate([
+        ('R701', ('C703', 'C704'), '+9V_A', '+9V_A_CH1', 'R_F1', (('C_F1', '22µF'), ('C_F2', '100nF'))),
+        ('R702', ('C705',), '+5V_A', '+5V_A_CH1', 'R_F3', (('C', '10µF'),)),
+        ('R703', ('C706',), '-3V3_A', '-3V3_A_CH1', 'R_F2', (('C', '10µF'),))]):
+    x0 = 140 + k * 290; y = 2050
+    rail((x0, y), rin, 'u', 'c')
+    R(rr, (x0, y), (x0 + 80, y), dn, '10Ω 1%', at=(x0 + 40, y + 28, 'middle'))
+    W((x0 + 80, y), (x0 + 210, y)); rail((x0 + 210, y), rout, 'u', 'c')
+    for j, (cr, (cdn, cv)) in enumerate(zip(cc, cvals)):
+        cx = x0 + 110 + j * 70
+        C(cr, (cx, y), (cx, y + 60), cdn, cv, at=(cx + 10, y + 82, 'start')); gnd((cx, y + 60))
+T(80, 2185, '공용 레일(보드에 1개: +9V_A U9, +5V_A U10, −3V3_A U2b TPS7A3001) → 채널마다 10 Ω + C → _CH1 레일', 'tnet')
+T(80, 2205, '채널 2–8도 같은 필터가 하나씩 (보드에 8세트). 한 채널의 전류 변동이 다른 채널 정밀 앰프로 넘어가지 않게 함', 'tnet')
 # --- sheet 3: board temperature sensor (one per board, middle of LMH6321 row) ---
 box('U402', 420, 1120, 160, 140, 'TMP1075', '', 'U_TS', [(1, 'SDA', 'L', 30), (2, 'SCL', 'L', 60), (3, 'ALERT', 'B', 30), (7, 'A0', 'R', 30), (6, 'A1', 'R', 60), (5, 'A2', 'R', 90), (8, 'V+', 'T', 80), (4, 'GND', 'B', 80), (9, 'PAD', 'B', 120)])
 W((500, 1120), (500, 1060)); rail((500, 1060), '+3V3_D', 'u', 'r')
@@ -519,7 +533,8 @@ def build():
 exp = json.load(open(EXP))
 SHEETS = {'ref', 'dac_loop', 'ilim', 'output', 'sense', 'readback', 'ldo_ch'}
 NONPOLAR = {'R', 'C', 'Polyfuse', 'NetTie_2', 'D_TVS', 'Crystal', 'FerriteBead'}
-comps = [c for c in exp['comps'] if c[0] in SHEETS]
+CHFILT = {'R701', 'R702', 'R703', 'C703', 'C704', 'C705', 'C706'}
+comps = [c for c in exp['comps'] if c[0] in SHEETS or c[1] in CHFILT]
 netpins = defaultdict(list)
 for sh, ref, sym, val, dn, pmap, dnp in comps:
     for num, net in pmap.items():
@@ -602,7 +617,7 @@ for s in segs:
 dots = ''.join(f'<circle class="dot" cx="{x}" cy="{y}" r="3.6"/>' for x, y in junctions())
 regions = [(40, 40, 760, 350, '시트 1-1 기준전압·버퍼'), (790, 0, 1300, 450, '시트 1 DAC·정밀 루프'),
            (1300, 200, 2240, 470, '시트 3 출력 버퍼·보호', 'b'), (960, 485, 1620, 960, '시트 2 정밀 전류 제한'),
-           (1630, 510, 2380, 1090, '시트 3-1 4선식 Sense 입력'), (60, 1010, 900, 1430, '시트 3 보드 온도 센서 — 보드 1장에 1개, LMH6321 줄 가운데'), (60, 1450, 980, 1940, '시트 4 채널 +10.5 V LDO — EN으로 채널 켜기·끄기'), (1020, 1100, 2530, 2260, '시트 3-2 정밀 리드백 ADC — MCP3564R ×2 (보드 1장에 1개) + 채널 버퍼 U502 (시트 3-1)')]
+           (1630, 510, 2380, 1090, '시트 3-1 4선식 Sense 입력'), (60, 1010, 900, 1430, '시트 3 보드 온도 센서 — 보드 1장에 1개, LMH6321 줄 가운데'), (60, 1450, 980, 1940, '시트 4 채널 +10.5 V LDO — EN으로 채널 켜기·끄기'), (60, 1960, 980, 2230, '시트 5-3 채널 아날로그 전원 필터 — 공용 레일 → 채널 1 (보드에 8세트)'), (1020, 1100, 2530, 2260, '시트 3-2 정밀 리드백 ADC — MCP3564R ×2 (보드 1장에 1개) + 채널 버퍼 U502 (시트 3-1)')]
 reg = ''.join(f'<rect class="reg" x="{r[0]}" y="{r[1]}" width="{r[2]-r[0]}" height="{r[3]-r[1]}" rx="6"/><text class="treg" x="{r[0]+10}" y="{r[3]-8 if r[5:] == ('b',) else r[1]+18}">{esc(r[4])}</text>' for r in regions)
 W_, H_ = 2560, 2630
 body = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W_} {H_}" id="sch" role="img" aria-label="채널 1 통합 회로도">'

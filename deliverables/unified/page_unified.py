@@ -69,7 +69,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 </style>
 <header class="band">
 <h1>채널 1 통합 회로도</h1>
-<p>시트 1-1, 1, 2, 3, 3-1, 리드백 ADC 시트 3-2와 채널 LDO 시트 4를 한 장으로 이어 그렸습니다. 보드에 하나 있는 온도 센서(U402 TMP1075)도 함께 넣었습니다. 신호는 모두 실제 선으로 연결했고, 전원과 접지만 기호로 표시했습니다. 부품 이름은 HTML 회로도·BOM 기호, 회색 글자는 KiCad 부품 번호입니다.</p>
+<p>시트 1-1, 1, 2, 3, 3-1, 리드백 ADC 시트 3-2와 채널 LDO 시트 4, 채널 전원 필터(시트 5-3)를 한 장으로 이어 그렸습니다. 보드에 하나 있는 온도 센서(U402 TMP1075)도 함께 넣었습니다. 신호는 모두 실제 선으로 연결했고, 전원과 접지만 기호로 표시했습니다. 부품 이름은 HTML 회로도·BOM 기호, 회색 글자는 KiCad 부품 번호입니다.</p>
 </header>
 <main class="band">
 <div class="bar">
@@ -100,6 +100,7 @@ code{{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}}
 <li>부하 단자 S± → RN_RB(100 kΩ×4, RB_BIAS 1.2 V 주위 ÷2)·C_RB → <code>RB_P/RB_N_CH1</code> → U502 OPA2333 버퍼 2개 → 100 Ω·10 nF → <code>ADC_P/ADC_N_CH1</code> → U_ADCA(MCP3564R) CH0/CH1 차동 (시트 3-2): 부하 전압을 루프와 따로 측정, V_LOAD = 2 × V<sub>CH0−CH1</sub>. 채널 1–4는 U_ADCA, 5–8은 U_ADCB가 읽고, 기준은 DAC와 별개인 REF5030(REF_ADC 3.0 V), 전원은 TLV76733(+3V3_ADC)입니다. NODE_P → R_MON ÷2.5 → <code>V_P_MON_CH1</code> → STM32 ADC</li>
 <li>R_CS 양단 → INA181 (×20) → I_MON 10 V/A → U7 적분기. 제한값은 I_LIM = V_LIM / 10 Ω = 220 mA로 고정이고(V_LIM 2.200 V = 4.096 V × 12.3k / 22.9k, R1 10.6 kΩ·R2 12.3 kΩ 0.1 %), 전류가 이를 넘으면 U7 출력이 내려가 D5·R_CL로 DAC_OUT을 끌어내림. 오차 포함 212.6–227.4 mA. 펌웨어는 제한값을 바꾸지 않고, 허용값(사용자 설정·TMP1075 온도 기준 열 한계)을 100 ms 넘으면 채널을 끔(<code>firmware/thermal_vlim.md</code>)</li>
 <li>+12V_ISO → FB_IN → TLV76701 U8a → 10.5 V → FB_OUT → <code>+10V5_CH1</code>(LMH6321 V+, R_CL) (시트 4). EN은 MCU GPIO <code>LDO_EN_CH1</code>이고 R_EN 100 kΩ이 GND_PWR로 당김: High(≥ 1.2 V)면 켜짐, Low(≤ 0.4 V)면 LDO가 꺼지고 출력 풀다운으로 +10V5_CH1이 방전되어 채널이 꺼짐. MCU 리셋·부팅 중에는 GPIO가 Hi-Z라 모든 채널이 꺼진 채로 있음(TLV767 데이터시트 SLVSE84D)</li>
+<li>채널 아날로그 전원 (시트 5-3): 보드 공용 레일 <code>+9V_A</code>(U9)·<code>+5V_A</code>(U10)·<code>−3V3_A</code>(U2b TPS7A3001)를 채널마다 10 Ω + C 필터로 나눠 <code>_CH1</code> 레일을 만듦. R_F1 + C_F1 22 µF·C_F2 100 nF → <code>+9V_A_CH1</code>, R_F3 + 10 µF → <code>+5V_A_CH1</code>, R_F2 + 10 µF → <code>−3V3_A_CH1</code>. LDO는 보드에 하나씩이고 필터만 채널마다 있음(보드에 8세트)</li>
 <li>I_MON → R_IM 1 kΩ → <code>I_MON_CH1</code> → STM32 ADC. 핀 옆 C_IM 10 nF C0G(15.9 kHz 저역 통과)와 D_IM BAT54S(VDDA·AGND 클램프)</li>
 </ul></div>
 <div class="card"><h2>배치할 때 지킬 점</h2><ul>
