@@ -18,14 +18,16 @@ def svg(w,h,label):
 # ---------- Fig 1: schematic ----------
 MX,EX=260,930
 B(40,40,MX-40,770); B(EX,40,230,770)
-T(150,68,'STM32H7','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
-def mcu(y,pin,fn): T(MX-10,y+5,pin,'end','b'); T(52,y+5,fn,'start','s')
+T(150,68,'STM32H743ZIT6','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
+def mcu(y,pin,fn): T(MX-10,y+5,P(pin),'end','b'); T(52,y+5,fn,'start','s')
 def evb(y,j,n,net): T(EX+10,y+5,f'{j}.{n}','start','b'); T(1150,y+5,net,'end','s')
+PN={'PG11':126,'PG13':128,'PB13':74,'PC5':45,'PC4':44,'PA7':43,'PC1':27,'PA2':36,'PD15':86,'PD14':85,'PA1':35,'PC9':99,'PD8':77,'PD9':78,'PD0':114,'PD1':115,'PD3':117}  # LQFP-144
+def P(p): return f'{p} ({PN[p]})' if p in PN else p
 r=1
 for y,pin,fn,j,n,net,d,ser,nn in [
  (100,'PG11','ETH_TX_EN','J1-1',1,'TX_EN',1,'33Ω','RMII_TX_EN'),(132,'PG13','ETH_TXD0','J1-1',2,'TXD0',1,'33Ω','RMII_TXD0'),(164,'PB13','ETH_TXD1','J1-1',3,'TXD1',1,'33Ω','RMII_TXD1'),
  (330,'PC5','ETH_RXD1','J1-3',3,'RXD1',-1,'','RMII_RXD1'),(362,'PC4','ETH_RXD0','J1-3',4,'RXD0',-1,'','RMII_RXD0'),(394,'PA7','ETH_CRS_DV','J1-3',6,'CRS_DV',-1,'','RMII_CRS_DV'),
- (426,'PC1','ETH_MDC','J1-3',7,'MDC',1,'','MDC'),(458,'PA2','ETH_MDIO','J1-3',8,'MDIO',0,'','MDIO'),(490,'PD15','GPIO 입력','J1-3',9,'nINT',-1,'','PHY_nINT'),(522,'PD14','GPIO 오픈드레인','J1-3',10,'nRST',1,'100Ω','PHY_nRST')]:
+ (426,'PC1','ETH_MDC','J1-3',7,'MDC',1,'','MDC'),(458,'PA2','ETH_MDIO','J1-3',8,'MDIO',0,'','MDIO'),(490,'PD15','GPIO 입력','J1-3',9,'nINT',-1,'','PHY_nINT'),(522,'PD14','GPIO 출력(OD)','J1-3',10,'nRST',1,'100Ω','PHY_nRST')]:
     mcu(y,pin,fn); evb(y,j,n,net)
     if ser: L((MX,y),(358,y)); R(380,y,f'R{r}' if ser=='33Ω' else 'R6',ser); L((402,y),(EX,y)); r+=ser=='33Ω'
     else: L((MX,y),(EX,y))
@@ -68,14 +70,14 @@ F2=svg(900,510,'EVB 윗면에서 본 J1-1, J1-3 핀 배치')
 # ---------- Fig 3: test topology ----------
 def blk(x,w,t,s,c='box'):
     B(x,50,w,90,c); T(x+w/2,90,t,'middle','b'); T(x+w/2,113,s,'middle','s')
-blk(20,170,'STM32H7 보드','MAC, 192.168.0.10'); blk(300,190,'EVB-LAN8770-RMII','J5 닫음 = Master'); blk(660,210,'T1 미디어 컨버터','Slave로 설정'); blk(1010,170,'PC','192.168.0.20')
+blk(20,170,'STM32H743 보드','MAC, 192.168.0.10'); blk(300,190,'EVB-LAN8770-RMII','J5 닫음 = Master'); blk(660,210,'T1 미디어 컨버터','Slave로 설정'); blk(1010,170,'PC','192.168.0.20')
 L((190,95),(300,95)); T(245,84,'RMII','middle','s'); L((490,88),(660,88),c='w clk'); L((490,102),(660,102),c='w clk'); T(575,76,'TRXP – TRXP','middle','s'); T(575,122,'TRXN – TRXN','middle','s')
 L((870,95),(1010,95)); T(940,84,'RJ45 100BASE-TX','middle','s')
 F3=svg(1200,170,'STM32H7, EVB, 미디어 컨버터, PC로 이어지는 시험 구성')
 
 # ---------- Fig 4: carrier-board options ----------
-B(30,30,190,400); T(125,58,'STM32H7','middle','h'); B(960,30,210,400); T(1065,58,'J10 / J11 소켓','middle','h')
-def m2(y,p,f): T(210,y+5,p,'end','b'); T(42,y+5,f,'start','s')
+B(30,30,190,400); T(125,58,'STM32H743ZIT6','middle','h'); B(960,30,210,400); T(1065,58,'J10 / J11 소켓','middle','h')
+def m2(y,p,f): T(210,y+5,P(p),'end','b'); T(42,y+5,f,'start','s')
 def e2(y,p,f): T(970,y+5,p,'start','b'); T(1158,y+5,f,'end','s')
 y=110; m2(y,'PC9','MCO2'); L((220,y),(298,y),c='w clk'); R(320,y,'R7','0Ω DNP'); L((342,y),(560,y),c='w clk'); dot(560,y); T(575,y-10,'CLK50 (그림 1의 Y1 출력, R4·R5 분기점)','start','n')
 L((560,y),(560,150),c='w clk'); B(470,150,180,50,'osc'); T(560,172,'Y1  50 MHz','middle','b'); T(560,190,'MCO2를 쓰면 미실장','middle','s')
@@ -88,11 +90,11 @@ L((760,370),(760,385)); B(753,385,14,34,'part'); L((760,419),(760,430)); gnd(760
 F4=svg(1200,455,'자체 보드에 넣을 클록 선택 회로와 TC10용 옵션 회로')
 
 # ---------- Fig 4 (문서 번호): serial port ----------
-B(30,30,180,365); T(120,58,'STM32H7','middle','h'); B(420,30,220,365); T(530,58,'U2  FT232RL','middle','h'); B(1010,30,160,365); T(1090,58,'J14  USB-C','middle','h')
+B(30,30,180,365); T(120,58,'STM32H743ZIT6','middle','h'); B(420,30,220,365); T(530,58,'U2  FT232RL','middle','h'); B(1010,30,160,365); T(1090,58,'J14  USB-C','middle','h')
 def pn(x,y,t,a): T(x+(10 if a=='start' else -10),y+5,t,a,'b')
 B(860,85,110,90,'part'); T(915,122,'D10','middle','b'); T(915,140,'USBLC6-2SC6','middle','s'); T(915,164,'2번 = GND','middle','s')
 for y,p,f,rn,u,net,d in [(110,'PD8','USART3_TX','R12','RXD  5','MCU_TX',1),(150,'PD9','USART3_RX','R13','TXD  1','MCU_RX',-1)]:
-    pn(210,y,p,'end'); T(42,y+5,f,'start','s'); L((210,y),(268,y)); R(290,y,rn,'1kΩ'); L((312,y),(420,y)); pn(420,y,u,'start'); T(372,y-7,net,'middle','n'); arrow(400 if d>0 else 232,y,d)
+    pn(210,y,P(p),'end'); T(42,y+5,f,'start','s'); L((210,y),(268,y)); R(290,y,rn,'1kΩ'); L((312,y),(420,y)); pn(420,y,u,'start'); T(372,y-7,net,'middle','n'); arrow(400 if d>0 else 232,y,d)
 for y,u,c,n in [(110,'USBD+  15','D+  A6, B6','USB_DP'),(150,'USBD−  16','D−  A7, B7','USB_DM')]:
     pn(640,y,u,'end'); L((640,y),(860,y)); L((970,y),(1010,y)); pn(1010,y,c,'start'); T(750,y-7,n,'middle','n')
 y=215; pn(640,y,'VCC  20','end'); L((640,y),(815,y),c='w pwr'); B(815,y-7,48,14,'part'); T(839,y-12,'FB2 600Ω','middle','s'); L((863,y),(1010,y),c='w pwr'); pn(1010,y,'VBUS','start'); L((915,175),(915,y)); dot(915,y); T(985,y-7,'5 V','middle','n')
@@ -105,19 +107,33 @@ pn(420,325,'GND  7, 18, 21, 25','start'); pn(420,350,'TEST  26','start'); L((420
 pn(210,375,'GND','end'); L((210,375),(420,375)); dot(395,375); L((640,375),(1010,375)); pn(1010,375,'GND','start'); L((420,375),(640,375),c='w dash')
 F5=svg(1200,420,'STM32H7 USART3를 FT232RL과 USB-C를 거쳐 PC에 연결하는 시리얼 포트 회로')
 
+# ---------- FDCAN ----------
+B(30,30,180,375); T(120,58,'STM32H743ZIT6','middle','h'); B(440,30,220,375); T(550,58,'U3  MCP2562FD','middle','h'); B(1010,30,160,375); T(1090,58,'J15  CAN','middle','h')
+for y,p,f,u,net,d in [(110,'PD1','FDCAN1_TX','TXD  1','CAN_TX',1),(150,'PD0','FDCAN1_RX','RXD  4','CAN_RX',-1),(200,'PD3','GPIO','STBY  8','CAN_STBY',1)]:
+    pn(210,y,P(p),'end'); T(42,y+5,f,'start','s'); L((210,y),(440,y)); pn(440,y,u,'start'); T(290,y-7,net,'middle','n'); arrow(422 if d>0 else 232,y,d)
+L((370,200),(370,212)); B(363,212,14,30,'part'); L((370,242),(370,252)); gnd(370,252); dot(370,200); T(356,232,'R16 10kΩ','end','s')
+pn(440,300,'VIO  5','start'); L((440,300),(290,300),c='w pwr'); T(282,305,'+3V3','end','n'); cap(330,300,345,'C8','100 nF'); gnd(330,345)
+pn(660,300,'VDD  3','end'); L((660,300),(900,300),c='w pwr'); T(908,305,'+5V','start','n'); cap(700,300,345,'C7','100 nF'); gnd(700,345); cap(800,300,345,'C9','4.7 µF'); gnd(800,345)
+for y,u,c,n in [(110,'CANH  7','1  CANH','CANH'),(200,'CANL  6','2  CANL','CANL')]:
+    pn(660,y,u,'end'); L((660,y),(1010,y)); pn(1010,y,c,'start'); T(700,y-7,n,'middle','n')
+L((760,110),(760,120)); B(746,120,28,20,'osc'); T(782,135,'JP1 종단','start','s'); L((760,140),(760,155)); B(753,155,14,34,'part'); T(775,177,'R17 120Ω','start','s'); L((760,189),(760,200)); dot(760,110); dot(760,200)
+L((905,110),(905,130)); B(860,130,90,50,'part'); T(905,152,'D11','middle','b'); T(905,170,'PESD2CAN','middle','s'); L((905,180),(905,200)); dot(905,110); dot(905,200); L((950,155),(975,155),(975,163)); gnd(975,163)
+pn(210,385,'GND','end'); L((210,385),(440,385)); pn(440,385,'VSS  2','start'); L((500,385),(660,385),c='w dash'); L((660,385),(1010,385)); pn(1010,385,'3  GND','start')
+F6=svg(1200,425,'STM32H743ZIT6 FDCAN1을 MCP2562FD 트랜시버를 거쳐 CAN 커넥터에 연결하는 회로')
+
 def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
-wires=tbl(['신호','EVB 핀 (실크)','STM32H7 핀','방향','직렬 저항','비고'],[
-['TX_EN','J1-1.1 (TXE)','PG11 / AF11','MCU → PHY','33 Ω','대체 핀 PB11'],
-['TXD0','J1-1.2 (TX0)','PG13 / AF11','MCU → PHY','33 Ω','대체 핀 PB12'],
-['TXD1','J1-1.3 (TX1)','PB13 / AF11','MCU → PHY','33 Ω','대체 핀 PG14, PG12'],
-['REF_CLK','J1-1.8 (CLK)','PA1 / AF11','발진기 → 양쪽','33 Ω × 2','<strong>EVB에 클록원이 없음</strong>'],
-['RXD1','J1-3.3 (RX1)','PC5 / AF11','PHY → MCU','EVB에 22 Ω','PHYAD0 스트랩 겸용'],
-['RXD0','J1-3.4 (RX0)','PC4 / AF11','PHY → MCU','EVB에 22 Ω','MODE3 스트랩 겸용'],
-['CRS_DV','J1-3.6 (CDV)','PA7 / AF11','PHY → MCU','EVB에 22 Ω','MODE1 스트랩 겸용'],
-['MDC','J1-3.7 (MDC)','PC1 / AF11','MCU → PHY','–','EVB에 4.7 kΩ 풀업'],
-['MDIO','J1-3.8 (MIO)','PA2 / AF11','양방향','–','EVB에 4.7 kΩ 풀업'],
-['nINT','J1-3.9 (INT)','PD15 (임의 GPIO)','PHY → MCU','–','오픈드레인, Low 활성. EVB에 4.7 kΩ 풀업'],
-['nRST','J1-3.10 (RST)','PD14 (임의 GPIO)','MCU → PHY','100 Ω','오픈드레인. EVB에 10 kΩ + 0.1 µF'],
+wires=tbl(['신호','EVB 핀 (실크)','STM32H743ZIT6 핀 (번호)','방향','직렬 저항','비고'],[
+['TX_EN','J1-1.1 (TXE)','PG11 (126) / AF11','MCU → PHY','33 Ω',''],
+['TXD0','J1-1.2 (TX0)','PG13 (128) / AF11','MCU → PHY','33 Ω',''],
+['TXD1','J1-1.3 (TX1)','PB13 (74) / AF11','MCU → PHY','33 Ω','FDCAN2를 PB13에 배정하지 말 것'],
+['REF_CLK','J1-1.8 (CLK)','PA1 (35) / AF11','발진기 → 양쪽','33 Ω × 2','<strong>EVB에 클록원이 없음</strong>'],
+['RXD1','J1-3.3 (RX1)','PC5 (45) / AF11','PHY → MCU','EVB에 22 Ω','PHYAD0 스트랩 겸용'],
+['RXD0','J1-3.4 (RX0)','PC4 (44) / AF11','PHY → MCU','EVB에 22 Ω','MODE3 스트랩 겸용'],
+['CRS_DV','J1-3.6 (CDV)','PA7 (43) / AF11','PHY → MCU','EVB에 22 Ω','MODE1 스트랩 겸용'],
+['MDC','J1-3.7 (MDC)','PC1 (27) / AF11','MCU → PHY','–','EVB에 4.7 kΩ 풀업'],
+['MDIO','J1-3.8 (MIO)','PA2 (36) / AF11','양방향','–','EVB에 4.7 kΩ 풀업'],
+['nINT','J1-3.9 (INT)','PD15 (86) / GPIO','PHY → MCU','–','오픈드레인, Low 활성. EVB에 4.7 kΩ 풀업'],
+['nRST','J1-3.10 (RST)','PD14 (85) / GPIO','MCU → PHY','100 Ω','오픈드레인. EVB에 10 kΩ + 0.1 µF'],
 ['3V3','J1-1.10 (3V3)','3V3','전원','–','10 µF + 100 nF 추가'],
 ['GND','J1-1.6, J1-1.9','GND','전원','–','<strong>두 핀 모두</strong> 연결'],
 ['RX_ER','J1-3.5 (RXE)','미연결','–','–','STM32H7의 RMII는 RX_ER을 쓰지 않음'],
@@ -147,10 +163,33 @@ bom=tbl(['기호','값','용도','실장'],[
 ['J14 / D10','USB-C 2.0 소켓 / USBLC6-2SC6','PC 연결 / ESD 보호','실장'],
 ['R12, R13','1 kΩ','UART 직렬, 역전류 제한','실장'],
 ['R14, R15','5.1 kΩ','USB-C CC1, CC2 풀다운','실장'],
-['FB2, C4 / C5 / C6','600 Ω @ 100 MHz, 4.7 µF / 100 nF / 100 nF','U2 전원 필터','실장']])
+['FB2, C4 / C5 / C6','600 Ω @ 100 MHz, 4.7 µF / 100 nF / 100 nF','U2 전원 필터','실장'],
+['U3','MCP2562FD (SOIC-8)','CAN FD 트랜시버','실장'],
+['J15 / D11','3핀 단자대 / PESD2CAN','CAN 연결 / ESD 보호','실장'],
+['R16','10 kΩ','STBY 풀다운 (기본값: 통신 가능)','실장'],
+['R17, JP1','120 Ω 1/4 W, 2핀 점퍼','버스 종단','실장'],
+['C7, C8 / C9','100 nF / 4.7 µF','U3 VDD, VIO 디커플링','실장'],
+['X1','25 MHz 크리스털 + 부하 커패시터','MCU HSE','실장']])
+mcu_t=tbl(['핀 (번호)','연결'],[
+['VDD (17, 30, 39, 52, 62, 72, 84, 108, 121, 131, 144)','3.3 V. 핀마다 100 nF, 전체에 10 µF 이상 추가'],
+['VSS (16, 38, 51, 61, 83, 94, 107, 120, 130)','GND'],
+['VCAP (71, 106)','각각 2.2 µF 저ESR 세라믹을 GND로. <strong>3.3 V에 연결 금지</strong>'],
+['VDDA (33), VREF+ (32), VSSA (31)','3.3 V를 페라이트 비드로 걸러 공급, 1 µF + 100 nF / VSSA는 GND'],
+['VDD33_USB (95), VBAT (6), PDR_ON (143)','3.3 V (PDR_ON을 High로 두어야 내부 전원 감시가 동작)'],
+['NRST (25), BOOT0 (138)','NRST는 100 nF를 GND로 / BOOT0는 10 kΩ 풀다운'],
+['PH0 (23), PH1 (24)','HSE 25 MHz 크리스털과 부하 커패시터'],
+['PA13 (105), PA14 (109)','SWDIO, SWCLK']])
+can_t=tbl(['항목','CubeMX 설정'],[
+['클록','HSE 25 MHz → PLL2 M=5, N=80, <strong>Q=5</strong> → 80 MHz. FDCAN 클록 소스 = PLL2Q'],
+['프레임 형식','FD mode with BitRate Switching'],
+['Nominal 500 kbps','Prescaler 1, Seg1 127, Seg2 32, SJW 32 (샘플 포인트 80%)'],
+['Data 2 Mbps','Prescaler 1, Seg1 31, Seg2 8, SJW 8 (샘플 포인트 80%)'],
+['메시지 RAM','Rx FIFO0 8개, Tx FIFO 8개, 요소 크기 모두 64바이트']])
 faults=tbl(['증상','먼저 볼 곳'],[
 ['COM 포트가 안 보임','USB 케이블이 충전 전용인지, R14·R15(CC 풀다운), D+/D− 뒤바뀜, FTDI 드라이버'],
 ['포트는 있으나 출력이 없거나 깨짐','TX/RX 교차, 115200 8N1, STM32 클록 설정, U2 VCCIO(3.3 V)'],
+['CAN tx_err 증가, 수신 없음','상대가 없거나 속도 불일치. CANH/CANL 뒤바뀜, 종단 저항(약 60 Ω), U3의 5 V와 STBY Low 확인'],
+['CAN 2.0은 되나 FD는 실패','상대가 CAN FD 미지원, Data 속도나 샘플 포인트 불일치'],
 ['HAL_ETH_Init()이 타임아웃','PA1에 50 MHz가 없음. MAC의 DMA 리셋은 REF_CLK가 있어야 끝남'],
 ['PHY ID가 0xFFFF','MDIO/MDC 배선, nRST 레벨, 3V3, PHY 주소. J6이 열려 VBAT·ENABLE이 없는 경우'],
 ['PHY ID가 다른 값','같은 MDIO 버스에 다른 PHY가 있거나 읽기 오류. 배선과 MDC 속도 확인'],
@@ -238,10 +277,64 @@ void LAN8770_Monitor(ETH_HandleTypeDef *heth)   /* while(1)에서 호출 */
          (unsigned long)id1, (unsigned long)id2, (st & 1u) ? "UP" : "DOWN",
          (unsigned long)heth->Instance->MMCRCRCEPR,
          (unsigned long)heth->Instance->MMCRAEPR);
+}
+
+/* 5) CAN FD: FDCAN1 (PD0 RX, PD1 TX), 500 kbps / 2 Mbps */
+extern FDCAN_HandleTypeDef hfdcan1;
+
+HAL_StatusTypeDef CAN_Start(void)              /* MX_FDCAN1_Init() 다음에 1회 */
+{
+  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_3, GPIO_PIN_RESET);      /* STBY = Low */
+  if (HAL_FDCAN_ConfigGlobalFilter(&hfdcan1, FDCAN_ACCEPT_IN_RX_FIFO0,
+        FDCAN_ACCEPT_IN_RX_FIFO0, FDCAN_REJECT_REMOTE, FDCAN_REJECT_REMOTE) != HAL_OK)
+    return HAL_ERROR;
+  /* 2 Mbps 데이터 구간의 송신 지연 보상: offset = Prescaler x Seg1 */
+  if (HAL_FDCAN_ConfigTxDelayCompensation(&hfdcan1, 31, 0) != HAL_OK) return HAL_ERROR;
+  if (HAL_FDCAN_EnableTxDelayCompensation(&hfdcan1) != HAL_OK) return HAL_ERROR;
+  return HAL_FDCAN_Start(&hfdcan1);
+}
+
+void CAN_Monitor(void)                         /* while(1)에서 호출 */
+{
+  static uint32_t last = 0;
+  static uint8_t tx[8];
+  uint8_t rx[64];
+  FDCAN_RxHeaderTypeDef rh;
+
+  while (HAL_FDCAN_GetRxFifoFillLevel(&hfdcan1, FDCAN_RX_FIFO0) > 0) {
+    if (HAL_FDCAN_GetRxMessage(&hfdcan1, FDCAN_RX_FIFO0, &rh, rx) != HAL_OK) break;
+    printf("CAN RX id=0x%lX data0=%02X\\r\\n", (unsigned long)rh.Identifier, rx[0]);
+  }
+  if (HAL_GetTick() - last < 1000) return;
+  last = HAL_GetTick();
+
+  FDCAN_ProtocolStatusTypeDef ps;
+  FDCAN_ErrorCountersTypeDef ec;
+  HAL_FDCAN_GetProtocolStatus(&hfdcan1, &ps);
+  HAL_FDCAN_GetErrorCounters(&hfdcan1, &ec);
+  printf("CAN tx_err=%lu rx_err=%lu bus_off=%lu\\r\\n", (unsigned long)ec.TxErrorCnt,
+         (unsigned long)ec.RxErrorCnt, (unsigned long)ps.BusOff);
+  if (ps.BusOff) {                             /* Bus-Off 복구 시작 */
+    CLEAR_BIT(hfdcan1.Instance->CCCR, FDCAN_CCCR_INIT);
+    return;
+  }
+
+  FDCAN_TxHeaderTypeDef th = {0};
+  th.Identifier = 0x123;
+  th.IdType = FDCAN_STANDARD_ID;
+  th.TxFrameType = FDCAN_DATA_FRAME;
+  th.DataLength = FDCAN_DLC_BYTES_8;
+  th.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
+  th.BitRateSwitch = FDCAN_BRS_ON;
+  th.FDFormat = FDCAN_FD_CAN;
+  th.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
+  tx[0]++;
+  if (HAL_FDCAN_GetTxFifoFreeLevel(&hfdcan1) > 0)
+    HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &th, tx);
 }'''.replace('&','&amp;').replace('<','&lt;')
 html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LAN8770 STM32H7 연결 가이드</title>
-<meta name="claude:search" content="EVB-LAN8770-RMII 100BASE-T1 평가 보드를 STM32H7에 RMII로 연결해 시험하는 하드웨어 가이드. 배선 회로도, 핀 연결표, 50 MHz 클록 구성, 점퍼, 자체 보드용 소켓·옵션 회로, 초기화 코드, PC 시리얼 모니터 회로, 단계별 시험과 고장 진단을 담은 한국어 기술 문서.">
+<meta name="claude:search" content="EVB-LAN8770-RMII 100BASE-T1 평가 보드를 STM32H743ZIT6에 RMII로 연결해 시험하는 하드웨어 가이드. 배선 회로도, 핀 연결표, 50 MHz 클록 구성, 점퍼, 자체 보드용 소켓·옵션 회로, 초기화 코드, PC 시리얼 모니터와 CAN FD 포트 회로, 단계별 시험과 고장 진단을 담은 한국어 기술 문서.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--mut:light-dark(#4d5563,#a9b1bf);--blue:light-dark(#0b4f8a,#7dbcf0);--red:light-dark(#c1121f,#ff7b83);--pale:light-dark(#e6eef6,#1a2431);--line:light-dark(#c5ccd6,#3a4453)}}
@@ -257,22 +350,28 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 .w{{fill:none;stroke:var(--ink);stroke-width:1.6}}.w.clk{{stroke:var(--red);stroke-width:2.4}}.w.dash{{stroke-dasharray:4 4;opacity:.35}}.w.pwr{{stroke-width:2.6}}.box{{fill:var(--pale);stroke:var(--ink);stroke-width:1.8}}.part{{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}}.osc{{fill:var(--bg);stroke:var(--red);stroke-width:2}}.pcb{{fill:var(--pale);stroke:var(--blue);stroke-width:2}}.dot{{fill:var(--ink)}}.use{{fill:var(--blue)}}.nc{{fill:var(--bg);stroke:var(--mut);stroke-width:1.5}}
 @media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw,#pins{{break-before:page;border:0}}thead{{display:table-header-group}}}}
 </style></head><body><main>
-<h1>EVB-LAN8770-RMII를 STM32H7에 연결하기</h1>
-<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다.</p>
+<h1>EVB-LAN8770-RMII를 STM32H743ZIT6에 연결하기</h1>
+<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다. PC 모니터링용 USB 시리얼 포트와 CAN FD 포트를 함께 넣었습니다.</p>
 <div class="key"><ul>
 <li><strong>EVB에는 클록원이 없습니다.</strong> 50 MHz 하나를 EVB CLK(J1-1.8)와 STM32 PA1에 함께 넣으세요.</li>
 <li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 보드에 1.27 mm 피치 암소켓을 넣으세요. 2.54 mm 소켓은 맞지 않습니다.</li>
 <li><strong>J6은 꼭 닫으세요.</strong> J5는 닫으면 Master, 열면 Slave이며 상대편과 반대여야 합니다.</li>
 <li><strong>상대도 100BASE-T1이어야 합니다.</strong> PC의 RJ45에는 직접 연결할 수 없습니다.</li>
-<li><strong>핀부터 확보하세요.</strong> PA1, PA2, PC1, PA7, PC4, PC5는 대체 핀이 없으므로 다른 기능에 배정하지 마세요.</li></ul></div>
+<li><strong>핀부터 확보하세요.</strong> PA1, PA2, PC1, PA7, PC4, PC5는 대체 핀이 없으므로 다른 기능에 배정하지 마세요.</li>
+<li><strong>CAN 포트에는 5 V 전원이 필요합니다.</strong> 3.3 V와 별도로 보드에 5 V 레일을 준비하세요.</li></ul></div>
 <figure><div class="scroll">{F1}</div><figcaption>그림 1. 전체 연결 회로도. 빨간 선은 50 MHz 클록입니다. Y1, R1–R6, C1–C3는 추가할 부품이고, 화살표는 신호 방향입니다.</figcaption></figure>
 
 <h2 id="pins">연결표</h2>
 {wires}
 <p>TX와 클록의 33 Ω은 반사를 줄이는 소스 종단 시작값입니다. 구동하는 쪽(MCU, Y1) 가까이에 두고 파형을 보며 22–47 Ω에서 조정합니다.</p>
 <figure><div class="scroll">{F2}</div><figcaption>그림 2. EVB를 <strong>윗면(부품면)</strong>에서 본 핀 배치. 파란 핀만 연결합니다. 헤더 핀은 아랫면으로 나와 있어, 뒤집어 보면 좌우가 바뀝니다.</figcaption></figure>
-<h3>MCU 고르기</h3>
-<p>먼저 후보 품번에 Ethernet MAC이 있는지 확인하세요. H742/H743/H745/H747/H750/H753/H755/H757과 H723/H725/H730/H733/H735에는 있고, H7A3/H7B3/H7B0에는 없습니다. PG 포트가 없는 소형 패키지에서는 TX_EN, TXD0, TXD1을 PB11, PB12, PB13으로 옮깁니다.</p>
+<h3>MCU 기본 회로 (STM32H743ZIT6, LQFP-144)</h3>
+{mcu_t}
+<p>위 표의 핀 번호는 KiCad 라이브러리로 확인했습니다. 커패시터 값과 전원 구성은 ST AN4938의 기준 회로로 최종 확인하세요.</p>
+<h3>다른 144핀 MCU로 바꿀 때</h3>
+<ul><li><strong>STM32H723ZGT6, STM32H733ZGT6:</strong> LQFP-144의 핀 배치가 H743ZIT6과 같습니다 (KiCad 라이브러리 비교).</li>
+<li><strong>STM32H735ZGT6:</strong> 이 문서의 신호를 같은 포트(PG11, PD0 등)에 모두 배정할 수 있습니다. 하지만 <strong>핀 번호와 전원 핀이 달라 같은 PCB에는 쓸 수 없습니다.</strong> SMPS 핀(14–17)과 VDDLDO 핀(70, 105, 143)이 추가되어 전원 회로도 새로 설계해야 합니다.</li>
+<li>세 품번 모두 메모리 구성이 H743과 다르므로 Ethernet 버퍼 주소를 다시 정해야 합니다.</li></ul>
 
 <h2>자체 보드에 넣을 회로</h2>
 <p>그림 1을 기본 회로로 넣고, 그림 3의 옵션은 패드만 만들어 두세요. 기본 시험에서는 R7–R11을 모두 비워 둡니다.</p>
@@ -302,6 +401,24 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <li><strong>배선:</strong> USB D+/D−는 90 Ω 차동쌍으로 짧게 하고, D10을 커넥터 바로 옆에 둡니다. J14는 모듈에 가리지 않는 보드 가장자리에 배치합니다.</li>
 <li><strong>디버거와 별개입니다.</strong> 이 포트는 상태 출력용이므로 펌웨어 다운로드용 SWD 헤더(PA13, PA14, NRST, 3V3, GND)도 따로 넣으세요.</li></ul>
 
+<h2>CAN FD 포트</h2>
+<p>FDCAN1을 PD0, PD1에 배정했습니다. RMII, 시리얼 핀과 겹치지 않으며 LAN8770과 동시에 사용할 수 있습니다. 일반 CAN 2.0 장치와도 연결할 수 있습니다.</p>
+<figure><div class="scroll">{F6}</div><figcaption>그림 5. CAN FD 포트 회로. UART와 달리 TX는 TXD, RX는 RXD로 같은 이름끼리 연결합니다.</figcaption></figure>
+<ul><li><strong>전원 두 개:</strong> U3의 VDD는 5 V, VIO는 3.3 V입니다. VIO가 신호 레벨을 3.3 V로 맞춥니다. 5 V는 보드 전원에서 공급하고 USB의 VBUS에서 가져오지 마세요.</li>
+<li><strong>종단:</strong> 버스 양 끝 두 곳에만 120 Ω을 둡니다. 이 보드가 끝에 있으면 JP1을 닫고, 중간에 있으면 엽니다.</li>
+<li><strong>STBY:</strong> Low가 정상 동작입니다. R16이 기본값을 Low로 잡으므로 PD3를 설정하지 않아도 통신됩니다.</li>
+<li><strong>배선:</strong> CANH와 CANL은 나란히 짧게 하고, D11은 J15 바로 옆에 둡니다. RMII와 50 MHz 클록에서 떨어뜨리세요.</li>
+<li><strong>5 V가 없는 보드라면</strong> TCAN334G 같은 3.3 V CAN FD 트랜시버가 대안입니다. 5번 핀이 SHDN으로 달라 회로를 그대로 쓸 수 없으니 함께 수정해야 합니다.</li>
+<li><strong>두 번째 포트:</strong> 필요하면 FDCAN2를 PB5(135, RX), PB6(136, TX)에 추가할 수 있습니다. PB12, PB13은 RMII와 겹치므로 피하세요.</li></ul>
+<h3>FDCAN 설정</h3>
+{can_t}
+<p>연결할 장치의 속도에 맞춰 바꾸세요. 두 장치의 Nominal, Data 속도가 모두 같아야 하고 샘플 포인트도 비슷해야 합니다. Q=5는 50 MHz 대안(방식 B, P=8)과 같은 PLL2 설정이라 함께 쓸 수 있습니다.</p>
+<h3>CAN 시험</h3>
+<ol><li>FDCAN 모드를 Internal LoopBack으로 바꿔 혼자 보내고 받습니다. 여기서 실패하면 클록이나 비트 타이밍 설정 문제입니다.</li>
+<li>전원을 끄고 CANH–CANL 저항을 잽니다. 양 끝 종단이 모두 있으면 약 60 Ω입니다.</li>
+<li>Normal 모드로 바꾸고 CAN FD를 지원하는 USB-CAN 어댑터를 연결합니다. 상대가 없으면 응답(ACK)이 없어 송신 오류가 쌓이는 것이 정상입니다.</li>
+<li>ID 0x123 메시지가 어댑터에 1초마다 보이는지, 어댑터에서 보낸 메시지가 시리얼 화면에 나오는지 확인합니다.</li></ol>
+
 <h2>50 MHz 클록 만들기</h2>
 <p>STM32H7의 RMII REF_CLK(PA1)는 <strong>입력</strong>이고, LAN8770도 이 보드에서 REFCLKIN <strong>입력</strong>으로 설정되어 있습니다. 양쪽 모두 클록을 받는 쪽이므로 하나의 공통 클록이 필요합니다. LAN8770에도 50 MHz 출력(REFCLK, 14번 핀)이 있지만 이 EVB에서는 연결되어 있지 않습니다.</p>
 {clk}
@@ -313,7 +430,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <p>RXD0, RXD1, CRS_DV, RX_ER은 리셋이 풀릴 때 설정값(스트랩)으로 읽힙니다. STM32 쪽 내부 풀업/풀다운을 끄고, 리셋 중에 이 핀들을 출력으로 구동하지 마세요.</p>
 <p><strong>J6을 열고 외부 VBAT를 쓸 때:</strong> LAN8770의 VBAT는 <strong>2.5–3.3 V</strong> 전원 입력입니다. 이름이 VBAT라도 12 V 차량 배터리를 직접 연결하면 안 됩니다. ENABLE, INH, WAKE_IN은 모두 VBAT 전원 영역에 속합니다.</p>
 <h2>시험 구성</h2>
-<figure><div class="scroll">{F3}</div><figcaption>그림 5. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
+<figure><div class="scroll">{F3}</div><figcaption>그림 6. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
 <p>T1 구간은 100 Ω 꼬임쌍선 한 쌍으로 연결하며, Product Brief의 지원 거리는 15 m 이상입니다. 처음에는 1 m 이내로 시험하세요.</p>
 <h3>준비물</h3>
 <p>100BASE-T1 ↔ 100BASE-TX 미디어 컨버터, 꼬임쌍선, 오실로스코프(대역폭 200 MHz 이상 권장)</p>
@@ -332,7 +449,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <h2 id="sw">초기화 코드 (STM32 HAL)</h2>
 <p>CubeMX가 넣는 LAN8742 드라이버는 자동 협상과 LAN8742 전용 상태 레지스터를 사용하므로 그대로 쓸 수 없습니다. 아래 코드로 바꾸세요. 문법만 검사했고 실보드에서는 시험하지 않은 예시입니다.</p>
 <button id="copy" type="button">코드 복사</button><pre id="code">{code}</pre>
-<ul><li>호출 순서: <code>LAN8770_HwReset()</code> → <code>MX_ETH_Init()</code> → <code>LAN8770_Find()</code> → <code>LAN8770_Poll()</code>과 <code>LAN8770_Monitor()</code> 반복. <code>MX_USART3_UART_Init()</code>은 맨 앞에서 호출합니다.</li>
+<ul><li>호출 순서: <code>LAN8770_HwReset()</code> → <code>MX_ETH_Init()</code> → <code>LAN8770_Find()</code> → <code>LAN8770_Poll()</code>과 <code>LAN8770_Monitor()</code>, <code>CAN_Monitor()</code> 반복. <code>CAN_Start()</code>는 <code>MX_FDCAN1_Init()</code> 다음에 한 번 호출합니다. <code>MX_USART3_UART_Init()</code>은 맨 앞에서 호출합니다.</li>
 <li>정상일 때의 출력 형식: <code>[12000] addr=2 id=0007:C15x link=UP crc_err=0 align_err=0</code></li>
 <li><code>printf</code>는 전송이 끝날 때까지 기다리므로 인터럽트 안에서는 호출하지 마세요.</li>
 <li>H743에서는 DMA 디스크립터와 버퍼를 D2 SRAM(예: SRAM3, 0x30040000)에 두고 MPU로 캐시를 끄세요. DTCM에 두면 Ethernet DMA가 접근하지 못합니다.</li>
@@ -348,12 +465,13 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 </ul>
 <h3>직접 확인이 필요한 항목</h3>
 <ul><li>Product Brief에는 전기적 특성과 레지스터 표가 없습니다. 최소 리셋 시간, REFCLKIN 허용 오차와 지터, 입력 레벨, 소모 전류는 LAN8770 정식 데이터시트로 확인하세요. 코드의 20 ms와 50 ms, 발진기 ±50 ppm은 보수적으로 잡은 값입니다.</li>
-<li>MCU 품번과 패키지가 정해지면 CubeMX에서 핀 충돌을 확인하고 회로도의 핀 번호를 확정하세요.</li></ul>
+<li>회로도를 확정하기 전에 CubeMX에서 이 문서의 핀 배정을 그대로 입력해 충돌이 없는지 확인하세요. MCP2562FD의 전원과 STBY 조건도 데이터시트로 대조하세요.</li></ul>
 <h3>근거 자료</h3>
 <ul><li>Microchip DS50002978A, EVB-LAN8770-RMII User’s Guide: 그림 A-1(회로도), 표 B-1(부품표), 그림 C-1/C-2</li>
 <li>Microchip DS00002550C, LAN8770 Product Brief: 표 2-2, 2-3 (핀 배치, REFCLKIN, VBAT, INH, IRQ_N, 스트랩)</li><li>Microchip DS00003576E, AN3576: PHY 소프트웨어 선택 (MEPA API, Linux 드라이버)</li><li>Microchip DS00004469, LAN8870/8871/8872 Product Brief: RGMII/SGMII 전용이라 배선에는 적용하지 않음. LAN8870은 100BASE-T1을 지원하므로 시험 상대로는 쓸 수 있음</li>
 <li>stm32h7xx-hal 0.16.0의 <code>ethernet-nucleo-h743zi2.rs</code>(RMII 핀 9개), <code>mco.rs</code>(PC9 = MCO2), <code>serial.rs</code>(PD8/PD9 = USART3 AF7)</li>
-<li>KiCad 7 심볼 라이브러리 FT232RL(핀 번호), <a href="https://www.digikey.ca/en/resources/datasheets/ftdi/ft232r">FTDI FT232R 데이터시트</a>(버스 전원 구성, VCCIO, TEST: 검색 발췌로 확인)</li>
+<li>Microchip DS20005284, <a href="https://www.arrow.com/en/products/mcp2562fd-esn/microchip-technology.html">MCP2562FD</a>(핀 순서, 2/5/8 Mbps, VDD 4.5–5.5 V)와 <a href="https://www.st.com/resource/en/application_note/an4938-getting-started-with-stm32h74xig-and-stm32h75xig-mcu-hardware-development-stmicroelectronics.pdf">ST AN4938</a>(VCAP, PDR_ON): 검색 발췌로 확인</li>
+<li>KiCad 7 심볼 라이브러리 STM32H743ZITx, FT232RL(핀 번호), <a href="https://www.digikey.ca/en/resources/datasheets/ftdi/ft232r">FTDI FT232R 데이터시트</a>(버스 전원 구성, VCCIO, TEST: 검색 발췌로 확인)</li>
 <li>Linux 6.8 <code>drivers/net/phy/microchip_t1.c</code>: PHY ID 0x0007C150, 레지스터 0x11 bit 0 = 링크</li></ul>
 </main><script>{{const b=document.getElementById('copy');b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(document.getElementById('code').textContent);b.textContent='복사했습니다'}}catch{{b.textContent='코드를 직접 선택해 복사하세요'}}}})}}</script></body></html>'''
 open('index.html','w').write(html)
