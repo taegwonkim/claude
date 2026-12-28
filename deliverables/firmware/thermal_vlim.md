@@ -9,6 +9,7 @@ LMH6321 출력 버퍼(채널 8개)의 손실을 보드 온도에 맞춰 감시�
   - EN 문턱(SLVSE84D): High 최소 1.2 V, Low 최대 0.4 V. EN 내부 풀업 400 nA × 100 kΩ = 40 mV라 GPIO가 Hi-Z이면 꺼진 상태입니다.
   - 꺼지면 LDO 출력 풀다운(1.2 mA)이 +10V5_CHn을 방전하고, LMH6321 V+가 0 V로 내려가 출력단이 멈춥니다. 출력은 노드 P의 R_PD 10 kΩ으로 0 V 쪽으로 내려갑니다.
   - **MCU 리셋·부팅·워치독 리셋 동안** GPIO가 Hi-Z라 모든 채널이 꺼집니다. 펌웨어가 멈추면 워치독 리셋으로 모든 채널이 꺼지는 쪽으로 갑니다.
+- **LMH6321 열 차단(EF)은 채널마다 따로 읽습니다.** EF(오픈 컬렉터)를 채널마다 `BUF_EF_N_CHn` → R_EF 10 kΩ(`+3V3_D` 풀업) → MCU GPIO로 받습니다. 이전에는 8채널을 한 넷으로 묶었는데, LDO EN으로 꺼진 채널은 V+가 0 V라 EF 핀 상태가 데이터시트에 정해져 있지 않아 공유선을 Low로 잡을 수 있었습니다. 지금은 켜진 채널의 EF만 보고, Low인 채널만 끕니다.
 - 펌웨어 보호는 "허용값을 넘는 상태가 100 ms 이어지면 끈다" 한 가지입니다. 허용값은 사용자 전류 설정과 온도·출력 전압으로 계산한 열 한계 중 작은 쪽입니다. 온도에 따라 전류를 단계적으로 줄이는 동작은 없습니다.
 
 ```c
@@ -60,6 +61,7 @@ void ldo_en(int n, bool on) {
 #define T_LOOP_PERIOD_MS 10
 #define T_TRIP_MS        100       // 허용 초과가 이만큼 이어지면 채널 끔
 #define T_EN_MS          2         // EN High 뒤 +10V5_CH 상승 대기 (소프트스타트 약 0.5 ms + 여유)
+#define T_EF_MASK_MS     10        // 켠 직후 EF를 무시하는 시간 (V+가 오르는 동안 EF 상태 불확실)
 #define T_RETRY_MS       5000      // 과부하로 꺼진 뒤 자동 재시도까지 (한 번만)
 #define R_PATH_MAX       1.0       // Ω, 노드 P → 부하 → 보드 GND 왕복 허용 저항 (F1 + 케이블 + 커넥터)
 #define V_SNS_MARGIN     0.10      // V, V_P_MON·리드백 오차 + 정착 과도분
@@ -116,7 +118,6 @@ void ts_bad(void) {
 
 ```c
 volatile bool alert_active = false;   // TEMP_ALERT_N 상태 (부팅 때 핀을 읽어 초기화)
-volatile bool ef_pending = false;     // BUF_EF_N 하강 에지가 있었음
 uint32_t alert_since;
 
 // 계산에 쓸 온도: 센서 오차와 센서-LMH6321 온도 차를 더함
@@ -162,21 +163,28 @@ struct ch {
     bool  tripped;       // 과부하·열로 꺼짐 (자동 재시도 대상)
     bool  retried;       // 자동 재시도를 이미 했는지
     uint32_t trip_at;    // 꺼진 시각
+    uint32_t on_at;      // 켠 시각 (EF 무시 구간)
 };
 
-// 메인 루프 10 ms 틱: 인터럽트가 남긴 일을 먼저 처리한 뒤 채널 루프
+// 메인 루프 10 ms 틱
 void tick_10ms(void) {
-    if (ef_pending) {
-        ef_pending = false;
-        for (int n = 0; n < 8; n++) ch_off(n);
-        report(FAULT_BUF_THERMAL, t_board);
-    }
     for (int n = 0; n < 8; n++) ch_loop(&chs[n], n);
+}
+
+// LMH6321 열 차단: 켜진 채널의 BUF_EF_N_CHn만 봄 (꺼진 채널은 V+ = 0 V라 EF 상태가 정해지지 않음)
+// LMH6321은 스스로 출력을 끊으므로 10 ms 늦게 읽어도 됨. 그 채널만 끄고 자동 재시도는 하지 않음
+bool ef_check(struct ch *c, int n) {
+    if (now_ms() - c->on_at < T_EF_MASK_MS) return false;
+    if (gpio_read(BUF_EF_N[n]) != 0) return false;
+    ch_off(n);                                         // DAC 0 V → EN Low, tripped 지움
+    report(FAULT_BUF_THERMAL, n, t_board);
+    return true;
 }
 
 void ch_loop(struct ch *c, int n) {
     if (c->tripped) { retry_check(c, n); return; }
     if (!c->on) return;
+    if (ef_check(c, n)) return;                        // 이 채널 LMH6321 열 차단이면 끄고 끝
     float i_rcs  = adc_read(I_MON[n]) / 10.0;          // MCU ADC, 10 V/A: R_CS 전류 (부하 + 블리드)
     float v_meas = adc_read(V_P_MON[n]) * 2.5;         // MCU ADC, R505 15k / R506 10k
     float i_meas = i_rcs - v_meas / R_BLEED;           // 부하 전류 (보고·판정용)
@@ -226,6 +234,7 @@ void ch_on(struct ch *c, int n) {
     ldo_en(n, true);
     delay_ms(T_EN_MS);                                 // 메인 루프에서만 부름
     c->on = true;
+    c->on_at = now_ms();
     dac_write(n, c->v_set);
 }
 ```
@@ -278,13 +287,6 @@ void temp_alert_isr(void) {
     if (alert_active) alert_since = now_ms();
 }
 
-// BUF_EF_N EXTI (하강 에지): LMH6321 열 차단. R405 10k가 +3V3_D로 당김.
-// SPI를 쓰지 않고 표시만 남김 → 다음 10 ms 틱에서 모든 채널 끔.
-// LMH6321은 스스로 출력을 끊으므로 10 ms 늦어도 됨.
-void buf_ef_isr(void) {
-    ef_pending = true;
-}
-
 // 1초마다
 void alert_task(void) {
     if (alert_active && now_ms() - alert_since > T_ALERT_OFF_MS) {
@@ -296,7 +298,8 @@ void alert_task(void) {
 
 - `TEMP_ALERT_N`은 펌웨어가 멈춰도 TMP1075가 스스로 내립니다. 부팅 전 기본값은 80 °C / 75 °C이고, `ts_init()`이 90 °C / 80 °C로 바꿉니다.
 - ALERT 동안에는 `t_eff()`가 100 °C 이상을 쓰므로 모든 채널 열 한계가 바로 낮아집니다(0 V에서 50 mA). 이를 넘는 채널은 100 ms 뒤 꺼집니다.
-- 열 차단(EF)이 풀려도 채널은 꺼진 채로 둡니다. 사용자가 다시 켜야 합니다(`ch_off()`는 `tripped`를 지워 자동 재시도도 하지 않음).
+- 열 차단(EF)은 그 채널만 끕니다. EF가 풀려도 채널은 꺼진 채로 두고, 사용자가 다시 켜야 합니다(`ch_off()`는 `tripped`를 지워 자동 재시도도 하지 않음). 한 채널이 열 차단될 만큼 보드가 뜨거우면 TMP1075 ALERT와 열 한계 판정이 나머지 채널을 따로 처리합니다.
+- EF는 인터럽트를 쓰지 않고 10 ms 루프에서 읽습니다. 8개 핀이 STM32 EXTI 번호(핀 번호 0–15)를 나눠 쓸 필요가 없고, LMH6321 열 차단은 칩이 스스로 출력을 끊으므로 늦어도 10 ms면 충분합니다.
 
 ## 부팅 순서
 
@@ -305,13 +308,11 @@ void board_init(void) {
     // 리셋 직후 SPI·CS·LDO_EN 핀은 기본값(아날로그 입력, 고임피던스) 그대로 둠
     // → R_EN이 모든 EN을 Low로 당겨 채널 LDO 8개가 꺼져 있음
     delay_ms(T_RAIL_MS);               // +5V_A(DAC8830 VDD, +3V3_ADC 원천)가 오를 때까지 대기
-    gpio_init();                       // LDO_EN_CH1..8 출력 Low, 모든 CS High, SPI 모드 0, 16 MHz 이하
+    gpio_init();                       // LDO_EN_CH1..8 출력 Low, BUF_EF_N_CH1..8 입력, 모든 CS High, SPI 모드 0, 16 MHz 이하
     dac8830_all(0.0);                  // 출력 DAC 8개 0 V (켜질 때 값은 DAC8830 POR)
     alert_since = now_ms();
     alert_active = (gpio_read(TEMP_ALERT_N) == 0);   // 에지를 놓쳤을 수 있으니 핀을 직접 읽음
-    ef_pending   = (gpio_read(BUF_EF_N) == 0);
     exti_enable(TEMP_ALERT_N, BOTH_EDGES);
-    exti_enable(BUF_EF_N, FALLING_EDGE);
     ts_init();                         // 실패하면 t_board = T_FALLBACK(85 °C)으로 동작
     for (int n = 0; n < 8; n++) chs[n].on = false;   // 사용자가 켤 때 ch_on()
 }
@@ -333,6 +334,7 @@ void board_init(void) {
 | `R_BLEED` | 7143 Ω | 출력을 띄운 채(부하 없음) 0 V·2.5 V·5 V에서 I_MON을 읽어 기울기로 확인. 채널마다 저장해도 됨 |
 | `I_ERR_REL`, `I_ERR_ABS` | 2.7 %, 1.5 mA | 출고 시험: 채널마다 단락 전류(공칭 220 mA)를 재서 212.6–227.4 mA 안인지 확인 |
 | `T_EN_MS` | 2 ms | EN을 켤 때 +10V5_CHn 상승과 출력 파형(튐 없음)을 오실로스코프로 확인 |
+| `T_EF_MASK_MS` | 10 ms | 채널을 켠 뒤 `BUF_EF_N_CHn`이 High로 서는 시간, 채널을 끈 상태에서 그 핀 전압(참고용)을 측정 |
 
 ## 팬 고장 감지
 

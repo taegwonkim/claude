@@ -353,6 +353,7 @@ html{scroll-padding-top:16px}
     <ul class="notes">
       <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 약 5.0–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = V_LIM / 10 Ω = 220 mA(고정, 212.6–227.4 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
       <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
+      <li><b>BUF_EF_N 채널별 분리:</b> 8채널 LMH6321 EF를 한 넷(와이어드 OR, R_EF 1개)으로 묶던 것을 채널마다 <code>BUF_EF_N_CHn</code> → R_EF 10 kΩ(+3V3_D 풀업) → MCU GPIO로 나눴습니다(R_EF 보드당 1 → 8개, MCU 입력 8개). LDO EN으로 꺼진 채널은 V+가 0 V라 EF 핀 상태가 데이터시트(SNOSAL8D)에 정해져 있지 않아 공유선을 Low로 잡을 수 있었고, 그러면 나머지 채널까지 모두 꺼졌습니다. 펌웨어는 인터럽트 대신 10 ms 루프에서 켜진 채널의 EF만 읽고(켠 뒤 10 ms 무시), Low인 채널만 끕니다. KiCad 회로도는 이번에 고치지 않았습니다.</li>
       <li><b>전류 제한 고정 220 mA (DAC60508Z 제거):</b> 펌웨어가 바꾸던 전류 제한을 220 mA 고정으로 바꿨습니다.<ul><li><b>시트 2 (채널마다):</b> R1 10.0k → 10.6k(TNPW060310K6BEEA), R2 4.42k → 12.3k(TNPW060312K3BEEA)로 V_LIM 1.2555 V → 2.2000 V, I_LIM = V_LIM / 10 Ω = 220 mA(오차 포함 212.6–227.4 mA, 블리드를 빼도 부하 약 212 mA 이상). R308 R_ADJ 삭제. 클램프 R_CP1 1.8k → 1k(비율 2.8 → 2.0, ILIM 약 5.0–6.8 V, U7 출력 최대 약 3.4 mA).</li><li><b>보드에서 삭제:</b> U303 U_LIM DAC60508ZRTER와 C305–C308, R308 ×8, MCU 핀 DAC_CS_LIM, V_ADJ_CH1..8 배선. 공유 SPI는 DAC8830·MCP3564R 모두 모드 0이라 CPHA 전환이 필요 없습니다. +5V_A 부하 약 −7 mA, +9V_A는 클램프 분압 때문에 약 +8 mA.</li><li><b>시트 4 채널 끄기:</b> TLV76701 EN을 IN에서 떼어 MCU GPIO <code>LDO_EN_CH1..8</code>로 구동하고 R603 R_EN 100 kΩ(CRCW0603100KFKEA)로 GND_PWR에 풀다운했습니다. SLVSE84D: VEN(HIGH) 최소 1.2 V, VEN(LOW) 최대 0.4 V, EN 내부 풀업 400 nA(100 kΩ에서 40 mV), 꺼질 때 출력 풀다운 1.2 mA. MCU가 리셋·부팅 중이거나 워치독으로 리셋되면 GPIO가 Hi-Z라 모든 채널이 꺼집니다.</li><li><b>여유와 안정성:</b> LMH6321 CL(266–316 mA)과의 간격이 약 7 mA에서 약 39 mA로 늘었습니다. 루프 모델(<code>analysis/ilim_adj.py</code>)로 전류 제한 루프 위상 여유 최소 79.0°, 단락 94.9°/27.3 kHz, 평소 클램프 루프 49.6°를 확인했습니다. 단락 뒤 적분기 복구는 약 0.4–1.5 ms(이전 0.8–2.4 ms)입니다.</li><li><b>펌웨어:</b> 온도·전압에 따른 단계적 감속은 없어지고, 측정 전류가 허용 전류나 사용자 제한을 100 ms 넘으면 DAC 0 V 후 LDO EN Low로 끕니다. 사용자 전류 제한은 이제 차단 문턱이고, 정전류는 220 mA에서만 동작합니다. 고온·저전압·큰 전류 조건은 전류를 줄이지 못하고 꺼지므로 팬·공랭이 더 중요합니다. <code>I_ERR_ABS</code> 2.4 → 1.5 mA.</li></ul></li>
       <li><b>리드백 페이지 점검:</b> 전류 제한 판정식이 "목표 × 0.973 − 2.2 mA"로 펌웨어(I_ERR_ABS 2.4 mA)와 달라 2.4 mA로 맞췄습니다(이 페이지는 이미 2.4 mA). 시트 3-2 C_AVB 사양 칸이 0402였는데 품번 GCM188R71E105KA64D는 0603이라 BOM·리드백 표를 0603으로 고쳤습니다. 회로와 수량은 그대로입니다.</li>
       <li><b>U_BIAS 출력에 R_ISO 100 Ω 추가 (OPA388 데이터시트 SBOS777D 확인):</b> 핀(1·5·8 NC, 2 −IN, 3 +IN, 4 V−, 6 OUT, 7 V+), 전원 3.3 V, 입력 1.2 V, 오프셋·바이어스 전류 모두 맞습니다. 다만 C_BIAS 1 µF가 출력에 바로 붙어 있었는데, 데이터시트의 용량성 부하 그림 6-26(G = +1)은 1 nF까지만 다루고 1 nF에서 이미 오버슈트가 약 60 %입니다. 출력 임피던스 곡선(그림 6-25)과 GBW 10 MHz로 만든 루프 모델에서 직결은 위상 여유가 음수였습니다. 시트 3-2에 R1306 R_ISO 100 Ω(Vishay CRCW0603100RFKEA, 이미 쓰는 품번)을 출력과 C_BIAS 사이에 넣고 귀환은 OPA388 출력에서 받게 해 위상 여유 약 69°입니다. 직류 강하는 8채널 부하 ±104 µA에서 최대 ±10 mV이고 공통모드라 리드백 차동값에는 수 µV 이하로만 들어갑니다. BOM 240행 → 241행, 보드당 977개, 품번 109종 그대로(검산 일치). KiCad 넷리스트 검사 오류 0.</li>
@@ -859,7 +860,7 @@ html{scroll-padding-top:16px}
         <rect class="box" x="590" y="318" width="395" height="78" rx="4"/>
         <text class="t" x="600" y="337">+3V3_D (3.27 V, ≤ 0.5 A)</text>
         <text class="ts" x="600" y="354">→ STM32H7, 절연기 VCC2, TMP1075·I2C 풀업</text>
-        <text class="ts" x="600" y="370">→ R_EF, U_VREF REF3030 → VREF+, LDO_EN_CH1..8 (GPIO)</text>
+        <text class="ts" x="600" y="370">→ R_EF ×8, U_VREF REF3030 → VREF+, LDO_EN_CH1..8 (GPIO)</text>
         <text class="ts" x="600" y="386">→ FB_D → +3V3_DA (정밀부 로직) · FB_A → VDDA</text>
         <text class="ts" x="20" y="410">접지: PGND(1차) · GND_PWR(2차 전력, LMH6321·벅·음전원) · AGND(정밀 아날로그) — GND_PWR와 AGND는 NT1001 한 점에서만 연결</text>
       </svg>
@@ -1087,8 +1088,8 @@ html{scroll-padding-top:16px}
         <text class="tp" x="28" y="66">TEMP_ALERT_N 양쪽 에지</text>
         <text class="ts" x="28" y="83">→ alert_active 기록</text>
         <rect class="pbox" x="20" y="106" width="200" height="44" rx="4"/>
-        <text class="tp" x="28" y="124">BUF_EF_N 하강 에지</text>
-        <text class="ts" x="28" y="141">→ ef_pending (열 차단)</text>
+        <text class="tp" x="28" y="124">TEMP_ALERT_N 에지</text>
+        <text class="ts" x="28" y="141">→ alert_active (EF는 10 ms 루프)</text>
         <rect class="pbox" x="20" y="164" width="200" height="44" rx="4"/>
         <text class="tp" x="28" y="182">ADC_IRQA/B</text>
         <text class="ts" x="28" y="199">→ 변환 완료 표시</text>
@@ -1176,8 +1177,8 @@ html{scroll-padding-top:16px}
       <table>
         <thead><tr><th>주기</th><th>함수</th><th>하는 일</th><th>쓰는 하드웨어</th></tr></thead>
         <tbody>
-          <tr><td class="num">부팅 1회</td><td class="ref">board_init()</td><td>20 ms 대기(+5V_A 기동, SPI 핀 고임피던스 유지) → 모든 CS High, LDO_EN_CH1..8 Low 유지, DAC8830 0 V, ALERT·EF 핀 직접 읽기, EXTI 켬, TMP1075 설정(실패하면 85 °C로 동작), 모든 채널 꺼짐</td><td>SPI, GPIO, I2C</td></tr>
-          <tr><td class="num">10 ms</td><td class="ref">tick_10ms() → ch_loop() ×8</td><td>EF 표시 처리 → 켜진 채널마다 I_MON·V_P_MON 읽고 블리드(V / 7.14 kΩ)를 빼서 부하 전류 계산 → 허용 전류 계산 → 문턱 초과 시간 누적, 100 ms면 채널 끔</td><td>내장 ADC, GPIO(LDO_EN)</td></tr>
+          <tr><td class="num">부팅 1회</td><td class="ref">board_init()</td><td>20 ms 대기(+5V_A 기동, SPI 핀 고임피던스 유지) → 모든 CS High, LDO_EN_CH1..8 Low 유지, DAC8830 0 V, ALERT 핀 직접 읽기, ALERT EXTI 켬, BUF_EF_N_CH1..8 입력, TMP1075 설정(실패하면 85 °C로 동작), 모든 채널 꺼짐</td><td>SPI, GPIO, I2C</td></tr>
+          <tr><td class="num">10 ms</td><td class="ref">tick_10ms() → ch_loop() ×8</td><td>켜진 채널마다 BUF_EF_N_CHn 확인(Low면 그 채널 끔, 켠 뒤 10 ms는 무시) → I_MON·V_P_MON 읽고 블리드(V / 7.14 kΩ)를 빼서 부하 전류 계산 → 허용 전류 계산 → 문턱 초과 시간 누적, 100 ms면 채널 끔</td><td>내장 ADC, GPIO(LDO_EN, BUF_EF_N)</td></tr>
           <tr><td class="num">1 s</td><td class="ref">ts_task() · fan_check()</td><td>온도 읽기(범위·급변 검사, 3회 실패 시 85 °C), 1분 상승률로 팬 고장 판단</td><td>I2C</td></tr>
           <tr><td class="num">1 s</td><td class="ref">ALERT 확인 · retry_check()</td><td>ALERT 10 초 지속 시 모두 끔. 끊긴 채널은 ch_loop()의 retry_check()가 5 초 뒤 한 번 자동 재시도(온도 허용 시)</td><td>GPIO(LDO_EN)</td></tr>
           <tr><td class="num">ADC IRQ (약 30 Hz/채널)</td><td class="ref">리드백 처리</td><td>MCP3564R 결과 읽기 → V_LOAD 환산·보정 → ±1 mV 진단, (V_P − V_LOAD)/I 배선 저항, 기록</td><td>SPI(MCP3564R)</td></tr>
@@ -1191,7 +1192,7 @@ html{scroll-padding-top:16px}
         <tbody>
           <tr><td>부하 단락</td><td>I_MON, V_P_MON (10 ms)</td><td>부하 전류가 문턱을 100 ms 넘으면 DAC 0 V → LDO_EN Low (약 2.6 W × 0.1 s ≈ 0.26 J)</td><td>CL 286 mA → 전류 제한 루프가 220 mA(최대 227 mA)로 제한</td></tr>
           <tr><td>보드 과열 90 °C</td><td>TEMP_ALERT_N 인터럽트</td><td>계산 온도를 100 °C 이상으로 → 허용 전류가 낮아져 넘는 채널은 100 ms 뒤 끔, 10 초 지속 시 모두 끔</td><td>ALERT 핀 Low (TMP1075 자체)</td></tr>
-          <tr><td>LMH6321 열 차단</td><td>BUF_EF_N 인터럽트</td><td>다음 10 ms 틱에 모든 채널 끔, 사용자가 다시 켤 때까지 유지</td><td>LMH6321이 스스로 출력 끊음</td></tr>
+          <tr><td>LMH6321 열 차단</td><td>BUF_EF_N_CHn Low (10 ms 루프, 켜진 채널만)</td><td>그 채널만 끔, 사용자가 다시 켤 때까지 유지</td><td>LMH6321이 스스로 출력 끊음</td></tr>
           <tr><td>온도 센서 실패</td><td>I2C 오류·범위·급변 3회</td><td>85 °C로 가정해 보수적으로 판정, 경고</td><td>—</td></tr>
           <tr><td>펌웨어 멈춤</td><td>워치독</td><td>리셋 → GPIO Hi-Z</td><td>R_EN 100 kΩ이 모든 LDO EN을 Low로 → 모든 채널 꺼짐</td></tr>
           <tr><td>출력 오차·배선 이상</td><td>리드백 ±1 mV, 배선 저항</td><td>재보정 경고, 접촉 불량·센스선 끊김 보고</td><td>R_SL±가 커넥터 전압으로 조정</td></tr>
@@ -1305,7 +1306,7 @@ html{scroll-padding-top:16px}
         <text class="ts" x="30" y="468">fail-safe: 케이블 끊김 → 트리거·리셋 없음, 호스트는 FLT "고장"</text>
         <rect class="ic" x="510" y="414" width="470" height="60" rx="4"/>
         <text class="ta" x="520" y="434">열·펌웨어</text>
-        <text class="ts" x="520" y="452">TMP1075 ALERT 90 °C(자체) · EF → 모든 채널 끔 · i_allow 열 한계</text>
+        <text class="ts" x="520" y="452">TMP1075 ALERT 90 °C(자체) · EF(채널별) → 그 채널 끔 · i_allow 열 한계</text>
         <text class="ts" x="520" y="468">ALERT 10 s → 모두 끔 · 센서 실패 → 85 °C 가정 · 팬 고장 감지</text>
       </svg>
       <div class="cap"><span>보호는 다섯 영역에 겹겹이 있습니다. 출력 채널은 전류 제한 루프(정밀, 느림) → LMH6321 CL(빠름, 양방향) → F1 PTC(외부 전원 고장) 순서로 전류를 막고, 노드 P의 D1·D2가 전압을 묶습니다. 센스·측정 입력은 직렬 저항과 클램프로, 호스트는 TVS와 절연으로, 열은 TMP1075·EF·펌웨어로 지킵니다.</span><span>원리</span></div>
@@ -1343,7 +1344,7 @@ html{scroll-padding-top:16px}
           <tr><td>ESD (J1)</td><td>D2 (F+), D_E1/D_E2 (S±)</td><td>R_S 1k, BAV199</td><td>INA188·RN_RB 보호</td></tr>
           <tr><td>보드 전원 꺼진 채 셀 연결</td><td>R_S 1k로 센스 입력 전류 제한</td><td>BAV199 레일 클램프</td><td>약 10 V까지 INA188 입력 10 mA 이하</td></tr>
           <tr><td>센스선 끊김</td><td>R_SL± 1k가 센스를 커넥터 force 쪽으로</td><td>리드백 배선 저항 진단</td><td>루프 폭주 없이 커넥터 전압으로 조정, 경고</td></tr>
-          <tr><td>LMH6321 과열</td><td>LMH6321 열 차단</td><td>EF → 다음 10 ms 틱에 모든 채널 끔</td><td>사용자가 다시 켤 때까지 꺼짐</td></tr>
+          <tr><td>LMH6321 과열</td><td>LMH6321 열 차단</td><td>BUF_EF_N_CHn → 다음 10 ms 틱에 그 채널만 끔</td><td>사용자가 다시 켤 때까지 꺼짐</td></tr>
           <tr><td>보드 과열</td><td>펌웨어 열 한계 (i_allow)</td><td>TMP1075 ALERT 90 °C → 계산 온도 100 °C, 10 s 지속 시 모두 끔</td><td>단계적 제한 후 차단</td></tr>
           <tr><td>+12V 역접속·서지·과전류</td><td>Q1 P-FET 차단 / D_IN SMBJ15A</td><td>F_IN 4 A</td><td>보드 전체 보호</td></tr>
           <tr><td>호스트 쪽 서지·접지 차이</td><td>SM712 TVS, 트랜시버 ESD</td><td>ISO7742F·ISO7710 절연</td><td>정밀부 접지와 분리</td></tr>
@@ -1379,7 +1380,7 @@ html{scroll-padding-top:16px}
       <div><span class="k">2 · 루프 제한</span><p>INA181 → U7 적분기가 0.4–1.5 ms 뒤 D5로 DAC_OUT을 끌어내려 고정 제한 220 mA(최대 227 mA)로 넘겨받습니다.</p></div>
       <div><span class="k">3 · 펌웨어 차단</span><p>10 ms 루프가 V_P_MON ≈ 0 V와 보드 온도로 허용 전류를 계산하고, 부하 전류가 허용 전류나 사용자 제한을 100 ms 넘으면 DAC 0 V → LDO_EN Low로 채널을 끕니다. 5 초 뒤 온도가 허용하면 한 번 다시 켭니다.</p></div>
       <div><span class="k">4 · 과열 경보</span><p>보드가 90 °C에 이르면 TMP1075가 ALERT를 내리고, 펌웨어가 계산 온도를 100 °C 이상으로 잡아 허용 전류가 바로 낮아지고, 넘는 채널은 100 ms 뒤 꺼집니다.</p></div>
-      <div><span class="k">5 · 차단</span><p>ALERT가 10 초 이어지거나 LMH6321이 열 차단(EF)하면 모든 채널을 끕니다(DAC 0 V, LDO_EN Low).</p></div>
+      <div><span class="k">5 · 차단</span><p>ALERT가 10 초 이어지면 모든 채널을, LMH6321이 열 차단(EF)하면 그 채널을 끕니다(DAC 0 V, LDO_EN Low).</p></div>
       <div><span class="k">6 · 보고</span><p>펌웨어가 고장 코드를 기록하고 nFAULT를 Low로 내려 호스트에 알립니다. 열 차단 뒤에는 사용자가 다시 켤 때까지 꺼진 채로 둡니다.</p></div>
     </div>
   </section>
@@ -1697,7 +1698,7 @@ html{scroll-padding-top:16px}
         <path class="w" d="M340 194 V120 H395"/>
         <circle class="box" cx="400" cy="120" r="5"/>
         <text class="tpin" x="346" y="150">EF</text>
-        <text class="ts" x="410" y="125">EF → BUF_EF_N (8채널 OR, 10kΩ 풀업, MCU)</text>
+        <text class="ts" x="410" y="125">EF → BUF_EF_N_CH1 (채널별 R_EF 10kΩ 풀업, MCU GPIO)</text>
         <text class="ts" x="320" y="310">패드 = V−</text>
 
         <!-- V- rail and caps -->
@@ -1795,7 +1796,7 @@ html{scroll-padding-top:16px}
         <path class="w" d="M920 445 V470 M905 470 H935 M911 477 H929 M916 484 H924"/>
         <text class="ts" x="700" y="462">부하 귀환 → 전력 GND (S+·S−는 시트 3-1)</text>
       </svg>
-      <div class="cap"><span>LMH6321(SO PowerPAD-8, 패드 = V−)은 정밀 루프 안의 전류 버퍼 · R_CL 14.7kΩ로 하드웨어 제한 약 286mA(전 온도 266–316mA) · EF(열 차단)는 MCU로 · R_IN 2.2kΩ ∥ C_FF 2.2nF + R_VIN 100Ω(VIN 핀 옆) · D1·R_PD·D2·F1(Bourns MF-NSMF050-2, 0.5A) 보호 · 출력은 J1 F+로, 귀환은 J1 F−로 나가고 부하 단자 전압은 S+·S−(시트 3-1)로 감지 → F1·케이블 강하를 루프가 보정 · 노드 P는 시트 2 SNS−와 시트 1 C_HF</span><span>시트 3</span></div>
+      <div class="cap"><span>LMH6321(SO PowerPAD-8, 패드 = V−)은 정밀 루프 안의 전류 버퍼 · R_CL 14.7kΩ로 하드웨어 제한 약 286mA(전 온도 266–316mA) · EF(열 차단)는 채널마다 BUF_EF_N_CHn(R_EF 10 kΩ 풀업)으로 MCU GPIO에 · R_IN 2.2kΩ ∥ C_FF 2.2nF + R_VIN 100Ω(VIN 핀 옆) · D1·R_PD·D2·F1(Bourns MF-NSMF050-2, 0.5A) 보호 · 출력은 J1 F+로, 귀환은 J1 F−로 나가고 부하 단자 전압은 S+·S−(시트 3-1)로 감지 → F1·케이블 강하를 루프가 보정 · 노드 P는 시트 2 SNS−와 시트 1 C_HF</span><span>시트 3</span></div>
     </div>
     <ul class="notes" style="margin-top:8px"><li><b>LMH6321 발열:</b> 200 mA 연속에서 채널 손실 1.4 W(5 V)–2.3 W(0 V), 단락 2.9 W. SO PowerPAD 실제 θJA는 2층 1 in² 기판에서 약 82 °C/W(데이터시트 표 6-2), 4층 내층 −3.3V 면 + 열 비아에서도 JEDEC 값 37.8 °C/W가 한계입니다. 4층이라도 TA 50 °C에서 0 V·200 mA면 TJ 약 137 °C, TA 85 °C면 3.7 V에서도 146 °C라 권장 130 °C를 넘습니다. 8채널 합계 13–18 W. <b>결정:</b> SO PowerPAD 유지 + 4층(−3.3V 내층 면, 패드 열 비아 3×3) + 함체 팬 + 펌웨어 전력 제한. 허용 전류는 보드 위 온도 50 °C에서 0 V 176 mA·2 V 이상 200 mA, 70 °C에서 0 V 125 mA·3.7 V 195 mA, 85 °C에서 0 V 87 mA·5 V 168 mA (TJ 130 °C, 38 °C/W 기준). 패드 온도는 TJ보다 약 8 °C 낮고, 윗면 온도로 TJ ≈ TT + 6 °C(2.3 W)입니다.</li><li><b>DDPAK 검토:</b> LMH6321TSX/NOPB(TO-263-7, 탭 = V−)는 2층 2 × 2 in 동박에서 약 22 °C/W라 TA 50 °C, 0 V·200 mA에서 TJ 약 101 °C로 내려갑니다. 다만 RoHS 면제 품목이고(튜브 품번은 단종), 채널마다 동박 약 26 cm²가 필요하며, 8채널 합계 13–18 W라는 보드 전체 열은 그대로라 팬과 펌웨어 제한은 여전히 필요합니다.</li><li><b>보드 온도 센서 (추가):</b> U_TS U402 TI TMP1075DSGR(WSON-8 2 × 2 mm, I2C, ±1 °C 최대 −40–75 °C / ±2 °C 최대 −55–125 °C)를 LMH6321 줄 가운데에 보드당 1개. 열 패드 9번을 GND_PWR 동박에 납땜하고 그 동박을 LMH6321 줄 쪽으로 이어 보드 온도를 따라가게 합니다(RθJB 54 °C/W, VSSOP 124 °C/W). SDA·SCL 4.7 kΩ 풀업 → MCU <code>I2C_SDA/I2C_SCL</code>(주소 0x48), ALERT 10 kΩ 풀업 → <code>TEMP_ALERT_N</code>(과열 시 Low). 펌웨어가 잰 온도로 위 전류 표의 행을 고르고, 온도 상승이 비정상적으로 빠르면 팬 고장으로 보고합니다. 핀 배치와 주소는 데이터시트 SBOS854F로 확인했습니다. 전원을 켠 직후 기본 설정으로도 보드가 80 °C 이상이면 ALERT가 Low가 됩니다.</li></ul>
   </section>
@@ -4024,11 +4025,11 @@ html{scroll-padding-top:16px}
       <div><span class="k">부팅</span><p>모든 CS High, LDO_EN_CH1..8 Low 유지 → DAC8830 0 V → ALERT·EF 핀 직접 읽기 → EXTI 켬 → TMP1075 설정(90/80 °C, 0x50FF)</p></div>
       <div><span class="k">10 ms</span><p>EF 표시가 있으면 모든 채널 끔 → 켜진 채널마다 I_MON·V_P_MON 읽고 허용 전류와 비교, 초과 100 ms면 DAC 0 V → LDO_EN Low. 켤 때는 LDO_EN High → 2 ms → DAC8830</p></div>
       <div><span class="k">1 s</span><p>TMP1075 읽기(3회 실패 시 85 °C), ALERT 10 초 지속 시 모두 끔, 끊긴 채널 5 초 뒤 한 번 재시도, 팬 상승률 확인</p></div>
-      <div><span class="k">인터럽트</span><p>TEMP_ALERT_N 양쪽 에지 → 상태만 저장. BUF_EF_N 하강 에지 → 표시만 남김. 인터럽트에서 SPI를 쓰지 않음</p></div>
+      <div><span class="k">인터럽트</span><p>TEMP_ALERT_N 양쪽 에지 → 상태만 저장. 인터럽트에서 SPI를 쓰지 않음. BUF_EF_N_CH1..8은 인터럽트 없이 10 ms 루프에서 켜진 채널만 읽음</p></div>
     </div>
     <ul class="notes">
       <li><b>SPI 공유 버스:</b> DAC8830·MCP3564R 모두 모드 0(CPOL 0, CPHA 0)이라 CPHA 전환이 없습니다. 16 MHz 이하로 씁니다.</li>
-      <li><b>MCU 핀 (STM32H743VIT6, LQFP100):</b> SPI_SCLK/SDI/SDO, CS <code>DAC_CS_CH1..8</code>·<code>ADC_CSA/B</code>, GPIO <code>LDO_EN_CH1..8</code>(시트 4 LDO EN, 푸시풀), I2C <code>I2C_SDA/SCL</code>(TMP1075 0x48), EXTI <code>TEMP_ALERT_N</code>·<code>BUF_EF_N</code>·<code>ADC_IRQA/B</code>, ADC <code>I_MON_CH1..8</code>·<code>V_P_MON_CH1..8</code>(16개).</li>
+      <li><b>MCU 핀 (STM32H743VIT6, LQFP100):</b> SPI_SCLK/SDI/SDO, CS <code>DAC_CS_CH1..8</code>·<code>ADC_CSA/B</code>, GPIO <code>LDO_EN_CH1..8</code>(시트 4 LDO EN, 푸시풀)·<code>BUF_EF_N_CH1..8</code>(입력, LMH6321 열 차단), I2C <code>I2C_SDA/SCL</code>(TMP1075 0x48), EXTI <code>TEMP_ALERT_N</code>·<code>ADC_IRQA/B</code>, ADC <code>I_MON_CH1..8</code>·<code>V_P_MON_CH1..8</code>(16개).</li>
       <li><b>시제품에서 정할 값:</b> θJA 38 °C/W(8채널 동시 부하, 팬 켬/끔), 센서–LMH6321 차 5 °C, 차단 시간 100 ms, 팬 고장 기준 10 °C/분, 오차 2.7 %·1.5 mA(채널마다 단락 전류 212.6–227.4 mA 안인지 확인, LDO_EN 켤 때 출력 튐 없는지 확인).</li>
     </ul>
   </section>
@@ -4089,7 +4090,7 @@ html{scroll-padding-top:16px}
           <tr><td>3</td><td class="ref">R_IN</td><td>Vishay CRCW06032K20FKEA (후막 0603 1%, AEC-Q200)</td><td>2.2kΩ (저항 0603 1%)</td><td class="num">8</td><td>입력 클램프 전류 제한</td></tr>
           <tr><td>3</td><td class="ref">C_FF</td><td>Murata GCM1885C1H222JA16D (C0G 0603 50V, AEC-Q200)</td><td>2.2nF (MLCC C0G 0603)</td><td class="num">8</td><td>R_IN 병렬 (입력 극점 보상)</td></tr>
           <tr><td>3</td><td class="ref">R_VIN</td><td>Vishay CRCW0603100RFKEA (후막 0603 1%, AEC-Q200)</td><td>100Ω (저항 0603 1%)</td><td class="num">8</td><td>LMH6321 VIN 핀 옆, 기생 발진 방지</td></tr>
-          <tr><td>3</td><td class="ref">R_EF</td><td>Vishay CRCW060310K0FKEA (후막 0603 1%, AEC-Q200)</td><td>10kΩ (저항 0603)</td><td class="num">1</td><td>EF 8채널 와이어드 OR 풀업 → MCU</td></tr>
+          <tr><td>3</td><td class="ref">R_EF</td><td>Vishay CRCW060310K0FKEA (후막 0603 1%, AEC-Q200)</td><td>10kΩ (저항 0603)</td><td class="num">8</td><td>채널마다 1개: BUF_EF_N_CHn → +3V3_D 풀업, MCU GPIO (꺼진 채널의 EF는 펌웨어가 무시)</td></tr>
           <tr><td>3</td><td class="ref">U_TS</td><td>TI TMP1075DSGR</td><td>I2C 온도 센서 ±1°C (−40–75°C) / ±2°C (−55–125°C), WSON-8 DSG 2×2mm</td><td class="num">1</td><td>LMH6321 줄 가운데. 열 패드 9 → GND_PWR 동박(LMH6321 줄까지 이어짐). 주소 0x48 (A0–A2 = GND). T_LOCAL → 펌웨어 V_LIM 표, ALERT = 과열, 기본 80 °C Low (SBOS854F). 핀 배치 확인함</td></tr>
           <tr><td>3</td><td class="ref">C_TS</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (MLCC X7R 0603)</td><td class="num">1</td><td>U_TS V+ 핀 옆</td></tr>
           <tr><td>3</td><td class="ref">R_SDA, R_SCL</td><td>Vishay CRCW06034K70FKEA (후막 0603 1%, AEC-Q200)</td><td>4.7kΩ (저항 0603)</td><td class="num">2</td><td>I2C 풀업 → +3V3_D</td></tr>

@@ -963,7 +963,7 @@ html{scroll-padding-top:16px}
         <path class="w" d="M340 194 V120 H395"/>
         <circle class="box" cx="400" cy="120" r="5"/>
         <text class="tpin" x="346" y="150">EF</text>
-        <text class="ts" x="410" y="125">EF → BUF_EF_N (8채널 OR, 10kΩ 풀업, MCU)</text>
+        <text class="ts" x="410" y="125">EF → BUF_EF_N_CH1 (채널별 R_EF 10kΩ 풀업, MCU GPIO)</text>
         <text class="ts" x="320" y="310">패드 = V−</text>
 
         <!-- V- rail and caps -->
@@ -1061,7 +1061,7 @@ html{scroll-padding-top:16px}
         <path class="w" d="M920 445 V470 M905 470 H935 M911 477 H929 M916 484 H924"/>
         <text class="ts" x="700" y="462">부하 귀환 → 전력 GND (S+·S−는 시트 3-1)</text>
       </svg>
-      <div class="cap"><span>LMH6321(SO PowerPAD-8, 패드 = V−)은 정밀 루프 안의 전류 버퍼 · R_CL 14.7kΩ로 하드웨어 제한 약 286mA(전 온도 266–316mA) · EF(열 차단)는 MCU로 · R_IN 2.2kΩ ∥ C_FF 2.2nF + R_VIN 100Ω(VIN 핀 옆) · D1·R_PD·D2·F1(Bourns MF-NSMF050-2, 0.5A) 보호 · 출력은 J1 F+로, 귀환은 J1 F−로 나가고 부하 단자 전압은 S+·S−(시트 3-1)로 감지 → F1·케이블 강하를 루프가 보정 · 노드 P는 시트 2 SNS−와 시트 1 C_HF</span><span>시트 3</span></div>
+      <div class="cap"><span>LMH6321(SO PowerPAD-8, 패드 = V−)은 정밀 루프 안의 전류 버퍼 · R_CL 14.7kΩ로 하드웨어 제한 약 286mA(전 온도 266–316mA) · EF(열 차단)는 채널마다 BUF_EF_N_CHn(R_EF 10 kΩ 풀업)으로 MCU GPIO에 · R_IN 2.2kΩ ∥ C_FF 2.2nF + R_VIN 100Ω(VIN 핀 옆) · D1·R_PD·D2·F1(Bourns MF-NSMF050-2, 0.5A) 보호 · 출력은 J1 F+로, 귀환은 J1 F−로 나가고 부하 단자 전압은 S+·S−(시트 3-1)로 감지 → F1·케이블 강하를 루프가 보정 · 노드 P는 시트 2 SNS−와 시트 1 C_HF</span><span>시트 3</span></div>
     </div>
     <ul class="notes" style="margin-top:8px"><li><b>LMH6321 발열:</b> 200 mA 연속에서 채널 손실 1.4 W(5 V)–2.3 W(0 V), 단락 2.9 W. SO PowerPAD 실제 θJA는 2층 1 in² 기판에서 약 82 °C/W(데이터시트 표 6-2), 4층 내층 −3.3V 면 + 열 비아에서도 JEDEC 값 37.8 °C/W가 한계입니다. 4층이라도 TA 50 °C에서 0 V·200 mA면 TJ 약 137 °C, TA 85 °C면 3.7 V에서도 146 °C라 권장 130 °C를 넘습니다. 8채널 합계 13–18 W. <b>결정:</b> SO PowerPAD 유지 + 4층(−3.3V 내층 면, 패드 열 비아 3×3) + 함체 팬 + 펌웨어 전력 제한. 허용 전류는 보드 위 온도 50 °C에서 0 V 176 mA·2 V 이상 200 mA, 70 °C에서 0 V 125 mA·3.7 V 195 mA, 85 °C에서 0 V 87 mA·5 V 168 mA (TJ 130 °C, 38 °C/W 기준). 패드 온도는 TJ보다 약 8 °C 낮고, 윗면 온도로 TJ ≈ TT + 6 °C(2.3 W)입니다.</li><li><b>DDPAK 검토:</b> LMH6321TSX/NOPB(TO-263-7, 탭 = V−)는 2층 2 × 2 in 동박에서 약 22 °C/W라 TA 50 °C, 0 V·200 mA에서 TJ 약 101 °C로 내려갑니다. 다만 RoHS 면제 품목이고(튜브 품번은 단종), 채널마다 동박 약 26 cm²가 필요하며, 8채널 합계 13–18 W라는 보드 전체 열은 그대로라 팬과 펌웨어 제한은 여전히 필요합니다.</li><li><b>보드 온도 센서 (추가):</b> U_TS U402 TI TMP1075DSGR(WSON-8 2 × 2 mm, I2C, ±1 °C 최대 −40–75 °C / ±2 °C 최대 −55–125 °C)를 LMH6321 줄 가운데에 보드당 1개. 열 패드 9번을 GND_PWR 동박에 납땜하고 그 동박을 LMH6321 줄 쪽으로 이어 보드 온도를 따라가게 합니다(RθJB 54 °C/W, VSSOP 124 °C/W). SDA·SCL 4.7 kΩ 풀업 → MCU <code>I2C_SDA/I2C_SCL</code>(주소 0x48), ALERT 10 kΩ 풀업 → <code>TEMP_ALERT_N</code>(과열 시 Low). 펌웨어가 잰 온도로 위 전류 표의 행을 고르고, 온도 상승이 비정상적으로 빠르면 팬 고장으로 보고합니다. 핀 배치와 주소는 데이터시트 SBOS854F로 확인했습니다. 전원을 켠 직후 기본 설정으로도 보드가 80 °C 이상이면 ALERT가 Low가 됩니다.</li></ul>
   </section>
