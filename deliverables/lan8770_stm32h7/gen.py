@@ -1,0 +1,255 @@
+"""EVB-LAN8770-RMII <-> STM32H7 연결 문서 생성기: python3 gen.py -> index.html"""
+o=[]
+def L(*p,c='w'): o.append(f'<polyline class="{c}" points="{" ".join(f"{x},{y}" for x,y in p)}"/>')
+def T(x,y,s,a='start',c=''): o.append(f'<text x="{x}" y="{y}" text-anchor="{a}" class="{c}">{s}</text>')
+def B(x,y,w,h,c='box'): o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" class="{c}"/>')
+def dot(x,y): o.append(f'<circle cx="{x}" cy="{y}" r="4" class="dot"/>')
+def R(x,y,n,v):
+    B(x-22,y-7,44,14,'part'); T(x,y-11,f'{n} {v}','middle','s')
+def arrow(x,y,d):
+    s=7*d; o.append(f'<polygon class="dot" points="{x+s},{y} {x-s},{y-5} {x-s},{y+5}"/>')
+def gnd(x,y):
+    for i,w in enumerate((12,8,4)): L((x-w,y+i*4),(x+w,y+i*4))
+def cap(x,y1,y2,n,v):
+    m=(y1+y2)/2; L((x,y1),(x,m-4)); L((x-12,m-4),(x+12,m-4)); L((x-12,m+4),(x+12,m+4)); L((x,m+4),(x,y2)); T(x+17,m+5,f'{n} {v}','start','s'); dot(x,y1); dot(x,y2)
+def svg(w,h,label):
+    global o; s=f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{label}">'+''.join(o)+'</svg>'; o=[]; return s
+
+# ---------- Fig 1: schematic ----------
+MX,EX=260,930
+B(40,40,MX-40,770); B(EX,40,230,770)
+T(150,68,'STM32H7','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
+def mcu(y,pin,fn): T(MX-10,y+5,pin,'end','b'); T(52,y+5,fn,'start','s')
+def evb(y,j,n,net): T(EX+10,y+5,f'{j}.{n}','start','b'); T(1150,y+5,net,'end','s')
+r=1
+for y,pin,fn,j,n,net,d,ser,nn in [
+ (100,'PG11','ETH_TX_EN','J1-1',1,'TX_EN',1,'33Ω','RMII_TX_EN'),(132,'PG13','ETH_TXD0','J1-1',2,'TXD0',1,'33Ω','RMII_TXD0'),(164,'PB13','ETH_TXD1','J1-1',3,'TXD1',1,'33Ω','RMII_TXD1'),
+ (330,'PC5','ETH_RXD1','J1-3',3,'RXD1',-1,'','RMII_RXD1'),(362,'PC4','ETH_RXD0','J1-3',4,'RXD0',-1,'','RMII_RXD0'),(394,'PA7','ETH_CRS_DV','J1-3',6,'CRS_DV',-1,'','RMII_CRS_DV'),
+ (426,'PC1','ETH_MDC','J1-3',7,'MDC',1,'','MDC'),(458,'PA2','ETH_MDIO','J1-3',8,'MDIO',0,'','MDIO'),(490,'PD15','GPIO 입력','J1-3',9,'nINT',-1,'','PHY_nINT'),(522,'PD14','GPIO 오픈드레인','J1-3',10,'nRST',1,'100Ω','PHY_nRST')]:
+    mcu(y,pin,fn); evb(y,j,n,net)
+    if ser: L((MX,y),(358,y)); R(380,y,f'R{r}' if ser=='33Ω' else 'R6',ser); L((402,y),(EX,y)); r+=ser=='33Ω'
+    else: L((MX,y),(EX,y))
+    T(760,y-6,nn,'middle','n')
+    if d>=0: arrow(905,y,1)
+    if d<=0: arrow(285,y,-1)
+y=215; mcu(y,'PA1','ETH_REF_CLK'); evb(y,'J1-1',8,'CLK')
+L((MX,y),(438,y),c='w clk'); R(460,y,'R4','33Ω'); L((482,y),(718,y),c='w clk'); R(740,y,'R5','33Ω'); L((762,y),(EX,y),c='w clk'); arrow(285,y,-1); arrow(905,y,1); dot(600,y)
+T(350,y-7,'REF_CLK 50 MHz','middle','n'); T(835,y-7,'PHY_CLK 50 MHz','middle','n')
+L((600,y),(600,245),c='w clk'); B(515,245,170,48,'osc'); T(600,265,'Y1  50 MHz 발진기','middle','b'); T(600,283,'3.3 V CMOS, ±50 ppm 이내','middle','s')
+L((515,268),(470,268)); L((470,268),(470,256)); L((460,256),(480,256)); T(452,261,'+3V3','end','s')
+L((685,268),(725,268),(725,276)); gnd(725,276)
+T(MX+12,295,'','start')
+for y,j,n,net,why in [(562,'J1-3',5,'RX_ER','PHYAD1 스트랩'),(590,'J1-3',1,'WAKE_IN','보드에서 4.7k 풀다운'),(618,'J1-3',2,'INH','VBAT 계열 출력'),(646,'J1-3',11,'ENABLE','보드에서 VBAT로 4.7k 풀업')]:
+    evb(y,j,n,net); L((900,y),(EX,y)); L((894,y-6),(906,y+6)); L((894,y+6),(906,y-6)); T(884,y+5,f'미연결 — {why}','end','s')
+mcu(700,'3V3','전원 출력'); mcu(750,'GND',''); mcu(782,'GND','')
+evb(700,'J1-1',10,'3V3'); evb(750,'J1-1',6,'GND'); evb(782,'J1-1',9,'GND')
+L((MX,700),(EX,700),c='w pwr'); L((MX,750),(EX,750)); L((MX,782),(EX,782)); L((330,750),(330,782)); dot(330,750); dot(330,782); L((860,750),(860,782)); dot(860,750); dot(860,782)
+T(300,692,'+3V3','start','n'); cap(480,700,750,'C1','10 µF'); cap(600,700,750,'C2','100 nF'); cap(740,700,750,'C3','100 nF (Y1 옆)')
+F1=svg(1200,830,'STM32H7과 EVB-LAN8770-RMII 사이의 전체 배선 회로도')
+
+# ---------- Fig 2: header top view ----------
+B(300,20,300,470,'pcb')
+B(385,20,130,75,'part'); T(450,50,'J2  100BASE-T1','middle','b'); T(418,80,'TRXN','middle','s'); T(482,80,'TRXP','middle','s')
+B(392,270,116,116,'part'); T(450,325,'LAN8770R','middle','b'); T(450,345,'U1','middle','s')
+for x in (330,570):
+    for i in range(3): o.append(f'<circle cx="{x}" cy="{45+i*18}" r="6" class="nc"/>')
+T(290,68,'J1-2 (미사용)','end','s'); T(610,68,'J1-4 (미사용)','start','s')
+B(313,105,34,48,'osc'); T(355,125,'J6','start','b'); T(355,142,'VBAT 선택','start','s'); B(553,105,34,48,'osc'); T(545,125,'J5','end','b'); T(545,142,'Master','end','s')
+a=['TX_EN','TXD0','TXD1','–','–','GND','VBATR','CLK (50 MHz)','GND','3V3','–','–']; b=['WAKE_IN','INH','RXD1','RXD0','RX_ER','CRS_DV','MDC','MDIO','nINT','nRST','ENABLE','–']
+u1={0,1,2,5,7,8,9}; u3={2,3,5,6,7,8,9}
+for i in range(12):
+    yy=180+i*26
+    for x,lst,u,an,dx in ((330,a,u1,'end',-42),(570,b,u3,'start',42)):
+        o.append(f'<circle cx="{x}" cy="{yy}" r="8" class="{"use" if i in u else "nc"}"/>'); T(x+(16 if x==330 else -16),yy+5,i+1,'start' if x==330 else 'end','s')
+        T(x+dx,yy+5,lst[i],an,'b' if i in u else 's')
+T(180,165,'J1-1','middle','h'); T(720,165,'J1-3','middle','h')
+F2=svg(900,510,'EVB 윗면에서 본 J1-1, J1-3 핀 배치')
+
+# ---------- Fig 3: test topology ----------
+def blk(x,w,t,s,c='box'):
+    B(x,50,w,90,c); T(x+w/2,90,t,'middle','b'); T(x+w/2,113,s,'middle','s')
+blk(20,170,'STM32H7 보드','MAC, 192.168.0.10'); blk(300,190,'EVB-LAN8770-RMII','J5 닫음 = Master'); blk(660,210,'T1 미디어 컨버터','Slave로 설정'); blk(1010,170,'PC','192.168.0.20')
+L((190,95),(300,95)); T(245,84,'RMII','middle','s'); L((490,88),(660,88),c='w clk'); L((490,102),(660,102),c='w clk'); T(575,76,'TRXP – TRXP','middle','s'); T(575,122,'TRXN – TRXN','middle','s')
+L((870,95),(1010,95)); T(940,84,'RJ45 100BASE-TX','middle','s')
+F3=svg(1200,170,'STM32H7, EVB, 미디어 컨버터, PC로 이어지는 시험 구성')
+
+def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
+wires=tbl(['신호','EVB 핀 (실크)','STM32H7 핀','방향','직렬 저항','비고'],[
+['TX_EN','J1-1.1 (TXE)','PG11 / AF11','MCU → PHY','33 Ω','대체 핀 PB11'],
+['TXD0','J1-1.2 (TX0)','PG13 / AF11','MCU → PHY','33 Ω','대체 핀 PB12'],
+['TXD1','J1-1.3 (TX1)','PB13 / AF11','MCU → PHY','33 Ω','대체 핀 PG14, PG12'],
+['REF_CLK','J1-1.8 (CLK)','PA1 / AF11','발진기 → 양쪽','33 Ω × 2','<strong>EVB에 클록원이 없음</strong>'],
+['RXD1','J1-3.3 (RX1)','PC5 / AF11','PHY → MCU','EVB에 22 Ω','PHYAD0 스트랩 겸용'],
+['RXD0','J1-3.4 (RX0)','PC4 / AF11','PHY → MCU','EVB에 22 Ω','MODE3 스트랩 겸용'],
+['CRS_DV','J1-3.6 (CDV)','PA7 / AF11','PHY → MCU','EVB에 22 Ω','MODE1 스트랩 겸용'],
+['MDC','J1-3.7 (MDC)','PC1 / AF11','MCU → PHY','–','EVB에 4.7 kΩ 풀업'],
+['MDIO','J1-3.8 (MIO)','PA2 / AF11','양방향','–','EVB에 4.7 kΩ 풀업'],
+['nINT','J1-3.9 (INT)','PD15 (임의 GPIO)','PHY → MCU','–','오픈드레인, Low 활성. EVB에 4.7 kΩ 풀업'],
+['nRST','J1-3.10 (RST)','PD14 (임의 GPIO)','MCU → PHY','100 Ω','오픈드레인. EVB에 10 kΩ + 0.1 µF'],
+['3V3','J1-1.10 (3V3)','3V3','전원','–','10 µF + 100 nF 추가'],
+['GND','J1-1.6, J1-1.9','GND','전원','–','<strong>두 핀 모두</strong> 연결'],
+['RX_ER','J1-3.5 (RXE)','미연결','–','–','STM32H7의 RMII는 RX_ER을 쓰지 않음'],
+['WAKE_IN / INH / ENABLE','J1-3.1 / 2 / 11','미연결','–','–','TC10 시험 때만 사용. INH는 오픈소스 출력이라 그때 외부 풀다운 필요'],
+['VBATR','J1-1.7 (VBT)','미연결','–','–','R28이 미실장이라 보드 안에서도 끊겨 있음']])
+straps=tbl(['항목','설정 부품','값','의미'],[
+['MODE0','J5, R9 1 kΩ / R10 4.7 kΩ','J5 닫음 = 1, 열림 = 0','Master / Slave'],
+['MODE1 (CRS_DV)','R13 풀업','1','Autonomous: 소프트웨어 명령 없이 링크 시도'],
+['MODE3:2 (RXD0, RXD3)','R15 풀업, R14 풀다운','10','50 MHz REFCLKIN'],
+['PHYAD1:0 (RX_ER, RXD1)','R20 풀업, R17 풀다운','10','PHY 주소 2 (스트랩은 2비트)'],
+['VBAT','J6','닫음','VBAT를 3.3 V에서 공급. ENABLE도 High가 됨']])
+clk=tbl(['방식','구성','판단'],[
+['<strong>A. 외부 50 MHz 발진기</strong>','Y1 하나로 PA1과 EVB CLK를 함께 구동 (그림 1)','<strong>권장.</strong> 어느 STM32H7 보드에서나 동일하고 주파수 정확도가 보장됨'],
+['B. Nucleo의 LAN8742A 클록','온보드 PHY가 PA1로 내보내는 50 MHz를 EVB CLK에도 연결. SB57은 닫아 두고 나머지 RMII 브리지는 개방','발진기 없이 바로 시험할 때. PA1에서 50 MHz 파형을 먼저 확인'],
+['C. STM32 MCO2 (PC9)','PLL로 50 MHz를 만들어 PC9에서 PA1과 EVB CLK로 출력','HSE가 <strong>정확한 크리스털</strong>인 보드에서만. Nucleo-H743ZI2 기본 HSE나 HSI로는 쓰지 말 것']])
+sb=tbl(['STM32 핀','신호','브리지','방식 A','방식 B'],[
+['PA1','REF_CLK','SB57','개방','<strong>닫음</strong>'],['PA2','MDIO','SB72','개방','개방'],['PC1','MDC','SB64','개방','개방'],['PA7','CRS_DV','SB31','개방','개방'],['PC4','RXD0','SB36','개방','개방'],['PC5','RXD1','SB29','개방','개방'],['PG11','TX_EN','SB27','개방','개방'],['PG13','TXD0','매뉴얼에서 확인','개방','개방'],['PB13','TXD1','JP6 (점퍼)','제거','제거']])
+faults=tbl(['증상','먼저 볼 곳'],[
+['HAL_ETH_Init()이 타임아웃','PA1에 50 MHz가 없음. MAC의 DMA 리셋은 REF_CLK가 있어야 끝남'],
+['PHY ID가 0xFFFF','MDIO/MDC 배선, nRST 레벨, 3V3, PHY 주소. J6이 열려 VBAT·ENABLE이 없는 경우'],
+['PHY ID가 다른 값','온보드 LAN8742A가 응답 중. SB72, SB64 확인'],
+['ID는 정상, 링크 없음','양쪽 J5 설정과 T1 배선부터 확인. 양쪽이 모두 Master이거나 모두 Slave. 상대가 100BASE-T1이 아님. TRXP/TRXN 뒤바뀜. 클록 오차'],
+['링크는 되나 수신 없음 / CRC 오류','RMII 배선 길이, GND 부족, PA1과 CLK의 배선 길이 차이, 온보드 PHY와의 신호 충돌'],
+['송신은 되나 ping 실패','D-Cache와 디스크립터 배치(MPU), MAC이 100M 전이중으로 고정되었는지'],
+['리셋마다 모드나 주소가 바뀜','RXD0, RXD1, CRS_DV에 MCU 풀업/풀다운이 켜져 스트랩을 밀고 있음']])
+code='''/* CubeMX: ETH = RMII, 핀은 표와 같이 지정, PHY = User PHY
+ * PD14 = Output Open-Drain, 초기값 Low / PD15 = Input
+ * RMII 핀은 모두 GPIO_NOPULL, Very High speed                       */
+#define PHY_ID1        0x02
+#define PHY_ID2        0x03
+#define T1_MODE_STAT   0x11      /* bit0 = link up */
+
+static uint32_t phy_addr = 0xFF;
+
+/* 1) MX_ETH_Init()보다 먼저 호출 */
+void LAN8770_HwReset(void)
+{
+  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
+  HAL_Delay(20);                 /* 전원과 50 MHz 안정 대기 (여유값) */
+  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET);
+  HAL_Delay(50);                 /* RC 상승 약 1 ms + PHY 기동 (여유값) */
+}
+
+/* 2) MX_ETH_Init() 다음에 호출: 주소 검색과 ID 확인 */
+HAL_StatusTypeDef LAN8770_Find(ETH_HandleTypeDef *heth)
+{
+  uint32_t id1, id2;
+  for (uint32_t a = 0; a < 32; a++) {
+    if (HAL_ETH_ReadPHYRegister(heth, a, PHY_ID1, &id1) != HAL_OK) continue;
+    if (HAL_ETH_ReadPHYRegister(heth, a, PHY_ID2, &id2) != HAL_OK) continue;
+    if (id1 == 0x0007 && (id2 & 0xFFF0) == 0xC150) { phy_addr = a; return HAL_OK; }
+  }
+  return HAL_ERROR;
+}
+
+/* 3) 주기적으로 호출: 링크가 올라오면 MAC을 100M 전이중으로 시작 */
+void LAN8770_Poll(ETH_HandleTypeDef *heth)
+{
+  static uint8_t up = 0;
+  uint32_t v;
+  if (phy_addr > 31 ||
+      HAL_ETH_ReadPHYRegister(heth, phy_addr, T1_MODE_STAT, &v) != HAL_OK) return;
+  uint8_t now = v & 1u;
+  if (now && !up) {
+    ETH_MACConfigTypeDef mac = {0};
+    HAL_ETH_GetMACConfig(heth, &mac);
+    mac.Speed = ETH_SPEED_100M;
+    mac.DuplexMode = ETH_FULLDUPLEX_MODE;
+    HAL_ETH_SetMACConfig(heth, &mac);
+    HAL_ETH_Start_IT(heth);      /* LwIP 사용 시 netif_set_link_up()도 호출 */
+  } else if (!now && up) {
+    HAL_ETH_Stop_IT(heth);
+  }
+  up = now;
+}'''.replace('&','&amp;').replace('<','&lt;')
+html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAN8770 STM32H7 연결 가이드</title>
+<meta name="claude:search" content="EVB-LAN8770-RMII 100BASE-T1 평가 보드를 STM32H7에 RMII로 연결해 시험하는 하드웨어 가이드. 배선 회로도, 핀 연결표, 50 MHz 클록 구성, 점퍼, Nucleo 솔더 브리지, 초기화 코드, 단계별 시험과 고장 진단을 담은 한국어 기술 문서.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--mut:light-dark(#4d5563,#a9b1bf);--blue:light-dark(#0b4f8a,#7dbcf0);--red:light-dark(#c1121f,#ff7b83);--pale:light-dark(#e6eef6,#1a2431);--line:light-dark(#c5ccd6,#3a4453)}}
+:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
+*{{box-sizing:border-box;min-width:0}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}}
+main{{max-width:1200px;margin:auto;padding:36px max(20px,3vw) 64px}}h1{{font-size:clamp(30px,4.4vw,46px);line-height:1.15;margin:0 0 14px;text-wrap:balance}}h2{{font-size:26px;line-height:1.3;margin:56px 0 12px;padding-top:18px;border-top:2px solid var(--ink)}}h3{{font-size:19px;margin:28px 0 8px}}p,li{{max-width:46em}}p{{margin:0 0 12px}}li{{margin-bottom:8px}}a{{color:var(--blue)}}
+.key{{background:var(--pale);margin:22px 0;padding:18px 22px}}.key ul,.key ol{{margin:0;padding-left:1.3em}}.key li:last-child{{margin:0}}
+figure{{margin:22px 0}}figcaption{{color:var(--mut);font-size:15px;margin-top:8px}}.scroll,pre{{overflow-x:auto}}svg{{display:block;width:100%;min-width:860px;height:auto}}
+table{{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45;margin:12px 0}}th{{text-align:left;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0;white-space:nowrap}}td{{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top;min-width:86px}}
+pre{{background:var(--pale);padding:18px;font:13.5px/1.55 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",Pretendard,monospace}}code{{font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;overflow-wrap:anywhere}}
+button{{font:inherit;min-height:44px;padding:0 18px;border:0;background:var(--blue);color:var(--bg);cursor:pointer}}button:focus-visible{{outline:3px solid var(--red);outline-offset:2px}}
+text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{font-weight:600}}.s{{font-size:13px;fill:var(--mut)}}.n{{font-size:13px;fill:var(--blue);font-weight:600}}
+.w{{fill:none;stroke:var(--ink);stroke-width:1.6}}.w.clk{{stroke:var(--red);stroke-width:2.4}}.w.pwr{{stroke-width:2.6}}.box{{fill:var(--pale);stroke:var(--ink);stroke-width:1.8}}.part{{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}}.osc{{fill:var(--bg);stroke:var(--red);stroke-width:2}}.pcb{{fill:var(--pale);stroke:var(--blue);stroke-width:2}}.dot{{fill:var(--ink)}}.use{{fill:var(--blue)}}.nc{{fill:var(--bg);stroke:var(--mut);stroke-width:1.5}}
+@media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw{{break-before:page;border:0}}thead{{display:table-header-group}}}}
+</style></head><body><main>
+<h1>EVB-LAN8770-RMII를 STM32H7에 연결하기</h1>
+<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 핀 예시는 NUCLEO-H743ZI2 기준입니다.</p>
+<div class="key"><ul>
+<li><strong>EVB에는 클록원이 없습니다.</strong> 50 MHz 하나를 EVB CLK(J1-1.8)와 STM32 PA1에 함께 넣으세요.</li>
+<li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 일반 2.54 mm 점퍼선은 꽂히지 않으므로 1.27 mm 소켓이나 변환 기판이 필요합니다.</li>
+<li><strong>J6은 꼭 닫으세요.</strong> J5는 닫으면 Master, 열면 Slave이며 상대편과 반대여야 합니다.</li>
+<li><strong>상대도 100BASE-T1이어야 합니다.</strong> PC의 RJ45에는 직접 연결할 수 없습니다.</li>
+<li><strong>Nucleo는 온보드 PHY(LAN8742A)를 먼저 분리하세요.</strong> 같은 핀을 사용해 신호가 충돌합니다.</li></ul></div>
+<figure><div class="scroll">{F1}</div><figcaption>그림 1. 전체 연결 회로도. 빨간 선은 50 MHz 클록입니다. Y1, R1–R6, C1–C3는 추가할 부품이고, 화살표는 신호 방향입니다.</figcaption></figure>
+
+<h2>연결표</h2>
+{wires}
+<p>TX와 클록의 33 Ω은 반사를 줄이는 소스 종단 시작값입니다. 구동하는 쪽(MCU, Y1) 가까이에 두고 파형을 보며 22–47 Ω에서 조정합니다.</p>
+<figure><div class="scroll">{F2}</div><figcaption>그림 2. EVB를 <strong>윗면(부품면)</strong>에서 본 핀 배치. 파란 핀만 연결합니다. 헤더 핀은 아랫면으로 나와 있어, 뒤집어 보면 좌우가 바뀝니다.</figcaption></figure>
+<h3>다른 STM32H7을 쓸 때</h3>
+<p>먼저 해당 품번에 Ethernet MAC이 있는지 확인하세요. H742/H743/H745/H747/H750/H753/H755/H757과 H723/H725/H730/H733/H735에는 있고, H7A3/H7B3/H7B0에는 없습니다. PG 포트가 없는 소형 패키지에서는 TX_EN, TXD0, TXD1을 PB11, PB12, PB13으로 옮깁니다.</p>
+
+<h2>50 MHz 클록 만들기</h2>
+<p>STM32H7의 RMII REF_CLK(PA1)는 <strong>입력</strong>이고, LAN8770도 이 보드에서 REFCLKIN <strong>입력</strong>으로 설정되어 있습니다. 양쪽 모두 클록을 받는 쪽이므로 하나의 공통 클록이 필요합니다. LAN8770에도 50 MHz 출력(REFCLK, 14번 핀)이 있지만 이 EVB에서는 연결되어 있지 않습니다.</p>
+{clk}
+<p><strong>방식 C의 함정:</strong> ST 매뉴얼은 NUCLEO-H743ZI2의 HSE를 8 MHz로 적고 있지만, ST-LINK V3가 실제로 8.33 MHz(25 MHz ÷ 3)를 낸다는 사용자 보고가 있습니다. 8 MHz로 계산하면 출력이 약 4% 벗어나 링크가 되지 않습니다.</p>
+<p>발진기에서 PA1과 CLK로 가는 두 가지의 길이를 비슷하게 맞추세요. RMII 배선은 10 cm 이내로 짧게 하고, CLK 옆에는 GND 선을 함께 두는 것이 좋습니다.</p>
+
+<h2>점퍼와 보드 설정</h2>
+{straps}
+<p>RXD0, RXD1, CRS_DV, RX_ER은 리셋이 풀릴 때 설정값(스트랩)으로 읽힙니다. STM32 쪽 내부 풀업/풀다운을 끄고, 리셋 중에 이 핀들을 출력으로 구동하지 마세요.</p>
+<p><strong>J6을 열고 외부 VBAT를 쓸 때:</strong> LAN8770의 VBAT는 <strong>2.5–3.3 V</strong> 전원 입력입니다. 이름이 VBAT라도 12 V 차량 배터리를 직접 연결하면 안 됩니다. ENABLE, INH, WAKE_IN은 모두 VBAT 전원 영역에 속합니다.</p>
+<h3>NUCLEO-H743ZI2에서 온보드 PHY 분리</h3>
+{sb}
+<p>브리지를 열면 온보드 RJ45는 쓸 수 없습니다. 번호는 UM2407의 Ethernet 핀 표를 검색으로 확인한 것이며 개정판마다 바뀐 이력이 있습니다. 납을 떼기 전에 가지고 계신 보드 버전의 매뉴얼과 회로도로 대조하세요. 신호는 ST morpho 헤더(CN11, CN12)에서 뽑습니다.</p>
+
+<h2>시험 구성</h2>
+<figure><div class="scroll">{F3}</div><figcaption>그림 3. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
+<p>T1 구간은 100 Ω 꼬임쌍선 한 쌍으로 연결하며, Product Brief의 지원 거리는 15 m 이상입니다. 처음에는 1 m 이내로 시험하세요.</p>
+<h3>준비물</h3>
+<ul><li>50 MHz 발진기 1개 (3.3 V CMOS, ±50 ppm 이내), 33 Ω 5개, 100 Ω 1개, 10 µF 1개, 100 nF 2개</li><li>1.27 mm 피치 1×12 암소켓 2개 또는 변환 기판 (EVB 쪽 헤더: Sullins GRPB121VWVN-RC)</li><li>100BASE-T1 ↔ 100BASE-TX 미디어 컨버터, 꼬임쌍선, 오실로스코프(대역폭 200 MHz 이상 권장)</li></ul>
+
+<h2>시험 순서</h2>
+<ol>
+<li><strong>전원 넣기 전.</strong> 3V3–GND 단락이 없는지, J6이 닫혀 있는지, 온보드 PHY가 분리되었는지 확인합니다.</li>
+<li><strong>전원.</strong> J1-1.10에서 3.3 V를 확인합니다. 소모 전류가 보드의 3V3 공급 능력 안에 있는지도 봅니다.</li>
+<li><strong>클록.</strong> PA1과 J1-1.8에서 50 MHz, 3.3 V 진폭을 확인합니다. <strong>여기서 통과하지 못하면 다음 단계로 가지 마세요.</strong></li>
+<li><strong>리셋.</strong> 클록이 안정된 뒤 nRST를 Low에서 High로 올립니다. 발진기 기동이 보드의 RC 리셋(약 1 ms)보다 늦을 수 있으므로 펌웨어에서 반드시 한 번 더 리셋합니다.</li>
+<li><strong>MDIO.</strong> 주소 0–31을 검색합니다. 예상 주소는 2이고, 레지스터 2 = <code>0x0007</code>, 레지스터 3 = <code>0xC15x</code>가 읽혀야 합니다.</li>
+<li><strong>링크.</strong> T1 상대를 연결하고 레지스터 <code>0x11</code>의 bit 0이 1이 되는지 봅니다. LED(D1)는 판단 기준으로 쓰지 마세요. 기판에는 “LINK”로 적혀 있지만 이 핀의 기본 기능은 인터럽트(IRQ_N)입니다.</li>
+<li><strong>통신.</strong> PC에서 <code>ping 192.168.0.10</code>을 실행하고, 이후 iperf로 장시간 시험하며 MAC의 CRC 오류 카운터를 확인합니다.</li></ol>
+
+<h2 id="sw">초기화 코드 (STM32 HAL)</h2>
+<p>CubeMX가 넣는 LAN8742 드라이버는 자동 협상과 LAN8742 전용 상태 레지스터를 사용하므로 그대로 쓸 수 없습니다. 아래 코드로 바꾸세요. 문법만 검사했고 실보드에서는 시험하지 않은 예시입니다.</p>
+<button id="copy" type="button">코드 복사</button><pre id="code">{code}</pre>
+<ul><li>호출 순서: <code>LAN8770_HwReset()</code> → <code>MX_ETH_Init()</code> → <code>LAN8770_Find()</code> → <code>LAN8770_Poll()</code> 반복.</li>
+<li>H743에서는 DMA 디스크립터와 버퍼를 D2 SRAM(예: SRAM3, 0x30040000)에 두고 MPU로 캐시를 끄세요. DTCM에 두면 Ethernet DMA가 접근하지 못합니다.</li>
+<li>이 코드는 스트랩 기본값으로 배선과 링크를 확인하는 최소 구성입니다. AN3576은 레지스터 순서를 직접 만들지 말고 <strong>검증된 드라이버를 기반으로</strong> 하라고 권합니다. 본격 시험에는 LAN8770을 지원하고 OS에 의존하지 않는 C 코드인 Microchip <strong>MEPA API</strong>를 이식하거나, AFE·DSP 초기화 값이 들어 있는 Linux <code>microchip_t1.c</code>를 참고하세요.</li></ul>
+
+<h2>안 될 때</h2>
+{faults}
+
+<h2>User Guide에서 주의할 점</h2>
+<ul>
+<li><strong>클록 설명이 서로 다릅니다.</strong> 3.1.2절은 “25 MHz 크리스털 사용”이라고 적었지만, 그림 A-1 회로도와 부품표에는 크리스털이 없습니다. 1.2절(“50 MHz reference clock from MCU to PHY”)과 스트랩(MODE3:2 = 10)이 회로와 일치하고, Product Brief도 RMII에는 REFCLKIN 50 MHz가 필요하다고 명시하므로 이 문서는 50 MHz 입력을 따랐습니다.</li>
+<li><strong>2.2절의 “EVB-LAN7800 RMII”</strong>는 EVB-LAN8770-RMII의 오기로 보입니다. J5, J6 설명은 이 보드의 회로와 일치합니다.</li>
+</ul>
+<h3>직접 확인이 필요한 항목</h3>
+<ul><li>Product Brief에는 전기적 특성과 레지스터 표가 없습니다. 최소 리셋 시간, REFCLKIN 허용 오차와 지터, 입력 레벨, 소모 전류는 LAN8770 정식 데이터시트로 확인하세요. 코드의 20 ms와 50 ms, 발진기 ±50 ppm은 보수적으로 잡은 값입니다.</li>
+<li>방식 B는 온보드 PHY의 클록 출력이 EVB까지 충분히 구동하는지 측정으로 확인해야 합니다.</li></ul>
+<h3>근거 자료</h3>
+<ul><li>Microchip DS50002978A, EVB-LAN8770-RMII User’s Guide: 그림 A-1(회로도), 표 B-1(부품표), 그림 C-1/C-2</li>
+<li>Microchip DS00002550C, LAN8770 Product Brief: 표 2-2, 2-3 (핀 배치, REFCLKIN, VBAT, INH, IRQ_N, 스트랩)</li><li>Microchip DS00003576E, AN3576: PHY 소프트웨어 선택 (MEPA API, Linux 드라이버)</li><li>Microchip DS00004469, LAN8870/8871/8872 Product Brief: RGMII/SGMII 전용이라 배선에는 적용하지 않음. LAN8870은 100BASE-T1을 지원하므로 시험 상대로는 쓸 수 있음</li>
+<li><a href="https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf">ST UM2407</a>: Nucleo Ethernet 핀과 브리지 (검색 발췌로 확인)</li>
+<li><a href="https://community.st.com/t5/stm32-mcus-products/setting-up-hse-on-nucleo-h743zi2-development-board/td-p/662554">ST Community</a>: Nucleo-H743ZI2 HSE 8.33 MHz 보고</li>
+<li>stm32h7xx-hal 0.16.0의 <code>ethernet-nucleo-h743zi2.rs</code>(RMII 핀 9개), <code>mco.rs</code>(PC9 = MCO2)</li>
+<li>Linux 6.8 <code>drivers/net/phy/microchip_t1.c</code>: PHY ID 0x0007C150, 레지스터 0x11 bit 0 = 링크</li></ul>
+</main><script>{{const b=document.getElementById('copy');b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(document.getElementById('code').textContent);b.textContent='복사했습니다'}}catch{{b.textContent='코드를 직접 선택해 복사하세요'}}}})}}</script></body></html>'''
+open('index.html','w').write(html)
