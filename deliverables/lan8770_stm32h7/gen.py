@@ -116,6 +116,7 @@ clk=tbl(['방식','구성','판단'],[
 ['B. STM32 MCO2 (PC9)','PLL2로 50 MHz를 만들어 R7을 거쳐 같은 분기점에 공급. Y1은 미실장 (그림 3)','원가 절감용 대안. HSE가 크리스털이나 정밀 발진기일 때만. PLL 지터가 PHY 요구 조건에 맞는지 확인 필요']])
 bom=tbl(['기호','값','용도','실장'],[
 ['J10, J11','1.27 mm 1×12 암소켓','EVB J1-1, J1-3','실장'],
+['J12, J13','1.27 mm 1×3 암소켓','EVB J1-2, J1-4 (신호 없음, 정렬용)','권장'],
 ['Y1','50 MHz, 3.3 V CMOS, ±50 ppm 이내','RMII 공통 클록','실장'],
 ['FB1','600 Ω @ 100 MHz','Y1 전원 필터','실장'],
 ['R1–R5','33 Ω','TX 3선, 클록 2가지 소스 종단','실장'],
@@ -201,7 +202,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 @media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw,#pins{{break-before:page;border:0}}thead{{display:table-header-group}}}}
 </style></head><body><main>
 <h1>EVB-LAN8770-RMII를 STM32H7에 연결하기</h1>
-<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 자체 보드에 EVB용 소켓과 클록을 직접 넣는 구성입니다.</p>
+<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다.</p>
 <div class="key"><ul>
 <li><strong>EVB에는 클록원이 없습니다.</strong> 50 MHz 하나를 EVB CLK(J1-1.8)와 STM32 PA1에 함께 넣으세요.</li>
 <li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 보드에 1.27 mm 피치 암소켓을 넣으세요. 2.54 mm 소켓은 맞지 않습니다.</li>
@@ -224,13 +225,15 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <h3>소켓 배치</h3>
 <ul><li>EVB는 부품면이 위로 오게 꽂힙니다. 따라서 그림 2의 좌우 배치를 <strong>뒤집지 말고 그대로</strong> 자체 보드 윗면에 놓으면 됩니다.</li>
 <li>User Guide에는 치수가 없습니다. 실크 그림의 비율로 계산하면 J1-1과 J1-3의 열 간격은 약 17.8 mm입니다. 이 값은 추정이므로 <strong>실물을 재거나 Microchip의 PCB 파일로 확인한 뒤</strong> 풋프린트를 확정하세요.</li>
-<li>J1-2와 J1-4(각 3핀, 신호 없음)도 아랫면으로 핀이 나와 있습니다. 그 자리에 1×3 소켓을 넣거나, 넣지 않으려면 부품과 배선을 비워 두세요.</li></ul>
+<li>J1-2와 J1-4(각 3핀, 신호 없음)도 아랫면으로 핀이 나와 있습니다. 1×3 소켓을 함께 넣으면 한 칸 밀려 꽂히는 실수를 막고 고정도 좋아집니다. 넣지 않으려면 그 자리의 부품과 배선을 비워 두세요.</li>
+<li>모듈 외곽선, 1번 핀, J2 단자대 방향을 실크로 표시하세요. J2가 보드 가장자리를 향하게 놓으면 T1 케이블을 연결하기 쉽습니다.</li>
+<li>모듈 아랫면에도 부품이 있고 J2, J5, J6의 핀이 튀어나와 있습니다. 모듈 밑에는 키 큰 부품과 노출된 패드를 두지 말고, 소켓 높이와 핀 삽입 깊이는 실물로 확인하세요.</li></ul>
 <h3>PCB 배치와 배선</h3>
 <ul><li>MCU와 소켓은 가깝게 두고 RMII 배선은 50 mm 이내를 목표로 합니다. 단선 임피던스는 50 Ω, 바로 아래층은 끊김 없는 GND로 합니다.</li>
 <li>Y1은 MCU와 J10 사이에 두고 R4, R5를 Y1 출력 바로 옆에 붙입니다. 두 클록 가지의 길이 차이는 10 mm 이내로 맞춥니다.</li>
 <li>R1–R3은 MCU 쪽에 둡니다. RX 신호의 22 Ω은 EVB에 있으므로 추가하지 않습니다.</li>
 <li>RXD0, RXD1, CRS_DV, RX_ER 넷에는 풀업·풀다운이나 다른 부품을 달지 마세요. 스트랩 값이 바뀝니다.</li>
-<li>CLK50, nRST, MDC, MDIO, 3V3, GND에 테스트 포인트를 두세요. 클록 측정용 GND는 바로 옆에 둡니다.</li>
+<li>CLK50, nRST, MDC, MDIO, 3V3, GND에 테스트 포인트를 <strong>모듈 외곽 바깥에</strong> 두세요. 모듈을 꽂으면 밑에 있는 점은 측정할 수 없습니다. 클록 측정용 GND는 바로 옆에 둡니다.</li>
 <li>3.3 V는 MCU의 VDD와 EVB에 같은 전원으로 공급합니다. EVB 소모 전류는 데이터시트로 확인하고 전원 용량에 더하세요.</li></ul>
 <p>길이와 저항값은 일반적인 설계 시작값이며 Microchip이 지정한 값이 아닙니다.</p>
 
