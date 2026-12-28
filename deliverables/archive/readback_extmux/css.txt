@@ -1,0 +1,61 @@
+
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d1222;--mut:#5a6275;--line:#d5dbea;--pane:#eef2ff;--strip:#1240e0;
+--w:#1b2a6b;--pt:#7a1f2b;--ic:#fff7d6;--icl:#8a6a00;--rail:#b4361d;--gnd:#226b3a;--gp:#6b3a8a;--flag:#0f6c7a;--dot:#1b2a6b;--cab:#9aa3b5;--reg:#c4cce0;--treg:#7480a0;--dnp:#a0a6b4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0d18;--ink:#e8ecf8;--mut:#9aa4bd;--line:#26304a;--pane:#121a33;--strip:#2a55ff;
+--w:#9fb4ff;--pt:#ff9aa6;--ic:#2a2410;--icl:#e8c75a;--rail:#ff8a6a;--gnd:#6fd391;--gp:#d19bf2;--flag:#5fd0e0;--dot:#c9d6ff;--cab:#5b6580;--reg:#2c3654;--treg:#7d89ab;--dnp:#5d6478}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0d18;--ink:#e8ecf8;--mut:#9aa4bd;--line:#26304a;--pane:#121a33;--strip:#2a55ff;
+--w:#9fb4ff;--pt:#ff9aa6;--ic:#2a2410;--icl:#e8c75a;--rail:#ff8a6a;--gnd:#6fd391;--gp:#d19bf2;--flag:#5fd0e0;--dot:#c9d6ff;--cab:#5b6580;--reg:#2c3654;--treg:#7d89ab;--dnp:#5d6478}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,calc((100% - 1600px) / 2))}
+main ul,main ol{max-width:120ch}
+header{background:var(--strip);color:#fff}
+header h1{font:600 clamp(28px,4vw,44px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 10px}
+header p{margin:0;max-width:80ch;color:#dfe6ff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--pane);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--strip);color:#fff;border-color:var(--strip)}
+button:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.stat{font-size:14px;color:var(--mut)}
+.frame{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-height:88vh}
+.frame svg{display:block;width:100%;height:auto}
+.frame.big svg{width:2560px;max-width:none}
+.leg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut);margin-top:12px}
+.leg span{display:inline-flex;gap:8px;align-items:center}
+.leg svg{width:34px;height:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card h2{font:600 18px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 8px}
+.card ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+code{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.sch .w{fill:none;stroke:var(--w);stroke-width:2}
+.sch .pt{fill:none;stroke:var(--pt);stroke-width:2}
+.sch .pt.body{fill:var(--bg)}
+.sch .fillw{fill:var(--pt)}
+.sch .plate{stroke-width:3}
+.sch .dnp{stroke:var(--dnp)}
+.sch .x{stroke:var(--rail);stroke-width:2}
+.sch .ic{fill:var(--ic);stroke:var(--icl);stroke-width:2}
+.sch .rail{fill:none;stroke:var(--rail);stroke-width:2}
+.sch .gnd{fill:none;stroke:var(--gnd);stroke-width:2}
+.sch .gndp{fill:none;stroke:var(--gp);stroke-width:2}
+.sch .gndp.fillp{fill:var(--gp)}
+.sch .flag{fill:var(--bg);stroke:var(--flag);stroke-width:1.6}
+.sch .dot{fill:var(--dot)}
+.sch .cable{fill:none;stroke:var(--cab);stroke-width:3;stroke-dasharray:10 5}
+.sch .load{fill:var(--pane);stroke:var(--cab);stroke-width:2}
+.sch .term{fill:var(--cab)}
+.sch .reg{fill:none;stroke:var(--reg);stroke-width:1.2;stroke-dasharray:6 5}
+.sch text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+.sch .treg{font-size:13px;fill:var(--treg);font-weight:600}
+.sch .tn{font-size:12.5px;font-weight:600;fill:var(--pt)}
+.sch .ti{font-size:14px;font-weight:600;fill:var(--icl)}
+.sch .tv{font-size:11.5px;fill:var(--ink)}
+.sch .tr{font-size:10.5px;fill:var(--mut)}
+.sch .tp{font-size:10.5px;fill:var(--icl);font-weight:500}
+.sch .tps{font-size:15px;fill:var(--icl);font-weight:600}
+.sch .tpn{font-size:9.5px;fill:var(--mut)}
+.sch .trl{font-size:11px;fill:var(--rail);font-weight:600}
+.sch .tf{font-size:11px;fill:var(--flag);font-weight:600}
+.sch .tnet{font-size:11px;fill:var(--w);font-style:italic}
+.sch .th{font-size:14px;font-weight:600;fill:var(--ink)}

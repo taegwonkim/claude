@@ -1,0 +1,21 @@
+<tr class="grp"><td colspan="6">시트 3-2 · 정밀 리드백 ADC</td></tr>
+          <tr><td>3-2</td><td class="ref">U_ADC1–8</td><td>Microchip MCP3465RT-E/SFX</td><td>16비트 ΔΣ ADC, 차동 1채널, 내부 기준, UQFN-12 2×2mm</td><td class="num">8</td><td>채널마다 1개 (채널 옆 배치). 핀 번호·입력 임피던스·REFIN 데이터시트 확인 (확인)</td></tr>
+          <tr><td>3-2</td><td class="ref">U_BUF1–8</td><td>TI OPA2333AIDGKR (또는 동급 제로 드리프트 듀얼)</td><td>제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC 전원</td><td class="num">8</td><td>RB_P/RB_N 팔로어: ADC 샘플링 전류가 100kΩ 네트워크에 흐르지 않게 (확인)</td></tr>
+          <tr><td>3-2</td><td class="ref">R_AP/R_AN</td><td>저항 0402 1%</td><td>100Ω</td><td class="num">16</td><td>ADC 입력 직렬 (데이터시트 권장값 확인) (확인)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_AD</td><td>MLCC C0G 0402</td><td>10nF</td><td class="num">8</td><td>ADC CH0–CH1 차동</td></tr>
+          <tr><td>3-2</td><td class="ref">C_AV/C_DV/C_RF/C_OP</td><td>MLCC X7R 0402</td><td>0.1µF</td><td class="num">32</td><td>ADC AVDD·DVDD·REFIN+, 버퍼 V+ 핀 옆</td></tr>
+          <tr><td>3-2</td><td class="ref">C_AVB</td><td>MLCC X7R 0402</td><td>1µF</td><td class="num">8</td><td>ADC AVDD 벌크</td></tr>
+          <tr><td>3-2</td><td class="ref">U_RREF</td><td>TI REF5030AIDR</td><td>3.0V 3ppm/°C</td><td class="num">1</td><td>8개 ADC 공용 외부 기준 (내부 2.4V 기준 15ppm/°C 대신)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_RI/C_RN</td><td>MLCC X7R 0603</td><td>1µF</td><td class="num">2</td><td>U_RREF VIN, NR</td></tr>
+          <tr><td>3-2</td><td class="ref">C_RR1</td><td>MLCC X7R 0805</td><td>10µF</td><td class="num">1</td><td>REF_ADC 분배점</td></tr>
+          <tr><td>3-2</td><td class="ref">C_RR2</td><td>MLCC X7R 0402</td><td>0.1µF</td><td class="num">1</td><td>U_RREF 출력</td></tr>
+          <tr><td>3-2</td><td class="ref">R_BS1</td><td>박막 저항 0603</td><td>15kΩ 0.1%</td><td class="num">1</td><td>REF_ADC × 0.4 → RB_BIAS 1.2V (상단)</td></tr>
+          <tr><td>3-2</td><td class="ref">R_BS2</td><td>박막 저항 0603</td><td>10kΩ 0.1%</td><td class="num">1</td><td>RB_BIAS 분압 하단</td></tr>
+          <tr><td>3-2</td><td class="ref">U_BIAS</td><td>TI OPA388IDR</td><td>제로 드리프트 RRIO 연산증폭기, SOIC-8</td><td class="num">1</td><td>RB_BIAS 1.2V 버퍼 (+3V3_ADC)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_BIAS</td><td>MLCC X7R 0603</td><td>1µF</td><td class="num">1</td><td>RB_BIAS</td></tr>
+          <tr><td>3-2</td><td class="ref">U_LDOA</td><td>TI TLV76733DGNR</td><td>3.3V LDO</td><td class="num">1</td><td>+5V_A → +3V3_ADC (ADC AVDD·DVDD, 버퍼, 바이어스)</td></tr>
+          <tr><td>3-2</td><td class="ref">C_LI/C_LO</td><td>MLCC X7R 0603</td><td>1µF</td><td class="num">2</td><td>U_LDOA 입력·출력</td></tr>
+          <tr><td>3-2</td><td class="ref">C_LB</td><td>MLCC X7R 0805</td><td>10µF</td><td class="num">1</td><td>+3V3_ADC 벌크</td></tr>
+          <tr><td>3-2</td><td class="ref">U_CSD</td><td>TI SN74LVC138APWR</td><td>3-to-8 디코더, TSSOP-16</td><td class="num">1</td><td>ADC_CSA0–2 + ADC_CS_EN → ADC_CS1–8</td></tr>
+          <tr><td>3-2</td><td class="ref">C_CSD</td><td>MLCC X7R 0402</td><td>0.1µF</td><td class="num">1</td><td>U_CSD VCC</td></tr>
+          
