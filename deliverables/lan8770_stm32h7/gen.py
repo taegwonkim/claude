@@ -73,6 +73,20 @@ L((190,95),(300,95)); T(245,84,'RMII','middle','s'); L((490,88),(660,88),c='w cl
 L((870,95),(1010,95)); T(940,84,'RJ45 100BASE-TX','middle','s')
 F3=svg(1200,170,'STM32H7, EVB, 미디어 컨버터, PC로 이어지는 시험 구성')
 
+# ---------- Fig 4: carrier-board options ----------
+B(30,30,190,400); T(125,58,'STM32H7','middle','h'); B(960,30,210,400); T(1065,58,'J10 / J11 소켓','middle','h')
+def m2(y,p,f): T(210,y+5,p,'end','b'); T(42,y+5,f,'start','s')
+def e2(y,p,f): T(970,y+5,p,'start','b'); T(1158,y+5,f,'end','s')
+y=110; m2(y,'PC9','MCO2'); L((220,y),(298,y),c='w clk'); R(320,y,'R7','0Ω DNP'); L((342,y),(560,y),c='w clk'); dot(560,y); T(575,y-10,'CLK50 (그림 1의 Y1 출력, R4·R5 분기점)','start','n')
+L((560,y),(560,150),c='w clk'); B(470,150,180,50,'osc'); T(560,172,'Y1  50 MHz','middle','b'); T(560,190,'MCO2를 쓰면 미실장','middle','s')
+L((650,175),(710,175)); B(710,168,48,14,'part'); T(734,160,'FB1 600Ω@100MHz','middle','s'); L((758,175),(860,175)); T(868,180,'+3V3','start','n')
+L((680,175),(680,196)); L((668,196),(692,196)); L((668,204),(692,204)); L((680,204),(680,222)); gnd(680,222); dot(680,175); T(698,205,'C3 100 nF','start','s')
+L((470,175),(430,175),(430,200)); gnd(430,200)
+for y,p,f,n,v,e,net in [(270,'GPIO','오픈드레인 출력','R8','0Ω DNP','J11.11','ENABLE'),(320,'GPIO','출력','R9','0Ω DNP','J11.1','WAKE_IN'),(370,'GPIO','입력','R10','0Ω DNP','J11.2','INH')]:
+    m2(y,p,f); e2(y,e,net); L((220,y),(298,y)); R(320,y,n,v); L((342,y),(960,y)); T(560,y-7,'PHY_'+net,'middle','n')
+L((760,370),(760,385)); B(753,385,14,34,'part'); L((760,419),(760,430)); gnd(760,430); dot(760,370); T(775,407,'R11 100 kΩ DNP','start','s')
+F4=svg(1200,455,'자체 보드에 넣을 클록 선택 회로와 TC10용 옵션 회로')
+
 def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
 wires=tbl(['신호','EVB 핀 (실크)','STM32H7 핀','방향','직렬 저항','비고'],[
 ['TX_EN','J1-1.1 (TXE)','PG11 / AF11','MCU → PHY','33 Ω','대체 핀 PB11'],
@@ -98,17 +112,24 @@ straps=tbl(['항목','설정 부품','값','의미'],[
 ['PHYAD1:0 (RX_ER, RXD1)','R20 풀업, R17 풀다운','10','PHY 주소 2 (스트랩은 2비트)'],
 ['VBAT','J6','닫음','VBAT를 3.3 V에서 공급. ENABLE도 High가 됨']])
 clk=tbl(['방식','구성','판단'],[
-['<strong>A. 외부 50 MHz 발진기</strong>','Y1 하나로 PA1과 EVB CLK를 함께 구동 (그림 1)','<strong>권장.</strong> 어느 STM32H7 보드에서나 동일하고 주파수 정확도가 보장됨'],
-['B. Nucleo의 LAN8742A 클록','온보드 PHY가 PA1로 내보내는 50 MHz를 EVB CLK에도 연결. SB57은 닫아 두고 나머지 RMII 브리지는 개방','발진기 없이 바로 시험할 때. PA1에서 50 MHz 파형을 먼저 확인'],
-['C. STM32 MCO2 (PC9)','PLL로 50 MHz를 만들어 PC9에서 PA1과 EVB CLK로 출력','HSE가 <strong>정확한 크리스털</strong>인 보드에서만. Nucleo-H743ZI2 기본 HSE나 HSI로는 쓰지 말 것']])
-sb=tbl(['STM32 핀','신호','브리지','방식 A','방식 B'],[
-['PA1','REF_CLK','SB57','개방','<strong>닫음</strong>'],['PA2','MDIO','SB72','개방','개방'],['PC1','MDC','SB64','개방','개방'],['PA7','CRS_DV','SB31','개방','개방'],['PC4','RXD0','SB36','개방','개방'],['PC5','RXD1','SB29','개방','개방'],['PG11','TX_EN','SB27','개방','개방'],['PG13','TXD0','매뉴얼에서 확인','개방','개방'],['PB13','TXD1','JP6 (점퍼)','제거','제거']])
+['<strong>A. 외부 50 MHz 발진기</strong>','Y1 하나로 PA1과 EVB CLK를 함께 구동 (그림 1)','<strong>권장.</strong> MCU 설정과 무관하게 동작하고 문제를 분리하기 쉬움'],
+['B. STM32 MCO2 (PC9)','PLL2로 50 MHz를 만들어 R7을 거쳐 같은 분기점에 공급. Y1은 미실장 (그림 3)','원가 절감용 대안. HSE가 크리스털이나 정밀 발진기일 때만. PLL 지터가 PHY 요구 조건에 맞는지 확인 필요']])
+bom=tbl(['기호','값','용도','실장'],[
+['J10, J11','1.27 mm 1×12 암소켓','EVB J1-1, J1-3','실장'],
+['Y1','50 MHz, 3.3 V CMOS, ±50 ppm 이내','RMII 공통 클록','실장'],
+['FB1','600 Ω @ 100 MHz','Y1 전원 필터','실장'],
+['R1–R5','33 Ω','TX 3선, 클록 2가지 소스 종단','실장'],
+['R6','100 Ω','nRST 직렬','실장'],
+['C1 / C2 / C3','10 µF / 100 nF / 100 nF','EVB 3V3, Y1 디커플링','실장'],
+['R7','0 Ω','MCO2 클록 선택','DNP'],
+['R8, R9, R10','0 Ω','ENABLE, WAKE_IN, INH (TC10)','DNP'],
+['R11','100 kΩ','INH 풀다운 (TC10)','DNP']])
 faults=tbl(['증상','먼저 볼 곳'],[
 ['HAL_ETH_Init()이 타임아웃','PA1에 50 MHz가 없음. MAC의 DMA 리셋은 REF_CLK가 있어야 끝남'],
 ['PHY ID가 0xFFFF','MDIO/MDC 배선, nRST 레벨, 3V3, PHY 주소. J6이 열려 VBAT·ENABLE이 없는 경우'],
-['PHY ID가 다른 값','온보드 LAN8742A가 응답 중. SB72, SB64 확인'],
+['PHY ID가 다른 값','같은 MDIO 버스에 다른 PHY가 있거나 읽기 오류. 배선과 MDC 속도 확인'],
 ['ID는 정상, 링크 없음','양쪽 J5 설정과 T1 배선부터 확인. 양쪽이 모두 Master이거나 모두 Slave. 상대가 100BASE-T1이 아님. TRXP/TRXN 뒤바뀜. 클록 오차'],
-['링크는 되나 수신 없음 / CRC 오류','RMII 배선 길이, GND 부족, PA1과 CLK의 배선 길이 차이, 온보드 PHY와의 신호 충돌'],
+['링크는 되나 수신 없음 / CRC 오류','RMII 배선 길이, GND 부족, PA1과 CLK의 배선 길이 차이'],
 ['송신은 되나 ping 실패','D-Cache와 디스크립터 배치(MPU), MAC이 100M 전이중으로 고정되었는지'],
 ['리셋마다 모드나 주소가 바뀜','RXD0, RXD1, CRS_DV에 MCU 풀업/풀다운이 켜져 스트랩을 밀고 있음']])
 code='''/* CubeMX: ETH = RMII, 핀은 표와 같이 지정, PHY = User PHY
@@ -163,7 +184,7 @@ void LAN8770_Poll(ETH_HandleTypeDef *heth)
 }'''.replace('&','&amp;').replace('<','&lt;')
 html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LAN8770 STM32H7 연결 가이드</title>
-<meta name="claude:search" content="EVB-LAN8770-RMII 100BASE-T1 평가 보드를 STM32H7에 RMII로 연결해 시험하는 하드웨어 가이드. 배선 회로도, 핀 연결표, 50 MHz 클록 구성, 점퍼, Nucleo 솔더 브리지, 초기화 코드, 단계별 시험과 고장 진단을 담은 한국어 기술 문서.">
+<meta name="claude:search" content="EVB-LAN8770-RMII 100BASE-T1 평가 보드를 STM32H7에 RMII로 연결해 시험하는 하드웨어 가이드. 배선 회로도, 핀 연결표, 50 MHz 클록 구성, 점퍼, 자체 보드용 소켓·옵션 회로, 초기화 코드, 단계별 시험과 고장 진단을 담은 한국어 기술 문서.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--mut:light-dark(#4d5563,#a9b1bf);--blue:light-dark(#0b4f8a,#7dbcf0);--red:light-dark(#c1121f,#ff7b83);--pale:light-dark(#e6eef6,#1a2431);--line:light-dark(#c5ccd6,#3a4453)}}
@@ -177,48 +198,61 @@ pre{{background:var(--pale);padding:18px;font:13.5px/1.55 ui-monospace,Menlo,Con
 button{{font:inherit;min-height:44px;padding:0 18px;border:0;background:var(--blue);color:var(--bg);cursor:pointer}}button:focus-visible{{outline:3px solid var(--red);outline-offset:2px}}
 text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{font-weight:600}}.s{{font-size:13px;fill:var(--mut)}}.n{{font-size:13px;fill:var(--blue);font-weight:600}}
 .w{{fill:none;stroke:var(--ink);stroke-width:1.6}}.w.clk{{stroke:var(--red);stroke-width:2.4}}.w.pwr{{stroke-width:2.6}}.box{{fill:var(--pale);stroke:var(--ink);stroke-width:1.8}}.part{{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}}.osc{{fill:var(--bg);stroke:var(--red);stroke-width:2}}.pcb{{fill:var(--pale);stroke:var(--blue);stroke-width:2}}.dot{{fill:var(--ink)}}.use{{fill:var(--blue)}}.nc{{fill:var(--bg);stroke:var(--mut);stroke-width:1.5}}
-@media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw{{break-before:page;border:0}}thead{{display:table-header-group}}}}
+@media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw,#pins{{break-before:page;border:0}}thead{{display:table-header-group}}}}
 </style></head><body><main>
 <h1>EVB-LAN8770-RMII를 STM32H7에 연결하기</h1>
-<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 핀 예시는 NUCLEO-H743ZI2 기준입니다.</p>
+<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 자체 보드에 EVB용 소켓과 클록을 직접 넣는 구성입니다.</p>
 <div class="key"><ul>
 <li><strong>EVB에는 클록원이 없습니다.</strong> 50 MHz 하나를 EVB CLK(J1-1.8)와 STM32 PA1에 함께 넣으세요.</li>
-<li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 일반 2.54 mm 점퍼선은 꽂히지 않으므로 1.27 mm 소켓이나 변환 기판이 필요합니다.</li>
+<li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 보드에 1.27 mm 피치 암소켓을 넣으세요. 2.54 mm 소켓은 맞지 않습니다.</li>
 <li><strong>J6은 꼭 닫으세요.</strong> J5는 닫으면 Master, 열면 Slave이며 상대편과 반대여야 합니다.</li>
 <li><strong>상대도 100BASE-T1이어야 합니다.</strong> PC의 RJ45에는 직접 연결할 수 없습니다.</li>
-<li><strong>Nucleo는 온보드 PHY(LAN8742A)를 먼저 분리하세요.</strong> 같은 핀을 사용해 신호가 충돌합니다.</li></ul></div>
+<li><strong>핀부터 확보하세요.</strong> PA1, PA2, PC1, PA7, PC4, PC5는 대체 핀이 없으므로 다른 기능에 배정하지 마세요.</li></ul></div>
 <figure><div class="scroll">{F1}</div><figcaption>그림 1. 전체 연결 회로도. 빨간 선은 50 MHz 클록입니다. Y1, R1–R6, C1–C3는 추가할 부품이고, 화살표는 신호 방향입니다.</figcaption></figure>
 
-<h2>연결표</h2>
+<h2 id="pins">연결표</h2>
 {wires}
 <p>TX와 클록의 33 Ω은 반사를 줄이는 소스 종단 시작값입니다. 구동하는 쪽(MCU, Y1) 가까이에 두고 파형을 보며 22–47 Ω에서 조정합니다.</p>
 <figure><div class="scroll">{F2}</div><figcaption>그림 2. EVB를 <strong>윗면(부품면)</strong>에서 본 핀 배치. 파란 핀만 연결합니다. 헤더 핀은 아랫면으로 나와 있어, 뒤집어 보면 좌우가 바뀝니다.</figcaption></figure>
-<h3>다른 STM32H7을 쓸 때</h3>
-<p>먼저 해당 품번에 Ethernet MAC이 있는지 확인하세요. H742/H743/H745/H747/H750/H753/H755/H757과 H723/H725/H730/H733/H735에는 있고, H7A3/H7B3/H7B0에는 없습니다. PG 포트가 없는 소형 패키지에서는 TX_EN, TXD0, TXD1을 PB11, PB12, PB13으로 옮깁니다.</p>
+<h3>MCU 고르기</h3>
+<p>먼저 후보 품번에 Ethernet MAC이 있는지 확인하세요. H742/H743/H745/H747/H750/H753/H755/H757과 H723/H725/H730/H733/H735에는 있고, H7A3/H7B3/H7B0에는 없습니다. PG 포트가 없는 소형 패키지에서는 TX_EN, TXD0, TXD1을 PB11, PB12, PB13으로 옮깁니다.</p>
+
+<h2>자체 보드에 넣을 회로</h2>
+<p>그림 1을 기본 회로로 넣고, 그림 3의 옵션은 패드만 만들어 두세요. 기본 시험에서는 R7–R11을 모두 비워 둡니다.</p>
+<figure><div class="scroll">{F4}</div><figcaption>그림 3. 클록 선택과 TC10 옵션. DNP는 미실장입니다. Y1과 R7은 <strong>둘 중 하나만</strong> 실장합니다. J10은 EVB의 J1-1, J11은 J1-3과 맞물립니다.</figcaption></figure>
+{bom}
+<h3>소켓 배치</h3>
+<ul><li>EVB는 부품면이 위로 오게 꽂힙니다. 따라서 그림 2의 좌우 배치를 <strong>뒤집지 말고 그대로</strong> 자체 보드 윗면에 놓으면 됩니다.</li>
+<li>User Guide에는 치수가 없습니다. 실크 그림의 비율로 계산하면 J1-1과 J1-3의 열 간격은 약 17.8 mm입니다. 이 값은 추정이므로 <strong>실물을 재거나 Microchip의 PCB 파일로 확인한 뒤</strong> 풋프린트를 확정하세요.</li>
+<li>J1-2와 J1-4(각 3핀, 신호 없음)도 아랫면으로 핀이 나와 있습니다. 그 자리에 1×3 소켓을 넣거나, 넣지 않으려면 부품과 배선을 비워 두세요.</li></ul>
+<h3>PCB 배치와 배선</h3>
+<ul><li>MCU와 소켓은 가깝게 두고 RMII 배선은 50 mm 이내를 목표로 합니다. 단선 임피던스는 50 Ω, 바로 아래층은 끊김 없는 GND로 합니다.</li>
+<li>Y1은 MCU와 J10 사이에 두고 R4, R5를 Y1 출력 바로 옆에 붙입니다. 두 클록 가지의 길이 차이는 10 mm 이내로 맞춥니다.</li>
+<li>R1–R3은 MCU 쪽에 둡니다. RX 신호의 22 Ω은 EVB에 있으므로 추가하지 않습니다.</li>
+<li>RXD0, RXD1, CRS_DV, RX_ER 넷에는 풀업·풀다운이나 다른 부품을 달지 마세요. 스트랩 값이 바뀝니다.</li>
+<li>CLK50, nRST, MDC, MDIO, 3V3, GND에 테스트 포인트를 두세요. 클록 측정용 GND는 바로 옆에 둡니다.</li>
+<li>3.3 V는 MCU의 VDD와 EVB에 같은 전원으로 공급합니다. EVB 소모 전류는 데이터시트로 확인하고 전원 용량에 더하세요.</li></ul>
+<p>길이와 저항값은 일반적인 설계 시작값이며 Microchip이 지정한 값이 아닙니다.</p>
 
 <h2>50 MHz 클록 만들기</h2>
 <p>STM32H7의 RMII REF_CLK(PA1)는 <strong>입력</strong>이고, LAN8770도 이 보드에서 REFCLKIN <strong>입력</strong>으로 설정되어 있습니다. 양쪽 모두 클록을 받는 쪽이므로 하나의 공통 클록이 필요합니다. LAN8770에도 50 MHz 출력(REFCLK, 14번 핀)이 있지만 이 EVB에서는 연결되어 있지 않습니다.</p>
 {clk}
-<p><strong>방식 C의 함정:</strong> ST 매뉴얼은 NUCLEO-H743ZI2의 HSE를 8 MHz로 적고 있지만, ST-LINK V3가 실제로 8.33 MHz(25 MHz ÷ 3)를 낸다는 사용자 보고가 있습니다. 8 MHz로 계산하면 출력이 약 4% 벗어나 링크가 되지 않습니다.</p>
-<p>발진기에서 PA1과 CLK로 가는 두 가지의 길이를 비슷하게 맞추세요. RMII 배선은 10 cm 이내로 짧게 하고, CLK 옆에는 GND 선을 함께 두는 것이 좋습니다.</p>
+<p><strong>방식 B 설정 예 (HSE 25 MHz):</strong> PLL2 M=5, N=80, P=8 → 25 ÷ 5 × 80 ÷ 8 = 50 MHz. MCO2 소스는 PLL2P, 분주 1, PC9는 AF0입니다. HSI는 정확도가 부족해 쓸 수 없습니다. 클록 출력은 <code>LAN8770_HwReset()</code>보다 먼저 시작해야 합니다.</p>
+<p>발진기에서 PA1과 CLK로 가는 두 가지의 길이를 비슷하게 맞추세요. 배치 기준은 위의 “PCB 배치와 배선”에 있습니다.</p>
 
 <h2>점퍼와 보드 설정</h2>
 {straps}
 <p>RXD0, RXD1, CRS_DV, RX_ER은 리셋이 풀릴 때 설정값(스트랩)으로 읽힙니다. STM32 쪽 내부 풀업/풀다운을 끄고, 리셋 중에 이 핀들을 출력으로 구동하지 마세요.</p>
 <p><strong>J6을 열고 외부 VBAT를 쓸 때:</strong> LAN8770의 VBAT는 <strong>2.5–3.3 V</strong> 전원 입력입니다. 이름이 VBAT라도 12 V 차량 배터리를 직접 연결하면 안 됩니다. ENABLE, INH, WAKE_IN은 모두 VBAT 전원 영역에 속합니다.</p>
-<h3>NUCLEO-H743ZI2에서 온보드 PHY 분리</h3>
-{sb}
-<p>브리지를 열면 온보드 RJ45는 쓸 수 없습니다. 번호는 UM2407의 Ethernet 핀 표를 검색으로 확인한 것이며 개정판마다 바뀐 이력이 있습니다. 납을 떼기 전에 가지고 계신 보드 버전의 매뉴얼과 회로도로 대조하세요. 신호는 ST morpho 헤더(CN11, CN12)에서 뽑습니다.</p>
-
 <h2>시험 구성</h2>
-<figure><div class="scroll">{F3}</div><figcaption>그림 3. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
+<figure><div class="scroll">{F3}</div><figcaption>그림 4. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
 <p>T1 구간은 100 Ω 꼬임쌍선 한 쌍으로 연결하며, Product Brief의 지원 거리는 15 m 이상입니다. 처음에는 1 m 이내로 시험하세요.</p>
 <h3>준비물</h3>
-<ul><li>50 MHz 발진기 1개 (3.3 V CMOS, ±50 ppm 이내), 33 Ω 5개, 100 Ω 1개, 10 µF 1개, 100 nF 2개</li><li>1.27 mm 피치 1×12 암소켓 2개 또는 변환 기판 (EVB 쪽 헤더: Sullins GRPB121VWVN-RC)</li><li>100BASE-T1 ↔ 100BASE-TX 미디어 컨버터, 꼬임쌍선, 오실로스코프(대역폭 200 MHz 이상 권장)</li></ul>
+<p>100BASE-T1 ↔ 100BASE-TX 미디어 컨버터, 꼬임쌍선, 오실로스코프(대역폭 200 MHz 이상 권장)</p>
 
 <h2>시험 순서</h2>
 <ol>
-<li><strong>전원 넣기 전.</strong> 3V3–GND 단락이 없는지, J6이 닫혀 있는지, 온보드 PHY가 분리되었는지 확인합니다.</li>
+<li><strong>전원 넣기 전.</strong> 3V3–GND 단락이 없는지, J6이 닫혀 있는지, Y1과 R7 중 하나만 실장되었는지 확인합니다.</li>
 <li><strong>전원.</strong> J1-1.10에서 3.3 V를 확인합니다. 소모 전류가 보드의 3V3 공급 능력 안에 있는지도 봅니다.</li>
 <li><strong>클록.</strong> PA1과 J1-1.8에서 50 MHz, 3.3 V 진폭을 확인합니다. <strong>여기서 통과하지 못하면 다음 단계로 가지 마세요.</strong></li>
 <li><strong>리셋.</strong> 클록이 안정된 뒤 nRST를 Low에서 High로 올립니다. 발진기 기동이 보드의 RC 리셋(약 1 ms)보다 늦을 수 있으므로 펌웨어에서 반드시 한 번 더 리셋합니다.</li>
@@ -243,12 +277,10 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 </ul>
 <h3>직접 확인이 필요한 항목</h3>
 <ul><li>Product Brief에는 전기적 특성과 레지스터 표가 없습니다. 최소 리셋 시간, REFCLKIN 허용 오차와 지터, 입력 레벨, 소모 전류는 LAN8770 정식 데이터시트로 확인하세요. 코드의 20 ms와 50 ms, 발진기 ±50 ppm은 보수적으로 잡은 값입니다.</li>
-<li>방식 B는 온보드 PHY의 클록 출력이 EVB까지 충분히 구동하는지 측정으로 확인해야 합니다.</li></ul>
+<li>MCU 품번과 패키지가 정해지면 CubeMX에서 핀 충돌을 확인하고 회로도의 핀 번호를 확정하세요.</li></ul>
 <h3>근거 자료</h3>
 <ul><li>Microchip DS50002978A, EVB-LAN8770-RMII User’s Guide: 그림 A-1(회로도), 표 B-1(부품표), 그림 C-1/C-2</li>
 <li>Microchip DS00002550C, LAN8770 Product Brief: 표 2-2, 2-3 (핀 배치, REFCLKIN, VBAT, INH, IRQ_N, 스트랩)</li><li>Microchip DS00003576E, AN3576: PHY 소프트웨어 선택 (MEPA API, Linux 드라이버)</li><li>Microchip DS00004469, LAN8870/8871/8872 Product Brief: RGMII/SGMII 전용이라 배선에는 적용하지 않음. LAN8870은 100BASE-T1을 지원하므로 시험 상대로는 쓸 수 있음</li>
-<li><a href="https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf">ST UM2407</a>: Nucleo Ethernet 핀과 브리지 (검색 발췌로 확인)</li>
-<li><a href="https://community.st.com/t5/stm32-mcus-products/setting-up-hse-on-nucleo-h743zi2-development-board/td-p/662554">ST Community</a>: Nucleo-H743ZI2 HSE 8.33 MHz 보고</li>
 <li>stm32h7xx-hal 0.16.0의 <code>ethernet-nucleo-h743zi2.rs</code>(RMII 핀 9개), <code>mco.rs</code>(PC9 = MCO2)</li>
 <li>Linux 6.8 <code>drivers/net/phy/microchip_t1.c</code>: PHY ID 0x0007C150, 레지스터 0x11 bit 0 = 링크</li></ul>
 </main><script>{{const b=document.getElementById('copy');b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(document.getElementById('code').textContent);b.textContent='복사했습니다'}}catch{{b.textContent='코드를 직접 선택해 복사하세요'}}}})}}</script></body></html>'''
