@@ -351,8 +351,9 @@ html{scroll-padding-top:16px}
       </table>
     </div>
     <ul class="notes">
-      <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 4.4–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = (2.511 V − V_ADJ) / 10 Ω(V_ADJ 0 V에서 251 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
+      <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 약 5.0–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = V_LIM / 10 Ω = 220 mA(고정, 212.6–227.4 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
       <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
+      <li><b>전류 제한 고정 220 mA (DAC60508Z 제거):</b> 펌웨어가 바꾸던 전류 제한을 220 mA 고정으로 바꿨습니다.<ul><li><b>시트 2 (채널마다):</b> R1 10.0k → 10.6k(TNPW060310K6BEEA), R2 4.42k → 12.3k(TNPW060312K3BEEA)로 V_LIM 1.2555 V → 2.2000 V, I_LIM = V_LIM / 10 Ω = 220 mA(오차 포함 212.6–227.4 mA, 블리드를 빼도 부하 약 212 mA 이상). R308 R_ADJ 삭제. 클램프 R_CP1 1.8k → 1k(비율 2.8 → 2.0, ILIM 약 5.0–6.8 V, U7 출력 최대 약 3.4 mA).</li><li><b>보드에서 삭제:</b> U303 U_LIM DAC60508ZRTER와 C305–C308, R308 ×8, MCU 핀 DAC_CS_LIM, V_ADJ_CH1..8 배선. 공유 SPI는 DAC8830·MCP3564R 모두 모드 0이라 CPHA 전환이 필요 없습니다. +5V_A 부하 약 −7 mA, +9V_A는 클램프 분압 때문에 약 +8 mA.</li><li><b>시트 4 채널 끄기:</b> TLV76701 EN을 IN에서 떼어 MCU GPIO <code>LDO_EN_CH1..8</code>로 구동하고 R603 R_EN 100 kΩ(CRCW0603100KFKEA)로 GND_PWR에 풀다운했습니다. SLVSE84D: VEN(HIGH) 최소 1.2 V, VEN(LOW) 최대 0.4 V, EN 내부 풀업 400 nA(100 kΩ에서 40 mV), 꺼질 때 출력 풀다운 1.2 mA. MCU가 리셋·부팅 중이거나 워치독으로 리셋되면 GPIO가 Hi-Z라 모든 채널이 꺼집니다.</li><li><b>여유와 안정성:</b> LMH6321 CL(266–316 mA)과의 간격이 약 7 mA에서 약 39 mA로 늘었습니다. 루프 모델(<code>analysis/ilim_adj.py</code>)로 전류 제한 루프 위상 여유 최소 79.0°, 단락 94.9°/27.3 kHz, 평소 클램프 루프 49.6°를 확인했습니다. 단락 뒤 적분기 복구는 약 0.4–1.5 ms(이전 0.8–2.4 ms)입니다.</li><li><b>펌웨어:</b> 온도·전압에 따른 단계적 감속은 없어지고, 측정 전류가 허용 전류나 사용자 제한을 100 ms 넘으면 DAC 0 V 후 LDO EN Low로 끕니다. 사용자 전류 제한은 이제 차단 문턱이고, 정전류는 220 mA에서만 동작합니다. 고온·저전압·큰 전류 조건은 전류를 줄이지 못하고 꺼지므로 팬·공랭이 더 중요합니다. <code>I_ERR_ABS</code> 2.4 → 1.5 mA.</li></ul></li>
       <li><b>리드백 페이지 점검:</b> 전류 제한 판정식이 "목표 × 0.973 − 2.2 mA"로 펌웨어(I_ERR_ABS 2.4 mA)와 달라 2.4 mA로 맞췄습니다(이 페이지는 이미 2.4 mA). 시트 3-2 C_AVB 사양 칸이 0402였는데 품번 GCM188R71E105KA64D는 0603이라 BOM·리드백 표를 0603으로 고쳤습니다. 회로와 수량은 그대로입니다.</li>
       <li><b>U_BIAS 출력에 R_ISO 100 Ω 추가 (OPA388 데이터시트 SBOS777D 확인):</b> 핀(1·5·8 NC, 2 −IN, 3 +IN, 4 V−, 6 OUT, 7 V+), 전원 3.3 V, 입력 1.2 V, 오프셋·바이어스 전류 모두 맞습니다. 다만 C_BIAS 1 µF가 출력에 바로 붙어 있었는데, 데이터시트의 용량성 부하 그림 6-26(G = +1)은 1 nF까지만 다루고 1 nF에서 이미 오버슈트가 약 60 %입니다. 출력 임피던스 곡선(그림 6-25)과 GBW 10 MHz로 만든 루프 모델에서 직결은 위상 여유가 음수였습니다. 시트 3-2에 R1306 R_ISO 100 Ω(Vishay CRCW0603100RFKEA, 이미 쓰는 품번)을 출력과 C_BIAS 사이에 넣고 귀환은 OPA388 출력에서 받게 해 위상 여유 약 69°입니다. 직류 강하는 8채널 부하 ±104 µA에서 최대 ±10 mV이고 공통모드라 리드백 차동값에는 수 µV 이하로만 들어갑니다. BOM 240행 → 241행, 보드당 977개, 품번 109종 그대로(검산 일치). KiCad 넷리스트 검사 오류 0.</li>
       <li><b>BOM 엑셀 점검:</b> 수식 오류 0, 구매 목록 검산 일치, 240행·보드당 976개·품번 109종 확인. 머리말의 오래된 안내 두 줄(이미 채운 VDD 핀 수·VCAP 개수 입력 안내, "시트 1–7")을 고치고, 인덕터 4개 비고에 남아 있던 "기존 Coilcraft … 교체" 문구를 뺐습니다. 부품과 수량은 바꾸지 않았습니다.</li>
@@ -397,7 +398,7 @@ html{scroll-padding-top:16px}
       <li><b>확인 결과 — D_Z MMSZ5242B (onsemi MMSZ5221BT1/D):</b> 12 V ±5 %(11.4–12.6 V) 제너, 500 mW, SOD-123, 동저항 약 30 Ω, 역누설 최대 1 µA(9.1 V)입니다. Q1 AOD4185(P-FET 역접속 보호)의 소스(+12V_PRI)에 캐소드, 게이트에 애노드를 두고 게이트는 R_G 47 kΩ로 GND에 내려, VGS를 절대 최대 ±20 V 안인 약 −12 V로 묶습니다. 보드 입력 범위(9–15 V, D_IN 확인 결과 참고)에서 제너 전류는 0–약 0.07 mA, D_IN SMBJ15A가 서지를 약 24 V로 제한할 때도 약 0.26 mA라 손실은 수 mW입니다. 이 작은 전류에서는 제너 전압이 공칭보다 조금 낮지만(무릎이 완만함) VGS −9 – −12 V로 AOD4185가 충분히 켜집니다(RDS(on) 규격 −10 V·−4.5 V). 9.1 V 누설 최대 1 µA는 R_G에서 47 mV라 게이트 전압에 영향이 없습니다. <b>변경:</b> 같은 칩의 차량용(AEC-Q101) 품목 <b>SZMMSZ5242BT1G</b>로 바꿔 다른 다이오드와 등급을 맞췄습니다.</li>
       <li><b>확인 결과 — D_RST BAT54H (onsemi BAT54HT1/D):</b> 쇼트키 30 V, 200 mA(서지 600 mA), SOD-323, VF 전형 0.35 V(10 mA), 누설 최대 약 2 µA(25 V), RθJA 635 °C/W입니다. 애노드를 STM32H7 NRST, 캐소드를 U17 ISO7710 출력에 두어 U17이 Low일 때만 NRST를 끌어내립니다. NRST 내부 풀업(약 40 kΩ) 전류 수십 µA에서 VF는 약 0.2 V라 NRST Low 판정(약 0.3 × VDD ≈ 1 V)보다 충분히 낮습니다. U17 출력이 High(3.3 V)이고 MCU가 내부 리셋으로 NRST를 Low로 잡을 때는 역전압 약 3.3 V에서 누설이 µA 미만이라 내부 리셋 펄스에 영향이 없습니다. 전류가 수십 µA라 발열은 없습니다. <b>변경:</b> 같은 칩의 차량용(AEC-Q101, PPAP) 품목 <b>NSVBAT54HT1G</b>로 바꿨습니다. 다른 다이오드(BAS116-Q, BAV199-Q, BAT54S-A)와 등급을 맞춘 것이고 사양·패키지는 같습니다.</li>
       <li><b>확인 결과 — D_C1/D_C2 BAV199 (Nexperia, 2023-04):</b> 저누설 직렬 듀얼 다이오드(SOT23), 반복 역전압 85 V·연속 75 V, 순방향 160 mA(한쪽)·140 mA(양쪽), 누설 최대 5 nA(75 V), 용량 약 2 pF입니다. 핀은 1 A1, 2 K2, 3 K1/A2이고 회로도 연결(1 → −3V3_A_CH1, 2 → +9V_A_CH1, 3 → SP_F/SN_F)과 같아, 센스 입력이 +9 V + VF보다 높거나 −3.3 V − VF보다 낮으면 레일로 흘려 보냅니다. 정상일 때 역전압은 수 V라 누설이 pA–수백 pA이고, R_S 1 kΩ을 지나도 오차는 µV 미만입니다. 고장 때 전류는 R_S가 제한합니다(예: 센스선에 30 V → 약 21 mA, 정격 160 mA 안). 이 전류는 +9V_A_CH1으로 들어가지만 +9V_A 부하(약 60 mA)가 흡수해 레일이 올라가지 않습니다. 용량 2 pF는 RFI 필터 C_cm 100 pF에 비해 작고, 두 다이오드의 용량 차이가 공통모드 정합에 주는 영향도 작습니다. <b>변경:</b> 같은 칩의 차량용(AEC-Q101) 품목 <b>BAV199-Q</b>로 바꿨습니다. BAS116-Q·BAT54S-A와 같은 등급으로 맞춘 것이고 사양·핀 배치는 같습니다.</li>
-      <li><b>확인 결과 — D5 / D_CP BAS116-Q (Nexperia, 2025-02):</b> AEC-Q101 저누설 스위칭 다이오드, SOT23, 역전압 75 V, 순방향 연속 215 mA(25 °C), VF 최대 1.0 V(10 mA), 누설 전형 3 pA·최대 5 nA(75 V)입니다. 두 곳 모두 역전압이 수 V 이하라 누설은 pA–수십 pA 수준이고, D_CP 쪽 적분기(R_I 2.2 kΩ, C_I 10 nF)에서 5 nA를 최악으로 잡아도 R_I 기준 약 11 µV로 전류 제한 문턱(I_ERR_ABS 2.4 mA → 수 mV)에 비해 무시할 만합니다. 반대로 일반 1N4148급(누설 수십 nA–µA, 고온)으로 바꾸면 이 여유가 사라지므로 저누설 품목을 유지합니다. 역회복이 느린 편(수 µs)이지만 적분기 시정수(22 µs)와 전류 제한 응답에 비해 짧아 문제가 없습니다. 클램프 분압(R_CP1 1.8 k / R_CP2 1.0 k)으로 ILIM이 약 4.4–6.8 V에 묶이는 계산은 VF 범위를 그대로 씁니다. SOT23 핀 1이 애노드이고 나머지 핀은 이번 검색 결과로 대조하지 못했습니다. <b>부품 변경 없음</b>(BAS116-Q 그대로, 두 위치 같은 품번).</li>
+      <li><b>확인 결과 — D5 / D_CP BAS116-Q (Nexperia, 2025-02):</b> AEC-Q101 저누설 스위칭 다이오드, SOT23, 역전압 75 V, 순방향 연속 215 mA(25 °C), VF 최대 1.0 V(10 mA), 누설 전형 3 pA·최대 5 nA(75 V)입니다. 두 곳 모두 역전압이 수 V 이하라 누설은 pA–수십 pA 수준이고, D_CP 쪽 적분기(R_I 2.2 kΩ, C_I 10 nF)에서 5 nA를 최악으로 잡아도 R_I 기준 약 11 µV로 전류 제한 문턱(I_ERR_ABS 1.5 mA → 수 mV)에 비해 무시할 만합니다. 반대로 일반 1N4148급(누설 수십 nA–µA, 고온)으로 바꾸면 이 여유가 사라지므로 저누설 품목을 유지합니다. 역회복이 느린 편(수 µs)이지만 적분기 시정수(22 µs)와 전류 제한 응답에 비해 짧아 문제가 없습니다. 클램프 분압(R_CP1 1.0 k / R_CP2 1.0 k, 220 mA 고정 이후)으로 ILIM이 약 5.0–6.8 V에 묶이는 계산은 VF 범위를 그대로 씁니다. SOT23 핀 1이 애노드이고 나머지 핀은 이번 검색 결과로 대조하지 못했습니다. <b>부품 변경 없음</b>(BAS116-Q 그대로, 두 위치 같은 품번).</li>
       <li><b>확인 결과 — D_E1/D_E2 TPD1E10B06 (Rev. G):</b> 양방향 ESD 다이오드, VRWM ±5.5 V, 항복 최소 ±6 V, 누설 최대 100 nA, 용량 전형 12 pF, IEC 61000-4-2 ±30 kV(접촉·공기), 서지 6 A(8/20 µs), DPY(X1SON 0.6 × 1.0 mm)입니다. J1 옆 SNS_P·SNS_N에서 GND_PWR로 연결되며, S+는 출력 최대 5.12 V에 F− 배선 강하를 더해도 약 5.2 V라 VRWM 안입니다. 다이오드 누설은 센스선 저항(수백 mΩ 이하)을 지나므로 오차가 nV급이고, 그 뒤 R_S 1 kΩ·BAV199가 INA188을 한 번 더 보호합니다. 12 pF는 RFI 필터(C_cm 100 pF, C_diff 1 nF) 앞단이라 영향이 없습니다. 차량용 등급이 필요하면 TPD1E10B06-Q1이 있지만 패키지가 DFN1006/SOD-523이라 품번만 바꿀 수는 없습니다. <b>부품 변경 없음</b>(TPD1E10B06DPYR 그대로).</li>
       <li><b>확인 결과 — U20 THVD1450 (THVD14xx Rev. E):</b> 3–5.5 V 반이중 RS-485 트랜시버, 50 Mbps, IEC 61000-4-2 접촉 ±18 kV, 공통 모드 ±15 V입니다. SOIC-8 핀은 1 R, 2 /RE, 3 DE, 4 D, 5 GND, 6 A, 7 B, 8 VCC입니다. RST 수신 전용이라 DE = GND(드라이버 꺼짐, 내부 풀다운도 있음), /RE = GND(수신기 항상 켜짐, 내부 풀업을 이김), D = GND로 묶은 현재 연결이 맞고, R 출력이 U17 ISO7710 입력으로 갑니다. 드라이버가 꺼져 있어 A·B는 수신 입력만 하므로 보드 쪽 R_T 120 Ω 종단이 맞습니다. 바이패스 VCC 0.1 µF입니다. 케이블이 끊겼을 때 출력 High(페일세이프)는 이번 검색 결과로는 대조하지 못했으므로, 시제품에서 J_HOST RST± 개방 상태로 NRST가 눌리지 않는지 확인합니다. <b>부품 변경 없음</b>(THVD1450DR 그대로).</li>
       <li><b>확인 결과 — U18·U19 THVD1451:</b> 3.3 V(3–5.5 V) 전이중 RS-485/422 트랜시버로 드라이버 1개·수신기 1개가 항상 켜져 있어(DE·RE 핀 없음) 점대점 RS-422 방식(U18 CMD/RSP, U19 TRIG/FLT)에 맞습니다. 최대 50 Mbps라 사용 속도(115200 bps–1 Mbps)에 여유가 크고, 수신기 히스테리시스가 커서 잡음에 강합니다. 버스 핀은 ±18 kV IEC 61000-4-2 접촉, ±25 kV 공기, ±30 kV HBM, ±4 kV EFT이고, 버스 고장 보호 ±18 V·공통 모드 ±15 V라 커넥터 옆 SM712(−7/+12 V 클램프)와 함께 RS-485 공통 모드 범위(−7–+12 V)를 넘는 서지에도 버팁니다. 수신기는 개방·단락·유휴에서 High(페일세이프)라 케이블이 끊겨도 UART 유휴·트리거 없음 상태가 됩니다. 수신 쌍(CMD·TRIG)은 보드 쪽 R_T 120 Ω, 송신 쌍(RSP·FLT)은 호스트 쪽에서 종단합니다. VCC마다 0.1 µF + 공용 1 µF입니다. 전이중 SOIC-8 표준 핀 배치(1 VCC, 2 R, 3 D, 4 GND, 5 Y, 6 Z, 7 B, 8 A)를 따르며, 이 핀 배치는 이번 검색 결과로는 대조하지 못했습니다. <b>부품 변경 없음</b>(THVD1451DR 그대로).</li>
@@ -496,17 +497,8 @@ html{scroll-padding-top:16px}
         <rect class="box" x="470" y="215" width="80" height="30" rx="3"/>
         <text class="ts" x="482" y="235">R3 10k</text>
         <path class="w" d="M470 230 H360"/>
-        <circle class="dot" cx="450" cy="230" r="3.5"/>
         <circle class="dot" cx="385" cy="230" r="3.5"/>
         <text class="ts" x="390" y="222">ILIM_INT</text>
-        <!-- R_ADJ / V_ADJ -->
-        <path class="w" d="M450 230 V262"/>
-        <rect class="box" x="420" y="262" width="60" height="30" rx="3"/>
-        <text class="ts" x="425" y="282">R_ADJ</text>
-        <path class="w" d="M450 292 V322"/>
-        <rect class="ic" x="400" y="322" width="180" height="40" rx="4"/>
-        <text class="ta" x="410" y="340">V_ADJ_CH1</text>
-        <text class="ts" x="410" y="355">← U303 DAC60508 (펌웨어)</text>
         <!-- U7 -->
         <path class="ic" d="M360 150 L360 250 L270 200 Z"/>
         <text class="tpin" x="346" y="174">+</text>
@@ -514,8 +506,8 @@ html{scroll-padding-top:16px}
         <text class="ta" x="314" y="196">U7</text>
         <text class="ts" x="298" y="212">OPA189</text>
         <path class="w" d="M360 170 H382"/>
-        <text class="t" x="390" y="174">V_LIM 1.2555 V</text>
-        <text class="ts" x="390" y="190">R1 10.0k / R2 4.42k ← VREF 4.096 V</text>
+        <text class="t" x="390" y="174">V_LIM 2.200 V (고정)</text>
+        <text class="ts" x="390" y="190">R1 10.6k / R2 12.3k ← VREF 4.096 V</text>
         <!-- output, injection -->
         <path class="w" d="M270 200 H200"/>
         <circle class="dot" cx="200" cy="200" r="3.5"/>
@@ -537,7 +529,7 @@ html{scroll-padding-top:16px}
         <path class="p" d="M200 300 V330"/>
         <circle class="dot" cx="200" cy="300" r="3.5"/>
         <rect class="pbox" x="190" y="330" width="20" height="30" rx="2"/>
-        <text class="tp" x="100" y="350">R_CP1 1.8k</text>
+        <text class="tp" x="110" y="350">R_CP1 1k</text>
         <path class="p" d="M200 360 V375 H290"/>
         <circle class="dot" cx="200" cy="375" r="3.5"/>
         <text class="ts" x="122" y="380">ILIM_CLP</text>
@@ -550,23 +542,22 @@ html{scroll-padding-top:16px}
         <path class="w" d="M200 425 V438"/>
         <text class="ts" x="184" y="454">AGND</text>
       </svg>
-      <div class="cap"><span>R_CS 전류를 INA181이 I_MON(10 V/A)으로 바꾸고, U7이 I_MON과 V_ADJ의 합을 2 × V_LIM과 비교해 적분합니다. 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고 DAC_OUT을 끌어내려 전압 루프의 설정점을 낮춥니다. 평소에는 클램프(R_CP1·R_CP2·D_CP)가 U7 출력을 4.4–6.8 V에 붙잡아 D5가 꺼져 있습니다.</span><span>원리</span></div>
+      <div class="cap"><span>R_CS 전류를 INA181이 I_MON(10 V/A)으로 바꾸고, U7이 I_MON을 고정 V_LIM 2.2 V와 비교해 적분합니다. 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고 DAC_OUT을 끌어내려 전압 루프의 설정점을 낮춥니다. 평소에는 클램프(R_CP1·R_CP2·D_CP)가 U7 출력을 약 5.0–6.8 V에 붙잡아 D5가 꺼져 있습니다.</span><span>원리</span></div>
     </div>
     <div class="formula">
-      <div>ILIM_INT 가상 접지 = V_LIM, 직류 평형에서 R3·R_ADJ 전류 합 = 0 &nbsp;→&nbsp; (I_MON − V_LIM)/10k + (V_ADJ − V_LIM)/10k = 0</div>
-      <div>I_MON = 2 × V_LIM − V_ADJ = 2.511 V − V_ADJ &nbsp;·&nbsp; I_MON = I × R_CS × 20 = I × 10 V/A</div>
-      <div>I_LIM = (2.511 V − V_ADJ) / 10 Ω &nbsp;·&nbsp; V_LIM = 4.096 × 4.42k / 14.42k = 1.2555 V</div>
+      <div>ILIM_INT 가상 접지 = V_LIM, 직류 평형에서 R3 전류 = 0 &nbsp;→&nbsp; I_MON = V_LIM &nbsp;·&nbsp; I_MON = I × R_CS × 20 = I × 10 V/A</div>
+      <div>V_LIM = 4.096 × 12.3k / 22.9k = 2.2000 V &nbsp;·&nbsp; I_LIM = V_LIM / 10 Ω = 220 mA (고정, 오차 포함 212.6–227.4 mA)</div>
       <div>부호: I ↑ → I_MON ↑ → ILIM_INT &gt; V_LIM → U7(반전 적분) 출력 ↓ → D5 켜짐 → DAC_OUT ↓ → 출력 전압 ↓ → I ↓ (음되먹임)</div>
     </div>
     <div class="tbl">
       <table>
-        <thead><tr><th>V_ADJ_CH1</th><th>I_MON 목표</th><th>I_LIM (공칭)</th><th>상황</th></tr></thead>
+        <thead><tr><th>항목</th><th>값</th><th>근거</th></tr></thead>
         <tbody>
-          <tr><td class="num">0 V</td><td class="num">2.511 V</td><td class="num">251 mA</td><td>최대 제한. DAC60508 POR 직후 코드 0도 이 값 (데이터시트 기준 오차 244–257 mA)</td></tr>
-          <tr><td class="num">1 V</td><td class="num">1.511 V</td><td class="num">151 mA</td><td>펌웨어가 온도에 맞춰 낮춘 예</td></tr>
-          <tr><td class="num">2 V</td><td class="num">0.511 V</td><td class="num">51 mA</td><td></td></tr>
-          <tr><td class="num">2.5 V</td><td class="num">0.011 V</td><td class="num">1.1 mA</td><td>채널 끔(부팅 기본값)</td></tr>
-          <tr><td class="num">열림</td><td class="num">1.2555 V</td><td class="num">126 mA</td><td>R_ADJ 전류 0 → I_MON = V_LIM. DAC 미실장·배선 끊김 (200 mA 사양 못 냄 → 출고 시험에서 잡음)</td></tr>
+          <tr><td>I_LIM 공칭</td><td class="num">220.0 mA</td><td>V_LIM 2.2000 V / 10 Ω. 펌웨어로 바꾸지 않는 고정값</td></tr>
+          <tr><td>I_LIM 범위</td><td class="num">212.6–227.4 mA</td><td>220 mA × (1 ± 2.7 %) ± 1.5 mA (INA181 이득·R_CS·R_CS 온도 계수 / INA181 오프셋 1 mA + V_LIM 0.5 mA)</td></tr>
+          <tr><td>부하 쪽 최소</td><td class="num">약 212 mA</td><td>블리드 0.72 mA를 빼도 200 mA 사양 이상</td></tr>
+          <tr><td>LMH6321 CL과의 간격</td><td class="num">최소 약 39 mA</td><td>CL 266–316 mA − 루프 최대 227.4 mA (이전 V_ADJ 방식은 약 7 mA)</td></tr>
+          <tr><td>채널 끄기</td><td class="num">—</td><td>전류 제한으로 끄지 않고 시트 4 LDO EN(<code>LDO_EN_CH1</code>)을 Low로</td></tr>
         </tbody>
       </table>
     </div>
@@ -576,30 +567,30 @@ html{scroll-padding-top:16px}
         <tbody>
           <tr><td class="ref">R_CS (R403)</td><td class="num">0.5 Ω 1 % 0.5 W ±100 ppm (LR1206-R50FW)</td><td>CS_HI_CH1–NODE_P_CH1</td><td>출력 전류 감지. 전압 루프 안(센스 지점 앞)이라 강하 0.1 V(200 mA)는 전압 루프가 보정합니다.</td></tr>
           <tr><td class="ref">U6 INA181A1 (U301)</td><td class="num">×20, 350 kHz</td><td>CS_HI/NODE_P → I_MON</td><td>단방향(REF = AGND), 10 V/A. 이득 오차 ±1 %, 오프셋 ±500 µV(±1 mA). 바이어스 전류가 이득 오차를 만들므로 입력에 RC 필터를 넣지 않습니다.</td></tr>
-          <tr><td class="ref">R3 / R_ADJ (R303 / R308)</td><td class="num">10k / 10k 0.1 % 25 ppm (둘 다 Vishay TNPW060310K0BEEA, 같은 릴)</td><td>I_MON / V_ADJ_CH1 → ILIM_INT</td><td>같은 값이라 두 전압이 같은 무게로 더해집니다. V_ADJ 1 V가 제한 100 mA에 해당합니다.</td></tr>
-          <tr><td class="ref">R1 / R2 (R301 / R302)</td><td class="num">10.0k / 4.42k 0.1 %</td><td>VREF_BUF_A → V_LIM</td><td>V_LIM 1.2555 V 고정. 제한값은 V_ADJ로만 바꿉니다.</td></tr>
+          <tr><td class="ref">R3 (R303)</td><td class="num">10k 0.1 % 25 ppm (Vishay TNPW060310K0BEEA)</td><td>I_MON → ILIM_INT</td><td>적분기 입력 저항. R_ADJ가 없어 비율 쌍은 아닙니다.</td></tr>
+          <tr><td class="ref">R1 / R2 (R301 / R302)</td><td class="num">10.6k / 12.3k 0.1 % 25 ppm (Vishay TNPW060310K6BEEA / TNPW060312K3BEEA)</td><td>VREF_BUF_A → V_LIM</td><td>V_LIM 2.2000 V 고정 → I_LIM 220 mA. VREF_BUF_A 부하 179 µA.</td></tr>
           <tr><td class="ref">U7 OPA189 (U302)</td><td class="num">—</td><td>ILIM_INT, V_LIM → ILIM_CH1</td><td>오차 적분기. 제로 드리프트라 V_LIM 비교 오차가 µV 수준입니다.</td></tr>
           <tr><td class="ref">R_I + C_I (R305 + C304)</td><td class="num">2.2 kΩ 1 % (Vishay CRCW06032K20FKEA) + 10 nF C0G (Murata GCM1885C1H103JA16D)</td><td>ILIM_INT–ILIM_RC–ILIM_CH1</td><td>PI 적분기, 영점 7.2 kHz. 단락에 가까운 부하에서는 전압 루프가 느린 극점을 하나 더 만들어 C_I만으로는 위상 여유 6.7°였습니다. R_I를 넣어 단락 93°(교차 27 kHz), 전 범위 최소 |1+L| 0.74. 더 키우면 용량성 부하에서 너무 빨라지므로 2.2 kΩ 유지.</td></tr>
           <tr><td class="ref">R_CL + D5 (R203 + D201)</td><td class="num">1 kΩ + BAS116</td><td>ILIM_CH1–ILIM_CL–DAC_OUT</td><td>주입점. D5는 DAC_OUT에서 ILIM 쪽으로만 전류를 흘려 설정점을 낮출 수만 있습니다. 평소 역누설 최대 5 nA × 6.25 kΩ = 31 µV(0.5 LSB).</td></tr>
-          <tr><td class="ref">R_CP1 / R_CP2 / D_CP (R306 / R307 / D302)</td><td class="num">1.8k 1 % (Vishay CRCW06031K80FKEA) / 1k 1 % (Vishay CRCW06031K00FKEA) / BAS116</td><td>ILIM_CH1 → ILIM_CLP → ILIM_INT</td><td>포화 방지 클램프. 출력 × 1k/2.8k가 V_LIM + Vf를 넘으면 D_CP가 켜져 U7을 선형 상태(출력 약 4.41–6.8 V)에 묶습니다. DAC_OUT 최대 4.096 V보다 높아 D5는 평소 꺼져 있고, 제한 중에는 D_CP가 역바이어스라 루프에 영향이 없습니다.</td></tr>
+          <tr><td class="ref">R_CP1 / R_CP2 / D_CP (R306 / R307 / D302)</td><td class="num">1k / 1k 1 % (둘 다 Vishay CRCW06031K00FKEA) / BAS116</td><td>ILIM_CH1 → ILIM_CLP → ILIM_INT</td><td>포화 방지 클램프. 출력 × 1k/2k가 V_LIM + Vf를 넘으면 D_CP가 켜져 U7을 선형 상태(출력 약 5.0–6.8 V)에 묶습니다. 분압 부하 2 kΩ이라 U7 출력 전류는 최대 약 3.4 mA입니다. DAC_OUT 최대 4.096 V보다 높아 D5는 평소 꺼져 있고, 제한 중에는 D_CP가 역바이어스라 루프에 영향이 없습니다.</td></tr>
           <tr><td class="ref">R_IM / C_IM / D_IM (R304 / C309 / D301)</td><td class="num">1k (Vishay CRCW06031K00FKEA) / 10 nF C0G (Murata GCM1885C1H103JA16D) / BAT54S-A (SMC, AEC-Q101)</td><td>I_MON → I_MON_CH1</td><td>MCU ADC용 15.9 kHz 저역 통과와 VDDA·AGND 클램프. R304 뒤라 INA181 출력에 용량이 직접 붙지 않습니다(루프 영향 1° 미만).</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="notes">
       <li><b>왜 DAC_OUT에 주입하나:</b> 전압 루프를 끊거나 바꾸지 않고 설정점만 낮춥니다. 정밀 전압 루프의 4선식 보정은 제한 중에도 그대로 살아 있고, 제한이 풀리면 D5가 꺼져 원래 코드 전압으로 돌아갑니다. DAC8830 출력 저항 6.25 kΩ(±30 %에서도 위상 여유 92–93°)이 있어 U7이 DAC 출력을 이길 수 있습니다.</li>
-      <li><b>세 겹 보호:</b> ① LMH6321 CL(R_CL 14.7 kΩ, 286 mA, 266–316 mA): 수 µs 안에 동작하는 하드웨어 제한이자 싱크 방향 제한. ② 이 루프(최대 244–257 mA): 소싱 방향 정밀 제한, 두 값 사이 간격 약 10 mA. ③ 펌웨어: TMP1075 온도와 출력 전압으로 V_ADJ를 10 ms마다 계산(펌웨어 섹션).</li>
-      <li><b>정밀도:</b> V_ADJ 0 V에서 INA181 이득 ±1 %, 오프셋 ±1 mA, R_CS 1 %, V_LIM 약 ±0.2 %를 더해 244–257 mA. R_CS 온도 계수 ±0.65 %를 더해 펌웨어는 회로 오차를 ±2.7 %, ±2.4 mA로 잡아 목표를 정합니다.</li>
+      <li><b>세 겹 보호:</b> ① LMH6321 CL(R_CL 14.7 kΩ, 286 mA, 266–316 mA): 수 µs 안에 동작하는 하드웨어 제한이자 싱크 방향 제한. ② 이 루프(220 mA 고정, 212.6–227.4 mA): 소싱 방향 정밀 제한, CL과의 간격 최소 약 39 mA. ③ 펌웨어: TMP1075 온도와 출력 전압으로 허용 전류를 10 ms마다 계산해 넘는 상태가 100 ms 이어지면 LDO EN으로 채널을 끕니다(펌웨어 섹션).</li>
+      <li><b>정밀도:</b> INA181 이득 ±1 %, R_CS 1 %, R_CS 온도 계수 ±0.65 %로 ±2.7 %, INA181 오프셋 ±1 mA와 V_LIM 약 ±0.2 %(0.5 mA)로 ±1.5 mA. 220 mA에서 212.6–227.4 mA입니다. DAC 오차와 R3/R_ADJ 비율 오차가 없어져 펌웨어 상수는 <code>I_ERR_ABS</code> 1.5 mA입니다.</li>
       <li><b>확인 결과 — R_CS 0.5 Ω:</b> BOM에는 «0.5Ω 1% 0.5W 저온도계수»만 있고 품번과 TCR 수치가 없었습니다.<ul><li><b>전력 (문제 없음):</b> 최대 전류는 LMH6321 CL 316 mA(전 온도 최대)라 50 mW(정격 0.5 W의 약 10 %)입니다. 외부 고장 전류는 노드 P에서 D1·D2·F1로 빠져 R_CS를 지나지 않습니다.</li><li><b>온도 계수 (예산에 넣음):</b> 펌웨어 오차 2 %는 INA181 이득 1 %와 R_CS 허용오차 1 %만 더한 값이라 TCR이 빠져 있었습니다. 0.5 Ω급 1206 센스 저항은 대부분 후막 ±100 ppm/°C라 TT Welwyn LR1206-R50FW(0.5 Ω 1 % 0.5 W, ±100 ppm/°C, AEC-Q200)로 지정하고, 25 °C 기준 보드 85 °C + 자체 발열 약 65 °C × 100 ppm = ±0.65 %를 더해 <code>I_ERR_REL</code>을 2.7 %로 올렸습니다. 평소 출력 전압에는 영향이 없고(센스 지점 앞) 전류 제한·전류 읽기에만 영향을 줍니다.</li><li><b>배치:</b> INA181 입력은 R_CS 패드 안쪽 끝에서 켈빈으로 따야 합니다. 0.5 Ω이라 납땜 1 mΩ만 들어가도 0.2 %입니다.</li></ul></li>
       <li><b>확인 결과 — U6 INA181 (SBOS793H)과 -Q1 (SLYS018F):</b> 전기 특성 표는 두 데이터시트가 같습니다(이득 오차 ±1 %, 오프셋 ±150 µV @ 0 V·±500 µV @ 12 V, 350 kHz, 입력 저항 25 kΩ). -Q1은 AEC-Q100 Grade 1과 기능 안전 문서, 입력 절대 최대 28 V(일반 26 V)만 다르고 핀 배치는 같습니다.<ul><li><b>선택:</b> 일반 등급 INA181A1IDBVR을 유지합니다. 공통모드가 5.13 V 이하라 28 V 정격이 쓰이지 않고, 신호 경로의 다른 부품(OPA189·LMH6321·DAC8830)이 일반 등급이라 INA181만 바꿔도 보드 등급은 오르지 않습니다. 고객이 AEC-Q100을 요구하거나 재고가 부족하면 품번만 INA181A1QDBVRQ1로 바꾸면 됩니다.</li><li><b>확인할 점 — 입력 음전압:</b> LMH6321이 CL 전류로 싱크하는 고장에서는 CS_HI가 약 −0.55 V까지 내려가 절대 최대 GND − 0.3 V를 넘고, 핀 전류 5 mA 조건도 보장되지 않습니다. 직렬 저항은 이득 오차(10 Ω에서 약 0.8 %)를 만들어 넣지 않았으므로 시제품에서 확인합니다.</li></ul></li>
     </ul>
     <div class="seq">
-      <div><span class="k">1 · 평소</span><p>부하 50 mA → I_MON 0.5 V. I_MON + V_ADJ &lt; 2.511 V라 U7 출력이 올라가다 클램프에 걸려 약 6 V. D5 꺼짐, 전압 루프만 동작합니다.</p></div>
+      <div><span class="k">1 · 평소</span><p>부하 50 mA → I_MON 0.5 V. I_MON &lt; V_LIM 2.2 V라 U7 출력이 올라가다 클램프에 걸려 약 6 V. D5 꺼짐, 전압 루프만 동작합니다.</p></div>
       <div><span class="k">2 · 단락 발생</span><p>전압 루프가 전압을 유지하려 전류를 키우고, LMH6321 CL이 먼저 약 286 mA로 막습니다. INA181 출력은 약 1.3 µs 만에 따라옵니다.</p></div>
-      <div><span class="k">3 · 적분</span><p>ILIM_INT &gt; V_LIM이라 U7 출력이 클램프 전압에서 DAC_OUT − Vf까지 내려옵니다. 약 0.8 ms(DAC 4.1 V)–2.4 ms(DAC 0.1 V), 그동안 CL이 전류를 막습니다(약 3.0 W, 7 mJ 이하).</p></div>
-      <div><span class="k">4 · 제한</span><p>D5가 켜져 DAC_OUT을 끌어내립니다. 전압 루프가 출력 전압을 낮춰 전류가 I_LIM(V_ADJ 0 V에서 251 mA)에 머뭅니다.</p></div>
+      <div><span class="k">3 · 적분</span><p>ILIM_INT &gt; V_LIM이라 U7 출력이 클램프 전압에서 DAC_OUT − Vf까지 내려옵니다. 내려오는 속도는 (I_MON − V_LIM)/(R3 × C_I) ≈ 4.6–6.6 V/ms라 약 0.4–1.5 ms 걸리고, 그동안 CL이 전류를 막습니다(약 3.0 W, 5 mJ 이하).</p></div>
+      <div><span class="k">4 · 제한</span><p>D5가 켜져 DAC_OUT을 끌어내립니다. 전압 루프가 출력 전압을 낮춰 전류가 I_LIM 220 mA(212.6–227.4 mA)에 머뭅니다. 펌웨어는 이 상태가 100 ms 이어지면 LDO EN으로 채널을 끕니다.</p></div>
       <div><span class="k">5 · 단락 해제</span><p>전류가 줄어 I_MON이 떨어지면 U7 출력이 올라가 D5가 꺼지고, DAC_OUT이 코드 전압으로 돌아가 출력이 설정 전압을 되찾습니다.</p></div>
-      <div><span class="k">6 · 대기</span><p>U7 출력은 다시 클램프(4.4–6.8 V)에 걸려 다음 단락에 빠르게 대응할 준비를 합니다.</p></div>
+      <div><span class="k">6 · 대기</span><p>U7 출력은 다시 클램프(약 5.0–6.8 V)에 걸려 다음 단락에 빠르게 대응할 준비를 합니다.</p></div>
     </div>
   </section>
 
@@ -760,7 +751,7 @@ html{scroll-padding-top:16px}
       </table>
     </div>
     <ul class="notes">
-      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1 mV를 넘으면 재보정 경고. 전류 제한 중(I ≥ 제한 목표 × 0.973 − 2.4 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김(R_SL± 경로로 커넥터 전압을 읽는 상태)입니다.</li>
+      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1 mV를 넘으면 재보정 경고. 전류 제한 중(I ≥ 220 mA × 0.973 − 1.5 mA = 212.6 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김(R_SL± 경로로 커넥터 전압을 읽는 상태)입니다.</li>
       <li><b>V_P_MON을 두는 이유:</b> INA188과 리드백 ADC는 둘 다 S+/S−를 봅니다. 센스선이 단락·역결선되면 둘이 함께 "출력이 낮다"고 보고 루프가 노드 P를 D2 클램프(6.7–7.7 V)까지 올리므로, S±와 무관하게 노드 P를 재는 V_P_MON으로만 잡을 수 있습니다. 펌웨어 sense_check()가 노드 P가 설정 + I × 1 Ω + 0.15 V를 넘거나 리드백과 맞지 않는 상태가 100 ms 이어지면 채널을 끕니다.</li>
       <li><b>두 경로의 역할 분담:</b> MCP3564R(느리고 정밀, 30 Hz)은 부하 전압 검증과 보정, STM32 내장 ADC(I_MON 8개 + V_P_MON 8개, 빠름)는 과전류·배선 이상 같은 빠른 감지를 맡습니다.</li>
     </ul>
@@ -822,7 +813,7 @@ html{scroll-padding-top:16px}
         <path class="w" d="M570 62 H590"/>
         <rect class="box" x="590" y="40" width="395" height="44" rx="4"/>
         <text class="t" x="600" y="59">+10V5_CH1–8</text>
-        <text class="ts" x="600" y="76">→ LMH6321 V+, R_CL (채널당 출력 ≤ 251 mA + 대기 전류)</text>
+        <text class="ts" x="600" y="76">→ LMH6321 V+, R_CL (채널당 출력 ≤ 227 mA + 대기 전류) · EN = LDO_EN_CHn (MCU)</text>
         <!-- row 2: +9V_A -->
         <circle class="dot" cx="400" cy="120" r="3.5"/>
         <path class="w" d="M400 120 H430"/>
@@ -843,7 +834,7 @@ html{scroll-padding-top:16px}
         <rect class="box" x="590" y="156" width="395" height="60" rx="4"/>
         <text class="t" x="600" y="175">+5V_A (FB1 뒤 스타)</text>
         <text class="ts" x="600" y="192">→ R_F3 10 Ω ×8 → +5V_A_CHn: DAC8830, INA181</text>
-        <text class="ts" x="600" y="208">→ U303 DAC60508 · U_LDOA TLV76733 → +3V3_ADC (ADC·버퍼)</text>
+        <text class="ts" x="600" y="208">→ U_LDOA TLV76733 → +3V3_ADC (ADC·버퍼)</text>
         <!-- row 4: negative -->
         <circle class="dot" cx="400" cy="260" r="3.5"/>
         <path class="w" d="M400 260 H430"/>
@@ -868,7 +859,7 @@ html{scroll-padding-top:16px}
         <rect class="box" x="590" y="318" width="395" height="78" rx="4"/>
         <text class="t" x="600" y="337">+3V3_D (3.27 V, ≤ 0.5 A)</text>
         <text class="ts" x="600" y="354">→ STM32H7, 절연기 VCC2, TMP1075·I2C 풀업</text>
-        <text class="ts" x="600" y="370">→ DAC60508 VIO, R_EF, U_VREF REF3030 → VREF+</text>
+        <text class="ts" x="600" y="370">→ R_EF, U_VREF REF3030 → VREF+, LDO_EN_CH1..8 (GPIO)</text>
         <text class="ts" x="600" y="386">→ FB_D → +3V3_DA (정밀부 로직) · FB_A → VDDA</text>
         <text class="ts" x="20" y="410">접지: PGND(1차) · GND_PWR(2차 전력, LMH6321·벅·음전원) · AGND(정밀 아날로그) — GND_PWR와 AGND는 NT1001 한 점에서만 연결</text>
       </svg>
@@ -901,28 +892,28 @@ html{scroll-padding-top:16px}
       <table>
         <thead><tr><th>레일</th><th>레귤레이터</th><th>부하</th><th>전류 (추정)</th><th>+12V_ISO 쪽 (추정)</th></tr></thead>
         <tbody>
-          <tr><td class="ref">+10V5_CH1–8</td><td>U8a–h TLV767 ×8</td><td>LMH6321 V+ (출력 전류 + 대기 약 14 mA)</td><td class="num">8 × 약 0.21 A (200 mA 출력) / 8 × 약 0.27 A (251 mA 제한)</td><td class="num">1.7 A / 2.1 A</td></tr>
-          <tr><td class="ref">+9V_A</td><td>U9 TPS7A4901</td><td>OPA189 ×16, INA188 ×8, REF5040·U_RB ×2, REF5030</td><td class="num">약 60 mA</td><td class="num">0.06 A</td></tr>
-          <tr><td class="ref">+5V_A (+3V3_ADC 포함)</td><td>U10 TPS7A4901</td><td>DAC8830 ×8, INA181 ×8, DAC60508, MCP3564R ×2, OPA2333 ×8, OPA388</td><td class="num">약 15 mA + 10 mA</td><td class="num">0.03 A</td></tr>
+          <tr><td class="ref">+10V5_CH1–8</td><td>U8a–h TLV767 ×8</td><td>LMH6321 V+ (출력 전류 + 대기 약 14 mA)</td><td class="num">8 × 약 0.21 A (200 mA 출력) / 8 × 약 0.24 A (220 mA 제한 최대 227 mA)</td><td class="num">1.7 A / 1.9 A</td></tr>
+          <tr><td class="ref">+9V_A</td><td>U9 TPS7A4901</td><td>OPA189 ×16, INA188 ×8, REF5040·U_RB ×2, REF5030, 클램프 분압(채널당 최대 약 3.4 mA)</td><td class="num">약 68 mA</td><td class="num">0.06 A</td></tr>
+          <tr><td class="ref">+5V_A (+3V3_ADC 포함)</td><td>U10 TPS7A4901</td><td>DAC8830 ×8, INA181 ×8, MCP3564R ×2, OPA2333 ×8, OPA388</td><td class="num">약 8 mA + 10 mA</td><td class="num">0.03 A</td></tr>
           <tr><td class="ref ng">−3V3 / −3V3_A</td><td>U13 TPS63710 → U2 / U2b</td><td>LMH6321 V− ×8 / OPA189·INA188 V−</td><td class="num">typ 150 / 최대 200 mA (−5 V)</td><td class="num">약 0.1 A</td></tr>
           <tr><td class="ref">+3V3_D</td><td>U16 TPS62933F → U11 TPS7A8101</td><td>STM32H7, 절연기 VCC2, 주변</td><td class="num">≤ 0.5 A</td><td class="num">약 0.19 A</td></tr>
-          <tr><td><b>합계</b></td><td>U12 TEN 40-1212E (3.3 A)</td><td></td><td></td><td class="num"><b>약 2.1 A / 최대 약 2.5 A</b></td></tr>
+          <tr><td><b>합계</b></td><td>U12 TEN 40-1212E (3.3 A)</td><td></td><td></td><td class="num"><b>약 2.1 A / 최대 약 2.3 A</b> (입력 필터·퓨즈는 기존 2.5 A 기준 그대로)</td></tr>
           <tr><td class="ref">+3V3_P (1차측)</td><td>R_P 62 Ω → U15 TPS7A4901</td><td>절연기 VCC1, RS-485 드라이버</td><td class="num">약 70 mA</td><td class="num">+12V_PRI에서 직접</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="notes">
       <li><b>전류 추정 가정:</b> 8채널 모두 같은 전류를 흘리는 최악 조건이고, 벅·반전 벅 효율은 약 0.85로 잡았습니다. LMH6321 CL 동작(채널당 최대 316 mA, 수 ms)까지 겹쳐도 TEN 40 정격 3.3 A 안입니다. 실제 값은 시제품에서 확인합니다.</li>
-      <li><b>발열:</b> 레귤레이터 손실은 TLV767 채널당 0.30 W(200 mA)–0.47 W(316 mA), U9 0.18 W, U10 0.1 W, U11 0.34 W, U16 약 0.2 W입니다. 보드 전체 열의 대부분은 LMH6321(8채널 합계 13–18 W)이라 함체 공랭이 필수입니다.</li>
+      <li><b>발열:</b> 레귤레이터 손실은 TLV767 채널당 0.30 W(200 mA)–0.47 W(316 mA), U9 0.21 W, U10 0.1 W, U11 0.34 W, U16 약 0.2 W입니다. 보드 전체 열의 대부분은 LMH6321(8채널 합계 13–18 W)이라 함체 공랭이 필수입니다.</li>
       <li><b>접지:</b> PGND(1차)와 GND_PWR(2차)는 C_Y(옵션, Y급 1 nF)로만 이어집니다. 2차측에서 U9·U10은 AGND 기준, U13·U2·벅·U11과 LMH6321은 GND_PWR 기준이고, 둘은 U9·U10 입력 커패시터 접지 옆 NT1001 한 점에서만 만납니다. F− 귀환 전류가 AGND를 지나지 않게 하려는 것입니다.</li>
     </ul>
     <div class="seq">
       <div><span class="k">1 · 입력</span><p>+12V_IN → F_IN·Q1 → 입력 필터 → TEN 40이 기동해 +12V_ISO가 섭니다. 1차측 U15가 +3V3_P를 만듭니다.</p></div>
       <div><span class="k">2 · +5V_A 먼저</span><p>U10(C_NR 1 nF)이 약 1.4 ms에 +5V_A를 올립니다. DAC8830 VDD가 VREF보다 먼저 서야 하기 때문입니다.</p></div>
       <div><span class="k">3 · +9V_A</span><p>U9(C_NR 10 nF)가 약 14 ms에 걸쳐 오르고, REF5040 → U_RB → VREF_BUF_A가 그 뒤를 따라 VDD를 넘지 않습니다.</p></div>
-      <div><span class="k">4 · 출력단 전원</span><p>TLV767 ×8(+10V5)과 TPS63710 → U2/U2b(−3V3, −3V3_A)가 EN = IN으로 함께 섭니다. DAC8830은 POR 0 코드라 출력은 0 V입니다.</p></div>
-      <div><span class="k">5 · 디지털</span><p>U16(약 1.45 ms) → U11(약 1.7 ms)로 +3V3_D가 서고 STM32H7이 부팅해 모든 CS High, DAC8830 0 V, V_ADJ 2.5 V(채널 끔)부터 씁니다.</p></div>
-      <div><span class="k">6 · 측정 준비</span><p>REF5030 기동(약 4 ms)을 고려해 10 ms 이상 기다린 뒤 MCP3564R을 설정하고, 채널마다 V_ADJ → DAC 순서로 켭니다.</p></div>
+      <div><span class="k">4 · 출력단 전원</span><p>TPS63710 → U2/U2b(−3V3, −3V3_A)가 EN = IN으로 섭니다. TLV767 ×8(+10V5)은 EN이 R_EN 100 kΩ으로 Low라 MCU가 켜기 전까지 꺼져 있습니다. DAC8830은 POR 0 코드라 출력은 0 V입니다.</p></div>
+      <div><span class="k">5 · 디지털</span><p>U16(약 1.45 ms) → U11(약 1.7 ms)로 +3V3_D가 서고 STM32H7이 부팅해 모든 CS High, LDO_EN_CH1..8 Low, DAC8830 0 V부터 씁니다.</p></div>
+      <div><span class="k">6 · 측정 준비</span><p>REF5030 기동(약 4 ms)을 고려해 10 ms 이상 기다린 뒤 MCP3564R을 설정하고, 채널마다 LDO_EN High → 2 ms 대기 → DAC 순서로 켭니다.</p></div>
     </div>
   </section>
 
@@ -1004,7 +995,7 @@ html{scroll-padding-top:16px}
         <text class="ts" x="850" y="79">명령 수신</text>
         <text class="ts" x="850" y="119">응답·측정값 송신</text>
         <text class="ts" x="850" y="189">외부 동기 에지</text>
-        <text class="ts" x="790" y="150">SPI → DAC ×8, DAC60508,</text>
+        <text class="ts" x="790" y="150">SPI → DAC ×8, LDO_EN ×8,</text>
         <text class="ts" x="790" y="166">MCP3564R ×2 · ADC ← I_MON</text>
         <!-- power / ground notes -->
         <text class="ts" x="20" y="372">1차측: +3V3_P(U15, +12V_PRI) → U18–U20 VCC, U14·U17 VCC1 · 기준 PGND = 호스트 GND(J_HOST 5·12, RS-485 공통 모드 −7–+12 V 유지)</text>
@@ -1071,7 +1062,7 @@ html{scroll-padding-top:16px}
       <li><b>PC가 호스트일 때:</b> CMD·RSP는 USB–RS-422 변환기(전이중 4선), TRIG·FLT·RST는 별도 디지털 I/O 모듈이 필요하고 FLT 교차와 120 Ω 종단을 그쪽에서 맞춰야 합니다.</li>
     </ul>
     <div class="seq">
-      <div><span class="k">1 · 명령</span><p>호스트 UART_TX → UH1 → CMD± → U18 → U14 → USART_RX. 펌웨어가 명령을 해석해 DAC·V_ADJ를 씁니다.</p></div>
+      <div><span class="k">1 · 명령</span><p>호스트 UART_TX → UH1 → CMD± → U18 → U14 → USART_RX. 펌웨어가 명령을 해석해 DAC와 LDO_EN을 씁니다.</p></div>
       <div><span class="k">2 · 응답</span><p>USART_TX → U14 → U18 → RSP± → 호스트 RH_T 종단 → UH1 → UART_RX로 측정값(V_LOAD, I_MON)을 돌려줍니다.</p></div>
       <div><span class="k">3 · 트리거</span><p>호스트 GPIO 상승 에지 → TRIG± → U19 → U14 → EXTI. 인터럽트는 상태만 기록하고 SPI는 메인 루프에서 씁니다.</p></div>
       <div><span class="k">4 · 고장 보고</span><p>펌웨어가 nFAULT를 Low로 → U14 → U19가 FLT를 '−'로 구동 → 호스트(교차 수신)에서 High = 고장.</p></div>
@@ -1117,30 +1108,30 @@ html{scroll-padding-top:16px}
         <text class="t" x="282" y="62">메인 루프 (모든 SPI·I2C는 여기서만)</text>
         <rect class="ic" x="284" y="74" width="352" height="50" rx="4"/>
         <text class="ta" x="294" y="94">부팅 board_init()</text>
-        <text class="ts" x="294" y="113">CS High → DAC 0 V → V_ADJ 2.5 V → EXTI → TMP1075</text>
+        <text class="ts" x="294" y="113">CS High · LDO_EN Low → DAC 0 V → EXTI → TMP1075</text>
         <rect class="ic" x="284" y="134" width="352" height="66" rx="4"/>
         <text class="ta" x="294" y="154">10 ms tick_10ms()</text>
         <text class="ts" x="294" y="172">ef_pending → 모든 채널 끔 · 채널 8개 ch_loop():</text>
-        <text class="ts" x="294" y="189">I_MON·V_P_MON 읽기 → i_allow(V, T) → V_ADJ 씀</text>
+        <text class="ts" x="294" y="189">I_MON·V_P_MON → i_allow(V,T) 초과 100 ms → 끔</text>
         <rect class="ic" x="284" y="210" width="352" height="50" rx="4"/>
-        <text class="ta" x="294" y="230">1 s ts_task · alert_task · vadj_check</text>
-        <text class="ts" x="294" y="249">온도·팬 확인, ALERT 10 s → 모두 끔, DAC60508 점검</text>
+        <text class="ta" x="294" y="230">1 s ts_task · fan_check · ALERT 확인</text>
+        <text class="ts" x="294" y="249">온도·팬 확인, ALERT 10 s → 모두 끔 (LDO_EN Low)</text>
         <rect class="ic" x="284" y="270" width="352" height="66" rx="4"/>
         <text class="ta" x="294" y="290">리드백 (IRQ 뒤)</text>
         <text class="ts" x="294" y="308">MCP3564R 읽기 → V_LOAD = 2 × 차동 × a_n + b_n</text>
         <text class="ts" x="294" y="325">±1 mV 진단(제한 중 제외) · 배선 저항 · 기록</text>
         <rect class="ic" x="284" y="346" width="352" height="70" rx="4"/>
         <text class="ta" x="294" y="366">호스트 명령</text>
-        <text class="ts" x="294" y="384">채널 켜기·끄기, ch_set_v() (V_ADJ 먼저, DAC 나중)</text>
+        <text class="ts" x="294" y="384">채널 켜기·끄기 (LDO_EN → 2 ms → DAC), ch_set_v()</text>
         <text class="ts" x="294" y="401">측정값 응답(RSP) · 고장이면 nFAULT Low</text>
         <!-- peripherals -->
         <path class="w" d="M650 110 H690 M650 170 H690 M650 235 H690 M650 300 H690 M650 380 H690"/>
         <rect class="ic" x="690" y="48" width="290" height="112" rx="4"/>
         <text class="ta" x="700" y="68">공유 SPI (16 MHz 이하)</text>
         <text class="ts" x="700" y="88">DAC8830 ×8 (모드 0, DAC_CS_CH1–8)</text>
-        <text class="ts" x="700" y="106">DAC60508 U_LIM (모드 1, DAC_CS_LIM)</text>
-        <text class="ts" x="700" y="124">MCP3564R ×2 (모드 0, ADC_CSA/B)</text>
-        <text class="ts" x="700" y="146">CPHA는 모든 CS가 High일 때만 바꿈</text>
+        <text class="ts" x="700" y="106">MCP3564R ×2 (모드 0, ADC_CSA/B)</text>
+        <text class="ts" x="700" y="124">모두 모드 0 → CPHA 전환 없음</text>
+        <text class="ts" x="700" y="146">GPIO LDO_EN_CH1–8 (채널 켜기·끄기)</text>
         <rect class="ic" x="690" y="170" width="290" height="50" rx="4"/>
         <text class="ta" x="700" y="190">I2C TMP1075 (0x48)</text>
         <text class="ts" x="700" y="208">90/80 °C ALERT, 110 ms 변환</text>
@@ -1155,29 +1146,29 @@ html{scroll-padding-top:16px}
         <text class="ts" x="700" y="388">Low = 고장 (R_FLT 풀다운)</text>
         <text class="ts" x="690" y="425">하드웨어 루프(전압·전류 제한)는 펌웨어 없이도 동작</text>
       </svg>
-      <div class="cap"><span>펌웨어는 정밀 루프를 직접 돌리지 않습니다. 전압 루프와 전류 제한 루프는 아날로그 회로가 µs 단위로 맡고, 펌웨어는 설정값(DAC8830 코드, V_ADJ)을 쓰고 ms–s 단위로 감시합니다. 인터럽트는 표시만 남기고, 모든 버스 통신은 메인 루프 한 곳에서 순서대로 합니다.</span><span>원리</span></div>
+      <div class="cap"><span>펌웨어는 정밀 루프를 직접 돌리지 않습니다. 전압 루프와 전류 제한 루프는 아날로그 회로가 µs 단위로 맡고, 펌웨어는 설정값(DAC8830 코드)을 쓰고 ms–s 단위로 감시하다 필요하면 LDO EN으로 채널을 끕니다. 전류 제한값은 220 mA 고정이라 펌웨어가 바꾸지 않습니다. 인터럽트는 표시만 남기고, 모든 버스 통신은 메인 루프 한 곳에서 순서대로 합니다.</span><span>원리</span></div>
     </div>
     <div class="formula">
-      <div>출력 설정: DAC 코드 = V_set / 1.25 / 4.096 V × 65536 &nbsp;·&nbsp; 전류 제한: V_ADJ = 2.511 V − I_set × 10 Ω (코드는 올림 → 제한이 목표보다 커지지 않음)</div>
+      <div>출력 설정: DAC 코드 = V_set / 1.25 / 4.096 V × 65536 &nbsp;·&nbsp; 전류 제한: 하드웨어 I_LIM = V_LIM / 10 Ω = 220 mA 고정 (212.6–227.4 mA)</div>
       <div>열 한계: (10.52 − V − 0.55·I)·I + 0.27 W ≤ (130 °C − T) / 38 °C/W &nbsp;→&nbsp; I에 대해 근의 공식 · T = TMP1075 + 정확도 + 5 °C (ALERT 중 ≥ 100 °C)</div>
-      <div>목표 = min((사용자 + 블리드) × 1.027 + 2.4 mA, (열 한계 − 2.4 mA) / 1.027) &nbsp;·&nbsp; V = min(설정 전압, V_P_MON) → 단락이면 0 V 기준으로 수렴</div>
-      <div>리드백 진단: |V_LOAD − 1.25 × V_DAC| &gt; 1 mV → 재보정 경고 (I ≥ 목표 × 0.973 − 2.4 mA인 전류 제한 중은 제외)</div>
+      <div>차단 문턱 = min(사용자 제한, 열 한계) &nbsp;·&nbsp; 부하 전류(I_MON − 블리드)가 문턱을 100 ms 넘으면 끔 &nbsp;·&nbsp; V = min(설정 전압, V_P_MON) → 단락이면 0 V 기준</div>
+      <div>리드백 진단: |V_LOAD − 1.25 × V_DAC| &gt; 1 mV → 재보정 경고 (I ≥ 220 mA × 0.973 − 1.5 mA = 212.6 mA인 전류 제한 중은 제외)</div>
     </div>
     <div class="two">
       <div class="checkcol">
         <h3>역할 나눔: 하드웨어가 지키고 펌웨어가 조정</h3>
         <ul class="notes">
-          <li>부하 단자 전압 유지, 단락 전류 제한, LMH6321 CL·열 차단은 모두 아날로그 회로가 펌웨어 없이 합니다. 펌웨어가 멈춰도 마지막 V_ADJ와 DAC 값에서 회로는 안전하게 동작합니다.</li>
-          <li>펌웨어는 느린 것만 맡습니다: 온도에 따른 제한 조정(10 ms), 센서·DAC 점검(1 s), 리드백 검증(약 30 Hz), 호스트 통신.</li>
+          <li>부하 단자 전압 유지, 단락 전류 제한, LMH6321 CL·열 차단은 모두 아날로그 회로가 펌웨어 없이 합니다. 펌웨어가 멈추면 워치독 리셋으로 GPIO가 Hi-Z가 되고 R_EN 100 kΩ이 모든 LDO EN을 Low로 내려 채널이 꺼집니다.</li>
+          <li>펌웨어는 느린 것만 맡습니다: 온도·전압에 따른 차단 판정(10 ms), 센서 점검(1 s), 리드백 검증(약 30 Hz), 호스트 통신.</li>
           <li>TMP1075 ALERT도 펌웨어 없이 TMP1075가 스스로 내립니다(부팅 전 기본 80/75 °C).</li>
         </ul>
       </div>
       <div class="checkcol">
-        <h3>방식 B(기본)와 방식 A(예비)</h3>
+        <h3>고정 제한 + 차단</h3>
         <ul class="notes">
-          <li><b>방식 B:</b> 허용 전류를 계산해 V_ADJ로 하드웨어 제한 자체를 바꿉니다. 단락에서도 회로가 그 전류에서 멈춥니다.</li>
-          <li><b>방식 A:</b> DAC60508이 없거나 점검에 실패하면(<code>vadj_ok = false</code>) 하드웨어 제한은 126 mA 또는 251 mA로 고정되고, 펌웨어가 I_MON을 보다 허용값을 100 ms 넘으면 출력 DAC를 0 V로 내려 끊습니다.</li>
-          <li>"채널 끄기" = 출력 DAC 0 V + V_ADJ 2.5 V(제한 약 1 mA). 출력 스위치는 없습니다.</li>
+          <li><b>하드웨어:</b> 전류 제한은 220 mA 고정(212.6–227.4 mA)입니다. 정전류 동작은 이 값에서만 합니다.</li>
+          <li><b>펌웨어:</b> 부하 전류가 min(허용 전류, 사용자 제한)을 100 ms 넘으면 채널을 끄고 보고합니다. 사용자 전류 제한은 차단 문턱이고, 220 mA보다 낮은 정전류는 만들 수 없습니다. 온도에 따른 단계적 감속은 없고 켜기·끄기만 합니다.</li>
+          <li>"채널 끄기" = 출력 DAC 0 V → <code>LDO_EN_CHn</code> Low. LMH6321 V+가 0 V로 내려가고 출력은 R_PD 10 kΩ으로 0 V 쪽으로 내려갑니다.</li>
         </ul>
       </div>
     </div>
@@ -1185,12 +1176,12 @@ html{scroll-padding-top:16px}
       <table>
         <thead><tr><th>주기</th><th>함수</th><th>하는 일</th><th>쓰는 하드웨어</th></tr></thead>
         <tbody>
-          <tr><td class="num">부팅 1회</td><td class="ref">board_init()</td><td>20 ms 대기(+5V_A 기동, SPI 핀 고임피던스 유지) → 모든 CS High, DAC8830 0 V, V_ADJ 2.5 V·GAIN 확인, ALERT·EF 핀 직접 읽기, EXTI 켬, TMP1075 설정(실패하면 85 °C로 동작), 모든 채널 꺼짐</td><td>SPI, GPIO, I2C</td></tr>
-          <tr><td class="num">10 ms</td><td class="ref">tick_10ms() → ch_loop() ×8</td><td>EF 표시 처리 → 켜진 채널마다 I_MON·V_P_MON 읽고 블리드(V / 7.14 kΩ)를 빼서 부하 전류 계산 → 허용 전류 계산 → V_ADJ 씀(방식 B) 또는 초과 시간 누적(방식 A)</td><td>내장 ADC, SPI(DAC60508)</td></tr>
+          <tr><td class="num">부팅 1회</td><td class="ref">board_init()</td><td>20 ms 대기(+5V_A 기동, SPI 핀 고임피던스 유지) → 모든 CS High, LDO_EN_CH1..8 Low 유지, DAC8830 0 V, ALERT·EF 핀 직접 읽기, EXTI 켬, TMP1075 설정(실패하면 85 °C로 동작), 모든 채널 꺼짐</td><td>SPI, GPIO, I2C</td></tr>
+          <tr><td class="num">10 ms</td><td class="ref">tick_10ms() → ch_loop() ×8</td><td>EF 표시 처리 → 켜진 채널마다 I_MON·V_P_MON 읽고 블리드(V / 7.14 kΩ)를 빼서 부하 전류 계산 → 허용 전류 계산 → 문턱 초과 시간 누적, 100 ms면 채널 끔</td><td>내장 ADC, GPIO(LDO_EN)</td></tr>
           <tr><td class="num">1 s</td><td class="ref">ts_task() · fan_check()</td><td>온도 읽기(범위·급변 검사, 3회 실패 시 85 °C), 1분 상승률로 팬 고장 판단</td><td>I2C</td></tr>
-          <tr><td class="num">1 s</td><td class="ref">alert_task() · vadj_check()</td><td>ALERT 10 초 지속 시 모두 끔, DAC60508 STATUS·GAIN·코드 한 채널씩 확인(이상 시 방식 A)</td><td>SPI(DAC60508)</td></tr>
+          <tr><td class="num">1 s</td><td class="ref">ALERT 확인 · retry_check()</td><td>ALERT 10 초 지속 시 모두 끔. 끊긴 채널은 ch_loop()의 retry_check()가 5 초 뒤 한 번 자동 재시도(온도 허용 시)</td><td>GPIO(LDO_EN)</td></tr>
           <tr><td class="num">ADC IRQ (약 30 Hz/채널)</td><td class="ref">리드백 처리</td><td>MCP3564R 결과 읽기 → V_LOAD 환산·보정 → ±1 mV 진단, (V_P − V_LOAD)/I 배선 저항, 기록</td><td>SPI(MCP3564R)</td></tr>
-          <tr><td class="num">명령 수신 시</td><td class="ref">ch_set_v() 등</td><td>제한(V_ADJ)을 먼저 쓰고 출력 DAC를 나중에 씀, 응답 송신</td><td>SPI, USART</td></tr>
+          <tr><td class="num">명령 수신 시</td><td class="ref">ch_set_v() 등</td><td>켜기: DAC 0 V → LDO_EN High → 2 ms 대기 → DAC 설정, 응답 송신</td><td>SPI, USART</td></tr>
         </tbody>
       </table>
     </div>
@@ -1198,29 +1189,29 @@ html{scroll-padding-top:16px}
       <table>
         <thead><tr><th>사건</th><th>감지</th><th>펌웨어 동작</th><th>하드웨어가 이미 한 일</th></tr></thead>
         <tbody>
-          <tr><td>부하 단락</td><td>I_MON, V_P_MON (10 ms)</td><td>V = 0 V 기준 허용 전류로 V_ADJ 낮춤 (25 °C 약 200 mA 이상, 85 °C 83 mA)</td><td>CL 286 mA → 전류 제한 루프가 V_ADJ 값으로 제한</td></tr>
-          <tr><td>보드 과열 90 °C</td><td>TEMP_ALERT_N 인터럽트</td><td>계산 온도를 100 °C 이상으로 → 제한 즉시 낮춤, 10 초 지속 시 모두 끔</td><td>ALERT 핀 Low (TMP1075 자체)</td></tr>
+          <tr><td>부하 단락</td><td>I_MON, V_P_MON (10 ms)</td><td>부하 전류가 문턱을 100 ms 넘으면 DAC 0 V → LDO_EN Low (약 2.6 W × 0.1 s ≈ 0.26 J)</td><td>CL 286 mA → 전류 제한 루프가 220 mA(최대 227 mA)로 제한</td></tr>
+          <tr><td>보드 과열 90 °C</td><td>TEMP_ALERT_N 인터럽트</td><td>계산 온도를 100 °C 이상으로 → 허용 전류가 낮아져 넘는 채널은 100 ms 뒤 끔, 10 초 지속 시 모두 끔</td><td>ALERT 핀 Low (TMP1075 자체)</td></tr>
           <tr><td>LMH6321 열 차단</td><td>BUF_EF_N 인터럽트</td><td>다음 10 ms 틱에 모든 채널 끔, 사용자가 다시 켤 때까지 유지</td><td>LMH6321이 스스로 출력 끊음</td></tr>
-          <tr><td>온도 센서 실패</td><td>I2C 오류·범위·급변 3회</td><td>85 °C로 가정해 보수적으로 제한, 경고</td><td>—</td></tr>
-          <tr><td>DAC60508 이상</td><td>GAIN·STATUS·코드 불일치</td><td>방식 A로 전환, 고장 보고</td><td>제한 251 mA(코드 0) 또는 126 mA(배선 끊김)</td></tr>
+          <tr><td>온도 센서 실패</td><td>I2C 오류·범위·급변 3회</td><td>85 °C로 가정해 보수적으로 판정, 경고</td><td>—</td></tr>
+          <tr><td>펌웨어 멈춤</td><td>워치독</td><td>리셋 → GPIO Hi-Z</td><td>R_EN 100 kΩ이 모든 LDO EN을 Low로 → 모든 채널 꺼짐</td></tr>
           <tr><td>출력 오차·배선 이상</td><td>리드백 ±1 mV, 배선 저항</td><td>재보정 경고, 접촉 불량·센스선 끊김 보고</td><td>R_SL±가 커넥터 전압으로 조정</td></tr>
-          <tr><td>센스선 단락·역결선</td><td>V_P_MON &gt; 설정 + I × 1 Ω + 0.15 V, 또는 V_P_MON과 리드백 차이 (10 ms, 100 ms 지속)</td><td>채널 끔(DAC 0 V, V_ADJ 최대), 사용자가 다시 켤 때까지 유지</td><td>D2가 노드 P를 약 7.7 V 이하로 묶음 (항복 6.70–7.41 V + 0.034 Ω × 전류, 85 °C 계수 포함)</td></tr>
+          <tr><td>센스선 단락·역결선</td><td>V_P_MON &gt; 설정 + I × 1 Ω + 0.15 V, 또는 V_P_MON과 리드백 차이 (10 ms, 100 ms 지속)</td><td>채널 끔(DAC 0 V, LDO_EN Low), 사용자가 다시 켤 때까지 유지</td><td>D2가 노드 P를 약 7.7 V 이하로 묶음 (항복 6.70–7.41 V + 0.034 Ω × 전류, 85 °C 계수 포함)</td></tr>
           <tr><td>팬 고장</td><td>1분 상승 10 °C 이상 (부하 일정)</td><td>경고</td><td>—</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="notes">
-      <li><b>SPI 공유:</b> DAC8830·MCP3564R은 모드 0, DAC60508은 모드 1(CPOL 0, CPHA 1)입니다. 모든 CS가 High일 때만 CPHA를 바꾸고 16 MHz 이하로 씁니다. DAC60508 읽기는 두 프레임(읽기 명령 → NOP)입니다.</li>
+      <li><b>SPI 공유:</b> DAC8830·MCP3564R 모두 모드 0(CPOL 0, CPHA 0)이라 CPHA 전환이 없습니다. 16 MHz 이하로 씁니다.</li>
       <li><b>고장 보고:</b> <code>report()</code>는 고장 코드를 기록하고, 고장 등급이면 nFAULT를 Low로 내려 FLT 쌍으로 호스트에 알립니다. 호스트 명령·응답 형식(프로토콜)과 고장 등급 정책은 아직 정하지 않았습니다.</li>
-      <li><b>시제품에서 정할 값:</b> θJA 38 °C/W, 센서–LMH6321 온도 차 5 °C, 방식 A 차단 100 ms, 팬 기준 10 °C/분, 회로 오차 2 %·2.4 mA (아래 펌웨어 섹션 표).</li>
+      <li><b>시제품에서 정할 값:</b> θJA 38 °C/W, 센서–LMH6321 온도 차 5 °C, 차단 시간 100 ms, 팬 기준 10 °C/분, 회로 오차 2.7 %·1.5 mA (아래 펌웨어 섹션 표).</li>
     </ul>
     <div class="seq">
       <div><span class="k">1 · 명령</span><p>호스트가 채널 n을 3.000 V, 200 mA로 켜라고 보냅니다. 수신 버퍼만 채워지고 해석은 메인 루프에서 합니다.</p></div>
-      <div><span class="k">2 · 제한 먼저</span><p>이전·새 전압과 V_P_MON 중 낮은 쪽으로 허용 전류를 계산해 V_ADJ를 씁니다(전압이 낮을수록 LMH6321 손실이 큼).</p></div>
+      <div><span class="k">2 · 전원 켜기</span><p>DAC8830이 0 V인지 확인하고 <code>LDO_EN_CHn</code>을 High로 올립니다. 소프트스타트(약 0.5 ms)를 포함해 2 ms 기다립니다.</p></div>
       <div><span class="k">3 · 출력</span><p>DAC8830에 코드 38 400을 씁니다. 아날로그 루프가 약 40 µs 안에 부하 전압을 맞춥니다.</p></div>
-      <div><span class="k">4 · 10 ms 루프</span><p>I_MON·V_P_MON·온도로 V_ADJ를 계속 갱신합니다. 제한에 걸려 전압이 내려가면 다음 틱에 제한도 그에 맞춰 내려갑니다.</p></div>
+      <div><span class="k">4 · 10 ms 루프</span><p>I_MON·V_P_MON·온도로 허용 전류를 계속 계산합니다. 부하 전류가 허용 전류나 사용자 제한을 100 ms 넘으면 채널을 끕니다.</p></div>
       <div><span class="k">5 · 검증</span><p>20 ms 뒤부터 리드백으로 V_LOAD를 읽어 ±1 mV를 확인하고 결과를 RSP로 돌려줍니다.</p></div>
-      <div><span class="k">6 · 끄기</span><p>끄기 명령이나 고장이면 V_ADJ 2.5 V(약 1 mA), DAC8830 0 V. 열 차단 뒤에는 사용자가 다시 켤 때까지 꺼진 채로 둡니다.</p></div>
+      <div><span class="k">6 · 끄기</span><p>끄기 명령이나 고장이면 DAC8830 0 V → LDO_EN Low. 열 차단 뒤에는 사용자가 다시 켤 때까지 꺼진 채로 둡니다.</p></div>
     </div>
   </section>
 
@@ -1258,7 +1249,7 @@ html{scroll-padding-top:16px}
         <rect class="ic" x="20" y="160" width="175" height="96" rx="4"/>
         <text class="ta" x="30" y="180">전류 제한 루프</text>
         <text class="ts" x="30" y="198">U7 → D5 → DAC_OUT</text>
-        <text class="ts" x="30" y="214">V_ADJ로 1.1–251 mA</text>
+        <text class="ts" x="30" y="214">220 mA 고정 (212.6–227.4)</text>
         <text class="ts" x="30" y="230">소싱 방향 정밀 제한</text>
         <text class="ts" x="30" y="246">(시트 2)</text>
         <path class="w" d="M195 208 H215"/>
@@ -1320,7 +1311,7 @@ html{scroll-padding-top:16px}
       <div class="cap"><span>보호는 다섯 영역에 겹겹이 있습니다. 출력 채널은 전류 제한 루프(정밀, 느림) → LMH6321 CL(빠름, 양방향) → F1 PTC(외부 전원 고장) 순서로 전류를 막고, 노드 P의 D1·D2가 전압을 묶습니다. 센스·측정 입력은 직렬 저항과 클램프로, 호스트는 TVS와 절연으로, 열은 TMP1075·EF·펌웨어로 지킵니다.</span><span>원리</span></div>
     </div>
     <div class="formula">
-      <div>전류 계층: 루프 1.1–251 mA (V_ADJ, 0 V에서 244–257 mA) &lt; LMH6321 CL 266–316 mA &lt; F1 트립 1 A &lt; TLV767 1.1 A &lt; F_IN 8 A</div>
+      <div>전류 계층: 루프 220 mA 고정 (212.6–227.4 mA) &lt; LMH6321 CL 266–316 mA &lt; F1 트립 1 A &lt; TLV767 1.1 A &lt; F_IN 8 A</div>
       <div>센스 입력: 보드 전원이 꺼진 채 S+에 외부 전압 V가 걸려도 (V − 0.3 V) / R_S 1 kΩ ≤ 10 mA → 약 10 V까지 INA188 입력 조건 안</div>
       <div>LMH6321 입력: 출력이 꺼진 상태에서 |DRV − 출력| &gt; 5 V면 내부 클램프 도통 → R_IN 2.2 kΩ로 약 1.8 mA 이하(권장 1 mA, 최대 5 mA)</div>
     </div>
@@ -1328,9 +1319,9 @@ html{scroll-padding-top:16px}
       <div class="checkcol">
         <h3>왜 여러 겹인가</h3>
         <ul class="notes">
-          <li>각 장치는 빠르기와 정밀도가 다릅니다. 전류 제한 루프는 정밀하지만 단락 직후 0.8–2.4 ms가 걸리고, 그동안 LMH6321 CL이 µs 단위로 막습니다(약 3.0 W, 7 mJ 이하).</li>
+          <li>각 장치는 빠르기와 정밀도가 다릅니다. 전류 제한 루프는 정밀하지만 단락 직후 0.4–1.5 ms가 걸리고, 그동안 LMH6321 CL이 µs 단위로 막습니다(약 3.0 W, 5 mJ 이하).</li>
           <li>둘 다 보드 자신의 출력만 다룹니다. 부하 쪽에서 외부 전원이 밀고 들어오는 고장은 D1·D2가 전압을 묶고 F1이 끊어 처리합니다.</li>
-          <li>열은 따로 봅니다: 단락이 길어지면 LMH6321 손실(최대 2.9 W)이 문제라 펌웨어가 온도·전압으로 V_ADJ를 낮추고, 그래도 넘으면 LMH6321 열 차단과 TMP1075 ALERT가 있습니다.</li>
+          <li>열은 따로 봅니다: 단락이 길어지면 LMH6321 손실(220 mA 제한에서 약 2.6 W)이 문제라 펌웨어가 허용 전류를 넘는 상태가 100 ms 이어지면 LDO EN으로 채널을 끄고, 그 밖에 LMH6321 열 차단과 TMP1075 ALERT가 있습니다.</li>
         </ul>
       </div>
       <div class="checkcol">
@@ -1346,7 +1337,7 @@ html{scroll-padding-top:16px}
       <table>
         <thead><tr><th>고장 상황</th><th>먼저 막는 것</th><th>다음</th><th>결과</th></tr></thead>
         <tbody>
-          <tr><td>부하 단락</td><td>LMH6321 CL 286 mA (µs)</td><td>전류 제한 루프 → V_ADJ 값(0.8–2.4 ms 뒤), 펌웨어가 0 V 기준 열 한계로 낮춤</td><td>정전류로 유지, 열 한계 안</td></tr>
+          <tr><td>부하 단락</td><td>LMH6321 CL 286 mA (µs)</td><td>전류 제한 루프 → 220 mA(0.4–1.5 ms 뒤), 펌웨어가 허용 전류 초과 100 ms 뒤 LDO EN으로 끔</td><td>채널 꺼짐, 단락 동안 약 0.26 J</td></tr>
           <tr><td>부하 쪽 과전압 (외부 전원이 6.7 V 이상으로 밀어냄)</td><td>LMH6321이 CL까지 싱크</td><td>D2 SMA6J6.0A 도통 → 전류 증가 → F1 트립</td><td>F1이 끊고, 원인 제거 뒤 자동 복귀</td></tr>
           <tr><td>부하 역접속·음전압</td><td>D1 RB160MM-40이 노드 P를 1 A에서 최대 −0.51 V로 묶음</td><td>1 A를 넘으면 F1 트립. 그 아래는 D1이 연속으로 견딤(IF 1 A)</td><td>LMH6321·R_CS 보호</td></tr>
           <tr><td>ESD (J1)</td><td>D2 (F+), D_E1/D_E2 (S±)</td><td>R_S 1k, BAV199</td><td>INA188·RN_RB 보호</td></tr>
@@ -1377,18 +1368,18 @@ html{scroll-padding-top:16px}
       </table>
     </div>
     <ul class="notes">
-      <li><b>D2를 SMA6J6.0A로 바꾼 이유:</b> 이전 부품 SMAJ5.0A는 Littelfuse SMAJ 데이터시트(Rev GD, 2022-07)에서 VRWM 5.0 V, VBR 6.40–7.00 V(10 mA), VC 9.2 V(43.5 A), <b>IR 최대 800 µA(VR = 5.0 V)</b>입니다. 출력 최대 5.12 V는 VRWM보다 높아 누설 보장값도 없으며, 최악이면 0.8 mA 이상이 R_CS를 지나 I_MON에 약 8 mV(0.8 mA)를 더합니다. 이는 전류 오차 예산 2.4 mA의 약 1/3이고 온도에 따라 변해 교정으로 지우기 어렵습니다. 출력 전압 오차는 생기지 않습니다(센스 지점 앞). 일반 SMAJ6.0A도 IR 최대 800 µA라 개선이 보장되지 않습니다(Bourns SMAJ 데이터시트로도 확인: SMAJ6.0A VRWM 6.0 V, VBR 6.67–7.37 V, IR 최대 800 µA, VC 10.3 V @ 38.8 A, 400 W). 이름이 비슷하지만 SMAJ6.0A는 SMA6J6.0A의 대체품이 아닙니다. <b>같은 이름의 Bourns SMA6J6.0A-Q</b>(AEC-Q101, 데이터시트 REV. 10/20)도 VBR 6.67–7.37 V, VRSM 10.3 V @ 58.3 A, 600 W로 겉보기는 같지만 IR 최대가 800 µA입니다. 그래서 BOM에는 제조사와 주문 품번을 <b>ST SMA6J6.0A-TR</b>로 못박고, Bourns SMA6J·SMAJ 계열로 대체하지 않습니다. ST SMA6J6.0A는 VRM 6.0 V(출력 최대 5.12 V보다 높음), VBR 6.70–7.41 V, IRM 최대 20 µA(25 °C)·50 µA(85 °C)입니다. (데이터시트 첫 장의 "0.2 µA·1 µA"는 SMA6J10A 이상 품목의 최대값이라 6.0A에는 해당하지 않습니다.) 최악 50 µA여도 I_MON 0.5 mV(0.05 mA)로 전류 오차 예산 2.4 mA의 약 2 %입니다. 클램프는 VCL 9.5 V @ 61 A(10/1000 µs), 14.8 V @ 270 A(8/20 µs)로 SMAJ5.0A(9.2 V)와 비슷하고, 같은 SMA(DO-214AC) 패키지라 풋프린트가 그대로입니다.<ul><li><b>ST 원문 확인 (DS5142 Rev 11, 2023-07):</b> 표 2의 SMA6J6.0A 행(IRM 20 / 50 µA, VRM 6.0 V, VBR 6.70 / 7.05 / 7.41 V @ 10 mA, VCL 9.5 V @ 61 A, 14.8 V @ 270 A)과 주문 품번 SMA6J6.0A-TR(마킹 6UB)을 확인했습니다. 이전에 적었던 8/20 µs 값 13.7 V @ 290 A를 원문 값으로 고쳤습니다.</li><li><b>온도 계수 αT 5.9 × 10⁻⁴/°C:</b> VBR 최소는 −40 °C에서 6.70 × (1 − 5.9e-4 × 65) ≈ 6.44 V로 출력 최대 5.12 V보다 1.3 V 높아, 저온에서도 정상 출력 중에 도통하지 않습니다. 85 °C VBR 최대는 약 7.67 V입니다.</li><li><b>낮은 전류에서 클램프:</b> VCL = VBR max + RD × I(RD 0.034 Ω)라 LMH6321 CL(최대 316 mA)이나 F1 트립 전류(1 A)에서도 노드 P는 약 7.4 V(25 °C)–7.7 V(85 °C)입니다. 센스 고장 진단과 고장 표의 클램프 값도 이 범위로 고쳤습니다.</li><li><b>정격:</b> 600 W(10/1000 µs), 4 kW(8/20 µs), IEC 61000-4-2 접촉·공중 30 kV, Tj 최대 175 °C입니다.</li></ul></li>
-      <li><b>D1을 RB160MM-40으로 정한 경위:</b> 처음 BAT54는 IF 200 mA, IFSM 600 mA(1 s), VF 최대 0.8 V @ 100 mA였습니다. F1(홀드 0.5 A, 트립 1 A, 8 A에서 최대 0.1 s)이 끊지 않는 0.2–1 A 음전압 고장에서 정격을 넘고, 노드 P가 −0.8 V까지 내려가 INA181 입력 절대 최대(GND − 0.3 V)를 넘었습니다. 그래서 Nexperia PMEG4010CEH(SOD-123F)로 바꿨다가, 수급이 어려워 같은 크기의 ROHM RB160MM-40TR(SOD-123FL)로 다시 바꿨습니다.<ul><li><b>전류:</b> IF 1 A(연속), IFSM 30 A라 F1이 트립하기 전 구간을 견딥니다(PMEG4010CEH는 9 A).</li><li><b>클램프 전압:</b> VF 전형 0.46 V, 최대 0.51 V @ 1 A(25 °C)로 PMEG4010CEH(0.57 V)보다 낮습니다. 수백 mA에서는 여전히 −0.3 V를 넘으므로, INA181 입력 핀 전류가 5 mA 이하인지(데이터시트 각주 조건)는 시제품에서 음전압 고장 시험으로 확인합니다.</li><li><b>누설 (확인할 점):</b> 최대 30 µA @ 40 V(25 °C, PMEG4010CEH는 50 µA)입니다. 5 V 역전압에서는 이보다 훨씬 작지만 쇼트키 누설은 약 10 °C마다 두 배라 85 °C 값은 데이터시트 그래프로 확인해야 합니다. 이 누설은 R_CS를 지나 I_MON에 더해지므로(100 µA = 1 mV = 전류 오차 예산 2.4 mA의 약 4 %), D2 누설 최대 50 µA와 함께 예산에 넣습니다. 출력 전압 오차는 생기지 않습니다(센스 지점 앞).</li><li><b>풋프린트:</b> SOD-123FL은 SOD-123F와 외형(약 2.6 × 1.6 mm, 플랫 리드)과 캐소드 밴드 위치가 같습니다. PCB에서는 ROHM 권장 랜드 패턴과 대조합니다.</li></ul></li>
-      <li><b>데이터시트 확인 결과 — F1 MF-NSMF050-2:</b> Bourns MF-NSMF 데이터시트 기준 Vmax 13.2 V, Imax 100 A, 홀드 0.50 A, 트립 1.00 A, 저항 최소 0.15 Ω·리플로/트립 뒤 최대 0.70 Ω, 트립 시간 최대 0.1 s @ 8 A, 트립 상태 소비 0.6 W입니다. <b>원문 확인(MF-NSMF 시리즈 REV. AF):</b> 위 수치, 감쇄 표(−40 °C 0.76 A … 85 °C 0.26 A), 1206 풋프린트, -2 = 테이프·릴 포장을 원문과 대조했습니다. 새로 본 것은 <b>동작 온도 −40–85 °C</b>와 85 °C 1000시간 노화 저항 변화 ±5 %(전형)입니다. 보드 사양 상한(85 °C)과 같으므로 F1은 LMH6321 열 동박에서 떨어진 커넥터 쪽에 두어, F1 주변 온도가 보드 온도 센서 값보다 높아지지 않게 합니다. 저항 ±5 % 변화(최대 0.70 Ω 기준 약 35 mΩ)는 센스 지점 앞이라 출력 전압에 영향이 없고, 센스 진단 허용 저항 R_PATH_MAX 1 Ω 안입니다. 단종 공지는 찾지 못했고 유통 중입니다(신형은 /16X 등 전압 표기형).<ul><li><b>온도 감쇄 (문제 없음):</b> 홀드 전류는 50 °C 0.40 A, 70 °C 0.32 A, 85 °C 0.26 A로 줄어듭니다. 펌웨어 열 제한(i_allow)이 70 °C에서 약 195 mA, 85 °C에서 87 mA로 낮춰 항상 홀드 아래입니다. 펌웨어가 멈춰 V_ADJ = 0 V(최대 244–257 mA)인 채로 고온 단락이 계속되면 F1이 트립할 수 있지만, 이는 안전 쪽 동작입니다.</li><li><b>전압 강하 (문제 없음):</b> 최대 0.70 Ω × 316 mA(CL 최대) = 0.22 V. 센스 지점 앞이라 루프가 보정하고, LMH6321(+10.5 V)의 출력 여유 안입니다.</li><li><b>전압 정격 (조건):</b> 트립하면 F1에 «외부 전압 − 노드 P»가 걸립니다. D2가 노드 P를 약 7–9.5 V에 묶어 주지만, 보장 범위는 외부 전압 13.2 V 이하(역접속은 −13.2 V 이상)로 잡습니다.</li><li><b>D2와의 협조 (한계):</b> 트립 시간은 8 A에서만 보장되고 1–2 A에서는 수 초 이상 걸릴 수 있습니다. 전류를 크게 낼 수 있는 외부 전원이 6.7 V 이상으로 계속 밀면 D2(10/1000 µs 펄스 600 W 정격)가 수 W를 수 초 동안 소비해 먼저 손상될 수 있습니다. TVS는 보통 단락으로 고장 나고 그러면 F1이 트립해 보드는 안전하지만 D2는 교체해야 합니다. 따라서 D2는 ESD·서지와 전류가 작은 과전압 고장용이고, 지속 과전압은 시험 절차(배선 확인)로 막습니다.</li></ul></li>
-      <li><b>확인 결과 — R_PD 10 kΩ:</b> BOM에 «저항 10kΩ»만 있고 품번·크기·정밀도가 없었습니다. 0603 후막 1 %·100 ppm/°C로 지정했습니다.<ul><li><b>정격 (문제 없음):</b> 소비 전력은 5.12 V에서 2.6 mW, D2 클램프 9.5 V에서 9 mW, 외부 13.2 V에서도 17 mW라 0603 일반 저항(0.1 W, 50–75 V)으로 충분합니다.</li><li><b>전류 측정 오프셋 (문제):</b> R_PD와 V_P_MON 분압기(R_MON1 15 kΩ + R_MON2 10 kΩ = 25 kΩ)는 둘 다 R_CS 뒤 노드 P에 붙어, 합성 7.14 kΩ로 V_P / 7.14 kΩ가 R_CS를 지납니다. 5.12 V에서 0.72 mA(I_MON 7.2 mV)로, D1·D2 누설보다 크고 I_ERR_ABS 2.4 mA 예산 밖이라 따로 보정합니다. 전류 제한은 이만큼 부하 전류를 덜 주는 쪽(안전 쪽)이고, 전류 읽기는 이만큼 크게 나옵니다.</li><li><b>보정 (적용함):</b> R_PD를 0603 후막 1 %·100 ppm/°C로 지정하고, 펌웨어(<code>R_BLEED</code> 7143 Ω)가 부하 전류를 I_MON − V_P / 7.14 kΩ(V_P는 V_P_MON으로 잼)로 계산하며 제한 목표에는 같은 값을 더합니다. 열 한계는 LMH6321 전체 전류라 그대로 둡니다. 보정 뒤 남는 오차는 약 5 µA이고, 출고 시험에서 출력을 띄운 채 0·2.5·5 V의 I_MON 기울기로 확인합니다.</li><li><b>품번 지정 (추천):</b> Vishay CRCW060310K0FKEA(후막 10 kΩ ±1 %, ±100 ppm/°C, 0.1 W, 75 V, −55–155 °C, AEC-Q200)로 정했습니다. 대체는 Yageo RC0603FR-0710KL(10 kΩ ±1 %, ±100 ppm/°C, 0.1 W)입니다. 소비 2.6 mW(5.12 V)–17 mW(외부 13.2 V)로 정격의 17 % 이하이고, 75 V는 노드 P 최대(D2 클램프 약 7.7 V, 외부 13.2 V)보다 충분히 높습니다. ±1 %·±100 ppm × 65 °C(±0.65 %)는 블리드 0.51 mA의 약 1.7 %(약 9 µA)로 전류 오차 예산 2.4 mA에 비해 작아, 박막·0.1 % 품을 쓸 필요는 없습니다.</li></ul></li>
+      <li><b>D2를 SMA6J6.0A로 바꾼 이유:</b> 이전 부품 SMAJ5.0A는 Littelfuse SMAJ 데이터시트(Rev GD, 2022-07)에서 VRWM 5.0 V, VBR 6.40–7.00 V(10 mA), VC 9.2 V(43.5 A), <b>IR 최대 800 µA(VR = 5.0 V)</b>입니다. 출력 최대 5.12 V는 VRWM보다 높아 누설 보장값도 없으며, 최악이면 0.8 mA 이상이 R_CS를 지나 I_MON에 약 8 mV(0.8 mA)를 더합니다. 이는 전류 오차 예산 1.5 mA의 약 1/2이고 온도에 따라 변해 교정으로 지우기 어렵습니다. 출력 전압 오차는 생기지 않습니다(센스 지점 앞). 일반 SMAJ6.0A도 IR 최대 800 µA라 개선이 보장되지 않습니다(Bourns SMAJ 데이터시트로도 확인: SMAJ6.0A VRWM 6.0 V, VBR 6.67–7.37 V, IR 최대 800 µA, VC 10.3 V @ 38.8 A, 400 W). 이름이 비슷하지만 SMAJ6.0A는 SMA6J6.0A의 대체품이 아닙니다. <b>같은 이름의 Bourns SMA6J6.0A-Q</b>(AEC-Q101, 데이터시트 REV. 10/20)도 VBR 6.67–7.37 V, VRSM 10.3 V @ 58.3 A, 600 W로 겉보기는 같지만 IR 최대가 800 µA입니다. 그래서 BOM에는 제조사와 주문 품번을 <b>ST SMA6J6.0A-TR</b>로 못박고, Bourns SMA6J·SMAJ 계열로 대체하지 않습니다. ST SMA6J6.0A는 VRM 6.0 V(출력 최대 5.12 V보다 높음), VBR 6.70–7.41 V, IRM 최대 20 µA(25 °C)·50 µA(85 °C)입니다. (데이터시트 첫 장의 "0.2 µA·1 µA"는 SMA6J10A 이상 품목의 최대값이라 6.0A에는 해당하지 않습니다.) 최악 50 µA여도 I_MON 0.5 mV(0.05 mA)로 전류 오차 예산 1.5 mA의 약 3 %입니다. 클램프는 VCL 9.5 V @ 61 A(10/1000 µs), 14.8 V @ 270 A(8/20 µs)로 SMAJ5.0A(9.2 V)와 비슷하고, 같은 SMA(DO-214AC) 패키지라 풋프린트가 그대로입니다.<ul><li><b>ST 원문 확인 (DS5142 Rev 11, 2023-07):</b> 표 2의 SMA6J6.0A 행(IRM 20 / 50 µA, VRM 6.0 V, VBR 6.70 / 7.05 / 7.41 V @ 10 mA, VCL 9.5 V @ 61 A, 14.8 V @ 270 A)과 주문 품번 SMA6J6.0A-TR(마킹 6UB)을 확인했습니다. 이전에 적었던 8/20 µs 값 13.7 V @ 290 A를 원문 값으로 고쳤습니다.</li><li><b>온도 계수 αT 5.9 × 10⁻⁴/°C:</b> VBR 최소는 −40 °C에서 6.70 × (1 − 5.9e-4 × 65) ≈ 6.44 V로 출력 최대 5.12 V보다 1.3 V 높아, 저온에서도 정상 출력 중에 도통하지 않습니다. 85 °C VBR 최대는 약 7.67 V입니다.</li><li><b>낮은 전류에서 클램프:</b> VCL = VBR max + RD × I(RD 0.034 Ω)라 LMH6321 CL(최대 316 mA)이나 F1 트립 전류(1 A)에서도 노드 P는 약 7.4 V(25 °C)–7.7 V(85 °C)입니다. 센스 고장 진단과 고장 표의 클램프 값도 이 범위로 고쳤습니다.</li><li><b>정격:</b> 600 W(10/1000 µs), 4 kW(8/20 µs), IEC 61000-4-2 접촉·공중 30 kV, Tj 최대 175 °C입니다.</li></ul></li>
+      <li><b>D1을 RB160MM-40으로 정한 경위:</b> 처음 BAT54는 IF 200 mA, IFSM 600 mA(1 s), VF 최대 0.8 V @ 100 mA였습니다. F1(홀드 0.5 A, 트립 1 A, 8 A에서 최대 0.1 s)이 끊지 않는 0.2–1 A 음전압 고장에서 정격을 넘고, 노드 P가 −0.8 V까지 내려가 INA181 입력 절대 최대(GND − 0.3 V)를 넘었습니다. 그래서 Nexperia PMEG4010CEH(SOD-123F)로 바꿨다가, 수급이 어려워 같은 크기의 ROHM RB160MM-40TR(SOD-123FL)로 다시 바꿨습니다.<ul><li><b>전류:</b> IF 1 A(연속), IFSM 30 A라 F1이 트립하기 전 구간을 견딥니다(PMEG4010CEH는 9 A).</li><li><b>클램프 전압:</b> VF 전형 0.46 V, 최대 0.51 V @ 1 A(25 °C)로 PMEG4010CEH(0.57 V)보다 낮습니다. 수백 mA에서는 여전히 −0.3 V를 넘으므로, INA181 입력 핀 전류가 5 mA 이하인지(데이터시트 각주 조건)는 시제품에서 음전압 고장 시험으로 확인합니다.</li><li><b>누설 (확인할 점):</b> 최대 30 µA @ 40 V(25 °C, PMEG4010CEH는 50 µA)입니다. 5 V 역전압에서는 이보다 훨씬 작지만 쇼트키 누설은 약 10 °C마다 두 배라 85 °C 값은 데이터시트 그래프로 확인해야 합니다. 이 누설은 R_CS를 지나 I_MON에 더해지므로(100 µA = 1 mV = 0.1 mA, 전류 오차 예산 1.5 mA의 약 7 %), D2 누설 최대 50 µA와 함께 예산에 넣습니다. 출력 전압 오차는 생기지 않습니다(센스 지점 앞).</li><li><b>풋프린트:</b> SOD-123FL은 SOD-123F와 외형(약 2.6 × 1.6 mm, 플랫 리드)과 캐소드 밴드 위치가 같습니다. PCB에서는 ROHM 권장 랜드 패턴과 대조합니다.</li></ul></li>
+      <li><b>데이터시트 확인 결과 — F1 MF-NSMF050-2:</b> Bourns MF-NSMF 데이터시트 기준 Vmax 13.2 V, Imax 100 A, 홀드 0.50 A, 트립 1.00 A, 저항 최소 0.15 Ω·리플로/트립 뒤 최대 0.70 Ω, 트립 시간 최대 0.1 s @ 8 A, 트립 상태 소비 0.6 W입니다. <b>원문 확인(MF-NSMF 시리즈 REV. AF):</b> 위 수치, 감쇄 표(−40 °C 0.76 A … 85 °C 0.26 A), 1206 풋프린트, -2 = 테이프·릴 포장을 원문과 대조했습니다. 새로 본 것은 <b>동작 온도 −40–85 °C</b>와 85 °C 1000시간 노화 저항 변화 ±5 %(전형)입니다. 보드 사양 상한(85 °C)과 같으므로 F1은 LMH6321 열 동박에서 떨어진 커넥터 쪽에 두어, F1 주변 온도가 보드 온도 센서 값보다 높아지지 않게 합니다. 저항 ±5 % 변화(최대 0.70 Ω 기준 약 35 mΩ)는 센스 지점 앞이라 출력 전압에 영향이 없고, 센스 진단 허용 저항 R_PATH_MAX 1 Ω 안입니다. 단종 공지는 찾지 못했고 유통 중입니다(신형은 /16X 등 전압 표기형).<ul><li><b>온도 감쇄 (문제 없음):</b> 홀드 전류는 50 °C 0.40 A, 70 °C 0.32 A, 85 °C 0.26 A로 줄어듭니다. 펌웨어 열 제한(i_allow)이 70 °C에서 약 195 mA, 85 °C에서 87 mA로 낮춰 항상 홀드 아래입니다. 루프 제한 최대 227 mA는 85 °C 홀드 0.26 A보다 낮고, 펌웨어가 멈추면 워치독 리셋으로 LDO EN이 Low가 되어 채널이 꺼지므로 정상 제한 전류로 F1이 트립하지는 않습니다.</li><li><b>전압 강하 (문제 없음):</b> 최대 0.70 Ω × 316 mA(CL 최대) = 0.22 V. 센스 지점 앞이라 루프가 보정하고, LMH6321(+10.5 V)의 출력 여유 안입니다.</li><li><b>전압 정격 (조건):</b> 트립하면 F1에 «외부 전압 − 노드 P»가 걸립니다. D2가 노드 P를 약 7–9.5 V에 묶어 주지만, 보장 범위는 외부 전압 13.2 V 이하(역접속은 −13.2 V 이상)로 잡습니다.</li><li><b>D2와의 협조 (한계):</b> 트립 시간은 8 A에서만 보장되고 1–2 A에서는 수 초 이상 걸릴 수 있습니다. 전류를 크게 낼 수 있는 외부 전원이 6.7 V 이상으로 계속 밀면 D2(10/1000 µs 펄스 600 W 정격)가 수 W를 수 초 동안 소비해 먼저 손상될 수 있습니다. TVS는 보통 단락으로 고장 나고 그러면 F1이 트립해 보드는 안전하지만 D2는 교체해야 합니다. 따라서 D2는 ESD·서지와 전류가 작은 과전압 고장용이고, 지속 과전압은 시험 절차(배선 확인)로 막습니다.</li></ul></li>
+      <li><b>확인 결과 — R_PD 10 kΩ:</b> BOM에 «저항 10kΩ»만 있고 품번·크기·정밀도가 없었습니다. 0603 후막 1 %·100 ppm/°C로 지정했습니다.<ul><li><b>정격 (문제 없음):</b> 소비 전력은 5.12 V에서 2.6 mW, D2 클램프 9.5 V에서 9 mW, 외부 13.2 V에서도 17 mW라 0603 일반 저항(0.1 W, 50–75 V)으로 충분합니다.</li><li><b>전류 측정 오프셋 (문제):</b> R_PD와 V_P_MON 분압기(R_MON1 15 kΩ + R_MON2 10 kΩ = 25 kΩ)는 둘 다 R_CS 뒤 노드 P에 붙어, 합성 7.14 kΩ로 V_P / 7.14 kΩ가 R_CS를 지납니다. 5.12 V에서 0.72 mA(I_MON 7.2 mV)로, D1·D2 누설보다 크고 I_ERR_ABS 1.5 mA 예산 밖이라 따로 보정합니다. 전류 제한은 이만큼 부하 전류를 덜 주는 쪽(안전 쪽)이고, 전류 읽기는 이만큼 크게 나옵니다.</li><li><b>보정 (적용함):</b> R_PD를 0603 후막 1 %·100 ppm/°C로 지정하고, 펌웨어(<code>R_BLEED</code> 7143 Ω)가 부하 전류를 I_MON − V_P / 7.14 kΩ(V_P는 V_P_MON으로 잼)로 계산하며 제한 목표에는 같은 값을 더합니다. 열 한계는 LMH6321 전체 전류라 그대로 둡니다. 보정 뒤 남는 오차는 약 5 µA이고, 출고 시험에서 출력을 띄운 채 0·2.5·5 V의 I_MON 기울기로 확인합니다.</li><li><b>품번 지정 (추천):</b> Vishay CRCW060310K0FKEA(후막 10 kΩ ±1 %, ±100 ppm/°C, 0.1 W, 75 V, −55–155 °C, AEC-Q200)로 정했습니다. 대체는 Yageo RC0603FR-0710KL(10 kΩ ±1 %, ±100 ppm/°C, 0.1 W)입니다. 소비 2.6 mW(5.12 V)–17 mW(외부 13.2 V)로 정격의 17 % 이하이고, 75 V는 노드 P 최대(D2 클램프 약 7.7 V, 외부 13.2 V)보다 충분히 높습니다. ±1 %·±100 ppm × 65 °C(±0.65 %)는 블리드 0.51 mA의 약 1.7 %(약 9 µA)로 전류 오차 예산 1.5 mA에 비해 작아, 박막·0.1 % 품을 쓸 필요는 없습니다.</li></ul></li>
       
     </ul>
     <div class="seq">
       <div><span class="k">1 · 단락 순간</span><p>출력이 0 V로 끌려가고 전압 루프가 전류를 키우려 하면 LMH6321 CL이 µs 안에 약 286 mA로 막습니다.</p></div>
-      <div><span class="k">2 · 루프 제한</span><p>INA181 → U7 적분기가 0.8–2.4 ms 뒤 D5로 DAC_OUT을 끌어내려 V_ADJ가 정한 값(최대 251 mA)으로 넘겨받습니다.</p></div>
-      <div><span class="k">3 · 열 제한</span><p>10 ms 루프가 V_P_MON ≈ 0 V와 보드 온도로 허용 전류를 다시 계산해 V_ADJ를 올립니다(25 °C 약 200 mA, 85 °C 83 mA).</p></div>
-      <div><span class="k">4 · 과열 경보</span><p>보드가 90 °C에 이르면 TMP1075가 ALERT를 내리고, 펌웨어가 계산 온도를 100 °C 이상으로 잡아 모든 채널 제한을 바로 낮춥니다.</p></div>
-      <div><span class="k">5 · 차단</span><p>ALERT가 10 초 이어지거나 LMH6321이 열 차단(EF)하면 모든 채널을 끕니다(V_ADJ 2.5 V, DAC 0 V).</p></div>
+      <div><span class="k">2 · 루프 제한</span><p>INA181 → U7 적분기가 0.4–1.5 ms 뒤 D5로 DAC_OUT을 끌어내려 고정 제한 220 mA(최대 227 mA)로 넘겨받습니다.</p></div>
+      <div><span class="k">3 · 펌웨어 차단</span><p>10 ms 루프가 V_P_MON ≈ 0 V와 보드 온도로 허용 전류를 계산하고, 부하 전류가 허용 전류나 사용자 제한을 100 ms 넘으면 DAC 0 V → LDO_EN Low로 채널을 끕니다. 5 초 뒤 온도가 허용하면 한 번 다시 켭니다.</p></div>
+      <div><span class="k">4 · 과열 경보</span><p>보드가 90 °C에 이르면 TMP1075가 ALERT를 내리고, 펌웨어가 계산 온도를 100 °C 이상으로 잡아 허용 전류가 바로 낮아지고, 넘는 채널은 100 ms 뒤 꺼집니다.</p></div>
+      <div><span class="k">5 · 차단</span><p>ALERT가 10 초 이어지거나 LMH6321이 열 차단(EF)하면 모든 채널을 끕니다(DAC 0 V, LDO_EN Low).</p></div>
       <div><span class="k">6 · 보고</span><p>펌웨어가 고장 코드를 기록하고 nFAULT를 Low로 내려 호스트에 알립니다. 열 차단 뒤에는 사용자가 다시 켤 때까지 꺼진 채로 둡니다.</p></div>
     </div>
   </section>
@@ -1645,22 +1636,22 @@ html{scroll-padding-top:16px}
         <text class="t" x="60" y="345">4.096V_BUF ← 시트 1-1</text>
         <path class="w" d="M245 340 H260 M320 340 H380 M440 340 H460"/>
         <rect class="box" x="260" y="330" width="60" height="20" rx="2"/>
-        <text class="t" x="270" y="322">R1</text><text class="ts" x="262" y="368">10.0kΩ</text>
+        <text class="t" x="270" y="322">R1</text><text class="ts" x="262" y="368">10.6kΩ</text>
         <circle class="dot" cx="345" cy="340" r="3.5"/>
         <path class="w" d="M345 340 V350 M345 395 V405"/>
         <rect class="box" x="336" y="350" width="18" height="45" rx="2"/>
         <path class="w" d="M330 405 H360 M336 412 H354 M341 419 H349"/>
-        <text class="t" x="362" y="374">R2</text><text class="ts" x="362" y="390">4.42kΩ</text>
+        <text class="t" x="362" y="374">R2</text><text class="ts" x="362" y="390">12.3kΩ</text>
         <rect class="box" x="380" y="330" width="60" height="20" rx="2"/>
         <text class="t" x="398" y="322">R3</text><text class="ts" x="394" y="368">10kΩ</text>
-        <text class="ts" x="200" y="420">V_LIM ≈ 1.256V</text><text class="ts" x="420" y="420">R_ADJ 10kΩ 0.1%: V_ADJ_CH1(보드 DAC U303 DAC60508Z OUT0) → 적분기 − 입력</text>
+        <text class="ts" x="200" y="420">V_LIM = 2.200V (고정)</text><text class="ts" x="420" y="420">I_LIM = V_LIM / 10 Ω = 220 mA 고정 · 채널 끄기는 시트 4 LDO EN</text>
 
         <path class="w" d="M580 200 H800"/>
         <circle class="dot" cx="630" cy="200" r="3.5"/>
         <circle class="box" cx="805" cy="200" r="5"/>
         <text class="t" x="680" y="186">ILIM → 시트 1 D5</text>
       </svg>
-      <div class="cap"><span>I_LIM = (2 × V_LIM − V_ADJ) / (R_CS × 20): V_ADJ 0 V에서 251 mA, 2.5 V에서 1.1 mA, 펌웨어가 보드 DAC로 설정 · 적분기 R_I 2.2kΩ + C_I 10nF, 포화 방지 클램프 D_CP(BAS116) + R_CP1 1.8kΩ/R_CP2 1kΩ로 ILIM 약 4.4–6.8V 제한(V_ADJ와 무관) · 소싱 방향만 제한, 싱크는 LMH6321 CL 제한(약 286 mA) · U6 출력은 MCU 전류 모니터로도 사용 · INA181 데이터시트 기준 제한 오차 약 244–257 mA(이득 ±1 %, 오프셋 ±500 µV), 입력 직렬 저항 금지</span><span>시트 2</span></div>
+      <div class="cap"><span>I_LIM = V_LIM / (R_CS × 20) = 2.200 V / 10 Ω = 220 mA 고정(R1 10.6kΩ / R2 12.3kΩ 0.1 %, 4.096 V × 12.3/22.9) · 적분기 R_I 2.2kΩ + C_I 10nF, 포화 방지 클램프 D_CP(BAS116) + R_CP1 1kΩ/R_CP2 1kΩ로 ILIM 약 5.0–6.8V 제한 · 소싱 방향만 제한, 싱크는 LMH6321 CL 제한(약 286 mA) · U6 출력은 MCU 전류 모니터로도 사용 · 제한 오차 포함 212.6–227.4 mA(INA181 이득 ±1 %, 오프셋 ±500 µV, R_CS 1 %·온도 계수, V_LIM ±0.2 %), 입력 직렬 저항 금지</span><span>시트 2</span></div>
     </div>
   </section>
 
@@ -1994,7 +1985,7 @@ html{scroll-padding-top:16px}
       <li><b>REF5030 출력 용량:</b> REF_ADC에는 C_RR1 10µF + C_RR2 0.1µF + ADC마다 10µF + 0.1µF, 합계 약 30µF가 걸립니다. 데이터시트(SBOS410) 조건 1–50µF, ESR 1.5Ω 이하 안이라 안정하고, +20% 허용오차에서도 약 36µF입니다. 잡음 최소화를 위해 C_RR1에만 1Ω(R_RR1)을 직렬로 넣었습니다. 기동은 약 4ms라 전원 투입 후 10ms 이상 기다렸다가 ADC를 설정합니다.</li>
       <li><b>입력 RC 정착 (R_AP/R_AN 100Ω, C_AD 10nF):</b> 차동 시정수 2µs, 24비트 정착 34µs로 변환 한 번(약 8ms)에 비해 무시할 수 있습니다. 채널마다 RC가 따로 있어 SCAN 전환 때 다시 정착할 필요가 없고 DLY 32 DMCLK로 충분합니다. 정착은 앞단 C_RB(1ms, 1µV까지 약 15ms)가 정하므로, 출력을 바꾼 뒤 20ms 지나 시작한 변환부터 씁니다. 100Ω에 흐르는 ADC 평균 입력 전류(입력 260kΩ)로 약 −770ppm 이득 오차가 생기지만 2점 보정으로 없어지고, 내부 RC 클록 1% 변화당 5V에서 약 38µV 변합니다. 더 줄이려면 MCU에서 고정 MCLK를 넣습니다.</li>
       <li><b>속도:</b> 내부 RC 3.3–6.6MHz, OSR 4096 + AZ_MUX에서 4쌍 순회 시 채널당 약 30Hz (OSR 1024 약 75Hz, 16384 약 9Hz).</li>
-      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1mV를 넘으면 재보정 경고. 단, 전류 제한 중(I ≥ 제한 목표 × 0.973 − 2.4 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. 제한 목표는 펌웨어가 V_ADJ로 쓴 값으로 I_LIM = (2.511 V − V_ADJ) / 10 Ω, 최대 251 mA이고 온도가 오르면 낮아집니다(아래 펌웨어 절의 <code>i_target</code>). 0.98과 2.4 mA는 회로 오차입니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김.</li>
+      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1mV를 넘으면 재보정 경고. 단, 전류 제한 중(I ≥ 220 mA × 0.973 − 1.5 mA = 212.6 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. 제한은 I_LIM = V_LIM / 10 Ω = 220 mA 고정이고, 0.973과 1.5 mA는 회로 오차(±2.7 %, ±1.5 mA)입니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김.</li>
       <li><b>STM32H7 내장 ADC:</b> I_MON 8개 + V_P_MON 8개(16채널)로 빠른 이상 감지만 맡습니다.</li>
     </ul>
   </section>
@@ -2022,9 +2013,15 @@ html{scroll-padding-top:16px}
         <path class="w" d="M158 230 H182 M163 237 H177 M167 244 H173"/>
         <text class="t" x="104" y="268">C_IN1</text><text class="ts" x="94" y="284">10µF 25V</text>
         <text class="t" x="160" y="300">C_IN2</text><text class="ts" x="160" y="316">0.1µF</text>
-        <!-- EN tied to IN -->
-        <circle class="dot" cx="210" cy="100" r="3.5"/>
-        <path class="w" d="M210 100 V150 H240"/>
+        <!-- EN from MCU GPIO, R_EN pulldown -->
+        <path class="w" d="M240 150 H222 V272 M222 302 V312"/>
+        <circle class="dot" cx="222" cy="262" r="3.5"/>
+        <path class="w" d="M222 262 H244"/>
+        <circle class="box" cx="249" cy="262" r="5"/>
+        <text class="t" x="258" y="267">LDO_EN_CHn ← MCU GPIO</text>
+        <rect class="box" x="214" y="272" width="16" height="30" rx="2"/>
+        <text class="t" x="236" y="292">R_EN</text><text class="ts" x="274" y="292">100kΩ</text>
+        <path class="w" d="M210 312 H234 M215 317 H229 M219 322 H225"/>
 
         <!-- IC -->
         <rect class="ic" x="240" y="70" width="160" height="130" rx="3"/>
@@ -2075,7 +2072,7 @@ html{scroll-padding-top:16px}
         <text class="t" x="840" y="80">+10V5_CHn</text>
         <text class="ts" x="850" y="130">→ 시트 3 U1 V+</text>
       </svg>
-      <div class="cap"><span>채널마다 1개(U8a–U8h) · EN은 IN에 직결(상시 켜짐) · 입력은 반드시 안정화된 +12V_ISO · C_LOC는 출력단 IC V+ 핀 바로 옆 · 데이터시트 확인: FB = 2번, 분압 전류 40µA(≥5µA라 CFF 필수 아님, CFF×R1 = 24µs), COUT 약 20µF(1–220µF 범위), 0.3A 손실 0.45W(RθJA 60.1°C/W)</span><span>시트 4</span></div>
+      <div class="cap"><span>채널마다 1개(U8a–U8h) · EN은 MCU GPIO LDO_EN_CHn(High ≥ 1.2 V 켬, Low ≤ 0.4 V 끔) + R_EN 100kΩ 풀다운이라 MCU 리셋·부팅 중에는 꺼짐 · 입력은 반드시 안정화된 +12V_ISO · C_LOC는 출력단 IC V+ 핀 바로 옆 · 데이터시트 확인: FB = 2번, 분압 전류 40µA(≥5µA라 CFF 필수 아님, CFF×R1 = 24µs), COUT 약 20µF(1–220µF 범위), 0.3A 손실 0.45W(RθJA 60.1°C/W)</span><span>시트 4</span></div>
     </div>
   </section>
 
@@ -2105,11 +2102,18 @@ html{scroll-padding-top:16px}
 <path class="w" d="M240 150 V196 M229 196 H251 M229 204 H251 M240 204 V244"/>
 <path class="w" d="M240 244 V250"/>
 <path class="w" d="M228 250 H252 M233 255 H247 M237 260 H243"/>
-<text class="t" x="170" y="278" style="font-size:12px">C_IN1 10µF 25V + C_IN2 100nF</text>
-<text class="ts" x="170" y="292" style="font-size:10.5px">C601·C602</text>
-<circle class="dot" cx="330" cy="150" r="3.5"/>
-<path class="w" d="M330 150 V180 H380"/>
-<text class="ts" x="326" y="200" style="font-size:10px">EN = IN</text>
+<text class="t" x="100" y="278" style="font-size:12px">C_IN1 10µF 25V + C_IN2 100nF</text>
+<text class="ts" x="100" y="292" style="font-size:10.5px">C601·C602</text>
+<path class="w" d="M380 180 H330 V340 H125"/>
+<circle class="box" cx="120" cy="340" r="5"/>
+<text class="t" x="132" y="332" style="font-size:12px">LDO_EN_CH1 ← MCU GPIO</text>
+<text class="ts" x="132" y="358" style="font-size:10px">High ≥ 1.2 V 켬 · Low ≤ 0.4 V 끔</text>
+<circle class="dot" cx="330" cy="340" r="3.5"/>
+<path class="w" d="M330 340 V355 M330 391 V402"/>
+<rect class="box" x="322" y="355" width="16" height="36" rx="2"/>
+<path class="w" d="M318 402 H342 M323 407 H337 M327 412 H333"/>
+<text class="t" x="344" y="370" style="font-size:12px">R_EN</text>
+<text class="ts" x="344" y="384" style="font-size:10.5px">100k 1% · R603</text>
 <rect class="ic" x="380" y="110" width="170" height="200" rx="3"/>
 <text class="tn" x="465" y="210" text-anchor="middle" style="fill:var(--accent)">U8</text>
 <text class="ts" x="465" y="228" text-anchor="middle">U601</text>
@@ -2178,16 +2182,17 @@ html{scroll-padding-top:16px}
 <text class="t" x="994" y="124" text-anchor="end" style="font-size:12px">+10V5_CH1 10.52 V</text>
 <text class="ts" x="994" y="110" text-anchor="end" style="font-size:10.5px">LMH6321 V+, R_CL</text>
 <text class="ts" x="380" y="440" style="font-size:10.5px">부하 최대 약 0.3 A (LMH6321 CL) · 여유 12 − 10.52 = 1.48 V · 200 mA에서 손실 약 0.30 W</text>
-<text class="ts" x="380" y="456" style="font-size:10.5px">NC 3·7 비워 둠 · 내부 소프트스타트 500 µs · 채널 2–8은 같은 회로 (+10V5_CH2…CH8)</text>
+<text class="ts" x="380" y="456" style="font-size:10.5px">NC 3·7 비워 둠 · 내부 소프트스타트 500 µs · 채널 2–8은 같은 회로 (+10V5_CH2…CH8, LDO_EN_CH2…CH8)</text>
+<text class="ts" x="380" y="472" style="font-size:10.5px">EN 내부 풀업 400 nA × 100k = 40 mV → MCU 리셋·부팅 중(GPIO Hi-Z) 꺼짐 · 꺼지면 출력 풀다운 1.2 mA</text>
 </svg>
-      <div class="cap"><span>+12V_ISO → FB_IN → C_IN1 10µF + C_IN2 100nF → U8 IN·EN · OUT → R1 243k / R2 20.0k, CFF 100pF → LDO_OUT 10.52 V (10µF + 100nF) → FB_OUT → +10V5_CH1 (10µF + 100nF) · 연결은 KiCad 넷리스트와 같음</span><span>시트 4 세부</span></div>
+      <div class="cap"><span>+12V_ISO → FB_IN → C_IN1 10µF + C_IN2 100nF → U8 IN · EN ← LDO_EN_CH1 (MCU GPIO) + R_EN 100k 풀다운 · OUT → R1 243k / R2 20.0k, CFF 100pF → LDO_OUT 10.52 V (10µF + 100nF) → FB_OUT → +10V5_CH1 (10µF + 100nF) · 연결은 KiCad 넷리스트와 같음</span><span>시트 4 세부</span></div>
     </div>
-    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U601 U8</td><td>TLV76701DGNR (MSOP-8 PowerPAD)</td><td>+12V_ISO → 10.52 V 채널 전원 LDO, 1 A</td><td>채널마다 1개 (×8), 노출 패드 = GND_PWR</td></tr><tr><td class="ref">FB601 FB_IN</td><td>600Ω@100MHz 비드 BLM18KG601SN1D</td><td>+12V_ISO 쪽 분리</td><td>필요 없으면 0Ω</td></tr><tr><td class="ref">C601 C_IN1 + C602 C_IN2</td><td>10µF 25V X7R + 100nF</td><td>CIN (IN 8)</td><td>권장 1 µF 이상</td></tr><tr><td class="ref">IN 8, EN 5</td><td>LDO_IN에 함께 연결</td><td>EN = IN (항상 켬)</td><td>EN도 18 V까지라 직결 가능</td></tr><tr><td class="ref">R601 R1 / R602 R2</td><td>243kΩ / 20.0kΩ 1%</td><td>OUT–FB(2) / FB–GND</td><td>VFB 0.8 V ±1 %, 분압 전류 약 40 µA (5 µA 이상)</td></tr><tr><td class="ref">C603 CFF</td><td>100pF C0G</td><td>R1 병렬</td><td>영점 6.5 kHz, 극점 86 kHz, CFF × R1 = 24 µs</td></tr><tr><td class="ref">C604 C_OUT1 + C605 C_OUT2</td><td>10µF 16V X7R 1206 + 100nF</td><td>COUT (LDO_OUT)</td><td>COUT 1–220 µF, ESR 2–500 mΩ, 유효 0.5 µF 이상</td></tr><tr><td class="ref">FB602 FB_OUT</td><td>600Ω@100MHz 비드</td><td>LDO_OUT → +10V5_CH1</td><td>정격 0.5 A 이상, DCR 0.3 Ω 이하</td></tr><tr><td class="ref">C606 C_LOC + C607 C_LOC2</td><td>10µF 16V + 100nF</td><td>+10V5_CH1 국부</td><td>LMH6321 V+ 핀 옆</td></tr></tbody></table></div>
+    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U601 U8</td><td>TLV76701DGNR (MSOP-8 PowerPAD)</td><td>+12V_ISO → 10.52 V 채널 전원 LDO, 1 A</td><td>채널마다 1개 (×8), 노출 패드 = GND_PWR</td></tr><tr><td class="ref">FB601 FB_IN</td><td>600Ω@100MHz 비드 BLM18KG601SN1D</td><td>+12V_ISO 쪽 분리</td><td>필요 없으면 0Ω</td></tr><tr><td class="ref">C601 C_IN1 + C602 C_IN2</td><td>10µF 25V X7R + 100nF</td><td>CIN (IN 8)</td><td>권장 1 µF 이상</td></tr><tr><td class="ref">EN 5 + R603 R_EN</td><td>MCU GPIO LDO_EN_CH1 + 100kΩ 1% (CRCW0603100KFKEA) → GND_PWR</td><td>채널 켜기·끄기</td><td>VEN(HIGH) 최소 1.2 V, VEN(LOW) 최대 0.4 V, 내부 풀업 400 nA(100k에서 40 mV) → GPIO Hi-Z면 꺼짐. 꺼지면 출력 풀다운 1.2 mA, 셧다운 최대 3 µA (SLVSE84D)</td></tr><tr><td class="ref">R601 R1 / R602 R2</td><td>243kΩ / 20.0kΩ 1%</td><td>OUT–FB(2) / FB–GND</td><td>VFB 0.8 V ±1 %, 분압 전류 약 40 µA (5 µA 이상)</td></tr><tr><td class="ref">C603 CFF</td><td>100pF C0G</td><td>R1 병렬</td><td>영점 6.5 kHz, 극점 86 kHz, CFF × R1 = 24 µs</td></tr><tr><td class="ref">C604 C_OUT1 + C605 C_OUT2</td><td>10µF 16V X7R 1206 + 100nF</td><td>COUT (LDO_OUT)</td><td>COUT 1–220 µF, ESR 2–500 mΩ, 유효 0.5 µF 이상</td></tr><tr><td class="ref">FB602 FB_OUT</td><td>600Ω@100MHz 비드</td><td>LDO_OUT → +10V5_CH1</td><td>정격 0.5 A 이상, DCR 0.3 Ω 이하</td></tr><tr><td class="ref">C606 C_LOC + C607 C_LOC2</td><td>10µF 16V + 100nF</td><td>+10V5_CH1 국부</td><td>LMH6321 V+ 핀 옆</td></tr></tbody></table></div>
     <ul class="notes" style="margin-top:8px">
 <li><b>입력부:</b> +12V_ISO → FB_IN → LDO_IN → C_IN1 10µF 25V + C_IN2 100nF → IN(8). EN(5)은 IN에 묶어 항상 켭니다. 권장 VIN 2.5–16 V(절대 최대 18 V).</li>
 <li><b>드롭아웃 여유:</b> 12 − 10.52 = 1.48 V. 드롭아웃은 1 A에서 최대 1.5 V이고 전류에 대략 비례해 0.3 A에서 약 0.45 V(최대)입니다. +12V_ISO −1 %와 FB601 강하를 빼도 여유가 남습니다.</li>
 <li><b>출력부:</b> OUT(1) → R1 243k / R2 20.0k로 FB(2) 0.8 V → 10.52 V(저항 1 % 포함 최소 약 10.3 V, LMH6321에 필요한 9.4 V보다 높음). R1에 CFF 100pF. LDO_OUT에 10µF + 100nF, FB_OUT 뒤 +10V5_CH1에 10µF + 100nF를 LMH6321 옆에 둡니다. 합계 약 20 µF로 COUT 범위 안입니다.</li>
-<li><b>보호:</b> 브릭월 전류 제한 최소 1.1 A, 출력이 50 % 아래면 폴드백(0 V에서 약 250 mA). 정상 단락은 루프(251 mA)와 LMH6321 R_CL(최대 306 mA)이 먼저 막습니다. 열 차단 180 °C(160 °C 복귀). 역전류는 바디 다이오드로만 흐르지만 되먹임 경로가 없어 다이오드는 넣지 않았습니다.</li>
+<li><b>보호:</b> 브릭월 전류 제한 최소 1.1 A, 출력이 50 % 아래면 폴드백(0 V에서 약 250 mA). 정상 단락은 루프(220 mA 고정, 최대 227 mA)와 LMH6321 R_CL(최대 306 mA)이 먼저 막습니다. 열 차단 180 °C(160 °C 복귀). 역전류는 바디 다이오드로만 흐르지만 되먹임 경로가 없어 다이오드는 넣지 않았습니다.</li>
 <li><b>열:</b> RθJA 60.1 °C/W. 200 mA에서 약 0.30 W(약 18 °C 상승), 316 mA에서 약 0.47 W(약 28 °C 상승)라 TA 85 °C에서 TJ 약 113 °C입니다. 8개가 모두 0.3–0.5 W라 채널마다 떨어뜨려 둡니다.</li>
 <li><b>배치:</b> C_IN·C_OUT은 IN·OUT 핀 바로 옆, 노출 패드는 GND_PWR 동박과 열 비아로. R1·R2·CFF는 FB 핀 가까이 두고 R1 위쪽은 C_OUT1 패드에서 끌어옵니다. C_LOC는 LMH6321 V+ 핀 옆에 둡니다.</li>
 </ul>
@@ -2722,8 +2727,8 @@ html{scroll-padding-top:16px}
 <circle class="box" cx="990" cy="150" r="5"/>
 <text class="t" x="994" y="124" text-anchor="end" style="font-size:12px">+9V_A / +5V_A_LDO</text>
 <text class="ts" x="994" y="138" text-anchor="end" style="font-size:10.5px">8.92 V / 4.93 V</text>
-<text class="ts" x="380" y="450" style="font-size:10.5px">U9 → +9V_A: REF5040·U_RB ×2, REF5030 (C_RI 1µF), R_F1 10Ω → +9V_A_CHn · 약 60 mA</text>
-<text class="ts" x="380" y="466" style="font-size:10.5px">U10 → +5V_A_LDO → FB1 (FB701) → +5V_A: DAC60508, U_LDOA, R_F3 → +5V_A_CHn · 약 25 mA</text>
+<text class="ts" x="380" y="450" style="font-size:10.5px">U9 → +9V_A: REF5040·U_RB ×2, REF5030 (C_RI 1µF), R_F1 10Ω → +9V_A_CHn · 약 68 mA (클램프 분압 포함)</text>
+<text class="ts" x="380" y="466" style="font-size:10.5px">U10 → +5V_A_LDO → FB1 (FB701) → +5V_A: U_LDOA, R_F3 → +5V_A_CHn · 약 18 mA</text>
 <text class="ts" x="380" y="482" style="font-size:10.5px">NC 3·DNC 7 비워 둠 · R1 위쪽은 C_OUT 패드에서 켈빈 연결</text>
 </svg>
       <div class="cap"><span>+12V_ISO → FB_IN → C_IN 10µF + 100nF → U9 / U10 IN·EN · NR/SS 10nF / 1nF · OUT → R1 65.3k / 31.6k, R2 10.0k, C_FF 10nF → +9V_A 8.92 V / +5V_A_LDO 4.93 V (10µF + 100nF) · 연결은 KiCad 넷리스트와 같음</span><span>시트 5-3 세부</span></div>
@@ -2816,7 +2821,7 @@ html{scroll-padding-top:16px}
 <li><b>U9·U10 출력부:</b> OUT(1) → R1 / R2 분압으로 FB(2) 1.185 V. U9 65.3k → 8.92 V(8.70–9.15 V), U10 31.6k → 4.93 V(4.81–5.05 V). R1에 C_FF 10nF를 병렬로 두고, 출력은 10µF + 100nF. +5V_A_LDO는 FB1(FB701)을 지나 +5V_A가 됩니다.</li>
 <li><b>기동 순서:</b> U10 C_NR 1 nF(약 1.4 ms)로 +5V_A(DAC VDD)가 U9 C_NR 10 nF(약 14 ms)의 +9V_A보다 먼저 섭니다. REF5040·기준 버퍼보다 DAC 전원이 먼저 서도록 한 값입니다.</li>
 <li><b>U15 (1차측):</b> +12V_PRI → R_P 62Ω 1W → P3V3_IN(C_IN 10µF + 100nF) → U15 → +3V3_P 3.29 V(17.8k / 10.0k). R_P가 손실을 나눠 갖고, NR/SS는 비워 두며(CNR 0 nF 허용) C_FF는 없습니다. 접지는 PGND입니다.</li>
-<li><b>열:</b> U9 60 mA에서 약 0.18 W(약 11 °C 상승), U10 약 0.1 W, U15 입력 15 V·TA 85 °C에서 TJ 약 118 °C(열 차단 170 °C, 150 °C 복귀).</li>
+<li><b>열:</b> U9 68 mA(채널 클램프 분압 포함)에서 약 0.21 W(약 13 °C 상승), U10 약 0.1 W, U15 입력 15 V·TA 85 °C에서 TJ 약 118 °C(열 차단 170 °C, 150 °C 복귀).</li>
 <li><b>공통:</b> NC(3)·DNC(7)는 비워 둡니다. 노출 패드(9)는 GND(4)와 같은 접지(U9·U10은 AGND, U15는 PGND)에 붙이고 열 비아로 내층에 연결합니다. 입력·출력 커패시터는 핀 바로 옆, R1·R2·C_FF는 FB 핀 가까이 두고, R1 위쪽은 C_OUT 패드에서 따로 끌어옵니다(켈빈).</li>
 </ul>
   </section>
@@ -3605,7 +3610,7 @@ html{scroll-padding-top:16px}
 <text class="ts" x="716" y="208" style="font-size:10.5px">100nF</text>
 <text class="ts" x="716" y="221" style="font-size:10px">OUT 옆</text>
 <text class="tn" x="600" y="112" style="fill:var(--fg)">+3V3_D 3.27 V</text>
-<text class="ts" x="600" y="128" style="font-size:10px">STM32H7 VDD, U14 VCC2, U303 VIO, TMP1075 풀업 등</text>
+<text class="ts" x="600" y="128" style="font-size:10px">STM32H7 VDD, U14 VCC2, TMP1075 풀업 등</text>
 <path class="w" d="M765 150 V430"/>
 <circle class="dot" cx="765" cy="150" r="3.5"/>
 <circle class="dot" cx="765" cy="270" r="3.5"/>
@@ -3985,46 +3990,46 @@ html{scroll-padding-top:16px}
 
     <section class="sheetsec" id="fw">
     <h2>펌웨어: 온도 기반 전류 제한</h2>
-    <p class="sub">원본 의사코드는 <code>deliverables/firmware/thermal_vlim.md</code>입니다. TMP1075 보드 온도와 출력 전압으로 LMH6321 허용 전류를 계산해 보드 DAC(U_LIM)로 채널 전류 제한을 씁니다.</p>
+    <p class="sub">원본 의사코드는 <code>deliverables/firmware/thermal_vlim.md</code>입니다. TMP1075 보드 온도와 출력 전압으로 LMH6321 허용 전류를 계산하고, 부하 전류가 허용 전류나 사용자 제한을 100 ms 넘으면 시트 4 LDO EN으로 채널을 끕니다. 하드웨어 전류 제한은 220 mA 고정이라 펌웨어가 바꾸지 않습니다.</p>
     <div class="formula">
-      <div>I_LIM = (2.511 V − V_ADJ) / 10 Ω &nbsp;·&nbsp; V_ADJ 0 V → 251 mA, 1 V → 151 mA, 2 V → 51 mA, 2.5 V → 1.1 mA</div>
+      <div>하드웨어 I_LIM = V_LIM / 10 Ω = 2.200 V / 10 Ω = 220 mA 고정 (212.6–227.4 mA)</div>
       <div>(10.52 − V − 0.55·I)·I + 0.27 W ≤ (130 °C − T) / 38 °C/W &nbsp;→&nbsp; I에 대해 근의 공식으로 풂</div>
       <div>T = TMP1075 + 정확도(75 °C 아래 1, 위 2 °C) + 센서–LMH6321 차 5 °C, ALERT 중에는 100 °C 이상</div>
-      <div>목표 = min((사용자 + 블리드) × 1.027 + 2.4 mA, (열 한계 − 2.4 mA) / 1.027) &nbsp;·&nbsp; 회로 오차 ±2.7 %, ±2.4 mA</div>
+      <div>차단: 부하 전류 &gt; 사용자 제한, 또는 R_CS 전류(I_MON / 10, 부하 + 블리드) &gt; 열 한계 &nbsp;·&nbsp; 100 ms 이어지면 DAC 0 V → LDO_EN Low &nbsp;·&nbsp; 하드웨어 제한 220 mA (±2.7 %, ±1.5 mA)</div>
       <div>블리드 = V / 7.14 kΩ (R_PD 10 k ∥ R_MON 25 k, 5.12 V에서 0.72 mA) &nbsp;·&nbsp; 부하 전류 = I_MON / 10 − V_P / 7.14 kΩ</div>
     </div>
     <div class="tbl">
       <table>
-        <thead><tr><th>조건 (T = 계산 온도)</th><th>열 한계</th><th>하드웨어 제한 목표</th><th>V_ADJ</th></tr></thead>
+        <thead><tr><th>조건 (T = 계산 온도)</th><th>열 한계</th><th>펌웨어 차단 문턱</th><th>결과</th></tr></thead>
         <tbody>
-          <tr><td>25 °C, 사용자 200 mA, 5.12 V</td><td class="num">240 mA</td><td class="num">208.5 mA (부하 200 mA 보장)</td><td class="num">0.43 V</td></tr>
-          <tr><td>70 °C, 출력 3.7 V</td><td class="num">195 mA</td><td class="num">188 mA</td><td class="num">0.63 V</td></tr>
-          <tr><td>85 °C, 출력 0 V (단락)</td><td class="num">87 mA</td><td class="num">83 mA</td><td class="num">1.68 V</td></tr>
-          <tr><td>ALERT (100 °C), 0 V</td><td class="num">50 mA</td><td class="num">46 mA</td><td class="num">2.05 V</td></tr>
-          <tr><td>채널 끔</td><td class="num">—</td><td class="num">약 1 mA (0–3.3 mA)</td><td class="num">2.5 V</td></tr>
+          <tr><td>25 °C, 사용자 200 mA, 5.12 V</td><td class="num">240 mA</td><td class="num">200 mA (사용자 제한)</td><td>200 mA까지 정상 동작, 넘으면 100 ms 뒤 끔</td></tr>
+          <tr><td>70 °C, 출력 3.7 V</td><td class="num">195 mA</td><td class="num">195 mA (R_CS 전류)</td><td>넘으면 100 ms 뒤 끔 (감속 없음)</td></tr>
+          <tr><td>85 °C, 출력 0 V (단락)</td><td class="num">87 mA</td><td class="num">87 mA (R_CS 전류)</td><td>단락 220 mA → 100 ms 뒤 끔</td></tr>
+          <tr><td>ALERT (100 °C), 0 V</td><td class="num">50 mA</td><td class="num">50 mA (R_CS 전류)</td><td>넘는 채널 끔, 10 초 지속 시 모두 끔</td></tr>
+          <tr><td>채널 끔</td><td class="num">—</td><td class="num">—</td><td>DAC 0 V, LDO_EN Low (출력은 R_PD 10 kΩ으로 0 V 쪽)</td></tr>
         </tbody>
       </table>
     </div>
     <div class="tbl">
       <table>
-        <thead><tr><th>V_ADJ 상태</th><th>제한 (공칭)</th><th>펌웨어 동작</th></tr></thead>
+        <thead><tr><th>MCU 상태</th><th>LDO_EN</th><th>채널</th></tr></thead>
         <tbody>
-          <tr><td>정상 (방식 B)</td><td class="num">계산값</td><td>10 ms마다 채널별 V_ADJ 씀</td></tr>
-          <tr><td>POR 직후 코드 0, 기준 경보 REF-ALM, DAC 파워다운</td><td class="num">251 mA</td><td>방식 A: I_MON이 허용값을 100 ms 넘으면 출력 DAC 0 V</td></tr>
-          <tr><td>DAC 미실장, V_ADJ 배선 끊김</td><td class="num">126 mA</td><td>방식 A. 200 mA 사양 못 냄 → 출고 시험에서 잡음</td></tr>
+          <tr><td>정상 동작</td><td>켤 채널만 High</td><td>220 mA 고정 제한, 10 ms마다 차단 판정</td></tr>
+          <tr><td>리셋·부팅 중, 워치독 리셋</td><td>GPIO Hi-Z → R_EN 100 kΩ으로 Low</td><td>모든 채널 꺼짐 (fail-safe)</td></tr>
+          <tr><td>단락·과열로 차단</td><td>그 채널 Low</td><td>꺼짐, 5 초 뒤 온도가 허용하면 한 번 다시 켬</td></tr>
         </tbody>
       </table>
     </div>
     <div class="seq">
-      <div><span class="k">부팅</span><p>모든 CS High → DAC8830 0 V → DAC60508 GAIN 0x01FF, V_ADJ 전부 2.5 V, 읽어서 확인 → ALERT·EF 핀 직접 읽기 → EXTI 켬 → TMP1075 설정(90/80 °C, 0x50FF)</p></div>
-      <div><span class="k">10 ms</span><p>EF 표시가 있으면 모든 채널 끔 → 켜진 채널마다 I_MON·V_P_MON 읽고 V_ADJ 씀. 전압 바꿀 때는 V_ADJ 먼저, DAC8830 나중</p></div>
-      <div><span class="k">1 s</span><p>TMP1075 읽기(3회 실패 시 85 °C), ALERT 10 초 지속 시 모두 끔, DAC60508 STATUS·GAIN·코드 확인(이상 시 방식 A), 팬 상승률 확인</p></div>
+      <div><span class="k">부팅</span><p>모든 CS High, LDO_EN_CH1..8 Low 유지 → DAC8830 0 V → ALERT·EF 핀 직접 읽기 → EXTI 켬 → TMP1075 설정(90/80 °C, 0x50FF)</p></div>
+      <div><span class="k">10 ms</span><p>EF 표시가 있으면 모든 채널 끔 → 켜진 채널마다 I_MON·V_P_MON 읽고 허용 전류와 비교, 초과 100 ms면 DAC 0 V → LDO_EN Low. 켤 때는 LDO_EN High → 2 ms → DAC8830</p></div>
+      <div><span class="k">1 s</span><p>TMP1075 읽기(3회 실패 시 85 °C), ALERT 10 초 지속 시 모두 끔, 끊긴 채널 5 초 뒤 한 번 재시도, 팬 상승률 확인</p></div>
       <div><span class="k">인터럽트</span><p>TEMP_ALERT_N 양쪽 에지 → 상태만 저장. BUF_EF_N 하강 에지 → 표시만 남김. 인터럽트에서 SPI를 쓰지 않음</p></div>
     </div>
     <ul class="notes">
-      <li><b>SPI 공유 버스:</b> DAC8830·MCP3564R 모드 0, DAC60508 모드 1(CPOL 0, CPHA 1). 모든 CS가 High일 때만 CPHA를 바꾸고 16 MHz 이하로 씁니다. DAC60508 읽기는 2프레임(읽기 명령 → NOP)입니다.</li>
-      <li><b>MCU 핀 (STM32H743VIT6, LQFP100):</b> SPI_SCLK/SDI/SDO, CS <code>DAC_CS_CH1..8</code>·<code>ADC_CSA/B</code>·<code>DAC_CS_LIM</code>, I2C <code>I2C_SDA/SCL</code>(TMP1075 0x48), EXTI <code>TEMP_ALERT_N</code>·<code>BUF_EF_N</code>·<code>ADC_IRQA/B</code>, ADC <code>I_MON_CH1..8</code>·<code>V_P_MON_CH1..8</code>(16개).</li>
-      <li><b>시제품에서 정할 값:</b> θJA 38 °C/W(8채널 동시 부하, 팬 켬/끔), 센서–LMH6321 차 5 °C, 방식 A 차단 100 ms, 팬 고장 기준 10 °C/분, 오차 2 %·2.4 mA(채널마다 V_ADJ 0/1/2 V 단락 전류 251/151/51 mA 확인).</li>
+      <li><b>SPI 공유 버스:</b> DAC8830·MCP3564R 모두 모드 0(CPOL 0, CPHA 0)이라 CPHA 전환이 없습니다. 16 MHz 이하로 씁니다.</li>
+      <li><b>MCU 핀 (STM32H743VIT6, LQFP100):</b> SPI_SCLK/SDI/SDO, CS <code>DAC_CS_CH1..8</code>·<code>ADC_CSA/B</code>, GPIO <code>LDO_EN_CH1..8</code>(시트 4 LDO EN, 푸시풀), I2C <code>I2C_SDA/SCL</code>(TMP1075 0x48), EXTI <code>TEMP_ALERT_N</code>·<code>BUF_EF_N</code>·<code>ADC_IRQA/B</code>, ADC <code>I_MON_CH1..8</code>·<code>V_P_MON_CH1..8</code>(16개).</li>
+      <li><b>시제품에서 정할 값:</b> θJA 38 °C/W(8채널 동시 부하, 팬 켬/끔), 센서–LMH6321 차 5 °C, 차단 시간 100 ms, 팬 고장 기준 10 °C/분, 오차 2.7 %·1.5 mA(채널마다 단락 전류 212.6–227.4 mA 안인지 확인, LDO_EN 켤 때 출력 튐 없는지 확인).</li>
     </ul>
   </section>
 
@@ -4067,17 +4072,12 @@ html{scroll-padding-top:16px}
           <tr><td>2</td><td class="ref">C_INA</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">8</td><td>INA181 바이패스</td></tr>
           <tr><td>2</td><td class="ref">U7</td><td>TI OPA189IDR</td><td>전류 제한 오차 앰프</td><td class="num">8</td><td></td></tr>
           <tr><td>2</td><td class="ref">C (U7)</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>0.1µF (MLCC X7R)</td><td class="num">16</td><td>V+, V− 핀 옆</td></tr>
-          <tr><td>2</td><td class="ref">R1</td><td>Vishay TNPW060310K0BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>10.0kΩ 0.1% (박막 저항)</td><td class="num">8</td><td>V_LIM ≈ 1.256V (고정)</td></tr>
-          <tr><td>2</td><td class="ref">R2</td><td>Vishay TNPW06034K42BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>4.42kΩ 0.1% (박막 저항)</td><td class="num">8</td><td>I_LIM = (2·V_LIM − V_ADJ) / 10Ω, V_ADJ 0V에서 251mA</td></tr>
-          <tr><td>2</td><td class="ref">R3</td><td>Vishay TNPW060310K0BEEA (박막 0603, AEC-Q200)</td><td>10kΩ 0.1% ±25ppm 0.125W</td><td class="num">8</td><td>적분기 입력, R_ADJ와 같은 품번·같은 릴(비율 쌍)</td></tr>
-          <tr><td>2</td><td class="ref">R_ADJ</td><td>Vishay TNPW060310K0BEEA (박막 0603, AEC-Q200)</td><td>10kΩ 0.1% ±25ppm 0.125W</td><td class="num">8</td><td>V_ADJ_CH1(보드 DAC) → ILIM_INT, 펌웨어 전류 제한. 0V → 251mA, 2.5V → 1.1mA</td></tr>
-          <tr><td>2</td><td class="ref">U_LIM</td><td>TI DAC60508ZRTER</td><td>8채널 12비트 SPI DAC, 내부 2.5V 기준, WQFN-16 3×3</td><td class="num">1</td><td>보드 1개: OUT0–7 → V_ADJ_CH1–8. Z 품번은 코드 0으로 켜짐(251mA). 펌웨어가 GAIN 0x01FF 써서 0–2.5V (SLASEL1D)</td></tr>
-          <tr><td>2</td><td class="ref">C_DREF</td><td>Murata GCM188R71H224KA64D (X7R 0603 50V, AEC-Q200)</td><td>220nF (MLCC X7R 0603)</td><td class="num">1</td><td>DAC REF 핀, 150nF 이상</td></tr>
-          <tr><td>2</td><td class="ref">C_DVDD, C_DVIO</td><td>Murata GCM188R71H104KA57D (X7R 0603 50V, AEC-Q200)</td><td>100nF (MLCC X7R 0603)</td><td class="num">2</td><td>DAC VDD(+5V_A)·VIO(+3V3_D) 바이패스</td></tr>
-          <tr><td>2</td><td class="ref">C_DVDD2</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC X7R 0603)</td><td class="num">1</td><td>DAC VDD</td></tr>
+          <tr><td>2</td><td class="ref">R1</td><td>Vishay TNPW060310K6BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>10.6kΩ 0.1% (박막 저항)</td><td class="num">8</td><td>V_LIM = 4.096V × 12.3k/22.9k = 2.200V (고정)</td></tr>
+          <tr><td>2</td><td class="ref">R2</td><td>Vishay TNPW060312K3BEEA (박막 0603 0.1% 25ppm, AEC-Q200)</td><td>12.3kΩ 0.1% (박막 저항)</td><td class="num">8</td><td>I_LIM = V_LIM / 10Ω = 220mA 고정 (오차 포함 212.6–227.4mA)</td></tr>
+          <tr><td>2</td><td class="ref">R3</td><td>Vishay TNPW060310K0BEEA (박막 0603, AEC-Q200)</td><td>10kΩ 0.1% ±25ppm 0.125W</td><td class="num">8</td><td>적분기 입력 (I_MON → ILIM_INT)</td></tr>
           <tr><td>2</td><td class="ref">C_I</td><td>Murata GCM1885C1H103JA16D (C0G 0603, AEC-Q200)</td><td>10nF ±5% 50V</td><td class="num">8</td><td>적분기, R_I와 직렬</td></tr>
           <tr><td>2</td><td class="ref">R_I</td><td>Vishay CRCW06032K20FKEA (후막 0603, AEC-Q200)</td><td>2.2kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>C_I 직렬 PI 영점 7.2kHz, 단락 시 위상 여유 확보</td></tr>
-          <tr><td>2</td><td class="ref">R_CP1</td><td>Vishay CRCW06031K80FKEA (후막 0603)</td><td>1.8kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>적분기 포화 방지 클램프 분압 (ILIM 약 4.4–6.8V, V_ADJ와 무관)</td></tr>
+          <tr><td>2</td><td class="ref">R_CP1</td><td>Vishay CRCW06031K00FKEA (후막 0603, AEC-Q200)</td><td>1kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>적분기 포화 방지 클램프 분압 ×2.0 (ILIM 약 5.0–6.8V), R_CP2와 같은 품번</td></tr>
           <tr><td>2</td><td class="ref">R_CP2</td><td>Vishay CRCW06031K00FKEA (후막 0603, AEC-Q200)</td><td>1kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>클램프 분압, R_IM과 같은 품번</td></tr>
           <tr><td>2</td><td class="ref">D_CP</td><td>Nexperia BAS116-Q</td><td>저누설 다이오드, SOT23</td><td class="num">8</td><td>클램프, 애노드 분압점 → 캐소드 U7 −IN. 패키지 핀: 1 A, 2 NC, 3 K. IR 최대 5nA(25°C)·80nA(150°C) @75V</td></tr>
           <tr><td>2</td><td class="ref">R_IM</td><td>Vishay CRCW06031K00FKEA (후막 0603, AEC-Q200)</td><td>1kΩ 1% ±100ppm 0.1W 75V</td><td class="num">8</td><td>I_MON → ADC 보호, C_IM과 15.9kHz 저역 통과</td></tr>
@@ -4144,7 +4144,8 @@ html{scroll-padding-top:16px}
           <tr><td>3-2</td><td class="ref">C_LI/C_LO</td><td>Murata GCM188R71E105KA64D (X7R 0603 25V, AEC-Q200)</td><td>1µF (MLCC X7R 0603)</td><td class="num">2</td><td>U_LDOA 입력·출력</td></tr>
           <tr><td>3-2</td><td class="ref">C_LB</td><td>Murata GCM21BR71A106KE22L (X7R 0805 10V, AEC-Q200)</td><td>10µF (MLCC X7R 0805)</td><td class="num">1</td><td>+3V3_ADC 벌크</td></tr>
           <tr class="grp"><td colspan="6">시트 4 · +10.5V 채널별 LDO</td></tr>
-          <tr><td>4</td><td class="ref">U8</td><td>TI TLV76701DGNR</td><td>1A LDO, HVSSOP-8</td><td class="num">8</td><td>+10.5V 채널별, 데이터시트 SLVSE84D 확인 완료</td></tr>
+          <tr><td>4</td><td class="ref">U8</td><td>TI TLV76701DGNR</td><td>1A LDO, HVSSOP-8</td><td class="num">8</td><td>+10.5V 채널별, 데이터시트 SLVSE84D 확인 완료. EN = MCU GPIO LDO_EN_CHn (채널 켜기·끄기)</td></tr>
+          <tr><td>4</td><td class="ref">R_EN</td><td>Vishay CRCW0603100KFKEA (후막 0603 1%, AEC-Q200)</td><td>100kΩ 1% (저항)</td><td class="num">8</td><td>LDO_EN_CHn → GND_PWR 풀다운. MCU 리셋·부팅 중(GPIO Hi-Z) 채널 LDO 꺼짐. EN 내부 풀업 400nA × 100k = 40mV &lt; VEN(LOW) 0.4V</td></tr>
           <tr><td>4</td><td class="ref">R1</td><td>Vishay CRCW0603243KFKEA (후막 0603 1%, AEC-Q200)</td><td>243kΩ 1% (저항)</td><td class="num">8</td><td>10.52V (LMH6321 출력 여유)</td></tr>
           <tr><td>4</td><td class="ref">R2</td><td>Vishay CRCW060320K0FKEA (후막 0603 1%, AEC-Q200)</td><td>20.0kΩ 1% (저항)</td><td class="num">8</td><td></td></tr>
           <tr><td>4</td><td class="ref">CFF</td><td>Murata GCM1885C1H101JA16D (C0G 0603 50V, AEC-Q200)</td><td>100pF (MLCC C0G)</td><td class="num">8</td><td></td></tr>
@@ -4348,9 +4349,9 @@ html{scroll-padding-top:16px}
           <tr><td class="num">17</td><td>Murata</td><td class="ref">GCM1885C1H102JA16D</td><td>1nF (MLCC C0G) · C0G 0603 50V, AEC-Q200</td><td>1 Cc, 1 C_HF, 1 C_F, 1-1 CF (U_RB), 3-1 C_diff, 5-3 C_NR (U10)</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM1885C1H102JA16D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM1885C1H102JA16D" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">18</td><td>Murata</td><td class="ref">GCM1885C1H103JA16D</td><td>10nF ±5% 50V · C0G 0603, AEC-Q200</td><td>2 C_I, 2 C_IM, 3-1 C_MON, 3-1 C_RB, 5-5 C_SS, 5-5 C_NR (U11), 5-3 C_NR (U9), 5-3 C_FF, 5-4 C_NR, 5-4 C_FF</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM1885C1H103JA16D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM1885C1H103JA16D" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">19</td><td>Murata</td><td class="ref">GCM1885C1H222JA16D</td><td>2.2nF (MLCC C0G 0603) · C0G 0603 50V, AEC-Q200</td><td>3 C_FF</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM1885C1H222JA16D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM1885C1H222JA16D" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">20</td><td>Murata</td><td class="ref">GCM188R71E105KA64D</td><td>1µF (MLCC X7R) · X7R 0603 25V, AEC-Q200</td><td>1-1 C_IN (REF), 1-1 C6, 2 C_DVDD2, 3-2 C_AVB, 3-2 C_RI/C_RN, 3-2 C_BIAS, 3-2 C_LI/C_LO, 5-5 C (VDDA), 5-5 C_VIN (U_VREF), 5-5 C_VREFP2, 5-6 C (U14) 1µ, 5-6 C (U18–U20) 1µ</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM188R71E105KA64D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM188R71E105KA64D" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">21</td><td>Murata</td><td class="ref">GCM188R71H104KA57D</td><td>0.1µF (MLCC X7R) · X7R 0603 50V, AEC-Q200</td><td>1 C (U3), 1 C_DAC, 1 C_VREF, 1-1 C_IN2 (REF), 1-1 C (U_RB), 2 C_INA, 2 C (U7), 2 C_DVDD, C_DVIO, 3 C_TS, 3 C1–C2, 3 C_OUT, 3-1 C (U_S), 4 C_IN2, 4 C_OUT2, 4 C_LOC2, 5-5 C_BST, 5-5 C_IN2, 5-5 C (U11 출력) 0.1, 5-5 C_VREFP, 5 C (+5V_A) 0.1, 5-6 C (U14), 5-6 C (U18–U22), 5-6 C (U17), 5-6 C_NRST, 5 C (U15) 0.1, 5 C_MCU_VDD, 5 C_MCU_VBAT, 5-1 C_GS (선택), 5-2 C2b, 5-2 C3b, 5-3 C_IN2, 5-3 C_OUT2, 5-3 C_F2, 5-4 C6, 5-4 C7b, 호스트 5-7 C (UH1–UH5)</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM188R71H104KA57D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM188R71H104KA57D" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">22</td><td>Murata</td><td class="ref">GCM188R71H224KA64D</td><td>220nF (MLCC X7R 0603) · X7R 0603 50V, AEC-Q200</td><td>2 C_DREF, 5-4 C_CAP, 5-4 C_AUX</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM188R71H224KA64D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM188R71H224KA64D" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">20</td><td>Murata</td><td class="ref">GCM188R71E105KA64D</td><td>1µF (MLCC X7R) · X7R 0603 25V, AEC-Q200</td><td>1-1 C_IN (REF), 1-1 C6, 3-2 C_AVB, 3-2 C_RI/C_RN, 3-2 C_BIAS, 3-2 C_LI/C_LO, 5-5 C (VDDA), 5-5 C_VIN (U_VREF), 5-5 C_VREFP2, 5-6 C (U14) 1µ, 5-6 C (U18–U20) 1µ</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM188R71E105KA64D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM188R71E105KA64D" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">21</td><td>Murata</td><td class="ref">GCM188R71H104KA57D</td><td>0.1µF (MLCC X7R) · X7R 0603 50V, AEC-Q200</td><td>1 C (U3), 1 C_DAC, 1 C_VREF, 1-1 C_IN2 (REF), 1-1 C (U_RB), 2 C_INA, 2 C (U7), 3 C_TS, 3 C1–C2, 3 C_OUT, 3-1 C (U_S), 4 C_IN2, 4 C_OUT2, 4 C_LOC2, 5-5 C_BST, 5-5 C_IN2, 5-5 C (U11 출력) 0.1, 5-5 C_VREFP, 5 C (+5V_A) 0.1, 5-6 C (U14), 5-6 C (U18–U22), 5-6 C (U17), 5-6 C_NRST, 5 C (U15) 0.1, 5 C_MCU_VDD, 5 C_MCU_VBAT, 5-1 C_GS (선택), 5-2 C2b, 5-2 C3b, 5-3 C_IN2, 5-3 C_OUT2, 5-3 C_F2, 5-4 C6, 5-4 C7b, 호스트 5-7 C (UH1–UH5)</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM188R71H104KA57D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM188R71H104KA57D" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">22</td><td>Murata</td><td class="ref">GCM188R71H224KA64D</td><td>220nF (MLCC X7R) · X7R 0603 50V, AEC-Q200</td><td>5-4 C_CAP, 5-4 C_AUX</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM188R71H224KA64D" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM188R71H224KA64D" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">23</td><td>Murata</td><td class="ref">GCM21BR71A106KE22L</td><td>10µF (MLCC X7R 0805 10V) · X7R 0805 10V, AEC-Q200</td><td>1 C_VREF2, 1-1 C5, 3-2 C_RR1, 3-2 C_LB, 5-5 C (+3.3V_DA), 5 C (+5V_A), 5 C (R_F3), 5 C (R_F2), 5-4 C5, 5-4 C7, 5-4 C_IN (U2b), 호스트 5-7 C (UH) 10µ</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM21BR71A106KE22L" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM21BR71A106KE22L" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">24</td><td>Murata</td><td class="ref">GCM31CR71A226KE02L</td><td>22µF 10V (MLCC X7R 1206) · X7R 1206 10V, AEC-Q200</td><td>5-5 C_O1, 5-5 C_POST</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM31CR71A226KE02L" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM31CR71A226KE02L" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">25</td><td>Murata</td><td class="ref">GCM31CR71C106KA64L</td><td>10µF (MLCC X7R) · X7R 1206 16V, AEC-Q200</td><td>3 C3–C4, 4 C_OUT, 4 C_LOC, 5-5 C (U11 출력), 5-3 C_OUT</td><td><a href="https://www.digikey.com/en/products/result?keywords=GCM31CR71C106KA64L" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=GCM31CR71C106KA64L" target="_blank" rel="noopener">Mouser</a></td></tr>
@@ -4379,34 +4380,34 @@ html{scroll-padding-top:16px}
           <tr><td class="num">48</td><td>STMicroelectronics</td><td class="ref">SMA6J6.0A-TR</td><td>TVS 600W, VRM 6.0V, IRM ≤20µA (25°C) · ST만</td><td>3 D2</td><td><a href="https://www.digikey.com/en/products/result?keywords=SMA6J6.0A-TR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=SMA6J6.0A-TR" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">49</td><td>STMicroelectronics</td><td class="ref">STM32H743VIT6</td><td>Cortex-M7 480MHz, 2MB 플래시, 1MB RAM, LQFP100, 82 GPIO, TA −40–85°C</td><td>5 MCU</td><td><a href="https://www.digikey.com/en/products/result?keywords=STM32H743VIT6" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=STM32H743VIT6" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">50</td><td>TDK</td><td class="ref">ACM90V-701-2PL-TL00</td><td>5A, 10mΩ, 300Ω@100MHz 이상, 동작 125°C · 700Ω@100MHz, 5A, DCR 10mΩ max, 80V, −40–125°C, AEC-Q200, 9×7×4.5mm</td><td>5-2 L_CM_IN, 5-2 L_CM_OUT</td><td><a href="https://www.digikey.com/en/products/result?keywords=ACM90V-701-2PL-TL00" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=ACM90V-701-2PL-TL00" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">51</td><td>Texas Instruments</td><td class="ref">DAC60508ZRTER</td><td>8채널 12비트 SPI DAC, 내부 2.5V 기준, WQFN-16 3×3</td><td>2 U_LIM</td><td><a href="https://www.digikey.com/en/products/result?keywords=DAC60508ZRTER" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=DAC60508ZRTER" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">52</td><td>Texas Instruments</td><td class="ref">DAC8830IDR</td><td>16비트 버퍼 없는 DAC, SOIC-8</td><td>1 U5</td><td><a href="https://www.digikey.com/en/products/result?keywords=DAC8830IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=DAC8830IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">53</td><td>Texas Instruments</td><td class="ref">INA181A1IDBVR</td><td>전류 센스 앰프, 이득 20, SOT-23-6</td><td>2 U6</td><td><a href="https://www.digikey.com/en/products/result?keywords=INA181A1IDBVR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=INA181A1IDBVR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">54</td><td>Texas Instruments</td><td class="ref">INA188IDR</td><td>계측 증폭기 G=1 (RG 미연결), SOIC-8</td><td>3-1 U_S</td><td><a href="https://www.digikey.com/en/products/result?keywords=INA188IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=INA188IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">55</td><td>Texas Instruments</td><td class="ref">ISO7710QDRQ1</td><td>단채널 디지털 아이솔레이터, 기본 출력 High, SOIC-8, 3000Vrms · AEC-Q100</td><td>5-6 U17</td><td><a href="https://www.digikey.com/en/products/result?keywords=ISO7710QDRQ1" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=ISO7710QDRQ1" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">56</td><td>Texas Instruments</td><td class="ref">ISO7742FDWR</td><td>4채널 디지털 아이솔레이터 (정2/역2), 기본 출력 Low</td><td>5-6 U14</td><td><a href="https://www.digikey.com/en/products/result?keywords=ISO7742FDWR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=ISO7742FDWR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">57</td><td>Texas Instruments</td><td class="ref">LMH6321MRX/NOPB</td><td>±300mA 버퍼, SO PowerPAD-8 (DDA)</td><td>3 U1</td><td><a href="https://www.digikey.com/en/products/result?keywords=LMH6321MRX/NOPB" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=LMH6321MRX/NOPB" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">58</td><td>Texas Instruments</td><td class="ref">OPA189IDR</td><td>제로 드리프트 opamp</td><td>1 U3, 1-1 U_RB, 2 U7</td><td><a href="https://www.digikey.com/en/products/result?keywords=OPA189IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=OPA189IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">59</td><td>Texas Instruments</td><td class="ref">OPA2333AIDGKR</td><td>제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC 전원</td><td>3-1 U_BUF1–8</td><td><a href="https://www.digikey.com/en/products/result?keywords=OPA2333AIDGKR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=OPA2333AIDGKR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">60</td><td>Texas Instruments</td><td class="ref">OPA388IDR</td><td>제로 드리프트 RRIO 연산증폭기, SOIC-8</td><td>3-2 U_BIAS</td><td><a href="https://www.digikey.com/en/products/result?keywords=OPA388IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=OPA388IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">61</td><td>Texas Instruments</td><td class="ref">REF3030AIDBZR</td><td>3.0V 기준 ±0.2%, 최대 65ppm/°C(−40–85°C), 부하 25mA · SOT-23-3</td><td>5-5 U_VREF</td><td><a href="https://www.digikey.com/en/products/result?keywords=REF3030AIDBZR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=REF3030AIDBZR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">62</td><td>Texas Instruments</td><td class="ref">REF5030IDR</td><td>3.0V 고정밀 ±0.05% 최대 3ppm/°C</td><td>3-2 U_RREF</td><td><a href="https://www.digikey.com/en/products/result?keywords=REF5030IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=REF5030IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">63</td><td>Texas Instruments</td><td class="ref">REF5040IDR</td><td>4.096V 기준전압, 고정밀 ±0.05% 3ppm/°C</td><td>1-1 U4</td><td><a href="https://www.digikey.com/en/products/result?keywords=REF5040IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=REF5040IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">64</td><td>Texas Instruments</td><td class="ref">THVD1450DR</td><td>RS-485 반이중 트랜시버 3.3V, SOIC-8 (수신 전용)</td><td>5-6 U18, 5-6 U21, 5-6 U19, 5-6 U22, 5-6 U20, 호스트 5-7 UH1, 호스트 5-7 UH4, 호스트 5-7 UH2, 호스트 5-7 UH5, 호스트 5-7 UH3</td><td><a href="https://www.digikey.com/en/products/result?keywords=THVD1450DR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=THVD1450DR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">65</td><td>Texas Instruments</td><td class="ref">TLV76701DGNR</td><td>1A LDO, HVSSOP-8</td><td>4 U8</td><td><a href="https://www.digikey.com/en/products/result?keywords=TLV76701DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TLV76701DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">66</td><td>Texas Instruments</td><td class="ref">TLV76733DGNR</td><td>3.3V LDO</td><td>3-2 U_LDOA</td><td><a href="https://www.digikey.com/en/products/result?keywords=TLV76733DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TLV76733DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">67</td><td>Texas Instruments</td><td class="ref">TMP1075DSGR</td><td>I2C 온도 센서 ±1°C (−40–75°C) / ±2°C (−55–125°C), WSON-8 DSG 2×2mm</td><td>3 U_TS</td><td><a href="https://www.digikey.com/en/products/result?keywords=TMP1075DSGR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TMP1075DSGR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">68</td><td>Texas Instruments</td><td class="ref">TPD1E10B06DPYR</td><td>ESD 보호 · X1SON 0402</td><td>3-1 D_E1/D_E2</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPD1E10B06DPYR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPD1E10B06DPYR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">69</td><td>Texas Instruments</td><td class="ref">TPS62933FDRLR</td><td>3.8–30V 3A 동기 벅, FCCM, SOT-583</td><td>5-5 U16</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS62933FDRLR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS62933FDRLR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">70</td><td>Texas Instruments</td><td class="ref">TPS63710DRRR</td><td>반전 벅 −5V, 1A, 1.5MHz, WSON-12</td><td>5-4 U13</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS63710DRRR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS63710DRRR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">71</td><td>Texas Instruments</td><td class="ref">TPS7A3001MDGNTEP</td><td>−5V → −3.3V (LMH6321 V− ×8) · EP, TJ −55–125°C, DGN</td><td>5-4 U2, 5-4 U2b</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A3001MDGNTEP" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A3001MDGNTEP" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">72</td><td>Texas Instruments</td><td class="ref">TPS7A4901DGNR</td><td>+3.3V_P (1차측 VCC1)</td><td>5 U15, 5-3 U9, 5-3 U10</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A4901DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A4901DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">73</td><td>Texas Instruments</td><td class="ref">TPS7A8101DRBR</td><td>1A 저드롭아웃 가변 LDO, VSON-8 3×3</td><td>5-5 U11</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A8101DRBR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A8101DRBR" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">74</td><td>TRACO Power</td><td class="ref">TEN 40-1212E</td><td>입력 9–18V, 12V 3333mA 절연, 효율 91%, 1600VDC 기능 절연</td><td>5-2 U12</td><td><a href="https://www.digikey.com/en/products/result?keywords=TEN%2040-1212E" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TEN%2040-1212E" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">75</td><td>TT Electronics (Welwyn)</td><td class="ref">LR1206-R50FW</td><td>0.5Ω 1% 0.5W 1206, ±100ppm/°C</td><td>3 R_CS</td><td><a href="https://www.digikey.com/en/products/result?keywords=LR1206-R50FW" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=LR1206-R50FW" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">76</td><td>Vishay</td><td class="ref">CRCW0402100RFKED</td><td>100Ω (저항 0402 1%) · 후막 0402 1%, AEC-Q200</td><td>3-1 R_AP/R_AN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0402100RFKED" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0402100RFKED" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">77</td><td>Vishay</td><td class="ref">CRCW040210K0FKED</td><td>10kΩ (저항 0402 1%) · 후막 0402 1%, AEC-Q200</td><td>3-2 R_MCLK</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW040210K0FKED" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW040210K0FKED" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">78</td><td>Vishay</td><td class="ref">CRCW06030000Z0EA</td><td>0Ω (저항 0603) · 0Ω 점퍼) (후막 0603 1%, AEC-Q200</td><td>5-5 R_RT, 5-4 R_EN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06030000Z0EA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06030000Z0EA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">51</td><td>Texas Instruments</td><td class="ref">DAC8830IDR</td><td>16비트 버퍼 없는 DAC, SOIC-8</td><td>1 U5</td><td><a href="https://www.digikey.com/en/products/result?keywords=DAC8830IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=DAC8830IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">52</td><td>Texas Instruments</td><td class="ref">INA181A1IDBVR</td><td>전류 센스 앰프, 이득 20, SOT-23-6</td><td>2 U6</td><td><a href="https://www.digikey.com/en/products/result?keywords=INA181A1IDBVR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=INA181A1IDBVR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">53</td><td>Texas Instruments</td><td class="ref">INA188IDR</td><td>계측 증폭기 G=1 (RG 미연결), SOIC-8</td><td>3-1 U_S</td><td><a href="https://www.digikey.com/en/products/result?keywords=INA188IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=INA188IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">54</td><td>Texas Instruments</td><td class="ref">ISO7710QDRQ1</td><td>단채널 디지털 아이솔레이터, 기본 출력 High, SOIC-8, 3000Vrms · AEC-Q100</td><td>5-6 U17</td><td><a href="https://www.digikey.com/en/products/result?keywords=ISO7710QDRQ1" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=ISO7710QDRQ1" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">55</td><td>Texas Instruments</td><td class="ref">ISO7742FDWR</td><td>4채널 디지털 아이솔레이터 (정2/역2), 기본 출력 Low</td><td>5-6 U14</td><td><a href="https://www.digikey.com/en/products/result?keywords=ISO7742FDWR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=ISO7742FDWR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">56</td><td>Texas Instruments</td><td class="ref">LMH6321MRX/NOPB</td><td>±300mA 버퍼, SO PowerPAD-8 (DDA)</td><td>3 U1</td><td><a href="https://www.digikey.com/en/products/result?keywords=LMH6321MRX/NOPB" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=LMH6321MRX/NOPB" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">57</td><td>Texas Instruments</td><td class="ref">OPA189IDR</td><td>제로 드리프트 opamp</td><td>1 U3, 1-1 U_RB, 2 U7</td><td><a href="https://www.digikey.com/en/products/result?keywords=OPA189IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=OPA189IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">58</td><td>Texas Instruments</td><td class="ref">OPA2333AIDGKR</td><td>제로 드리프트 RRIO 듀얼, VSSOP-8, +3V3_ADC 전원</td><td>3-1 U_BUF1–8</td><td><a href="https://www.digikey.com/en/products/result?keywords=OPA2333AIDGKR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=OPA2333AIDGKR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">59</td><td>Texas Instruments</td><td class="ref">OPA388IDR</td><td>제로 드리프트 RRIO 연산증폭기, SOIC-8</td><td>3-2 U_BIAS</td><td><a href="https://www.digikey.com/en/products/result?keywords=OPA388IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=OPA388IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">60</td><td>Texas Instruments</td><td class="ref">REF3030AIDBZR</td><td>3.0V 기준 ±0.2%, 최대 65ppm/°C(−40–85°C), 부하 25mA · SOT-23-3</td><td>5-5 U_VREF</td><td><a href="https://www.digikey.com/en/products/result?keywords=REF3030AIDBZR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=REF3030AIDBZR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">61</td><td>Texas Instruments</td><td class="ref">REF5030IDR</td><td>3.0V 고정밀 ±0.05% 최대 3ppm/°C</td><td>3-2 U_RREF</td><td><a href="https://www.digikey.com/en/products/result?keywords=REF5030IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=REF5030IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">62</td><td>Texas Instruments</td><td class="ref">REF5040IDR</td><td>4.096V 기준전압, 고정밀 ±0.05% 3ppm/°C</td><td>1-1 U4</td><td><a href="https://www.digikey.com/en/products/result?keywords=REF5040IDR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=REF5040IDR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">63</td><td>Texas Instruments</td><td class="ref">THVD1450DR</td><td>RS-485 반이중 트랜시버 3.3V, SOIC-8 (수신 전용)</td><td>5-6 U18, 5-6 U21, 5-6 U19, 5-6 U22, 5-6 U20, 호스트 5-7 UH1, 호스트 5-7 UH4, 호스트 5-7 UH2, 호스트 5-7 UH5, 호스트 5-7 UH3</td><td><a href="https://www.digikey.com/en/products/result?keywords=THVD1450DR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=THVD1450DR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">64</td><td>Texas Instruments</td><td class="ref">TLV76701DGNR</td><td>1A LDO, HVSSOP-8</td><td>4 U8</td><td><a href="https://www.digikey.com/en/products/result?keywords=TLV76701DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TLV76701DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">65</td><td>Texas Instruments</td><td class="ref">TLV76733DGNR</td><td>3.3V LDO</td><td>3-2 U_LDOA</td><td><a href="https://www.digikey.com/en/products/result?keywords=TLV76733DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TLV76733DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">66</td><td>Texas Instruments</td><td class="ref">TMP1075DSGR</td><td>I2C 온도 센서 ±1°C (−40–75°C) / ±2°C (−55–125°C), WSON-8 DSG 2×2mm</td><td>3 U_TS</td><td><a href="https://www.digikey.com/en/products/result?keywords=TMP1075DSGR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TMP1075DSGR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">67</td><td>Texas Instruments</td><td class="ref">TPD1E10B06DPYR</td><td>ESD 보호 · X1SON 0402</td><td>3-1 D_E1/D_E2</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPD1E10B06DPYR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPD1E10B06DPYR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">68</td><td>Texas Instruments</td><td class="ref">TPS62933FDRLR</td><td>3.8–30V 3A 동기 벅, FCCM, SOT-583</td><td>5-5 U16</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS62933FDRLR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS62933FDRLR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">69</td><td>Texas Instruments</td><td class="ref">TPS63710DRRR</td><td>반전 벅 −5V, 1A, 1.5MHz, WSON-12</td><td>5-4 U13</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS63710DRRR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS63710DRRR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">70</td><td>Texas Instruments</td><td class="ref">TPS7A3001MDGNTEP</td><td>−5V → −3.3V (LMH6321 V− ×8) · EP, TJ −55–125°C, DGN</td><td>5-4 U2, 5-4 U2b</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A3001MDGNTEP" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A3001MDGNTEP" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">71</td><td>Texas Instruments</td><td class="ref">TPS7A4901DGNR</td><td>+3.3V_P (1차측 VCC1)</td><td>5 U15, 5-3 U9, 5-3 U10</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A4901DGNR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A4901DGNR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">72</td><td>Texas Instruments</td><td class="ref">TPS7A8101DRBR</td><td>1A 저드롭아웃 가변 LDO, VSON-8 3×3</td><td>5-5 U11</td><td><a href="https://www.digikey.com/en/products/result?keywords=TPS7A8101DRBR" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TPS7A8101DRBR" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">73</td><td>TRACO Power</td><td class="ref">TEN 40-1212E</td><td>입력 9–18V, 12V 3333mA 절연, 효율 91%, 1600VDC 기능 절연</td><td>5-2 U12</td><td><a href="https://www.digikey.com/en/products/result?keywords=TEN%2040-1212E" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TEN%2040-1212E" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">74</td><td>TT Electronics (Welwyn)</td><td class="ref">LR1206-R50FW</td><td>0.5Ω 1% 0.5W 1206, ±100ppm/°C</td><td>3 R_CS</td><td><a href="https://www.digikey.com/en/products/result?keywords=LR1206-R50FW" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=LR1206-R50FW" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">75</td><td>Vishay</td><td class="ref">CRCW0402100RFKED</td><td>100Ω (저항 0402 1%) · 후막 0402 1%, AEC-Q200</td><td>3-1 R_AP/R_AN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0402100RFKED" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0402100RFKED" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">76</td><td>Vishay</td><td class="ref">CRCW040210K0FKED</td><td>10kΩ (저항 0402 1%) · 후막 0402 1%, AEC-Q200</td><td>3-2 R_MCLK</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW040210K0FKED" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW040210K0FKED" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">77</td><td>Vishay</td><td class="ref">CRCW06030000Z0EA</td><td>0Ω (저항 0603) · 0Ω 점퍼) (후막 0603 1%, AEC-Q200</td><td>5-5 R_RT, 5-4 R_EN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06030000Z0EA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06030000Z0EA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">78</td><td>Vishay</td><td class="ref">CRCW0603100KFKEA</td><td>100kΩ 1% (저항) · 후막 0603 1%, AEC-Q200</td><td>4 R_EN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0603100KFKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0603100KFKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">79</td><td>Vishay</td><td class="ref">CRCW0603100RFKEA</td><td>100Ω (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>3 R_VIN, 3-2 R_ISO</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0603100RFKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0603100RFKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">80</td><td>Vishay</td><td class="ref">CRCW060310K0FKEA</td><td>10kΩ (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>3 R_EF, 3 R_ALT, 3 R_PD, 5-5 R_FBB, 5-5 R_LF2, 5-6 R_FLT, 5 R2 (U15), 5 R_MCU_BOOT0, 5-3 R2, 5-4 R2, 호스트 5-7 RH_TRG, 호스트 5-7 RH_RST</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060310K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060310K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">81</td><td>Vishay</td><td class="ref">CRCW060310R0FKEA</td><td>10Ω 1% (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>1-1 R_ISO, 5 R_F3, 5 R_F2, 5-3 R_F1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060310R0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060310R0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
@@ -4414,29 +4415,29 @@ html{scroll-padding-top:16px}
           <tr><td class="num">83</td><td>Vishay</td><td class="ref">CRCW060314K7FKEA</td><td>14.7kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>3 R_CL</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060314K7FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060314K7FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">84</td><td>Vishay</td><td class="ref">CRCW060317K8FKEA</td><td>17.8kΩ 1% (저항) · 후막 0603 1%, AEC-Q200</td><td>5 R1 (U15)</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060317K8FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060317K8FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">85</td><td>Vishay</td><td class="ref">CRCW060318K2FKEA</td><td>18.2kΩ 1% · 후막 0603 1%, AEC-Q200</td><td>5-4 R1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060318K2FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060318K2FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">86</td><td>Vishay</td><td class="ref">CRCW06031K00FKEA</td><td>1kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>1 R_HF, 1 R_CL, 1-1 RF (U_RB), 2 R_CP2, 2 R_IM</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06031K00FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06031K00FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">87</td><td>Vishay</td><td class="ref">CRCW06031K80FKEA</td><td>1.8kΩ 1% ±100ppm 0.1W 75V · 후막 0603</td><td>2 R_CP1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06031K80FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06031K80FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">88</td><td>Vishay</td><td class="ref">CRCW06031R00FKEA</td><td>1Ω (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>1-1 R_ESR, 3-2 R_RR1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06031R00FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06031R00FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">89</td><td>Vishay</td><td class="ref">CRCW060320K0FKEA</td><td>20.0kΩ 1% (저항) · 후막 0603 1%, AEC-Q200</td><td>4 R2</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060320K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060320K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">90</td><td>Vishay</td><td class="ref">CRCW060322R0FKEA</td><td>22Ω 1% (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>5-6 R_M</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060322R0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060322R0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">91</td><td>Vishay</td><td class="ref">CRCW0603243KFKEA</td><td>243kΩ 1% (저항) · 후막 0603 1%, AEC-Q200</td><td>4 R1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0603243KFKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0603243KFKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">92</td><td>Vishay</td><td class="ref">CRCW0603249KFKEA</td><td>249kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_EN1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0603249KFKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0603249KFKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">93</td><td>Vishay</td><td class="ref">CRCW060324K0FKEA</td><td>24.0kΩ (저항 1%) · 후막 0603 1%, AEC-Q200</td><td>5-4 R2 (U13)</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060324K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060324K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">94</td><td>Vishay</td><td class="ref">CRCW06032K20FKEA</td><td>2.2kΩ 1% ±100ppm 0.1W 75V · 후막 0603, AEC-Q200</td><td>2 R_I, 3 R_IN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06032K20FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06032K20FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">95</td><td>Vishay</td><td class="ref">CRCW060330K9FKEA</td><td>30.9kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_LF1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060330K9FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060330K9FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">96</td><td>Vishay</td><td class="ref">CRCW060331K6FKEA</td><td>31.6kΩ 1% · 후막 0603 1%, AEC-Q200</td><td>5-3 R1 (U10)</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060331K6FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060331K6FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">97</td><td>Vishay</td><td class="ref">CRCW060339K0FKEA</td><td>39.0kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_EN2</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060339K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060339K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">98</td><td>Vishay</td><td class="ref">CRCW060339K2FKEA</td><td>39.2kΩ 1% (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_FBT</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060339K2FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060339K2FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">99</td><td>Vishay</td><td class="ref">CRCW060347K0FKEA</td><td>47kΩ (저항) · 후막 0603 1%, AEC-Q200</td><td>5-1 R_G</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060347K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060347K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">100</td><td>Vishay</td><td class="ref">CRCW06034K70FKEA</td><td>4.7kΩ (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>3 R_SDA, R_SCL</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06034K70FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06034K70FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">101</td><td>Vishay</td><td class="ref">CRCW060365K3FKEA</td><td>65.3kΩ 1% · 후막 0603 1%, AEC-Q200</td><td>5-3 R1 (U9)</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060365K3FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060365K3FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">102</td><td>Vishay</td><td class="ref">CRCW12061K00FKEA</td><td>1kΩ 1% 0.25W (후막 저항 1206) · 후막 1206 0.25W, AEC-Q200</td><td>3-1 R_S1/R_S2, 3-1 R_SL+/R_SL−</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW12061K00FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW12061K00FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">103</td><td>Vishay</td><td class="ref">CRCW251262R0FKEG</td><td>62Ω 1% 1W (저항 2512) · 2512 1W, AEC-Q200</td><td>5 R_P</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW251262R0FKEG" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW251262R0FKEG" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">104</td><td>Vishay</td><td class="ref">ORNTA1003AT1</td><td>100kΩ ×4, 비 0.05%, 트래킹 5ppm/°C</td><td>3-1 RN_RB</td><td><a href="https://www.digikey.com/en/products/result?keywords=ORNTA1003AT1" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=ORNTA1003AT1" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">105</td><td>Vishay</td><td class="ref">TNPW060310K0BEEA</td><td>10kΩ 0.1% 25ppm (박막 저항 (매칭 네트워크 권장)) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>1 Rg, 2 R1, 2 R3, 2 R_ADJ, 3-1 R_MON2, 3-2 R_BS2</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW060310K0BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW060310K0BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">106</td><td>Vishay</td><td class="ref">TNPW060315K0BEEA</td><td>15kΩ 0.1% 25ppm (박막 저항 0603) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>3-1 R_MON1, 3-2 R_BS1</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW060315K0BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW060315K0BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">107</td><td>Vishay</td><td class="ref">TNPW06032K50BEEA</td><td>2.5kΩ 0.1% 25ppm (박막 저항 (매칭 네트워크 권장)) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>1 Rf</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW06032K50BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW06032K50BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
-          <tr><td class="num">108</td><td>Vishay</td><td class="ref">TNPW06034K42BEEA</td><td>4.42kΩ 0.1% (박막 저항) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>2 R2</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW06034K42BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW06034K42BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">86</td><td>Vishay</td><td class="ref">CRCW06031K00FKEA</td><td>1kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>1 R_HF, 1 R_CL, 1-1 RF (U_RB), 2 R_CP1, 2 R_CP2, 2 R_IM</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06031K00FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06031K00FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">87</td><td>Vishay</td><td class="ref">CRCW06031R00FKEA</td><td>1Ω (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>1-1 R_ESR, 3-2 R_RR1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06031R00FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06031R00FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">88</td><td>Vishay</td><td class="ref">CRCW060320K0FKEA</td><td>20.0kΩ 1% (저항) · 후막 0603 1%, AEC-Q200</td><td>4 R2</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060320K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060320K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">89</td><td>Vishay</td><td class="ref">CRCW060322R0FKEA</td><td>22Ω 1% (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>5-6 R_M</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060322R0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060322R0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">90</td><td>Vishay</td><td class="ref">CRCW0603243KFKEA</td><td>243kΩ 1% (저항) · 후막 0603 1%, AEC-Q200</td><td>4 R1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0603243KFKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0603243KFKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">91</td><td>Vishay</td><td class="ref">CRCW0603249KFKEA</td><td>249kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_EN1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW0603249KFKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW0603249KFKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">92</td><td>Vishay</td><td class="ref">CRCW060324K0FKEA</td><td>24.0kΩ (저항 1%) · 후막 0603 1%, AEC-Q200</td><td>5-4 R2 (U13)</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060324K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060324K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">93</td><td>Vishay</td><td class="ref">CRCW06032K20FKEA</td><td>2.2kΩ 1% ±100ppm 0.1W 75V · 후막 0603, AEC-Q200</td><td>2 R_I, 3 R_IN</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06032K20FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06032K20FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">94</td><td>Vishay</td><td class="ref">CRCW060330K9FKEA</td><td>30.9kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_LF1</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060330K9FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060330K9FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">95</td><td>Vishay</td><td class="ref">CRCW060331K6FKEA</td><td>31.6kΩ 1% · 후막 0603 1%, AEC-Q200</td><td>5-3 R1 (U10)</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060331K6FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060331K6FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">96</td><td>Vishay</td><td class="ref">CRCW060339K0FKEA</td><td>39.0kΩ (저항 0603 1%) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_EN2</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060339K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060339K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">97</td><td>Vishay</td><td class="ref">CRCW060339K2FKEA</td><td>39.2kΩ 1% (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>5-5 R_FBT</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060339K2FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060339K2FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">98</td><td>Vishay</td><td class="ref">CRCW060347K0FKEA</td><td>47kΩ (저항) · 후막 0603 1%, AEC-Q200</td><td>5-1 R_G</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060347K0FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060347K0FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">99</td><td>Vishay</td><td class="ref">CRCW06034K70FKEA</td><td>4.7kΩ (저항 0603) · 후막 0603 1%, AEC-Q200</td><td>3 R_SDA, R_SCL</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW06034K70FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW06034K70FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">100</td><td>Vishay</td><td class="ref">CRCW060365K3FKEA</td><td>65.3kΩ 1% · 후막 0603 1%, AEC-Q200</td><td>5-3 R1 (U9)</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW060365K3FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW060365K3FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">101</td><td>Vishay</td><td class="ref">CRCW12061K00FKEA</td><td>1kΩ 1% 0.25W (후막 저항 1206) · 후막 1206 0.25W, AEC-Q200</td><td>3-1 R_S1/R_S2, 3-1 R_SL+/R_SL−</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW12061K00FKEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW12061K00FKEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">102</td><td>Vishay</td><td class="ref">CRCW251262R0FKEG</td><td>62Ω 1% 1W (저항 2512) · 2512 1W, AEC-Q200</td><td>5 R_P</td><td><a href="https://www.digikey.com/en/products/result?keywords=CRCW251262R0FKEG" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=CRCW251262R0FKEG" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">103</td><td>Vishay</td><td class="ref">ORNTA1003AT1</td><td>100kΩ ×4, 비 0.05%, 트래킹 5ppm/°C</td><td>3-1 RN_RB</td><td><a href="https://www.digikey.com/en/products/result?keywords=ORNTA1003AT1" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=ORNTA1003AT1" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">104</td><td>Vishay</td><td class="ref">TNPW060310K0BEEA</td><td>10kΩ 0.1% 25ppm (박막 저항 (매칭 네트워크 권장)) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>1 Rg, 2 R3, 3-1 R_MON2, 3-2 R_BS2</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW060310K0BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW060310K0BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">105</td><td>Vishay</td><td class="ref">TNPW060310K6BEEA</td><td>10.6kΩ 0.1% (박막 저항) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>2 R1</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW060310K6BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW060310K6BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">106</td><td>Vishay</td><td class="ref">TNPW060312K3BEEA</td><td>12.3kΩ 0.1% (박막 저항) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>2 R2</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW060312K3BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW060312K3BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">107</td><td>Vishay</td><td class="ref">TNPW060315K0BEEA</td><td>15kΩ 0.1% 25ppm (박막 저항 0603) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>3-1 R_MON1, 3-2 R_BS1</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW060315K0BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW060315K0BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
+          <tr><td class="num">108</td><td>Vishay</td><td class="ref">TNPW06032K50BEEA</td><td>2.5kΩ 0.1% 25ppm (박막 저항 (매칭 네트워크 권장)) · 박막 0603 0.1% 25ppm, AEC-Q200</td><td>1 Rf</td><td><a href="https://www.digikey.com/en/products/result?keywords=TNPW06032K50BEEA" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=TNPW06032K50BEEA" target="_blank" rel="noopener">Mouser</a></td></tr>
           <tr><td class="num">109</td><td>Würth Elektronik</td><td class="ref">74439346100</td><td>10µH, Isat ≥ 5.2A, DCR ≤ 30mΩ · WE-XHMI 6060, 10µH ±20%, Isat 7.6A, Irms 5A, DCR 26.5mΩ max, AEC-Q200</td><td>5-2 L1</td><td><a href="https://www.digikey.com/en/products/result?keywords=74439346100" target="_blank" rel="noopener">DigiKey</a> · <a href="https://www.mouser.com/c/?q=74439346100" target="_blank" rel="noopener">Mouser</a></td></tr>
         </tbody>
       </table>
@@ -4470,7 +4471,7 @@ html{scroll-padding-top:16px}
     <h2>제작 전 확인 (요약)</h2>
     <ul class="notes">
       <li><b>보드 입력:</b> +12V_IN 9–15 V(정격 12 V ±10 %). 15 V를 넘겨 계속 쓰면 D_IN SMBJ15A가 전류를 흘립니다.</li>
-      <li><b>시제품에서 확인:</b> LMH6321 루프 안정성(10 nF 이상 부하·긴 케이블)과 단락 때 패드 온도, 전류 제한 펌웨어 값(θJA 38 °C/W, 센서–LMH6321 온도 차 5 °C, 차단 100 ms), 채널별 V_ADJ 0/1/2 V 단락 전류 251/151/51 mA, 전원 차단 때 +5V_A·+3V3_D 하강 순서, INA181 음전압 고장 때 입력 핀 전류, 채널 간 기준전압 간섭, STM32 내부 HSI로 −40 °C·85 °C UART 오류율, J_HOST RST 개방 때 NRST가 눌리지 않는지(THVD1450 페일세이프), 전체 소비 전력과 TEN 40 여유.</li>
+      <li><b>시제품에서 확인:</b> LMH6321 루프 안정성(10 nF 이상 부하·긴 케이블)과 단락 때 패드 온도, 전류 제한 펌웨어 값(θJA 38 °C/W, 센서–LMH6321 온도 차 5 °C, 차단 100 ms), 채널별 단락 전류 212.6–227.4 mA, LDO_EN 켤 때 출력 튐, 전원 차단 때 +5V_A·+3V3_D 하강 순서, INA181 음전압 고장 때 입력 핀 전류, 채널 간 기준전압 간섭, STM32 내부 HSI로 −40 °C·85 °C UART 오류율, J_HOST RST 개방 때 NRST가 눌리지 않는지(THVD1450 페일세이프), 전체 소비 전력과 TEN 40 여유.</li>
       <li><b>데이터시트 원문으로 다시 볼 값:</b> 없음. 검색 결과로만 확인했던 값은 모두 받은 PDF 원문으로 대조했습니다.</li>
       <li><b>주문 품번:</b> BAS116-Q·BAV199-Q(릴 접미사), NSVBAT54HT1G, SZMMSZ5242BT1G는 구매 목록 링크로 주문 품번을 확인합니다.</li>
       <li><b>아직 정하지 않은 것:</b> 호스트 명령·응답 형식(프로토콜)과 고장 등급 정책.</li>

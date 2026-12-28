@@ -1,88 +1,22 @@
-# TMP1075 온도 기반 전류 제한 펌웨어 의사코드
+# TMP1075 온도 기반 채널 보호 펌웨어 의사코드
 
-LMH6321 출력 버퍼(채널 8개)의 손실을 보드 온도에 맞춰 제한하는 펌웨어입니다. 근거는 `kicad/README.md`의 "LMH6321 발열 대책", "TMP1075 보드 온도 센서 점검", "V_LIM 펌웨어 조정 (R_ADJ 추가)", "공유 SPI 버스 모드" 절과 TI 데이터시트 SBOS854F(TMP1075), SLASEL1D(DAC60508)입니다.
+LMH6321 출력 버퍼(채널 8개)의 손실을 보드 온도에 맞춰 감시하고, 넘으면 채널을 끄는 펌웨어입니다. 근거는 `kicad/README.md`의 "LMH6321 발열 대책", "TMP1075 보드 온도 센서 점검", "전류 제한 고정 220 mA", "공유 SPI 버스 모드" 절과 TI 데이터시트 SBOS854F(TMP1075), SLVSE84D(TLV767)입니다.
 
 ## 하드웨어
 
-- 채널마다 R308 R_ADJ 10 kΩ이 보드 DAC 출력 `V_ADJ_CHn`을 전류 제한 적분기에 넣습니다.
-- **I_LIM = (2.511 V − V_ADJ) / 10 Ω.** V_ADJ 0 V가 최대 251 mA이고, V_ADJ를 올릴수록 제한이 내려갑니다(2.5 V에서 1.1 mA).
-- 단락에서도 V_ADJ로 정한 전류까지 내려가므로, 아래에서 계산한 허용 전류를 그대로 하드웨어 제한으로 씁니다(방식 B).
-- 보드 DAC는 U303 DAC60508ZRTER입니다(12비트, 8채널, 내부 기준 2.5 V, CS = `DAC_CS_LIM`).
-
-V_ADJ가 어떤 상태일 때 제한이 얼마가 되는지는 아래와 같습니다.
-
-| V_ADJ 상태 | 제한 (공칭) | 펌웨어 대응 |
-|---|---|---|
-| POR 뒤 코드 0, 기준 경보(REF-ALM), DAC 파워다운(1 kΩ → GND) | 251 mA | 방식 A로 바꿈 |
-| DAC 미실장이나 `V_ADJ` 배선 끊김 (R308 끝이 뜸) | 126 mA (I_MON = V_LIM) | 방식 A. 200 mA 사양은 못 냄 |
-| `V_ADJ`가 3.3 V/5 V에 단락 | 0 mA 쪽 | 출력이 안 나옴 → 출고 시험에서 잡힘 |
+- **전류 제한은 고정입니다.** V_LIM = 4.096 V × 12.3k / 22.9k = 2.200 V(R301 10.6 kΩ, R302 12.3 kΩ, 0.1 %)이고 **I_LIM = V_LIM / 10 Ω = 220 mA**입니다. 오차를 넣으면 212.6–227.4 mA입니다. 펌웨어는 이 값을 바꿀 수 없고, 정전류 동작은 이 값에서만 일어납니다.
+- **채널 끄기는 LDO EN으로 합니다.** 채널마다 시트 4 U601 TLV76701의 EN이 MCU GPIO `LDO_EN_CHn`에 연결되어 있고, R603 R_EN 100 kΩ이 GND_PWR로 당깁니다.
+  - EN 문턱(SLVSE84D): High 최소 1.2 V, Low 최대 0.4 V. EN 내부 풀업 400 nA × 100 kΩ = 40 mV라 GPIO가 Hi-Z이면 꺼진 상태입니다.
+  - 꺼지면 LDO 출력 풀다운(1.2 mA)이 +10V5_CHn을 방전하고, LMH6321 V+가 0 V로 내려가 출력단이 멈춥니다. 출력은 노드 P의 R_PD 10 kΩ으로 0 V 쪽으로 내려갑니다.
+  - **MCU 리셋·부팅·워치독 리셋 동안** GPIO가 Hi-Z라 모든 채널이 꺼집니다. 펌웨어가 멈추면 워치독 리셋으로 모든 채널이 꺼지는 쪽으로 갑니다.
+- 펌웨어 보호는 "허용값을 넘는 상태가 100 ms 이어지면 끈다" 한 가지입니다. 허용값은 사용자 전류 설정과 온도·출력 전압으로 계산한 열 한계 중 작은 쪽입니다. 온도에 따라 전류를 단계적으로 줄이는 동작은 없습니다.
 
 ```c
-// DAC60508 (SLASEL1D 8.5, 8.6): 24비트 프레임 = RW(1) | 000 | ADDR(4) | DATA(16)
-#define DACL_NOP     0x00
-#define DACL_ID      0x01
-#define DACL_GAIN    0x04
-#define DACL_TRIGGER 0x05
-#define DACL_STATUS  0x07          // bit 0 = REF-ALM
-#define DACL_DAC0    0x08          // DAC0..7 = 0x08..0x0F
-#define DACL_GAIN_SET 0x01FF       // REFDIV-EN=1, BUFF0..7-GAIN=1 → 0..2.5 V
-
-// SPI는 메인 루프에서만 씀 (인터럽트 안에서 쓰지 않음 → 다른 칩 전송 중간에 끼어들 일이 없음).
-// 모드: DAC60508 = 모드 1 (CPOL 0, CPHA 1, SDI를 SCLK 하강 에지에서 받음).
-//       DAC8830·MCP3564R = 모드 0. 모든 CS가 High일 때만 CPHA를 바꾼다.
-// 클럭: 버스 16 MHz 이하 (DAC60508 읽기 최대 18 MHz, FSDO = 0).
-static uint32_t dacl_xfer(uint8_t rw_addr, uint16_t data) {
-    spi_set_mode(CPOL0, CPHA1);
-    cs_low(DAC_CS_LIM);
-    uint32_t rx = spi_txrx3(rw_addr, data >> 8, data & 0xFF);
-    cs_high(DAC_CS_LIM);
-    spi_set_mode(CPOL0, CPHA0);                      // 다른 칩용 기본 모드로 돌려 둠
-    return rx;
-}
-
-void dacl_write(uint8_t addr, uint16_t data) { dacl_xfer(addr & 0x0F, data); }
-
-// 읽기는 두 프레임: 읽기 명령 → 다음 프레임(NOP)에서 SDO로 데이터가 나옴 (표 3)
-uint16_t dacl_read(uint8_t addr) {
-    dacl_xfer(0x80 | (addr & 0x0F), 0x0000);
-    return (uint16_t)(dacl_xfer(DACL_NOP, 0x0000) & 0xFFFF);
-}
-
-bool vadj_ok = false;                                // false면 방식 A로 동작
-
-void vadj_init(void) {
-    delay_us(250);                                   // POR 뒤 250 µs가 지나야 통신 가능 (8.3.3.1)
-    dacl_write(DACL_GAIN, DACL_GAIN_SET);
-    for (int n = 0; n < 8; n++) vadj_write(n, V_ADJ_MAX);   // 출력 켜기 전에는 제한 약 1 mA
-    vadj_ok = (dacl_read(DACL_GAIN) == DACL_GAIN_SET)
-           && ((dacl_read(DACL_STATUS) & 0x0001) == 0);
-    if (!vadj_ok) report(FAULT_VADJ_DAC);
-}
-
-uint16_t vadj_code[8];                               // 마지막으로 쓴 코드 (점검용)
-
-void vadj_write(int n, float v) {                    // n = 0..7 → V_ADJ_CH(n+1)
-    v = fminf(fmaxf(v, 0.0f), V_ADJ_MAX);
-    // 올림: V_ADJ가 목표보다 낮아지지 않게 → 제한이 목표보다 커지지 않게
-    uint16_t code = (uint16_t)fminf(4095.0f, ceilf(v / 2.5f * 4096.0f));
-    vadj_code[n] = code;
-    dacl_write(DACL_DAC0 + n, code << 4);            // 12비트, MSB 정렬
-}
-
-// 1초마다: 기준 경보와 레지스터 값 확인 (채널 하나씩 돌아가며)
-void vadj_check(void) {
-    static int k = 0;
-    if (!vadj_ok) return;
-    bool bad = (dacl_read(DACL_STATUS) & 0x0001)
-            || (dacl_read(DACL_GAIN) != DACL_GAIN_SET)
-            || ((dacl_read(DACL_DAC0 + k) >> 4) != vadj_code[k]);
-    k = (k + 1) % 8;
-    if (bad) { vadj_ok = false; report(FAULT_VADJ_DAC); }   // 이후 방식 A
+// 채널 n = 0..7 → LDO_EN_CH(n+1), 푸시풀 3.3 V 출력. 부팅 전에는 Hi-Z (R_EN이 Low로 당김)
+void ldo_en(int n, bool on) {
+    gpio_write(LDO_EN[n], on ? 1 : 0);
 }
 ```
-
-- **방식 A**(`I_MON`을 보고 출력 DAC를 0 V로 내려 끊음)는 DAC를 실장하지 않은 시제품이나 DAC 고장 때의 예비 동작입니다. `vadj_ok`로 실행 중에 바뀝니다.
-- 채널 출력을 끊는 스위치는 없습니다. "채널 끄기"는 출력 DAC8830을 0 V로 하고 V_ADJ를 최대(제한 약 1 mA)로 하는 것을 뜻합니다.
 
 ## 상수
 
@@ -106,15 +40,13 @@ void vadj_check(void) {
 #define P_IDLE           0.27      // W, 최대 대기 손실
 #define V_PLUS           10.52     // V, +10V5_CH
 #define R_SER            0.55      // Ω, R_CS + F1 + 배선
-#define I_CAP            0.200     // A, 사양 상한 (사용자 설정 최대)
+#define I_CAP            0.200     // A, 사양 상한 (사용자 설정 최대, I_LIM_HW 최소 212.6 mA보다 작음)
 
-// 전류 제한 회로 (README "V_LIM 펌웨어 조정")
-#define V_LIM2           2.511     // V, 2 x V_LIM (R301 10.0k / R302 4.42k, VREF 4.096 V)
-#define V_ADJ_MAX        2.500     // V, DAC 내부 기준 (코드 4095 = 2.4994 V)
-#define R_LIM            10.0      // Ω = R_CS 0.5 x INA181A1 20 V/V
-// 제한 전류 오차: I_real = I_set x (1 ± I_ERR_REL) ± I_ERR_ABS
+// 전류 제한 회로 (README "전류 제한 고정 220 mA")
+#define I_LIM_HW         0.220     // A, V_LIM 2.200 V (R301 10.6k / R302 12.3k, VREF 4.096 V) / 10 Ω
+// 제한 전류 오차: I_real = I_LIM_HW x (1 ± I_ERR_REL) ± I_ERR_ABS → 212.6–227.4 mA
 #define I_ERR_REL        0.027     // INA181 이득 ±1 % + R_CS ±1 % + R_CS TCR ±100 ppm × 65 °C (±0.65 %)
-#define I_ERR_ABS        0.0024    // A: INA181 오프셋 1 mA + V_LIM 0.5 + DAC TUE·영점 0.5 + R3/R_ADJ 비율 0.3 + 여유 0.1
+#define I_ERR_ABS        0.0015    // A: INA181 오프셋 1 mA + V_LIM 0.5 mA
 // 노드 P 블리드: R_CS를 지나지만 부하로 가지 않는 전류 (R_PD 10k 1 % ∥ R_MON1+R_MON2 25k)
 #define R_BLEED          7143.0    // Ω. 5.12 V에서 0.72 mA. 보정 뒤 남는 오차 약 5 µA
 
@@ -126,7 +58,9 @@ void vadj_check(void) {
 // 시간
 #define T_TEMP_PERIOD_MS 1000
 #define T_LOOP_PERIOD_MS 10
-#define T_TRIP_MS        100       // 방식 A: 허용 초과가 이만큼 이어지면 끊음
+#define T_TRIP_MS        100       // 허용 초과가 이만큼 이어지면 채널 끔
+#define T_EN_MS          2         // EN High 뒤 +10V5_CH 상승 대기 (소프트스타트 약 0.5 ms + 여유)
+#define T_RETRY_MS       5000      // 과부하로 꺼진 뒤 자동 재시도까지 (한 번만)
 #define R_PATH_MAX       1.0       // Ω, 노드 P → 부하 → 보드 GND 왕복 허용 저항 (F1 + 케이블 + 커넥터)
 #define V_SNS_MARGIN     0.10      // V, V_P_MON·리드백 오차 + 정착 과도분
 #define V_OV_MARGIN      0.15      // V, 노드 P 과전압 판정 여유
@@ -204,30 +138,30 @@ float i_allow(float v_out, float t) {
     return (a - sqrtf(disc)) / (2 * R_SER);
 }
 
-// 하드웨어 제한 목표값 (공칭). 제한은 R_CS 전류(= 부하 + 블리드)에 걸리므로:
-//  - 열 한계(i_th)는 LMH6321을 지나는 전체 전류라 그대로 쓰고, 오차 위쪽 끝에서도 넘지 않게 낮추고,
-//  - 사용자 설정은 부하 전류라 블리드를 더한 뒤 오차 아래쪽 끝에서도 그 전류가 나오게 올림 (200 mA 사양 보장).
-float i_target(float i_user, float i_th, float i_bleed) {
-    float i_hi = (i_th - I_ERR_ABS) / (1 + I_ERR_REL);
-    float i_lo = (i_user + i_bleed) * (1 + I_ERR_REL) + I_ERR_ABS;
-    return fmaxf(0.0f, fminf(i_lo, i_hi));
+// 하드웨어 제한에 걸려 있는지 (정전류 상태): 리드백 진단에서 제외할 때 씀
+bool limiting(float i_rcs) {
+    return i_rcs >= I_LIM_HW * (1 - I_ERR_REL) - I_ERR_ABS;    // 220 × 0.973 − 1.5 = 212.6 mA
 }
 ```
 
-- 0 V·85 °C: 열 한계 87.3 mA → 목표 82.7 mA. 70 °C·3.7 V: 195 → 188 mA. 25 °C·5.12 V에서 사용자 200 mA → 블리드 0.72 mA를 더해 목표 208.5 mA(V_ADJ 0.43 V)라 하드웨어 최대 251 mA 안입니다.
-- 블리드(`R_BLEED`)는 R_PD와 V_P_MON 분압기로 흐르는 전류입니다. R_CS를 지나 I_MON에는 잡히지만 부하로는 가지 않습니다. 전압에 비례하는 정해진 값이라 계산해서 뺍니다.
-- I_MON 읽기에는 D301 BAT54S 클램프 누설도 들어갑니다. 누설이 R304 1 kΩ에 걸려 I_MON 전압이 어긋나고, 10 V/A라 1 µA가 0.1 mA입니다. 가장 큰 것은 부하 전류가 0 근처일 때 상부 다이오드(역전압 약 3.3 V)로 VDDA에서 들어오는 누설이라 읽기가 커지는 쪽입니다: 50 °C 이하 0.2 mA 미만, 70 °C 약 0.9 mA, 85 °C 최대 약 2.8 mA(BAT54S 데이터시트 곡선에서 추정, 최대값 기준). 전류 제한(INA181 → U7, R303 쪽)에는 들어가지 않고 MCU 읽기(보고·방식 A·열 판정)에만 들어갑니다. 방식 A는 크게 읽어 일찍 끊는 안전 쪽이고, 열 판정 오차는 200 mA 대비 1.4 % 이하입니다. 정밀한 저전류 읽기가 필요하면 리드백 ADC(MCP3564R)를 씁니다.
+- 0 V·85 °C: 열 한계 87.3 mA, 70 °C·3.7 V: 195 mA. 이 값을 넘는 전류가 100 ms 이어지면 채널을 끕니다.
+- 사용자 전류 설정(`i_user` ≤ 200 mA)은 이제 **차단 문턱**입니다. 부하 전류가 이 값을 넘으면 끄고, 220 mA보다 낮은 값으로 정전류를 만들지는 않습니다.
+- 단락: 하드웨어가 220 mA(최대 227.4 mA)로 막고, 이 값은 항상 `i_user`(200 mA 이하)보다 크므로 100 ms 안에 반드시 꺼집니다. 그동안 LMH6321 손실은 약 2.6 W, 에너지 약 0.26 J입니다.
+- 블리드(`R_BLEED`)는 R_PD와 V_P_MON 분압기로 흐르는 전류입니다. R_CS를 지나 I_MON에는 잡히지만 부하로는 가지 않습니다. 전압에 비례하는 정해진 값이라 계산해서 뺍니다. 하드웨어 제한 최소 212.6 mA에서 블리드 0.72 mA를 빼도 부하 쪽은 약 212 mA라 200 mA 사양을 지킵니다.
+- I_MON 읽기에는 D301 BAT54S 클램프 누설도 들어갑니다. 누설이 R304 1 kΩ에 걸려 I_MON 전압이 어긋나고, 10 V/A라 1 µA가 0.1 mA입니다. 가장 큰 것은 부하 전류가 0 근처일 때 상부 다이오드(역전압 약 3.3 V)로 VDDA에서 들어오는 누설이라 읽기가 커지는 쪽입니다: 50 °C 이하 0.2 mA 미만, 70 °C 약 0.9 mA, 85 °C 최대 약 2.8 mA(BAT54S 데이터시트 곡선에서 추정, 최대값 기준). 전류 제한(INA181 → U7, R303 쪽)에는 들어가지 않고 MCU 읽기(보고·차단 판정)에만 들어갑니다. 크게 읽어 일찍 끊는 안전 쪽이고, 열 판정 오차는 200 mA 대비 1.4 % 이하입니다. 정밀한 저전류 읽기가 필요하면 리드백 ADC(MCP3564R)를 씁니다.
 
 ## 채널 루프 (10 ms마다, 채널 8개)
 
 ```c
 struct ch {
-    bool  on;            // false면 V_ADJ_MAX, 출력 0 V 유지
+    bool  on;            // false면 EN Low, 출력 DAC 0 V
     float v_set;         // 사용자가 설정한 셀 전압
-    float i_user;        // 사용자가 설정한 전류 제한 (≤ I_CAP)
-    int   over_ms;       // 방식 A: 허용 초과 누적 시간
+    float i_user;        // 사용자가 설정한 차단 전류 (≤ I_CAP)
+    int   over_ms;       // 허용 초과 누적 시간
     int   sns_ms;        // 센스 경로 이상 누적 시간
-    bool  tripped;       // 방식 A로 끊김
+    bool  tripped;       // 과부하·열로 꺼짐 (자동 재시도 대상)
+    bool  retried;       // 자동 재시도를 이미 했는지
+    uint32_t trip_at;    // 꺼진 시각
 };
 
 // 메인 루프 10 ms 틱: 인터럽트가 남긴 일을 먼저 처리한 뒤 채널 루프
@@ -241,28 +175,22 @@ void tick_10ms(void) {
 }
 
 void ch_loop(struct ch *c, int n) {
-    if (!c->on) return;                                // 꺼진 채널은 제한을 다시 올리지 않음
+    if (c->tripped) { retry_check(c, n); return; }
+    if (!c->on) return;
     float i_rcs  = adc_read(I_MON[n]) / 10.0;          // MCU ADC, 10 V/A: R_CS 전류 (부하 + 블리드)
     float v_meas = adc_read(V_P_MON[n]) * 2.5;         // MCU ADC, R505 15k / R506 10k
-    float i_bleed = fmaxf(c->v_set, v_meas) / R_BLEED; // 높은 쪽: 사용자 전류를 줄이지 않게
     float i_meas = i_rcs - v_meas / R_BLEED;           // 부하 전류 (보고·판정용)
     float v = fminf(c->v_set, v_meas);                 // 낮은 쪽이 손실이 큼 (단락이면 0 V)
     if (sense_check(c, n, v_meas, i_meas)) return;      // 센스 고장이면 채널을 끄고 끝
     float i_th = i_allow(v, t_eff());
 
-    if (vadj_ok) {                                         // 방식 B (기본)
-        float i_set = i_target(c->i_user, i_th, i_bleed);
-        vadj_write(n, V_LIM2 - i_set * R_LIM);         // I_LIM = (2.511 − V_ADJ) / 10 Ω
-        return;
-    }
-    // 방식 A: 하드웨어 제한은 126 mA(DAC 없음)나 251 mA(DAC 0 V)로 고정
-    if (c->tripped) return;
-    // 사용자 제한은 부하 전류(i_meas), 열 한계는 LMH6321 전체 전류(i_rcs)로 판정
+    // 사용자 문턱은 부하 전류(i_meas), 열 한계는 LMH6321 전체 전류(i_rcs)로 판정
     if (i_meas > c->i_user || i_rcs > i_th) {
         c->over_ms += T_LOOP_PERIOD_MS;
         if (c->over_ms >= T_TRIP_MS) {
-            dac_write(n, 0.0);                         // 출력 0 V
+            ch_off(n);                                 // 출력 DAC 0 V → EN Low
             c->tripped = true;
+            c->trip_at = now_ms();
             report(FAULT_OVERLOAD, n, i_meas, v_meas, t_board);
         }
     } else {
@@ -270,37 +198,42 @@ void ch_loop(struct ch *c, int n) {
     }
 }
 
-// 셀 전압 설정 바꾸기: 제한을 먼저 쓰고 출력 DAC를 바꿈
-// 꺼졌거나 방식 A로 끊긴 채널은 값만 저장하고 출력은 0 V로 둠 (다시 켜는 것은 ch_on()만)
+// 과부하·열로 꺼진 채널: 5초 뒤, 0 V 기준 열 한계가 사용자 문턱보다 크면 한 번만 다시 켬
+void retry_check(struct ch *c, int n) {
+    if (c->retried || now_ms() - c->trip_at < T_RETRY_MS) return;
+    if (i_allow(0.0f, t_eff()) < c->i_user) return;   // 아직 뜨거움: 기다림
+    c->retried = true;
+    ch_on(c, n);
+}
+
+// 셀 전압 설정 바꾸기
+// 꺼졌거나 끊긴 채널은 값만 저장하고 출력은 0 V로 둠 (다시 켜는 것은 ch_on()만)
 void ch_set_v(struct ch *c, int n, float v_new) {
-    if (!c->on || c->tripped) { c->v_set = v_new; return; }
-    float v_p = adc_read(V_P_MON[n]) * 2.5;
-    float v = fminf(v_new, fminf(c->v_set, v_p));
-    float i_bleed = fmaxf(fmaxf(v_new, c->v_set), v_p) / R_BLEED;
-    if (vadj_ok)
-        vadj_write(n, V_LIM2 - i_target(c->i_user, i_allow(v, t_eff()), i_bleed) * R_LIM);
     c->v_set = v_new;
+    if (!c->on || c->tripped) return;
     dac_write(n, v_new);                               // DAC8830, SPI 모드 0
 }
 
-// 채널 켜기 (사용자 명령, 방식 A 자동 재시도): 보호 상태를 모두 지운 뒤
-// 0 V 기준 제한을 먼저 쓰고 출력 DAC를 씀. 출력을 다시 내는 경로는 이것 하나뿐
+// 채널 켜기 (사용자 명령, 자동 재시도): 보호 상태를 지운 뒤
+// 출력 DAC 0 V → EN High → T_EN_MS 대기 → 출력 DAC. 출력을 다시 내는 경로는 이것 하나뿐
 void ch_on(struct ch *c, int n) {
+    bool user = !c->tripped;                           // 사용자 명령이면 재시도 기록도 지움
     c->tripped = false;
     c->over_ms = 0;
     c->sns_ms  = 0;
-    if (vadj_ok)
-        vadj_write(n, V_LIM2 - i_target(c->i_user, i_allow(0.0f, t_eff()), c->v_set / R_BLEED) * R_LIM);
+    if (user) c->retried = false;
+    dac_write(n, 0.0);
+    ldo_en(n, true);
+    delay_ms(T_EN_MS);                                 // 메인 루프에서만 부름
     c->on = true;
     dac_write(n, c->v_set);
 }
 ```
 
-- **끊긴 채널 보호:** 방식 A로 끊긴 채널(`tripped`)은 `on`이 참이어도 `ch_loop()`가 바로 돌아가므로, 이때 출력 DAC를 쓰면 과부하·열 판정 없이 출력이 다시 나옵니다. 그래서 `ch_set_v()`는 꺼졌거나 끊긴 채널에서 값만 저장하고, 출력은 `ch_on()`으로만 다시 냅니다.
-
-- 전압을 내리는 순간 손실이 커지므로, 이전 전압과 새 전압 중 낮은 쪽으로 계산한 제한을 출력 DAC보다 먼저 씁니다. DAC60508 정착 시간은 수 µs라 바로 이어서 출력 DAC를 써도 됩니다.
-- 제한이 걸려 출력 전압이 내려가면 `v_meas`가 낮아져 다음 틱(10 ms)에 제한이 더 내려갑니다. 단락이면 0 V 기준 허용 전류(25 °C 약 200 mA 이상, 85 °C 83 mA)로 수렴합니다.
-- 방식 A에서 끊긴 채널은 사용자가 다시 켜거나, 온도가 내려가 `i_allow`가 측정 전류보다 커진 뒤 `ch_on()`으로 다시 켭니다(예: 5초 기다린 뒤 한 번만 자동 재시도).
+- **끊긴 채널 보호:** 꺼진 채널(`on` 거짓)이나 끊긴 채널(`tripped`)에서 `ch_set_v()`는 값만 저장합니다. 출력은 `ch_on()`으로만 다시 내므로, EN을 켜고 기다리는 순서를 건너뛰지 않습니다.
+- **켜는 순서:** 출력 DAC를 먼저 0 V로 두고 EN을 올립니다. +10V5_CHn이 오르는 동안(약 0.5 ms) 전압·전류 루프가 0 V 목표에서 출발하므로 출력이 튀지 않아야 합니다. 시제품에서 EN을 켤 때 출력 파형을 확인하세요.
+- 전압을 바꿔도 하드웨어 제한은 그대로라 순서 제약이 없습니다. 낮은 전압에서 손실이 커지면 다음 판정(10 ms마다, 100 ms 누적)에서 끕니다.
+- 자동 재시도는 한 번만 합니다. 다시 꺼지면 사용자가 켤 때까지 꺼진 채로 둡니다.
 
 ## 센스 경로 진단 (V_P_MON)
 
@@ -317,7 +250,7 @@ bool sense_check(struct ch *c, int n, float v_p, float i_load) {
     if (ov || gap) c->sns_ms += T_LOOP_PERIOD_MS;
     else           c->sns_ms = 0;
     if (c->sns_ms < T_SNS_MS) return false;
-    ch_off(n);                                         // on = false, V_ADJ 최대(제한 약 1 mA), 출력 DAC 0 V
+    ch_off(n);                                         // on = false, 출력 DAC 0 V, EN Low
     report(FAULT_SENSE, n, v_p, v_rb, i_load);         // 사용자가 배선을 고치고 다시 켤 때까지 유지
     return true;
 }
@@ -334,8 +267,9 @@ bool sense_check(struct ch *c, int n, float v_p, float i_load) {
 ```c
 void ch_off(int n) {                                   // 메인 루프에서만 부름 (SPI 사용)
     chs[n].on = false;
-    if (vadj_ok) vadj_write(n, V_ADJ_MAX);             // 제한 약 1 mA (오차 포함 0–3.3 mA)
-    dac_write(n, 0.0);                                 // 출력 0 V
+    chs[n].tripped = false;                            // 자동 재시도 취소 (과부하 판정만 다시 세움)
+    dac_write(n, 0.0);                                 // 출력 DAC 0 V
+    ldo_en(n, false);                                  // LMH6321 V+ 끔 → 출력 0 V 쪽
 }
 
 // TEMP_ALERT_N EXTI (양쪽 에지)
@@ -361,31 +295,32 @@ void alert_task(void) {
 ```
 
 - `TEMP_ALERT_N`은 펌웨어가 멈춰도 TMP1075가 스스로 내립니다. 부팅 전 기본값은 80 °C / 75 °C이고, `ts_init()`이 90 °C / 80 °C로 바꿉니다.
-- ALERT 동안에는 `t_eff()`가 100 °C 이상을 쓰므로 모든 채널 허용 전류가 바로 줄어듭니다(0 V에서 열 한계 50 mA, 오차를 빼면 목표 46 mA).
-- 열 차단(EF)이 풀려도 채널은 꺼진 채로 둡니다. 사용자가 다시 켜야 합니다.
+- ALERT 동안에는 `t_eff()`가 100 °C 이상을 쓰므로 모든 채널 열 한계가 바로 낮아집니다(0 V에서 50 mA). 이를 넘는 채널은 100 ms 뒤 꺼집니다.
+- 열 차단(EF)이 풀려도 채널은 꺼진 채로 둡니다. 사용자가 다시 켜야 합니다(`ch_off()`는 `tripped`를 지워 자동 재시도도 하지 않음).
 
 ## 부팅 순서
 
 ```c
 void board_init(void) {
-    // 리셋 직후 SPI·CS 핀은 기본값(아날로그 입력, 고임피던스) 그대로 둠
+    // 리셋 직후 SPI·CS·LDO_EN 핀은 기본값(아날로그 입력, 고임피던스) 그대로 둠
+    // → R_EN이 모든 EN을 Low로 당겨 채널 LDO 8개가 꺼져 있음
     delay_ms(T_RAIL_MS);               // +5V_A(DAC8830 VDD, +3V3_ADC 원천)가 오를 때까지 대기
-    gpio_init();                       // 모든 CS High, SPI 모드 0, 16 MHz 이하
+    gpio_init();                       // LDO_EN_CH1..8 출력 Low, 모든 CS High, SPI 모드 0, 16 MHz 이하
     dac8830_all(0.0);                  // 출력 DAC 8개 0 V (켜질 때 값은 DAC8830 POR)
-    vadj_init();                       // GAIN 설정 + 모든 V_ADJ = 2.5 V (제한 약 1 mA), 점검
     alert_since = now_ms();
     alert_active = (gpio_read(TEMP_ALERT_N) == 0);   // 에지를 놓쳤을 수 있으니 핀을 직접 읽음
     ef_pending   = (gpio_read(BUF_EF_N) == 0);
     exti_enable(TEMP_ALERT_N, BOTH_EDGES);
     exti_enable(BUF_EF_N, FALLING_EDGE);
     ts_init();                         // 실패하면 t_board = T_FALLBACK(85 °C)으로 동작
-    for (int n = 0; n < 8; n++) chs[n].on = false;   // 사용자가 켤 때 on = true, ch_set_v()
+    for (int n = 0; n < 8; n++) chs[n].on = false;   // 사용자가 켤 때 ch_on()
 }
 ```
 
 - `T_RAIL_MS` = 20 ms: DAC8830 디지털 입력 절대 최대가 VDD + 0.3 V라, `+3V3_D`(MCU)가 `+5V_A_CH1`보다 먼저 올라온 상태에서 CS·SCLK·SDI를 High로 구동하면 DAC 입력 보호 다이오드로 전류가 흘러 꺼진 `+5V_A_CH1`를 거꾸로 띄웁니다. `+5V_A`는 `+12V_ISO`가 오른 뒤 약 1.4 ms(U10 C_NR 1 nF)에 올라오므로 20 ms면 넉넉합니다. MCP3564R(`+3V3_ADC`, `+5V_A`에서 만듦)도 같은 이유로 이 대기의 덕을 봅니다. 데이터시트의 "VDD 상승 → CS Low 최소 10 µs" 조건도 함께 만족합니다.
-- 출력 DAC를 0 V로 만들고 V_ADJ를 올린 뒤에 채널을 켭니다. `vadj_init()` 전까지는 V_ADJ가 0 V라 제한이 251 mA인데, 출력이 0 V이고 부하(셀 입력)는 전류를 거의 끌지 않아 문제없습니다.
-- 메인 루프: 10 ms마다 `tick_10ms()`, 1초마다 `ts_task()`, `alert_task()`, `vadj_check()`.
+- 부팅하는 동안 채널 LDO는 R_EN으로 꺼져 있어 출력이 나오지 않습니다. 출력 DAC를 0 V로 만든 뒤 사용자가 켜는 채널만 `ch_on()`으로 켭니다.
+- SPI 공유 버스의 칩(DAC8830, MCP3564R)은 모두 모드 0이라 모드를 바꾸지 않습니다.
+- 메인 루프: 10 ms마다 `tick_10ms()`, 1초마다 `ts_task()`, `alert_task()`. 워치독을 켜 두면 펌웨어가 멈출 때 리셋 → 모든 EN Low로 채널이 꺼집니다.
 
 ## 시제품에서 정할 값
 
@@ -396,7 +331,8 @@ void board_init(void) {
 | `T_TRIP_MS` | 100 ms | LMH6321 열 시정수보다 충분히 짧은지 확인 |
 | `FAN_RISE_C_PER_MIN` | 10 °C/분 | 팬을 끈 상태의 실제 상승 속도로 맞춤 |
 | `R_BLEED` | 7143 Ω | 출력을 띄운 채(부하 없음) 0 V·2.5 V·5 V에서 I_MON을 읽어 기울기로 확인. 채널마다 저장해도 됨 |
-| `I_ERR_REL`, `I_ERR_ABS` | 2.7 %, 2.4 mA | 출고 시험: 채널마다 V_ADJ 0 / 1 / 2 V에서 단락 전류(공칭 251 / 151 / 51 mA)를 재서 확인. 126 mA 근처에서 멈추면 `V_ADJ` 배선 끊김 |
+| `I_ERR_REL`, `I_ERR_ABS` | 2.7 %, 1.5 mA | 출고 시험: 채널마다 단락 전류(공칭 220 mA)를 재서 212.6–227.4 mA 안인지 확인 |
+| `T_EN_MS` | 2 ms | EN을 켤 때 +10V5_CHn 상승과 출력 파형(튐 없음)을 오실로스코프로 확인 |
 
 ## 팬 고장 감지
 

@@ -73,13 +73,6 @@ SYMS['TLV76733']=custom('TLV76733','U',10.16,7.62,[
   pin('no_connect',-10.16,0,0,'NC',3,hide=True),pin('no_connect',10.16,0,180,'NC',7,hide=True)],
   '1A fixed 3.3V LDO, HVSSOP-8 DGN (pinout to verify against TI SLVSE84)')
 # TPS7A8101 DRB (VSON-8, SBVS179B): 1 OUT 2 OUT 3 FB 4 GND 5 EN 6 NR 7 IN 8 IN, pad GND
-SYMS['DAC60508']=custom('DAC60508','U',10.16,12.7,[
-  pin('passive',-12.7,7.62,0,'REF',1),pin('power_in',-12.7,5.08,0,'VDD',7),pin('power_in',-12.7,2.54,0,'VIO',16),
-  pin('input',-12.7,-2.54,0,'~{CS}',12),pin('input',-12.7,-5.08,0,'SCLK',13),pin('input',-12.7,-7.62,0,'SDI',14),pin('tri_state',-12.7,-10.16,0,'SDO/ALARM',15),
-  pin('output',12.7,10.16,180,'OUT0',2),pin('output',12.7,7.62,180,'OUT1',3),pin('output',12.7,5.08,180,'OUT2',4),pin('output',12.7,2.54,180,'OUT3',5),
-  pin('output',12.7,0,180,'OUT4',8),pin('output',12.7,-2.54,180,'OUT5',9),pin('output',12.7,-5.08,180,'OUT6',10),pin('output',12.7,-7.62,180,'OUT7',11),
-  pin('power_in',0,-15.24,90,'GND',6),pin('passive',5.08,-15.24,90,'PAD',17)],
-  'Octal 12-bit SPI voltage-output DAC, internal 2.5V reference, WQFN-16 RTE 3x3 with thermal pad; pinout per TI SLASEL1D Pin Functions')
 SYMS['TMP1075']=custom('TMP1075','U',10.16,10.16,[
   pin('bidirectional',-12.7,5.08,0,'SDA',1),pin('input',-12.7,2.54,0,'SCL',2),pin('open_collector',-12.7,-2.54,0,'ALERT',3),
   pin('input',12.7,5.08,180,'A0',7),pin('input',12.7,2.54,180,'A1',6),pin('input',12.7,0,180,'A2',5),
@@ -210,16 +203,12 @@ add(S2,'U301','INA181A1','INA181A1IDBVR','U6',{'3':'CS_HI_CH1','4':'NODE_P_CH1',
 add(S2,'C301','C','100n','C_INA',{'1':'+5V_A_CH1','2':'AGND'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S2,'U302','OPA189','OPA189ID','U7',{'1':'NC','2':'ILIM_INT','3':'V_LIM','4':'-3V3_A_CH1','5':'NC','6':'ILIM_CH1','7':'+9V_A_CH1','8':'NC'},note='TI OPA189IDR (SOIC-8, reel)')
 add(S2,'C302','C','100n','C(U7)+',{'1':'+9V_A_CH1','2':'AGND'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)'); add(S2,'C303','C','100n','C(U7)-',{'1':'-3V3_A_CH1','2':'AGND'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
-add(S2,'R301','R','10.0k 0.1%','R1',{'1':'VREF_BUF_A','2':'V_LIM'},note='Vishay TNPW060310K0BEEA (thin film 0.1% 25ppm 0603, AEC-Q200); V_LIM fixed 4.096 x 4.42/14.42 = 1.2555 V; I_LIM = (2 x V_LIM - V_ADJ) / 10 ohm'); add(S2,'R302','R','4.42k 0.1%','R2',{'1':'V_LIM','2':'AGND'},note='Vishay TNPW06034K42BEEA (thin film 0.1% 25ppm 0603, AEC-Q200)')
-add(S2,'R303','R','10k 0.1%','R3',{'1':'I_MON','2':'ILIM_INT'},note='Vishay TNPW060310K0BEEA, 10k 0.1% 25ppm thin film; ratio pair with R308: same part, same reel'); add(S2,'R308','R','10k 0.1%','R_ADJ',{'1':'V_ADJ_CH1','2':'ILIM_INT'},note='Vishay TNPW060310K0BEEA (same reel as R303); V_ADJ 0 V -> 251 mA, 2.5 V -> 1.1 mA; I_LIM = (2.511 V - V_ADJ) x 100 mA/V; V_ADJ_CH1 from U303 OUT0; place at U302 pin 2, long trace on the V_ADJ side'); add(S2,'R305','R','2.2k','R_I',{'1':'ILIM_INT','2':'ILIM_RC'},note='Vishay CRCW06032K20FKEA, 2.2k 1% 0.1W 0603; PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads')
+add(S2,'R301','R','10.6k 0.1%','R1',{'1':'VREF_BUF_A','2':'V_LIM'},note='Vishay TNPW060310K6BEEA (thin film 0.1% 25ppm 0603, AEC-Q200); V_LIM fixed 4.096 x 12.3/22.9 = 2.2000 V; I_LIM = V_LIM / 10 ohm = 220 mA (212.6-227.4 mA with errors)'); add(S2,'R302','R','12.3k 0.1%','R2',{'1':'V_LIM','2':'AGND'},note='Vishay TNPW060312K3BEEA (thin film 0.1% 25ppm 0603, AEC-Q200)')
+add(S2,'R303','R','10k 0.1%','R3',{'1':'I_MON','2':'ILIM_INT'},note='Vishay TNPW060310K0BEEA, 10k 0.1% 25ppm thin film'); add(S2,'R305','R','2.2k','R_I',{'1':'ILIM_INT','2':'ILIM_RC'},note='Vishay CRCW06032K20FKEA, 2.2k 1% 0.1W 0603; PI zero 7.2 kHz with C_I: current-limit loop PM >= 92 deg from short to 20 ohm (AC model); keep R_I/R3 small for capacitive loads')
 add(S2,'C304','C','10n C0G','C_I',{'1':'ILIM_RC','2':'ILIM_CH1'},note='Murata GCM1885C1H103JA16D, 10nF 5% 50V C0G 0603; integrator cap, C0G required (no DC-bias loss, low DA)')
-add(S2,'R306','R','1.8k','R_CP1',{'1':'ILIM_CH1','2':'ILIM_CLP'},note='Vishay CRCW06031K80FKEA, 1.8k 1% 0.1W 0603; anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.8k/1.0k = approx. 4.4-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V, independent of V_ADJ')
+add(S2,'R306','R','1k','R_CP1',{'1':'ILIM_CH1','2':'ILIM_CLP'},note='Vishay CRCW06031K00FKEA, 1k 1% 0.1W 0603; anti-windup clamp divider: ILIM held at (V_LIM + Vf) x 2.0 = approx. 5.0-6.8 V (BAS116-Q VF), above DAC_OUT max 4.096 V')
 add(S2,'R307','R','1k','R_CP2',{'1':'ILIM_CLP','2':'AGND'},note='Vishay CRCW06031K00FKEA, 1k 1% 0.1W 0603 (same part as R304); clamp divider bottom, ratio with R306 sets ILIM clamp')
 add(S2,'D302','D','BAS116','D_CP',{'2':'ILIM_CLP','1':'ILIM_INT'},note='low-leakage clamp diode (Nexperia BAS116-Q: IR typ 3 pA, max 5 nA at 75 V), reverse biased while limiting')
-add(S2,'U303','DAC60508','DAC60508ZRTER','U_LIM',{'1':'DACL_REF','7':'+5V_A','16':'+3V3_D','12':'DAC_CS_LIM','13':'SPI_SCLK','14':'SPI_SDI','15':'SPI_SDO','2':'V_ADJ_CH1','3':'V_ADJ_CH2','4':'V_ADJ_CH3','5':'V_ADJ_CH4','8':'V_ADJ_CH5','9':'V_ADJ_CH6','10':'V_ADJ_CH7','11':'V_ADJ_CH8','6':'AGND','17':'AGND'},note='one per board: current-limit DAC for 8 channels. Z version powers up at code 0 (V_ADJ 0 V = 251 mA). Firmware writes GAIN reg 0x01FF (REF-DIV /2, buffer x2) -> 0-2.5 V, 0.61 mV/LSB = 0.06 mA; SDO tri-state when CS high (shared SPI)')
-add(S2,'C305','C','220n','C_DREF',{'1':'DACL_REF','2':'AGND'},note='Murata GCM188R71H224KA64D (X7R 50V 0603, AEC-Q200); REF pin, >= 150 nF (SLASEL1D 8.3.2)')
-add(S2,'C306','C','100n','C_DVDD',{'1':'+5V_A','2':'AGND'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)'); add(S2,'C307','C','1u','C_DVDD2',{'1':'+5V_A','2':'AGND'},note='Murata GCM188R71E105KA64D (X7R 25V 0603, AEC-Q200); VDD 1-10 uF + 0.1 uF (SLASEL1D 10)')
-add(S2,'C308','C','100n','C_DVIO',{'1':'+3V3_D','2':'AGND'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
 add(S2,'R304','R','1k','R_IM',{'1':'I_MON','2':'I_MON_CH1'},note='Vishay CRCW06031K00FKEA, 1k 1% 0.1W 0603; I_MON -> MCU ADC')
 add(S2,'D301','BAT54S','BAT54S-A','D_IM',{'1':'AGND','2':'VDDA','3':'I_MON_CH1'},note='SMC BAT54S-A (AEC-Q101), clamp to VDDA/AGND; leakage up to approx. 28 uA at 85C adds up to +2.8 mA to MCU I_MON reading')
 add(S2,'C309','C','10n C0G','C_IM',{'1':'I_MON_CH1','2':'AGND'},note='Murata GCM1885C1H103JA16D, 10nF 5% 50V C0G 0603, AEC-Q200; at MCU ADC pin: R304 1k + 10 nF = 15.9 kHz')
@@ -297,7 +286,8 @@ S4='ldo_ch'; S5='power'
 # sheet 4: per-channel +9V LDO (channel 1)
 add(S4,'FB601','FerriteBead','600R@100MHz','FB_IN',{'1':'+12V_ISO','2':'LDO_IN'},note='Murata BLM18KG601SN1D (600 ohm at 100MHz, 1.3A, 0.15 ohm, 0603); optional, 0R if not needed')
 add(S4,'C601','C','10u 25V','C_IN1',{'1':'LDO_IN','2':'GND_PWR'},note='Murata GCM32ER71E106KA57L (X7R 25V 1210, AEC-Q200)'); add(S4,'C602','C','100n','C_IN2',{'1':'LDO_IN','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
-add(S4,'U601','TLV76701','TLV76701DGNR','U8a',{'8':'LDO_IN','5':'LDO_IN','1':'LDO_OUT','2':'LDO_FB','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN tied to IN (always on); pinout per SLVSE84D table 5-1; divider 40 uA, CFF x R1 = 24 us')
+add(S4,'U601','TLV76701','TLV76701DGNR','U8a',{'8':'LDO_IN','5':'LDO_EN_CH1','1':'LDO_OUT','2':'LDO_FB','4':'GND_PWR','6':'GND_PWR','9':'GND_PWR'},note='EN = MCU GPIO LDO_EN_CH1 (channel on/off; VEN(HIGH) >= 1.2 V, VEN(LOW) <= 0.4 V, internal pull-up 400 nA, output pulldown when off); pinout per SLVSE84D table 5-1; divider 40 uA, CFF x R1 = 24 us')
+add(S4,'R603','R','100k 1%','R_EN',{'1':'LDO_EN_CH1','2':'GND_PWR'},note='Vishay CRCW0603100KFKEA (1% 0.1W 0603, AEC-Q200); EN pulldown: LDO off while MCU GPIO is Hi-Z (reset, boot); 400 nA pull-up x 100k = 40 mV < 0.4 V')
 add(S4,'R601','R','243k 1%','R1',{'1':'LDO_OUT','2':'LDO_FB'},note='Vishay CRCW0603243KFKEA (1% 0.1W 0603, AEC-Q200)'); add(S4,'R602','R','20.0k 1%','R2',{'1':'LDO_FB','2':'GND_PWR'},note='Vishay CRCW060320K0FKEA (1% 0.1W 0603, AEC-Q200)')
 add(S4,'C603','C','100p C0G','CFF',{'1':'LDO_OUT','2':'LDO_FB'},note='Murata GCM1885C1H101JA16D (C0G 50V 0603)')
 add(S4,'C604','C','10u 16V','C_OUT1',{'1':'LDO_OUT','2':'GND_PWR'},note='Murata GCM31CR71C106KA64L (X7R 16V 1206, AEC-Q200)'); add(S4,'C605','C','100n','C_OUT2',{'1':'LDO_OUT','2':'GND_PWR'},note='Murata GCM188R71H104KA57D (X7R 50V 0603, AEC-Q200)')
@@ -404,7 +394,7 @@ add(S55,'U1203','REF3030','REF3030AIDBZR','U_VREF',{'1':'+3V3_D','2':'VREF_MCU',
 
 SHEETS=[(REF,'1-1 Reference and buffer','REF5040 -> OPA189 unity buffer -> VREF_BUF_A (DAC VREF x4, V_LIM dividers x4)'),
         (S1,'1 DAC and precision loop','V_P = V_DAC x (1 + Rf/Rg) = 1.25 x V_DAC; Rf top = V_SENSE (4-wire); HF feedback Cc (DRV) + C_HF in series with R_HF 1k (node P), PM about 60 deg'),
-        (S2,'2 Precision current limit','I_LIM = (2 x V_LIM - V_ADJ) / (R_CS x 20) = 251 mA at V_ADJ 0 V (firmware sets V_ADJ_CH1); I_MON = 10 V/A; PI integrator R3 10k, R_I 2.2k + C_I 10n; anti-windup clamp D_CP + R_CP1/R_CP2 holds ILIM at approx. 4.4-6.8 V'),
+        (S2,'2 Precision current limit','I_LIM = V_LIM / (R_CS x 20) = 2.200 V / 10 ohm = 220 mA (fixed); I_MON = 10 V/A; PI integrator R3 10k, R_I 2.2k + C_I 10n; anti-windup clamp D_CP + R_CP1/R_CP2 holds ILIM at approx. 5.0-6.8 V'),
         (S3,'3 Output buffer and protection','LMH6321 current buffer (V+ 10.5 V, R_CL 286 mA, EF wired-OR, R_IN 2.2k || C_FF 2.2n, R_VIN 100R at VIN pin), R_CS 0.5 ohm, protection D401/R404/D402/F401; GND_PWR-AGND tie is NT1001 on sheet 5-3 (one per board)'),
         (S31,'3-1 4-wire sense input','J501 F+ S+ S- F-, INA188 G=1 -> V_SENSE; readback /2 network RN_RB (R507-R510, RB_BIAS 1.2 V) + C_RB -> OPA2333 buffer U502 -> 100R/10nF -> ADC_P/ADC_N_CH1; V_P_MON = V_P / 2.5'),
         (S32,'3-2 Readback ADC (2 x MCP3564R)','U_ADCA = channels 1-4, U_ADCB = channels 5-8, one differential pair per channel: V_LOAD = 2 x VIN; REF5030 3.0 V shared, RB_BIAS 1.2 V, +3V3_ADC LDO; CS and IRQ per ADC to MCU GPIO'),
@@ -421,7 +411,7 @@ net_sheets=defaultdict(set)
 for sh,ref,sym,val,dn,pins,dnp,note in C:
     for n in pins.values():
         if n!='NC': net_sheets[n].add(sh)
-EXTERNAL={'DAC_CS_LIM','V_ADJ_CH1','I2C_SDA','I2C_SCL','TEMP_ALERT_N','DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU','BUF_EF_N'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}|{f'V_ADJ_CH{c}' for c in range(2,9)}
+EXTERNAL={'LDO_EN_CH1','I2C_SDA','I2C_SCL','TEMP_ALERT_N','DAC_CS_CH1','SPI_SCLK','SPI_SDI','SPI_SDO','ADC_CSA','ADC_CSB','ADC_IRQA','ADC_IRQB','I_MON_CH1','V_P_MON_CH1','VREF_MCU','BUF_EF_N'}|{f'ADC_{p}_CH{c}' for p in 'PN' for c in range(2,9)}
 def kind(n):
     if n in POWER: return 'power'
     if len(net_sheets[n])>1 or n in EXTERNAL: return 'global'
@@ -507,7 +497,7 @@ for i,(sh,title,desc) in enumerate(SHEETS):
       f'  (property "Sheetfile" "{sh}.kicad_sch" (at {fmt(x)} {fmt(y+26.0)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
       f'  (instances (project "{PROJ}" (path "/{ROOT_UUID}" (page "{i+2}")))))')
 root=(header()+f'(uuid {ROOT_UUID})\n(paper "A4")\n(title_block (title "{PROJ} - channel 1 and board power") (rev "0.1") (comment 1 "Inter-sheet nets: global labels and power symbols"))\n(lib_symbols)\n'
-      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CSA, ADC_CSB, ADC_IRQA, ADC_IRQB, SPI_SCLK, SPI_SDI, SPI_SDO, I_MON_CH1, V_P_MON_CH1, BUF_EF_N, I2C_SDA, I2C_SCL, TEMP_ALERT_N\\nV_ADJ_CH1..8 from board current-limit DAC U303 (sheet 2), CS = DAC_CS_LIM\\nADC_P/ADC_N_CH2..CH8 come from channels 2-8 (same sense sheet with buffer)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
+      +f'(text "BMS_AOUT channel 1 precision output (HTML sheets 1-1, 1, 2, 3, 3-1, 3-2, 4, 5, 5-1 to 5-5)\\nPower input +12V_IN comes from the board input connector (not in this project)\\nMCU nets: DAC_CS_CH1, ADC_CSA, ADC_CSB, ADC_IRQA, ADC_IRQB, SPI_SCLK, SPI_SDI, SPI_SDO, I_MON_CH1, V_P_MON_CH1, BUF_EF_N, I2C_SDA, I2C_SCL, TEMP_ALERT_N, LDO_EN_CH1 (sheet 4 LDO enable, MCU GPIO)\\nCurrent limit fixed: I_LIM = V_LIM / 10 ohm = 220 mA (sheet 2)\\nADC_P/ADC_N_CH2..CH8 come from channels 2-8 (same sense sheet with buffer)" (at 30.48 30.48 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))\n'
       +'\n'.join(blocks)+f'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{PROJ}.kicad_sch','w',encoding='utf-8').write(root)
 # project-local symbol library + table + project file

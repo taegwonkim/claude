@@ -1,3 +1,5 @@
+# Current-limit loop and anti-windup clamp loop. Now: fixed I_LIM = V_LIM / 10 ohm = 220 mA (no R_ADJ, R_CP1/R_CP2 1k/1k).
+# The R_ADJ 10k + DAC rows are the previous design, kept for comparison. Run: python3 ilim_adj.py
 import itertools, numpy as np
 import ilim_ds as m
 from ilim_ds import IL, lg, marg, zo, A, F, TWO_PI
@@ -19,7 +21,7 @@ def worst(**kw):
             pm,fc,mm=marg(lg(p,brk)); rows.append((mm,pm,fc,brk,rl,cl,lc,rd,k))
     rows.sort(); return rows[0], min(r[1] for r in rows if r[3]=='ina'), [r for r in rows if r[3]=='ina' and r[4]==0.05 and r[5]==0 and r[6]==0.1e-6 and r[7]==100 and r[8]==2][0]
 print('== current-limit loop (limiting state) ==')
-for t,kw in [('before: no R_ADJ',{}),('now: R_ADJ 10k to DAC',dict(r_adj=10e3)),('R_ADJ, 30 cm trace',dict(r_adj=10e3,l_tr=300e-9,c_tr=36e-12))]:
+for t,kw in [('now: fixed 220 mA, no R_ADJ',{}),('previous: R_ADJ 10k to DAC',dict(r_adj=10e3)),('previous: R_ADJ, 30 cm trace',dict(r_adj=10e3,l_tr=300e-9,c_tr=36e-12))]:
     w,pmmin,sh=worst(**kw)
     print(f'{t:26s} min|1+L|={w[0]:.3f} ({w[3]} RL={w[4]} CL={w[5]} L={w[6]} rd={w[7]} k={w[8]})  outer-loop PM min={pmmin:.1f}  short 0.05ohm PM={sh[1]:.1f} fc={sh[2]/1e3:.1f}k')
 
@@ -38,7 +40,7 @@ def clamp_T(r306,r307,rd,k,r_adj,cd=2e-12,cin=5e-12):
         v=c.solve(f); T.append(A(1j*TWO_PI*f,dict(gbw=8.6e6))*v('INT'))
     return np.array(T)
 print('== U302 clamp loop (normal state, D302 on) ==')
-for t,(r306,r307,radj) in [('before 1k/1.8k, no R_ADJ',(1e3,1.8e3,0)),('now 1.8k/1k + R_ADJ',(1.8e3,1e3,10e3))]:
+for t,(r306,r307,radj) in [('now 1k/1k, no R_ADJ',(1e3,1e3,0)),('alt 1.5k/1.5k, no R_ADJ',(1.5e3,1.5e3,0)),('alt 2k/2k, no R_ADJ',(2e3,2e3,0)),('previous 1.8k/1k + R_ADJ',(1.8e3,1e3,10e3))]:
     res=[]
     for rd in (100,1e3,1e4,1e5,1e6):
         for k in (0.5,1,2):

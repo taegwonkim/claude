@@ -321,7 +321,7 @@ html{scroll-padding-top:16px}
       </table>
     </div>
     <ul class="notes">
-      <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 4.4–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = (2.511 V − V_ADJ) / 10 Ω(V_ADJ 0 V에서 251 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
+      <li><b>전류 제한이 같은 루프에 끼어드는 방식:</b> U7 출력 ILIM_CH1 → R_CL 1k → D5(BAS116) → DAC_OUT. 평소에는 ILIM이 클램프로 약 5.0–6.8 V에 있어 DAC_OUT보다 높고 D5가 역바이어스라 영향이 없습니다. R_CS 전류(INA181)가 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고, DAC 출력 저항 6.25 kΩ을 이겨 DAC_OUT을 끌어내립니다. U3 입장에서는 설정 전압이 낮아진 것과 같아 전압 루프가 출력 전압을 낮추고 전류가 I_LIM = V_LIM / 10 Ω = 220 mA(고정, 212.6–227.4 mA)에 머뭅니다. 전압 루프를 끊지 않고 설정점만 줄이므로 정전압 ↔ 정전류 전환이 매끄럽습니다.</li>
       <li><b>정착:</b> 교류 해석 기준 25 Ω 부하에서 0.1 %까지 약 40 µs, 오버슈트 없음. 부하에 10 µF 세라믹이 직결되면 오버슈트 약 70 %(불안정은 아님)라 이런 부하는 Cc 10 nF를 검토합니다.</li>
     </ul>
     <div class="seq">
@@ -387,17 +387,8 @@ html{scroll-padding-top:16px}
         <rect class="box" x="470" y="215" width="80" height="30" rx="3"/>
         <text class="ts" x="482" y="235">R3 10k</text>
         <path class="w" d="M470 230 H360"/>
-        <circle class="dot" cx="450" cy="230" r="3.5"/>
         <circle class="dot" cx="385" cy="230" r="3.5"/>
         <text class="ts" x="390" y="222">ILIM_INT</text>
-        <!-- R_ADJ / V_ADJ -->
-        <path class="w" d="M450 230 V262"/>
-        <rect class="box" x="420" y="262" width="60" height="30" rx="3"/>
-        <text class="ts" x="425" y="282">R_ADJ</text>
-        <path class="w" d="M450 292 V322"/>
-        <rect class="ic" x="400" y="322" width="180" height="40" rx="4"/>
-        <text class="ta" x="410" y="340">V_ADJ_CH1</text>
-        <text class="ts" x="410" y="355">← U303 DAC60508 (펌웨어)</text>
         <!-- U7 -->
         <path class="ic" d="M360 150 L360 250 L270 200 Z"/>
         <text class="tpin" x="346" y="174">+</text>
@@ -405,8 +396,8 @@ html{scroll-padding-top:16px}
         <text class="ta" x="314" y="196">U7</text>
         <text class="ts" x="298" y="212">OPA189</text>
         <path class="w" d="M360 170 H382"/>
-        <text class="t" x="390" y="174">V_LIM 1.2555 V</text>
-        <text class="ts" x="390" y="190">R1 10.0k / R2 4.42k ← VREF 4.096 V</text>
+        <text class="t" x="390" y="174">V_LIM 2.200 V (고정)</text>
+        <text class="ts" x="390" y="190">R1 10.6k / R2 12.3k ← VREF 4.096 V</text>
         <!-- output, injection -->
         <path class="w" d="M270 200 H200"/>
         <circle class="dot" cx="200" cy="200" r="3.5"/>
@@ -428,7 +419,7 @@ html{scroll-padding-top:16px}
         <path class="p" d="M200 300 V330"/>
         <circle class="dot" cx="200" cy="300" r="3.5"/>
         <rect class="pbox" x="190" y="330" width="20" height="30" rx="2"/>
-        <text class="tp" x="100" y="350">R_CP1 1.8k</text>
+        <text class="tp" x="110" y="350">R_CP1 1k</text>
         <path class="p" d="M200 360 V375 H290"/>
         <circle class="dot" cx="200" cy="375" r="3.5"/>
         <text class="ts" x="122" y="380">ILIM_CLP</text>
@@ -441,23 +432,22 @@ html{scroll-padding-top:16px}
         <path class="w" d="M200 425 V438"/>
         <text class="ts" x="184" y="454">AGND</text>
       </svg>
-      <div class="cap"><span>R_CS 전류를 INA181이 I_MON(10 V/A)으로 바꾸고, U7이 I_MON과 V_ADJ의 합을 2 × V_LIM과 비교해 적분합니다. 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고 DAC_OUT을 끌어내려 전압 루프의 설정점을 낮춥니다. 평소에는 클램프(R_CP1·R_CP2·D_CP)가 U7 출력을 4.4–6.8 V에 붙잡아 D5가 꺼져 있습니다.</span><span>원리</span></div>
+      <div class="cap"><span>R_CS 전류를 INA181이 I_MON(10 V/A)으로 바꾸고, U7이 I_MON을 고정 V_LIM 2.2 V와 비교해 적분합니다. 제한값을 넘으면 U7 출력이 내려가 D5가 켜지고 DAC_OUT을 끌어내려 전압 루프의 설정점을 낮춥니다. 평소에는 클램프(R_CP1·R_CP2·D_CP)가 U7 출력을 약 5.0–6.8 V에 붙잡아 D5가 꺼져 있습니다.</span><span>원리</span></div>
     </div>
     <div class="formula">
-      <div>ILIM_INT 가상 접지 = V_LIM, 직류 평형에서 R3·R_ADJ 전류 합 = 0 &nbsp;→&nbsp; (I_MON − V_LIM)/10k + (V_ADJ − V_LIM)/10k = 0</div>
-      <div>I_MON = 2 × V_LIM − V_ADJ = 2.511 V − V_ADJ &nbsp;·&nbsp; I_MON = I × R_CS × 20 = I × 10 V/A</div>
-      <div>I_LIM = (2.511 V − V_ADJ) / 10 Ω &nbsp;·&nbsp; V_LIM = 4.096 × 4.42k / 14.42k = 1.2555 V</div>
+      <div>ILIM_INT 가상 접지 = V_LIM, 직류 평형에서 R3 전류 = 0 &nbsp;→&nbsp; I_MON = V_LIM &nbsp;·&nbsp; I_MON = I × R_CS × 20 = I × 10 V/A</div>
+      <div>V_LIM = 4.096 × 12.3k / 22.9k = 2.2000 V &nbsp;·&nbsp; I_LIM = V_LIM / 10 Ω = 220 mA (고정, 오차 포함 212.6–227.4 mA)</div>
       <div>부호: I ↑ → I_MON ↑ → ILIM_INT &gt; V_LIM → U7(반전 적분) 출력 ↓ → D5 켜짐 → DAC_OUT ↓ → 출력 전압 ↓ → I ↓ (음되먹임)</div>
     </div>
     <div class="tbl">
       <table>
-        <thead><tr><th>V_ADJ_CH1</th><th>I_MON 목표</th><th>I_LIM (공칭)</th><th>상황</th></tr></thead>
+        <thead><tr><th>항목</th><th>값</th><th>근거</th></tr></thead>
         <tbody>
-          <tr><td class="num">0 V</td><td class="num">2.511 V</td><td class="num">251 mA</td><td>최대 제한. DAC60508 POR 직후 코드 0도 이 값 (데이터시트 기준 오차 244–257 mA)</td></tr>
-          <tr><td class="num">1 V</td><td class="num">1.511 V</td><td class="num">151 mA</td><td>펌웨어가 온도에 맞춰 낮춘 예</td></tr>
-          <tr><td class="num">2 V</td><td class="num">0.511 V</td><td class="num">51 mA</td><td></td></tr>
-          <tr><td class="num">2.5 V</td><td class="num">0.011 V</td><td class="num">1.1 mA</td><td>채널 끔(부팅 기본값)</td></tr>
-          <tr><td class="num">열림</td><td class="num">1.2555 V</td><td class="num">126 mA</td><td>R_ADJ 전류 0 → I_MON = V_LIM. DAC 미실장·배선 끊김 (200 mA 사양 못 냄 → 출고 시험에서 잡음)</td></tr>
+          <tr><td>I_LIM 공칭</td><td class="num">220.0 mA</td><td>V_LIM 2.2000 V / 10 Ω. 펌웨어로 바꾸지 않는 고정값</td></tr>
+          <tr><td>I_LIM 범위</td><td class="num">212.6–227.4 mA</td><td>220 mA × (1 ± 2.7 %) ± 1.5 mA (INA181 이득·R_CS·R_CS 온도 계수 / INA181 오프셋 1 mA + V_LIM 0.5 mA)</td></tr>
+          <tr><td>부하 쪽 최소</td><td class="num">약 212 mA</td><td>블리드 0.72 mA를 빼도 200 mA 사양 이상</td></tr>
+          <tr><td>LMH6321 CL과의 간격</td><td class="num">최소 약 39 mA</td><td>CL 266–316 mA − 루프 최대 227.4 mA (이전 V_ADJ 방식은 약 7 mA)</td></tr>
+          <tr><td>채널 끄기</td><td class="num">—</td><td>전류 제한으로 끄지 않고 시트 4 LDO EN(<code>LDO_EN_CH1</code>)을 Low로</td></tr>
         </tbody>
       </table>
     </div>
@@ -467,30 +457,30 @@ html{scroll-padding-top:16px}
         <tbody>
           <tr><td class="ref">R_CS (R403)</td><td class="num">0.5 Ω 1 % 0.5 W ±100 ppm (LR1206-R50FW)</td><td>CS_HI_CH1–NODE_P_CH1</td><td>출력 전류 감지. 전압 루프 안(센스 지점 앞)이라 강하 0.1 V(200 mA)는 전압 루프가 보정합니다.</td></tr>
           <tr><td class="ref">U6 INA181A1 (U301)</td><td class="num">×20, 350 kHz</td><td>CS_HI/NODE_P → I_MON</td><td>단방향(REF = AGND), 10 V/A. 이득 오차 ±1 %, 오프셋 ±500 µV(±1 mA). 바이어스 전류가 이득 오차를 만들므로 입력에 RC 필터를 넣지 않습니다.</td></tr>
-          <tr><td class="ref">R3 / R_ADJ (R303 / R308)</td><td class="num">10k / 10k 0.1 % 25 ppm (둘 다 Vishay TNPW060310K0BEEA, 같은 릴)</td><td>I_MON / V_ADJ_CH1 → ILIM_INT</td><td>같은 값이라 두 전압이 같은 무게로 더해집니다. V_ADJ 1 V가 제한 100 mA에 해당합니다.</td></tr>
-          <tr><td class="ref">R1 / R2 (R301 / R302)</td><td class="num">10.0k / 4.42k 0.1 %</td><td>VREF_BUF_A → V_LIM</td><td>V_LIM 1.2555 V 고정. 제한값은 V_ADJ로만 바꿉니다.</td></tr>
+          <tr><td class="ref">R3 (R303)</td><td class="num">10k 0.1 % 25 ppm (Vishay TNPW060310K0BEEA)</td><td>I_MON → ILIM_INT</td><td>적분기 입력 저항. R_ADJ가 없어 비율 쌍은 아닙니다.</td></tr>
+          <tr><td class="ref">R1 / R2 (R301 / R302)</td><td class="num">10.6k / 12.3k 0.1 % 25 ppm (Vishay TNPW060310K6BEEA / TNPW060312K3BEEA)</td><td>VREF_BUF_A → V_LIM</td><td>V_LIM 2.2000 V 고정 → I_LIM 220 mA. VREF_BUF_A 부하 179 µA.</td></tr>
           <tr><td class="ref">U7 OPA189 (U302)</td><td class="num">—</td><td>ILIM_INT, V_LIM → ILIM_CH1</td><td>오차 적분기. 제로 드리프트라 V_LIM 비교 오차가 µV 수준입니다.</td></tr>
           <tr><td class="ref">R_I + C_I (R305 + C304)</td><td class="num">2.2 kΩ 1 % (Vishay CRCW06032K20FKEA) + 10 nF C0G (Murata GCM1885C1H103JA16D)</td><td>ILIM_INT–ILIM_RC–ILIM_CH1</td><td>PI 적분기, 영점 7.2 kHz. 단락에 가까운 부하에서는 전압 루프가 느린 극점을 하나 더 만들어 C_I만으로는 위상 여유 6.7°였습니다. R_I를 넣어 단락 93°(교차 27 kHz), 전 범위 최소 |1+L| 0.74. 더 키우면 용량성 부하에서 너무 빨라지므로 2.2 kΩ 유지.</td></tr>
           <tr><td class="ref">R_CL + D5 (R203 + D201)</td><td class="num">1 kΩ + BAS116</td><td>ILIM_CH1–ILIM_CL–DAC_OUT</td><td>주입점. D5는 DAC_OUT에서 ILIM 쪽으로만 전류를 흘려 설정점을 낮출 수만 있습니다. 평소 역누설 최대 5 nA × 6.25 kΩ = 31 µV(0.5 LSB).</td></tr>
-          <tr><td class="ref">R_CP1 / R_CP2 / D_CP (R306 / R307 / D302)</td><td class="num">1.8k 1 % (Vishay CRCW06031K80FKEA) / 1k 1 % (Vishay CRCW06031K00FKEA) / BAS116</td><td>ILIM_CH1 → ILIM_CLP → ILIM_INT</td><td>포화 방지 클램프. 출력 × 1k/2.8k가 V_LIM + Vf를 넘으면 D_CP가 켜져 U7을 선형 상태(출력 약 4.41–6.8 V)에 묶습니다. DAC_OUT 최대 4.096 V보다 높아 D5는 평소 꺼져 있고, 제한 중에는 D_CP가 역바이어스라 루프에 영향이 없습니다.</td></tr>
+          <tr><td class="ref">R_CP1 / R_CP2 / D_CP (R306 / R307 / D302)</td><td class="num">1k / 1k 1 % (둘 다 Vishay CRCW06031K00FKEA) / BAS116</td><td>ILIM_CH1 → ILIM_CLP → ILIM_INT</td><td>포화 방지 클램프. 출력 × 1k/2k가 V_LIM + Vf를 넘으면 D_CP가 켜져 U7을 선형 상태(출력 약 5.0–6.8 V)에 묶습니다. 분압 부하 2 kΩ이라 U7 출력 전류는 최대 약 3.4 mA입니다. DAC_OUT 최대 4.096 V보다 높아 D5는 평소 꺼져 있고, 제한 중에는 D_CP가 역바이어스라 루프에 영향이 없습니다.</td></tr>
           <tr><td class="ref">R_IM / C_IM / D_IM (R304 / C309 / D301)</td><td class="num">1k (Vishay CRCW06031K00FKEA) / 10 nF C0G (Murata GCM1885C1H103JA16D) / BAT54S-A (SMC, AEC-Q101)</td><td>I_MON → I_MON_CH1</td><td>MCU ADC용 15.9 kHz 저역 통과와 VDDA·AGND 클램프. R304 뒤라 INA181 출력에 용량이 직접 붙지 않습니다(루프 영향 1° 미만).</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="notes">
       <li><b>왜 DAC_OUT에 주입하나:</b> 전압 루프를 끊거나 바꾸지 않고 설정점만 낮춥니다. 정밀 전압 루프의 4선식 보정은 제한 중에도 그대로 살아 있고, 제한이 풀리면 D5가 꺼져 원래 코드 전압으로 돌아갑니다. DAC8830 출력 저항 6.25 kΩ(±30 %에서도 위상 여유 92–93°)이 있어 U7이 DAC 출력을 이길 수 있습니다.</li>
-      <li><b>세 겹 보호:</b> ① LMH6321 CL(R_CL 14.7 kΩ, 286 mA, 266–316 mA): 수 µs 안에 동작하는 하드웨어 제한이자 싱크 방향 제한. ② 이 루프(최대 244–257 mA): 소싱 방향 정밀 제한, 두 값 사이 간격 약 10 mA. ③ 펌웨어: TMP1075 온도와 출력 전압으로 V_ADJ를 10 ms마다 계산(펌웨어 섹션).</li>
-      <li><b>정밀도:</b> V_ADJ 0 V에서 INA181 이득 ±1 %, 오프셋 ±1 mA, R_CS 1 %, V_LIM 약 ±0.2 %를 더해 244–257 mA. R_CS 온도 계수 ±0.65 %를 더해 펌웨어는 회로 오차를 ±2.7 %, ±2.4 mA로 잡아 목표를 정합니다.</li>
+      <li><b>세 겹 보호:</b> ① LMH6321 CL(R_CL 14.7 kΩ, 286 mA, 266–316 mA): 수 µs 안에 동작하는 하드웨어 제한이자 싱크 방향 제한. ② 이 루프(220 mA 고정, 212.6–227.4 mA): 소싱 방향 정밀 제한, CL과의 간격 최소 약 39 mA. ③ 펌웨어: TMP1075 온도와 출력 전압으로 허용 전류를 10 ms마다 계산해 넘는 상태가 100 ms 이어지면 LDO EN으로 채널을 끕니다(펌웨어 섹션).</li>
+      <li><b>정밀도:</b> INA181 이득 ±1 %, R_CS 1 %, R_CS 온도 계수 ±0.65 %로 ±2.7 %, INA181 오프셋 ±1 mA와 V_LIM 약 ±0.2 %(0.5 mA)로 ±1.5 mA. 220 mA에서 212.6–227.4 mA입니다. DAC 오차와 R3/R_ADJ 비율 오차가 없어져 펌웨어 상수는 <code>I_ERR_ABS</code> 1.5 mA입니다.</li>
       <li><b>확인 결과 — R_CS 0.5 Ω:</b> BOM에는 «0.5Ω 1% 0.5W 저온도계수»만 있고 품번과 TCR 수치가 없었습니다.<ul><li><b>전력 (문제 없음):</b> 최대 전류는 LMH6321 CL 316 mA(전 온도 최대)라 50 mW(정격 0.5 W의 약 10 %)입니다. 외부 고장 전류는 노드 P에서 D1·D2·F1로 빠져 R_CS를 지나지 않습니다.</li><li><b>온도 계수 (예산에 넣음):</b> 펌웨어 오차 2 %는 INA181 이득 1 %와 R_CS 허용오차 1 %만 더한 값이라 TCR이 빠져 있었습니다. 0.5 Ω급 1206 센스 저항은 대부분 후막 ±100 ppm/°C라 TT Welwyn LR1206-R50FW(0.5 Ω 1 % 0.5 W, ±100 ppm/°C, AEC-Q200)로 지정하고, 25 °C 기준 보드 85 °C + 자체 발열 약 65 °C × 100 ppm = ±0.65 %를 더해 <code>I_ERR_REL</code>을 2.7 %로 올렸습니다. 평소 출력 전압에는 영향이 없고(센스 지점 앞) 전류 제한·전류 읽기에만 영향을 줍니다.</li><li><b>배치:</b> INA181 입력은 R_CS 패드 안쪽 끝에서 켈빈으로 따야 합니다. 0.5 Ω이라 납땜 1 mΩ만 들어가도 0.2 %입니다.</li></ul></li>
       <li><b>확인 결과 — U6 INA181 (SBOS793H)과 -Q1 (SLYS018F):</b> 전기 특성 표는 두 데이터시트가 같습니다(이득 오차 ±1 %, 오프셋 ±150 µV @ 0 V·±500 µV @ 12 V, 350 kHz, 입력 저항 25 kΩ). -Q1은 AEC-Q100 Grade 1과 기능 안전 문서, 입력 절대 최대 28 V(일반 26 V)만 다르고 핀 배치는 같습니다.<ul><li><b>선택:</b> 일반 등급 INA181A1IDBVR을 유지합니다. 공통모드가 5.13 V 이하라 28 V 정격이 쓰이지 않고, 신호 경로의 다른 부품(OPA189·LMH6321·DAC8830)이 일반 등급이라 INA181만 바꿔도 보드 등급은 오르지 않습니다. 고객이 AEC-Q100을 요구하거나 재고가 부족하면 품번만 INA181A1QDBVRQ1로 바꾸면 됩니다.</li><li><b>확인할 점 — 입력 음전압:</b> LMH6321이 CL 전류로 싱크하는 고장에서는 CS_HI가 약 −0.55 V까지 내려가 절대 최대 GND − 0.3 V를 넘고, 핀 전류 5 mA 조건도 보장되지 않습니다. 직렬 저항은 이득 오차(10 Ω에서 약 0.8 %)를 만들어 넣지 않았으므로 시제품에서 확인합니다.</li></ul></li>
     </ul>
     <div class="seq">
-      <div><span class="k">1 · 평소</span><p>부하 50 mA → I_MON 0.5 V. I_MON + V_ADJ &lt; 2.511 V라 U7 출력이 올라가다 클램프에 걸려 약 6 V. D5 꺼짐, 전압 루프만 동작합니다.</p></div>
+      <div><span class="k">1 · 평소</span><p>부하 50 mA → I_MON 0.5 V. I_MON &lt; V_LIM 2.2 V라 U7 출력이 올라가다 클램프에 걸려 약 6 V. D5 꺼짐, 전압 루프만 동작합니다.</p></div>
       <div><span class="k">2 · 단락 발생</span><p>전압 루프가 전압을 유지하려 전류를 키우고, LMH6321 CL이 먼저 약 286 mA로 막습니다. INA181 출력은 약 1.3 µs 만에 따라옵니다.</p></div>
-      <div><span class="k">3 · 적분</span><p>ILIM_INT &gt; V_LIM이라 U7 출력이 클램프 전압에서 DAC_OUT − Vf까지 내려옵니다. 약 0.8 ms(DAC 4.1 V)–2.4 ms(DAC 0.1 V), 그동안 CL이 전류를 막습니다(약 3.0 W, 7 mJ 이하).</p></div>
-      <div><span class="k">4 · 제한</span><p>D5가 켜져 DAC_OUT을 끌어내립니다. 전압 루프가 출력 전압을 낮춰 전류가 I_LIM(V_ADJ 0 V에서 251 mA)에 머뭅니다.</p></div>
+      <div><span class="k">3 · 적분</span><p>ILIM_INT &gt; V_LIM이라 U7 출력이 클램프 전압에서 DAC_OUT − Vf까지 내려옵니다. 내려오는 속도는 (I_MON − V_LIM)/(R3 × C_I) ≈ 4.6–6.6 V/ms라 약 0.4–1.5 ms 걸리고, 그동안 CL이 전류를 막습니다(약 3.0 W, 5 mJ 이하).</p></div>
+      <div><span class="k">4 · 제한</span><p>D5가 켜져 DAC_OUT을 끌어내립니다. 전압 루프가 출력 전압을 낮춰 전류가 I_LIM 220 mA(212.6–227.4 mA)에 머뭅니다. 펌웨어는 이 상태가 100 ms 이어지면 LDO EN으로 채널을 끕니다.</p></div>
       <div><span class="k">5 · 단락 해제</span><p>전류가 줄어 I_MON이 떨어지면 U7 출력이 올라가 D5가 꺼지고, DAC_OUT이 코드 전압으로 돌아가 출력이 설정 전압을 되찾습니다.</p></div>
-      <div><span class="k">6 · 대기</span><p>U7 출력은 다시 클램프(4.4–6.8 V)에 걸려 다음 단락에 빠르게 대응할 준비를 합니다.</p></div>
+      <div><span class="k">6 · 대기</span><p>U7 출력은 다시 클램프(약 5.0–6.8 V)에 걸려 다음 단락에 빠르게 대응할 준비를 합니다.</p></div>
     </div>
   </section>
 <section class="sheetsec" id="rb_path">
@@ -650,7 +640,7 @@ html{scroll-padding-top:16px}
       </table>
     </div>
     <ul class="notes">
-      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1 mV를 넘으면 재보정 경고. 전류 제한 중(I ≥ 제한 목표 × 0.973 − 2.4 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김(R_SL± 경로로 커넥터 전압을 읽는 상태)입니다.</li>
+      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1 mV를 넘으면 재보정 경고. 전류 제한 중(I ≥ 220 mA × 0.973 − 1.5 mA = 212.6 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김(R_SL± 경로로 커넥터 전압을 읽는 상태)입니다.</li>
       <li><b>V_P_MON을 두는 이유:</b> INA188과 리드백 ADC는 둘 다 S+/S−를 봅니다. 센스선이 단락·역결선되면 둘이 함께 "출력이 낮다"고 보고 루프가 노드 P를 D2 클램프(6.7–7.7 V)까지 올리므로, S±와 무관하게 노드 P를 재는 V_P_MON으로만 잡을 수 있습니다. 펌웨어 sense_check()가 노드 P가 설정 + I × 1 Ω + 0.15 V를 넘거나 리드백과 맞지 않는 상태가 100 ms 이어지면 채널을 끕니다.</li>
       <li><b>두 경로의 역할 분담:</b> MCP3564R(느리고 정밀, 30 Hz)은 부하 전압 검증과 보정, STM32 내장 ADC(I_MON 8개 + V_P_MON 8개, 빠름)는 과전류·배선 이상 같은 빠른 감지를 맡습니다.</li>
     </ul>
@@ -913,22 +903,22 @@ html{scroll-padding-top:16px}
         <text class="t" x="60" y="345">4.096V_BUF ← 시트 1-1</text>
         <path class="w" d="M245 340 H260 M320 340 H380 M440 340 H460"/>
         <rect class="box" x="260" y="330" width="60" height="20" rx="2"/>
-        <text class="t" x="270" y="322">R1</text><text class="ts" x="262" y="368">10.0kΩ</text>
+        <text class="t" x="270" y="322">R1</text><text class="ts" x="262" y="368">10.6kΩ</text>
         <circle class="dot" cx="345" cy="340" r="3.5"/>
         <path class="w" d="M345 340 V350 M345 395 V405"/>
         <rect class="box" x="336" y="350" width="18" height="45" rx="2"/>
         <path class="w" d="M330 405 H360 M336 412 H354 M341 419 H349"/>
-        <text class="t" x="362" y="374">R2</text><text class="ts" x="362" y="390">4.42kΩ</text>
+        <text class="t" x="362" y="374">R2</text><text class="ts" x="362" y="390">12.3kΩ</text>
         <rect class="box" x="380" y="330" width="60" height="20" rx="2"/>
         <text class="t" x="398" y="322">R3</text><text class="ts" x="394" y="368">10kΩ</text>
-        <text class="ts" x="200" y="420">V_LIM ≈ 1.256V</text><text class="ts" x="420" y="420">R_ADJ 10kΩ 0.1%: V_ADJ_CH1(보드 DAC U303 DAC60508Z OUT0) → 적분기 − 입력</text>
+        <text class="ts" x="200" y="420">V_LIM = 2.200V (고정)</text><text class="ts" x="420" y="420">I_LIM = V_LIM / 10 Ω = 220 mA 고정 · 채널 끄기는 시트 4 LDO EN</text>
 
         <path class="w" d="M580 200 H800"/>
         <circle class="dot" cx="630" cy="200" r="3.5"/>
         <circle class="box" cx="805" cy="200" r="5"/>
         <text class="t" x="680" y="186">ILIM → 시트 1 D5</text>
       </svg>
-      <div class="cap"><span>I_LIM = (2 × V_LIM − V_ADJ) / (R_CS × 20): V_ADJ 0 V에서 251 mA, 2.5 V에서 1.1 mA, 펌웨어가 보드 DAC로 설정 · 적분기 R_I 2.2kΩ + C_I 10nF, 포화 방지 클램프 D_CP(BAS116) + R_CP1 1.8kΩ/R_CP2 1kΩ로 ILIM 약 4.4–6.8V 제한(V_ADJ와 무관) · 소싱 방향만 제한, 싱크는 LMH6321 CL 제한(약 286 mA) · U6 출력은 MCU 전류 모니터로도 사용 · INA181 데이터시트 기준 제한 오차 약 244–257 mA(이득 ±1 %, 오프셋 ±500 µV), 입력 직렬 저항 금지</span><span>시트 2</span></div>
+      <div class="cap"><span>I_LIM = V_LIM / (R_CS × 20) = 2.200 V / 10 Ω = 220 mA 고정(R1 10.6kΩ / R2 12.3kΩ 0.1 %, 4.096 V × 12.3/22.9) · 적분기 R_I 2.2kΩ + C_I 10nF, 포화 방지 클램프 D_CP(BAS116) + R_CP1 1kΩ/R_CP2 1kΩ로 ILIM 약 5.0–6.8V 제한 · 소싱 방향만 제한, 싱크는 LMH6321 CL 제한(약 286 mA) · U6 출력은 MCU 전류 모니터로도 사용 · 제한 오차 포함 212.6–227.4 mA(INA181 이득 ±1 %, 오프셋 ±500 µV, R_CS 1 %·온도 계수, V_LIM ±0.2 %), 입력 직렬 저항 금지</span><span>시트 2</span></div>
     </div>
   </section>
 <section class="sheetsec" id="s3">
@@ -1259,7 +1249,7 @@ html{scroll-padding-top:16px}
       <li><b>REF5030 출력 용량:</b> REF_ADC에는 C_RR1 10µF + C_RR2 0.1µF + ADC마다 10µF + 0.1µF, 합계 약 30µF가 걸립니다. 데이터시트(SBOS410) 조건 1–50µF, ESR 1.5Ω 이하 안이라 안정하고, +20% 허용오차에서도 약 36µF입니다. 잡음 최소화를 위해 C_RR1에만 1Ω(R_RR1)을 직렬로 넣었습니다. 기동은 약 4ms라 전원 투입 후 10ms 이상 기다렸다가 ADC를 설정합니다.</li>
       <li><b>입력 RC 정착 (R_AP/R_AN 100Ω, C_AD 10nF):</b> 차동 시정수 2µs, 24비트 정착 34µs로 변환 한 번(약 8ms)에 비해 무시할 수 있습니다. 채널마다 RC가 따로 있어 SCAN 전환 때 다시 정착할 필요가 없고 DLY 32 DMCLK로 충분합니다. 정착은 앞단 C_RB(1ms, 1µV까지 약 15ms)가 정하므로, 출력을 바꾼 뒤 20ms 지나 시작한 변환부터 씁니다. 100Ω에 흐르는 ADC 평균 입력 전류(입력 260kΩ)로 약 −770ppm 이득 오차가 생기지만 2점 보정으로 없어지고, 내부 RC 클록 1% 변화당 5V에서 약 38µV 변합니다. 더 줄이려면 MCU에서 고정 MCLK를 넣습니다.</li>
       <li><b>속도:</b> 내부 RC 3.3–6.6MHz, OSR 4096 + AZ_MUX에서 4쌍 순회 시 채널당 약 30Hz (OSR 1024 약 75Hz, 16384 약 9Hz).</li>
-      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1mV를 넘으면 재보정 경고. 단, 전류 제한 중(I ≥ 제한 목표 × 0.973 − 2.4 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. 제한 목표는 펌웨어가 V_ADJ로 쓴 값으로 I_LIM = (2.511 V − V_ADJ) / 10 Ω, 최대 251 mA이고 온도가 오르면 낮아집니다(아래 펌웨어 절의 <code>i_target</code>). 0.98과 2.4 mA는 회로 오차입니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김.</li>
+      <li><b>진단:</b> V_LOAD − 1.25 × V_DAC가 ±1mV를 넘으면 재보정 경고. 단, 전류 제한 중(I ≥ 220 mA × 0.973 − 1.5 mA = 212.6 mA)에는 V_LOAD &lt; V_SET가 정상이라 제외합니다. 제한은 I_LIM = V_LIM / 10 Ω = 220 mA 고정이고, 0.973과 1.5 mA는 회로 오차(±2.7 %, ±1.5 mA)입니다. (V_P − V_LOAD) ÷ I로 배선 저항을 구해, 크게 늘면 접촉 불량, F1 저항 수준까지 줄면 감지선 끊김.</li>
       <li><b>STM32H7 내장 ADC:</b> I_MON 8개 + V_P_MON 8개(16채널)로 빠른 이상 감지만 맡습니다.</li>
     </ul>
   </section>
@@ -1286,9 +1276,15 @@ html{scroll-padding-top:16px}
         <path class="w" d="M158 230 H182 M163 237 H177 M167 244 H173"/>
         <text class="t" x="104" y="268">C_IN1</text><text class="ts" x="94" y="284">10µF 25V</text>
         <text class="t" x="160" y="300">C_IN2</text><text class="ts" x="160" y="316">0.1µF</text>
-        <!-- EN tied to IN -->
-        <circle class="dot" cx="210" cy="100" r="3.5"/>
-        <path class="w" d="M210 100 V150 H240"/>
+        <!-- EN from MCU GPIO, R_EN pulldown -->
+        <path class="w" d="M240 150 H222 V272 M222 302 V312"/>
+        <circle class="dot" cx="222" cy="262" r="3.5"/>
+        <path class="w" d="M222 262 H244"/>
+        <circle class="box" cx="249" cy="262" r="5"/>
+        <text class="t" x="258" y="267">LDO_EN_CHn ← MCU GPIO</text>
+        <rect class="box" x="214" y="272" width="16" height="30" rx="2"/>
+        <text class="t" x="236" y="292">R_EN</text><text class="ts" x="274" y="292">100kΩ</text>
+        <path class="w" d="M210 312 H234 M215 317 H229 M219 322 H225"/>
 
         <!-- IC -->
         <rect class="ic" x="240" y="70" width="160" height="130" rx="3"/>
@@ -1339,7 +1335,7 @@ html{scroll-padding-top:16px}
         <text class="t" x="840" y="80">+10V5_CHn</text>
         <text class="ts" x="850" y="130">→ 시트 3 U1 V+</text>
       </svg>
-      <div class="cap"><span>채널마다 1개(U8a–U8h) · EN은 IN에 직결(상시 켜짐) · 입력은 반드시 안정화된 +12V_ISO · C_LOC는 출력단 IC V+ 핀 바로 옆 · 데이터시트 확인: FB = 2번, 분압 전류 40µA(≥5µA라 CFF 필수 아님, CFF×R1 = 24µs), COUT 약 20µF(1–220µF 범위), 0.3A 손실 0.45W(RθJA 60.1°C/W)</span><span>시트 4</span></div>
+      <div class="cap"><span>채널마다 1개(U8a–U8h) · EN은 MCU GPIO LDO_EN_CHn(High ≥ 1.2 V 켬, Low ≤ 0.4 V 끔) + R_EN 100kΩ 풀다운이라 MCU 리셋·부팅 중에는 꺼짐 · 입력은 반드시 안정화된 +12V_ISO · C_LOC는 출력단 IC V+ 핀 바로 옆 · 데이터시트 확인: FB = 2번, 분압 전류 40µA(≥5µA라 CFF 필수 아님, CFF×R1 = 24µs), COUT 약 20µF(1–220µF 범위), 0.3A 손실 0.45W(RθJA 60.1°C/W)</span><span>시트 4</span></div>
     </div>
   </section>
 <section class="sheetsec" id="s4c">
@@ -1368,11 +1364,18 @@ html{scroll-padding-top:16px}
 <path class="w" d="M240 150 V196 M229 196 H251 M229 204 H251 M240 204 V244"/>
 <path class="w" d="M240 244 V250"/>
 <path class="w" d="M228 250 H252 M233 255 H247 M237 260 H243"/>
-<text class="t" x="170" y="278" style="font-size:12px">C_IN1 10µF 25V + C_IN2 100nF</text>
-<text class="ts" x="170" y="292" style="font-size:10.5px">C601·C602</text>
-<circle class="dot" cx="330" cy="150" r="3.5"/>
-<path class="w" d="M330 150 V180 H380"/>
-<text class="ts" x="326" y="200" style="font-size:10px">EN = IN</text>
+<text class="t" x="100" y="278" style="font-size:12px">C_IN1 10µF 25V + C_IN2 100nF</text>
+<text class="ts" x="100" y="292" style="font-size:10.5px">C601·C602</text>
+<path class="w" d="M380 180 H330 V340 H125"/>
+<circle class="box" cx="120" cy="340" r="5"/>
+<text class="t" x="132" y="332" style="font-size:12px">LDO_EN_CH1 ← MCU GPIO</text>
+<text class="ts" x="132" y="358" style="font-size:10px">High ≥ 1.2 V 켬 · Low ≤ 0.4 V 끔</text>
+<circle class="dot" cx="330" cy="340" r="3.5"/>
+<path class="w" d="M330 340 V355 M330 391 V402"/>
+<rect class="box" x="322" y="355" width="16" height="36" rx="2"/>
+<path class="w" d="M318 402 H342 M323 407 H337 M327 412 H333"/>
+<text class="t" x="344" y="370" style="font-size:12px">R_EN</text>
+<text class="ts" x="344" y="384" style="font-size:10.5px">100k 1% · R603</text>
 <rect class="ic" x="380" y="110" width="170" height="200" rx="3"/>
 <text class="tn" x="465" y="210" text-anchor="middle" style="fill:var(--accent)">U8</text>
 <text class="ts" x="465" y="228" text-anchor="middle">U601</text>
@@ -1441,16 +1444,17 @@ html{scroll-padding-top:16px}
 <text class="t" x="994" y="124" text-anchor="end" style="font-size:12px">+10V5_CH1 10.52 V</text>
 <text class="ts" x="994" y="110" text-anchor="end" style="font-size:10.5px">LMH6321 V+, R_CL</text>
 <text class="ts" x="380" y="440" style="font-size:10.5px">부하 최대 약 0.3 A (LMH6321 CL) · 여유 12 − 10.52 = 1.48 V · 200 mA에서 손실 약 0.30 W</text>
-<text class="ts" x="380" y="456" style="font-size:10.5px">NC 3·7 비워 둠 · 내부 소프트스타트 500 µs · 채널 2–8은 같은 회로 (+10V5_CH2…CH8)</text>
+<text class="ts" x="380" y="456" style="font-size:10.5px">NC 3·7 비워 둠 · 내부 소프트스타트 500 µs · 채널 2–8은 같은 회로 (+10V5_CH2…CH8, LDO_EN_CH2…CH8)</text>
+<text class="ts" x="380" y="472" style="font-size:10.5px">EN 내부 풀업 400 nA × 100k = 40 mV → MCU 리셋·부팅 중(GPIO Hi-Z) 꺼짐 · 꺼지면 출력 풀다운 1.2 mA</text>
 </svg>
-      <div class="cap"><span>+12V_ISO → FB_IN → C_IN1 10µF + C_IN2 100nF → U8 IN·EN · OUT → R1 243k / R2 20.0k, CFF 100pF → LDO_OUT 10.52 V (10µF + 100nF) → FB_OUT → +10V5_CH1 (10µF + 100nF) · 연결은 KiCad 넷리스트와 같음</span><span>시트 4 세부</span></div>
+      <div class="cap"><span>+12V_ISO → FB_IN → C_IN1 10µF + C_IN2 100nF → U8 IN · EN ← LDO_EN_CH1 (MCU GPIO) + R_EN 100k 풀다운 · OUT → R1 243k / R2 20.0k, CFF 100pF → LDO_OUT 10.52 V (10µF + 100nF) → FB_OUT → +10V5_CH1 (10µF + 100nF) · 연결은 KiCad 넷리스트와 같음</span><span>시트 4 세부</span></div>
     </div>
-    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U601 U8</td><td>TLV76701DGNR (MSOP-8 PowerPAD)</td><td>+12V_ISO → 10.52 V 채널 전원 LDO, 1 A</td><td>채널마다 1개 (×8), 노출 패드 = GND_PWR</td></tr><tr><td class="ref">FB601 FB_IN</td><td>600Ω@100MHz 비드 BLM18KG601SN1D</td><td>+12V_ISO 쪽 분리</td><td>필요 없으면 0Ω</td></tr><tr><td class="ref">C601 C_IN1 + C602 C_IN2</td><td>10µF 25V X7R + 100nF</td><td>CIN (IN 8)</td><td>권장 1 µF 이상</td></tr><tr><td class="ref">IN 8, EN 5</td><td>LDO_IN에 함께 연결</td><td>EN = IN (항상 켬)</td><td>EN도 18 V까지라 직결 가능</td></tr><tr><td class="ref">R601 R1 / R602 R2</td><td>243kΩ / 20.0kΩ 1%</td><td>OUT–FB(2) / FB–GND</td><td>VFB 0.8 V ±1 %, 분압 전류 약 40 µA (5 µA 이상)</td></tr><tr><td class="ref">C603 CFF</td><td>100pF C0G</td><td>R1 병렬</td><td>영점 6.5 kHz, 극점 86 kHz, CFF × R1 = 24 µs</td></tr><tr><td class="ref">C604 C_OUT1 + C605 C_OUT2</td><td>10µF 16V X7R 1206 + 100nF</td><td>COUT (LDO_OUT)</td><td>COUT 1–220 µF, ESR 2–500 mΩ, 유효 0.5 µF 이상</td></tr><tr><td class="ref">FB602 FB_OUT</td><td>600Ω@100MHz 비드</td><td>LDO_OUT → +10V5_CH1</td><td>정격 0.5 A 이상, DCR 0.3 Ω 이하</td></tr><tr><td class="ref">C606 C_LOC + C607 C_LOC2</td><td>10µF 16V + 100nF</td><td>+10V5_CH1 국부</td><td>LMH6321 V+ 핀 옆</td></tr></tbody></table></div>
+    <div class="tbl" style="margin-top:12px"><table><thead><tr><th>기호</th><th>부품·값</th><th>역할</th><th>조건·배치</th></tr></thead><tbody><tr><td class="ref">U601 U8</td><td>TLV76701DGNR (MSOP-8 PowerPAD)</td><td>+12V_ISO → 10.52 V 채널 전원 LDO, 1 A</td><td>채널마다 1개 (×8), 노출 패드 = GND_PWR</td></tr><tr><td class="ref">FB601 FB_IN</td><td>600Ω@100MHz 비드 BLM18KG601SN1D</td><td>+12V_ISO 쪽 분리</td><td>필요 없으면 0Ω</td></tr><tr><td class="ref">C601 C_IN1 + C602 C_IN2</td><td>10µF 25V X7R + 100nF</td><td>CIN (IN 8)</td><td>권장 1 µF 이상</td></tr><tr><td class="ref">EN 5 + R603 R_EN</td><td>MCU GPIO LDO_EN_CH1 + 100kΩ 1% (CRCW0603100KFKEA) → GND_PWR</td><td>채널 켜기·끄기</td><td>VEN(HIGH) 최소 1.2 V, VEN(LOW) 최대 0.4 V, 내부 풀업 400 nA(100k에서 40 mV) → GPIO Hi-Z면 꺼짐. 꺼지면 출력 풀다운 1.2 mA, 셧다운 최대 3 µA (SLVSE84D)</td></tr><tr><td class="ref">R601 R1 / R602 R2</td><td>243kΩ / 20.0kΩ 1%</td><td>OUT–FB(2) / FB–GND</td><td>VFB 0.8 V ±1 %, 분압 전류 약 40 µA (5 µA 이상)</td></tr><tr><td class="ref">C603 CFF</td><td>100pF C0G</td><td>R1 병렬</td><td>영점 6.5 kHz, 극점 86 kHz, CFF × R1 = 24 µs</td></tr><tr><td class="ref">C604 C_OUT1 + C605 C_OUT2</td><td>10µF 16V X7R 1206 + 100nF</td><td>COUT (LDO_OUT)</td><td>COUT 1–220 µF, ESR 2–500 mΩ, 유효 0.5 µF 이상</td></tr><tr><td class="ref">FB602 FB_OUT</td><td>600Ω@100MHz 비드</td><td>LDO_OUT → +10V5_CH1</td><td>정격 0.5 A 이상, DCR 0.3 Ω 이하</td></tr><tr><td class="ref">C606 C_LOC + C607 C_LOC2</td><td>10µF 16V + 100nF</td><td>+10V5_CH1 국부</td><td>LMH6321 V+ 핀 옆</td></tr></tbody></table></div>
     <ul class="notes" style="margin-top:8px">
 <li><b>입력부:</b> +12V_ISO → FB_IN → LDO_IN → C_IN1 10µF 25V + C_IN2 100nF → IN(8). EN(5)은 IN에 묶어 항상 켭니다. 권장 VIN 2.5–16 V(절대 최대 18 V).</li>
 <li><b>드롭아웃 여유:</b> 12 − 10.52 = 1.48 V. 드롭아웃은 1 A에서 최대 1.5 V이고 전류에 대략 비례해 0.3 A에서 약 0.45 V(최대)입니다. +12V_ISO −1 %와 FB601 강하를 빼도 여유가 남습니다.</li>
 <li><b>출력부:</b> OUT(1) → R1 243k / R2 20.0k로 FB(2) 0.8 V → 10.52 V(저항 1 % 포함 최소 약 10.3 V, LMH6321에 필요한 9.4 V보다 높음). R1에 CFF 100pF. LDO_OUT에 10µF + 100nF, FB_OUT 뒤 +10V5_CH1에 10µF + 100nF를 LMH6321 옆에 둡니다. 합계 약 20 µF로 COUT 범위 안입니다.</li>
-<li><b>보호:</b> 브릭월 전류 제한 최소 1.1 A, 출력이 50 % 아래면 폴드백(0 V에서 약 250 mA). 정상 단락은 루프(251 mA)와 LMH6321 R_CL(최대 306 mA)이 먼저 막습니다. 열 차단 180 °C(160 °C 복귀). 역전류는 바디 다이오드로만 흐르지만 되먹임 경로가 없어 다이오드는 넣지 않았습니다.</li>
+<li><b>보호:</b> 브릭월 전류 제한 최소 1.1 A, 출력이 50 % 아래면 폴드백(0 V에서 약 250 mA). 정상 단락은 루프(220 mA 고정, 최대 227 mA)와 LMH6321 R_CL(최대 306 mA)이 먼저 막습니다. 열 차단 180 °C(160 °C 복귀). 역전류는 바디 다이오드로만 흐르지만 되먹임 경로가 없어 다이오드는 넣지 않았습니다.</li>
 <li><b>열:</b> RθJA 60.1 °C/W. 200 mA에서 약 0.30 W(약 18 °C 상승), 316 mA에서 약 0.47 W(약 28 °C 상승)라 TA 85 °C에서 TJ 약 113 °C입니다. 8개가 모두 0.3–0.5 W라 채널마다 떨어뜨려 둡니다.</li>
 <li><b>배치:</b> C_IN·C_OUT은 IN·OUT 핀 바로 옆, 노출 패드는 GND_PWR 동박과 열 비아로. R1·R2·CFF는 FB 핀 가까이 두고 R1 위쪽은 C_OUT1 패드에서 끌어옵니다. C_LOC는 LMH6321 V+ 핀 옆에 둡니다.</li>
 </ul>
@@ -1908,8 +1912,8 @@ html{scroll-padding-top:16px}
 <circle class="box" cx="990" cy="150" r="5"/>
 <text class="t" x="994" y="124" text-anchor="end" style="font-size:12px">+9V_A / +5V_A_LDO</text>
 <text class="ts" x="994" y="138" text-anchor="end" style="font-size:10.5px">8.92 V / 4.93 V</text>
-<text class="ts" x="380" y="450" style="font-size:10.5px">U9 → +9V_A: REF5040·U_RB ×2, REF5030 (C_RI 1µF), R_F1 10Ω → +9V_A_CHn · 약 60 mA</text>
-<text class="ts" x="380" y="466" style="font-size:10.5px">U10 → +5V_A_LDO → FB1 (FB701) → +5V_A: DAC60508, U_LDOA, R_F3 → +5V_A_CHn · 약 25 mA</text>
+<text class="ts" x="380" y="450" style="font-size:10.5px">U9 → +9V_A: REF5040·U_RB ×2, REF5030 (C_RI 1µF), R_F1 10Ω → +9V_A_CHn · 약 68 mA (클램프 분압 포함)</text>
+<text class="ts" x="380" y="466" style="font-size:10.5px">U10 → +5V_A_LDO → FB1 (FB701) → +5V_A: U_LDOA, R_F3 → +5V_A_CHn · 약 18 mA</text>
 <text class="ts" x="380" y="482" style="font-size:10.5px">NC 3·DNC 7 비워 둠 · R1 위쪽은 C_OUT 패드에서 켈빈 연결</text>
 </svg>
       <div class="cap"><span>+12V_ISO → FB_IN → C_IN 10µF + 100nF → U9 / U10 IN·EN · NR/SS 10nF / 1nF · OUT → R1 65.3k / 31.6k, R2 10.0k, C_FF 10nF → +9V_A 8.92 V / +5V_A_LDO 4.93 V (10µF + 100nF) · 연결은 KiCad 넷리스트와 같음</span><span>시트 5-3 세부</span></div>
@@ -2002,7 +2006,7 @@ html{scroll-padding-top:16px}
 <li><b>U9·U10 출력부:</b> OUT(1) → R1 / R2 분압으로 FB(2) 1.185 V. U9 65.3k → 8.92 V(8.70–9.15 V), U10 31.6k → 4.93 V(4.81–5.05 V). R1에 C_FF 10nF를 병렬로 두고, 출력은 10µF + 100nF. +5V_A_LDO는 FB1(FB701)을 지나 +5V_A가 됩니다.</li>
 <li><b>기동 순서:</b> U10 C_NR 1 nF(약 1.4 ms)로 +5V_A(DAC VDD)가 U9 C_NR 10 nF(약 14 ms)의 +9V_A보다 먼저 섭니다. REF5040·기준 버퍼보다 DAC 전원이 먼저 서도록 한 값입니다.</li>
 <li><b>U15 (1차측):</b> +12V_PRI → R_P 62Ω 1W → P3V3_IN(C_IN 10µF + 100nF) → U15 → +3V3_P 3.29 V(17.8k / 10.0k). R_P가 손실을 나눠 갖고, NR/SS는 비워 두며(CNR 0 nF 허용) C_FF는 없습니다. 접지는 PGND입니다.</li>
-<li><b>열:</b> U9 60 mA에서 약 0.18 W(약 11 °C 상승), U10 약 0.1 W, U15 입력 15 V·TA 85 °C에서 TJ 약 118 °C(열 차단 170 °C, 150 °C 복귀).</li>
+<li><b>열:</b> U9 68 mA(채널 클램프 분압 포함)에서 약 0.21 W(약 13 °C 상승), U10 약 0.1 W, U15 입력 15 V·TA 85 °C에서 TJ 약 118 °C(열 차단 170 °C, 150 °C 복귀).</li>
 <li><b>공통:</b> NC(3)·DNC(7)는 비워 둡니다. 노출 패드(9)는 GND(4)와 같은 접지(U9·U10은 AGND, U15는 PGND)에 붙이고 열 비아로 내층에 연결합니다. 입력·출력 커패시터는 핀 바로 옆, R1·R2·C_FF는 FB 핀 가까이 두고, R1 위쪽은 C_OUT 패드에서 따로 끌어옵니다(켈빈).</li>
 </ul>
   </section>
@@ -2785,7 +2789,7 @@ html{scroll-padding-top:16px}
 <text class="ts" x="716" y="208" style="font-size:10.5px">100nF</text>
 <text class="ts" x="716" y="221" style="font-size:10px">OUT 옆</text>
 <text class="tn" x="600" y="112" style="fill:var(--fg)">+3V3_D 3.27 V</text>
-<text class="ts" x="600" y="128" style="font-size:10px">STM32H7 VDD, U14 VCC2, U303 VIO, TMP1075 풀업 등</text>
+<text class="ts" x="600" y="128" style="font-size:10px">STM32H7 VDD, U14 VCC2, TMP1075 풀업 등</text>
 <path class="w" d="M765 150 V430"/>
 <circle class="dot" cx="765" cy="150" r="3.5"/>
 <circle class="dot" cx="765" cy="270" r="3.5"/>
