@@ -7,6 +7,10 @@ S={
 'FT232RL':('USB-UART 변환, SSOP-28','FTDI FT232RL'),
 'MCP2562FD-E/SN':('CAN FD 트랜시버, VIO 핀, SOIC-8','Microchip MCP2562FD-E/SN'),
 'AZ1117CH-3.3':('3.3 V LDO, 1 A, SOT-223','Diodes AZ1117CH-3.3TRG1'),
+'TPS2116DRL':('전원 자동 전환 IC, 1.6–5.5 V, 2.5 A, SOT-583','TI TPS2116DRLR'),
+'AO3401A':('P채널 MOSFET, −30 V, SOT-23 (역극성 차단)','AOS AO3401A'),
+'USB4125':('USB-C 전원 전용 소켓, 6핀, 상면 실장','GCT USB4125-GF-A'),
+'33k':(R6,'-'),
 'THVD1451DR':('RS-485/422 전이중 트랜시버, 3.3 V, SOIC-8','TI THVD1451DR'),
 'SM712':('RS-485 ESD 보호, −7/+12 V, SOT-23','Semtech SM712.TCT'),
 'RS-485/422':('나사 단자대 5핀, 5.0 mm','Phoenix MKDS 1,5/5 호환'),
@@ -39,10 +43,10 @@ S={
 '12p C0G':('0603, 50 V, C0G ±5 % (크리스털에 맞춰 조정)','-'),'2.2u low ESR':('0603, 10 V, X7R, 저 ESR (VCAP용)','-'),
 '22u':('1206, 16 V 이상, X5R','-'),'22u tantalum':('탄탈 3528-21, 10 V 이상','AVX TAJ B 시리즈'),
 }
-NAME={'33R':'33 Ω','100R':'100 Ω','0R':'0 Ω','100k':'100 kΩ','1k':'1 kΩ','10k':'10 kΩ','5.1k':'5.1 kΩ','120R 1/4W':'120 Ω','100n':'100 nF','10u':'10 µF','4.7u':'4.7 µF','1u':'1 µF','12p C0G':'12 pF','2.2u low ESR':'2.2 µF','22u':'22 µF','22u tantalum':'22 µF 탄탈','600R@100MHz':'600 Ω @ 100 MHz','USER':'택트 스위치','RESET':'택트 스위치','PWR':'LED 녹색','GREEN MCU':'LED 녹색','YELLOW ETH':'LED 황색','RED SPARE':'LED 적색',
+NAME={'33R':'33 Ω','33k':'33 kΩ','USB4125':'USB-C 전원 소켓','100R':'100 Ω','0R':'0 Ω','100k':'100 kΩ','1k':'1 kΩ','10k':'10 kΩ','5.1k':'5.1 kΩ','120R 1/4W':'120 Ω','100n':'100 nF','10u':'10 µF','4.7u':'4.7 µF','1u':'1 µF','12p C0G':'12 pF','2.2u low ESR':'2.2 µF','22u':'22 µF','22u tantalum':'22 µF 탄탈','600R@100MHz':'600 Ω @ 100 MHz','USER':'택트 스위치','RESET':'택트 스위치','PWR':'LED 녹색','GREEN MCU':'LED 녹색','YELLOW ETH':'LED 황색','RED SPARE':'LED 적색',
 '25MHz CL=10pF':'25 MHz','50MHz 3.3V CMOS 50ppm':'50 MHz','1.1A 1206':'PPTC 1.1 A','CAN':'단자대 3핀','5V IN':'단자대 2핀','SWD':'핀헤더 2×5','UART':'핀헤더 1×4','TERM':'핀헤더 1×2','RX TERM':'핀헤더 1×2','RS-485/422':'단자대 5핀','BOOT0 = 1':'핀헤더 1×2','EVB J1-1':'암소켓 1×12','EVB J1-3':'암소켓 1×12','EVB J1-2':'암소켓 1×3','EVB J1-4':'암소켓 1×3','USB4105':'USB-C 소켓'}
 key=lambda r:(re.match(r'[A-Z]+',r)[0],int(re.search(r'\d+',r)[0]))
-ORDER=['U','Y','X','J','SW','LED','D','F','FB','JP','R','C']
+ORDER=['U','Q','Y','X','J','SW','LED','D','F','FB','JP','R','C']
 def rows(parts):
     g={}
     for ref,val,fp,dnp,_ in parts: g.setdefault((dnp,NAME.get(val,val),fp,S[val]),[]).append(ref)
@@ -65,7 +69,7 @@ def write_bom(parts,out):
             elif w.cell(c.row,9).value=='미실장': c.font=Font(name='맑은 고딕',size=10,color='7A828E')
     for k,x in zip('ABCDEFGHI',(7,34,10,10,18,44,40,34,9)): w.column_dimensions[k].width=x
     m=n+2; w[f'B{m}']='실장 부품 수'; w[f'C{m}']=sum(t[2] for t in T if t[8]=='실장'); w[f'D{m}']=2*w[f'C{m}'].value; w[f'C{m}'].alignment=w[f'D{m}'].alignment=Alignment(horizontal='center')
-    for i,t in enumerate(('별도 준비 (2대 시험): EVB-LAN8770-RMII 2개, 100 Ω 꼬임쌍선 1쌍, USB-C 케이블 2개, 5 V 1 A 전원 2개, ST-LINK','미실장: Y1을 쓰는 기본 구성 기준. R7은 Y1을 뺐을 때만 실장합니다.','품번 예시는 재고와 데이터시트를 확인한 뒤 확정하세요.')): w[f'B{m+2+i}']=t
+    for i,t in enumerate(('별도 준비 (2대 시험): EVB-LAN8770-RMII 2개, 100 Ω 꼬임쌍선 1쌍, USB-C 케이블 2개, 5 V 1 A 이상 전원 2개 (J16용 어댑터 또는 J20용 USB-C 충전기), ST-LINK','미실장: Y1을 쓰는 기본 구성 기준. R7은 Y1을 뺐을 때만 실장합니다.','품번 예시는 재고와 데이터시트를 확인한 뒤 확정하세요.')): w[f'B{m+2+i}']=t
     for r in w.iter_rows(min_row=m):
         for c in r: c.font=Font(name='맑은 고딕',size=10,bold=c.row==m)
     w.freeze_panes='A2'; w.auto_filter.ref=f'A1:I{n}'; w.page_setup.orientation='landscape'; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True; w.print_title_rows='1:1'

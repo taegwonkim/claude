@@ -156,6 +156,24 @@ pn(400,300,'VCC  1','start'); L((400,300),(290,300),c='w pwr'); T(282,305,'+3V3'
 pn(210,345,'GND','end'); L((210,345),(400,345)); pn(400,345,'GND  4','start'); L((490,345),(600,345),c='w dash'); L((600,345),(1010,345)); pn(1010,345,'5  GND','start')
 F8=svg(1200,380,'STM32H743VIT6 USART6를 THVD1451 전이중 트랜시버를 거쳐 RS-485/422 단자대에 연결하는 회로')
 
+# ---------- 전원 입력 ----------
+B(20,60,120,90); T(80,50,'J16  외부 5 V','middle','b'); T(130,95,'1  +5V','end','b'); T(130,135,'2  GND','end','b')
+B(20,240,120,130); T(80,230,'J20  USB-C (전원만)','middle','b'); T(130,275,'VBUS','end','b'); T(130,315,'CC1, CC2','end','b'); T(130,355,'GND','end','b')
+L((140,90),(640,90),c='w pwr'); B(173,83,44,14,'part'); T(195,76,'F1','middle','s'); B(240,75,70,30,'part'); T(275,95,'Q1','middle','b'); T(275,122,'역극성 차단','middle','s')
+L((140,130),(165,130),(165,138)); gnd(165,138)
+cap(325,90,150,'D12','TVS'); gnd(325,150); cap(405,90,150,'C50','4.7 µF'); gnd(405,150)
+dot(530,90); L((530,90),(530,104)); B(523,104,14,28,'part'); T(544,123,'R31 33kΩ','start','s'); L((530,132),(530,170)); dot(530,150); L((530,150),(640,150)); B(523,170,14,28,'part'); T(544,189,'R32 10kΩ','start','s'); L((530,198),(530,206)); gnd(530,206)
+L((140,270),(640,270),c='w pwr'); B(173,263,44,14,'part'); T(195,256,'F2','middle','s'); cap(325,270,330,'D16','TVS'); gnd(325,330); cap(405,270,330,'C51','4.7 µF'); gnd(405,330)
+L((140,310),(173,310)); B(173,303,44,14,'part'); L((217,310),(240,310),(240,318)); gnd(240,318); T(195,340,'R33, R34 5.1kΩ','middle','s'); L((140,350),(155,350),(155,358)); gnd(155,358)
+B(640,60,170,250); T(725,48,'U6  TPS2116','middle','b')
+for y,t in ((90,'VIN1  3'),(120,'MODE  5'),(150,'PR1  4'),(270,'VIN2  6')): T(650,y+5,t,'start','b')
+dot(622,90); L((622,90),(622,120),(640,120))
+T(800,95,'2, 7  VOUT','end','b'); T(800,235,'8  ST (미연결)','end','s'); T(800,295,'1  GND','end','b'); L((810,290),(830,290),(830,298)); gnd(830,298)
+L((810,90),(1000,90),c='w pwr'); T(905,80,'+5V','middle','n'); cap(860,90,150,'C41, C42',''); gnd(860,150); dot(975,90); L((975,90),(975,205),(1000,205),c='w pwr')
+B(1000,60,180,70,'part'); T(1090,90,'U4  AZ1117','middle','b'); T(1090,111,'3.3 V: MCU, EVB, U5 등','middle','s')
+B(1000,170,180,70,'part'); T(1090,200,'U3  MCP2562FD','middle','b'); T(1090,221,'CAN 트랜시버 5 V','middle','s')
+F9=svg(1200,390,'외부 5 V 단자 J16과 전원 전용 USB-C J20을 TPS2116이 자동으로 골라 5 V와 3.3 V를 만드는 회로')
+
 def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
 wires=tbl(['신호','EVB 핀 (실크)','STM32H743VIT6 핀 (번호)','방향','직렬 저항','비고'],[
 ['TX_EN','J1-1.1 (TXE)','PB11 (47) / AF11','MCU → PHY','33 Ω',''],
@@ -217,12 +235,15 @@ bom=tbl(['기호','값','용도','실장'],[
 ['J19 / D14, D15','5핀 단자대 / SM712 ×2','RS-485/422 연결 / ESD 보호','실장'],
 ['R30, JP3','120 Ω 1/4 W, 2핀 점퍼','수신 쌍 종단','실장'],
 ['C48, C49','100 nF, 10 µF','U5 디커플링','실장'],
-['J16, F1, D12','2핀 단자대, PPTC 1.1 A, SMAJ5.0A','5 V 입력과 보호','실장'],
-['U4, C41–C44','AZ1117CH-3.3, 22 µF ×2 (C43은 탄탈), 100 nF ×2','5 V → 3.3 V','실장'],
+['J16, F1, Q1, D12, C50','2핀 단자대, PPTC 1.1 A, AO3401A, SMAJ5.0A, 4.7 µF','외부 5 V 입력과 보호, 역극성 차단','실장'],
+['J20, R33, R34, F2, D16, C51','USB-C 6핀 소켓, 5.1 kΩ ×2, PPTC 1.1 A, SMAJ5.0A, 4.7 µF','USB 전원 입력과 보호','실장'],
+['U6, R31, R32','TPS2116DRL, 33 kΩ, 10 kΩ','전원 자동 선택, 전환 전압 설정','실장'],
+['U4, C41–C44','AZ1117CH-3.3, 22 µF ×2 (C43은 탄탈), 100 nF ×2','5 V → 3.3 V, U6 출력 디커플링','실장'],
 ['D13, R19','녹색 LED, 1 kΩ','전원 표시','실장'],
 ['J17 / SW4, C40 / JP2, R18','SWD 10핀 / 리셋 스위치, 100 nF / BOOT0 점퍼, 10 kΩ','디버그, 리셋, 부트','실장']])
 rs_t=tbl(['J19 핀','이름 (U5 핀)','상대 장치에 연결할 곳'],[
 ['1','T+ (Y, 5번)','R+ (수신 +)'],['2','T− (Z, 6번)','R− (수신 −)'],['3','R+ (A, 8번)','T+ (송신 +)'],['4','R− (B, 7번)','T− (송신 −)'],['5','GND','GND']])
+pw_t=tbl(['연결한 전원','보드가 쓰는 전원'],[['J16만','외부 5 V'],['J20만','USB 5 V'],['둘 다','외부 5 V. 약 4.3 V 아래로 떨어지거나 빠지면 USB로 전환'],['J14만 (PC 통신용)','켜지지 않음. U2만 동작']])
 import csv,pathlib
 _b=list(csv.reader(open(pathlib.Path(__file__).resolve().parents[1]/'kicad_lan8770/LAN8770_H743_Board_BOM.csv',encoding='utf-8-sig')))[1:]
 bom_all=tbl(['번호','기호','1대','2대','값','사양','품번 예시','실장'],[[r[0],r[1],r[2],r[3],r[4],r[5],r[7],r[8]] for r in _b]).replace('<table>','<table class="bom">')
@@ -460,7 +481,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <p>USART3를 USB–UART 변환 칩에 연결해 USB-C 케이블 하나로 PC에서 상태를 봅니다. PD8, PD9는 RMII 핀과 겹치지 않습니다. PC에서는 가상 COM 포트로 나타납니다.</p>
 <figure><div class="scroll">{F5}</div><figcaption>그림 4. 시리얼 포트 회로. TX와 RX는 교차 연결입니다. 표시하지 않은 U2의 나머지 핀은 비워 둡니다.</figcaption></figure>
 <ul><li><strong>통신 설정:</strong> 115200 bps, 8비트, 패리티 없음, 정지 1비트, 흐름 제어 없음.</li>
-<li><strong>전원 분리:</strong> U2는 USB의 5 V로만 동작합니다. <strong>VBUS를 보드의 5 V나 3.3 V에 연결하지 마세요.</strong> 연결하면 PC와 보드 전원이 충돌합니다.</li>
+<li><strong>전원 분리:</strong> U2는 USB의 5 V로만 동작합니다. <strong>J14의 VBUS를 보드의 5 V나 3.3 V에 연결하지 마세요.</strong> 연결하면 PC와 보드 전원이 충돌합니다.</li>
 <li><strong>역전류:</strong> 한쪽 전원만 켜졌을 때 신호선으로 흐르는 전류를 R12, R13이 약 3 mA 이하로 제한합니다.</li>
 <li><strong>배선:</strong> USB D+/D−는 90 Ω 차동쌍으로 짧게 하고, D10을 커넥터 바로 옆에 둡니다. J14는 모듈에 가리지 않는 보드 가장자리에 배치합니다.</li>
 <li><strong>디버거와 별개입니다.</strong> 이 포트는 상태 출력용이므로 펌웨어 다운로드용 SWD 헤더(PA13, PA14, NRST, 3V3, GND)도 따로 넣으세요.</li></ul>
@@ -468,7 +489,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <h2>CAN FD 포트</h2>
 <p>FDCAN1을 PD0, PD1에 배정했습니다. RMII, 시리얼 핀과 겹치지 않으며 LAN8770과 동시에 사용할 수 있습니다. 일반 CAN 2.0 장치와도 연결할 수 있습니다.</p>
 <figure><div class="scroll">{F6}</div><figcaption>그림 5. CAN FD 포트 회로. UART와 달리 TX는 TXD, RX는 RXD로 같은 이름끼리 연결합니다.</figcaption></figure>
-<ul><li><strong>전원 두 개:</strong> U3의 VDD는 5 V, VIO는 3.3 V입니다. VIO가 신호 레벨을 3.3 V로 맞춥니다. 5 V는 보드 전원에서 공급하고 USB의 VBUS에서 가져오지 마세요.</li>
+<ul><li><strong>전원 두 개:</strong> U3의 VDD는 5 V, VIO는 3.3 V입니다. VIO가 신호 레벨을 3.3 V로 맞춥니다. 5 V는 보드 전원에서 공급하고 J14의 VBUS에서 가져오지 마세요.</li>
 <li><strong>종단:</strong> 버스 양 끝 두 곳에만 120 Ω을 둡니다. 이 보드가 끝에 있으면 JP1을 닫고, 중간에 있으면 엽니다.</li>
 <li><strong>STBY:</strong> Low가 정상 동작입니다. R16이 기본값을 Low로 잡으므로 PD3를 설정하지 않아도 통신됩니다.</li>
 <li><strong>배선:</strong> CANH와 CANL은 나란히 짧게 하고, D11은 J15 바로 옆에 둡니다. RMII와 50 MHz 클록에서 떨어뜨리세요.</li>
@@ -523,6 +544,22 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <li><code>HAL_UART_Transmit</code>으로 1바이트를 보내고 <code>HAL_UART_Receive_IT(&amp;huart6, ...)</code>로 같은 값이 돌아오는지 봅니다. 수신은 송신보다 먼저 시작하고, CubeMX에서 USART6 인터럽트를 켭니다.</li>
 <li>통과하면 상대 장치를 표대로 교차 연결합니다. 속도, 패리티, 정지 비트를 양쪽 같게 맞춥니다.</li></ol>
 
+<h2>전원 입력: 외부 5 V 또는 USB-C</h2>
+<p>보드는 J16에 연결한 외부 5 V 전원이나 전원 전용 USB-C 소켓 J20으로 켭니다. 하나만 연결해도 되고 둘 다 연결해도 됩니다. U6이 자동으로 골라 주므로 스위치나 점퍼를 조작할 필요가 없습니다.</p>
+<figure><div class="scroll">{F9}</div><figcaption>그림 8. 전원 입력과 자동 선택 회로.</figcaption></figure>
+{pw_t}
+<ul><li><strong>J16에는 안정화된 5 V만 연결하세요.</strong> 5.5 V를 넘기면 안 됩니다. U6의 절대 최대 입력은 6 V이고, D12는 순간적인 과전압만 줄입니다. 12 V 어댑터를 잘못 꽂으면 부품이 손상됩니다. 전원공급기를 쓸 때는 5.0 V로 맞춘 뒤 연결하세요.</li>
+<li><strong>극성:</strong> J16은 1번이 +, 2번이 GND입니다. 반대로 연결하면 Q1이 전류를 막습니다.</li>
+<li><strong>USB 전원:</strong> 5 V 1 A 이상 충전기를 J20에 연결합니다. PC의 USB 포트는 500 mA만 줄 수도 있어 권장하지 않습니다. J20에는 데이터선이 없습니다.</li>
+<li><strong>전환 전압:</strong> R31, R32로 약 4.3 V(부품 편차 포함 약 3.9–4.7 V)에 맞췄습니다. 외부 전원이 이 값 근처까지 처지면 두 전원 사이를 오갈 수 있으니 짧고 굵은 전선을 쓰세요.</li>
+<li><strong>J14와 J20은 역할이 다릅니다.</strong> J14는 PC 통신용이며 보드에 전원을 주지 않습니다. PC 시험에는 J14를 PC에 연결하고, 전원은 J16이나 J20으로 따로 넣습니다. 두 VBUS를 서로 연결하지 마세요.</li>
+<li><strong>PCB:</strong> C50과 C51은 U6의 입력 핀 옆에, C41은 출력 핀 옆에 둡니다. 5 V 경로는 1 A 기준으로 폭 1 mm 이상 또는 구리면으로 배선합니다.</li></ul>
+<h3>전원 시험</h3>
+<ol><li>J16에만 5.0 V를 넣고 +5V와 3.3 V를 잽니다. 전류 제한은 처음에 0.5 A로 둡니다.</li>
+<li>J16을 빼고 J20만 연결해 같은 값을 확인합니다.</li>
+<li>둘 다 연결한 뒤 J16을 뺐다 꽂습니다. MCU가 리셋되지 않고 LED1이 계속 점멸해야 합니다. 오실로스코프로 3.3 V가 흔들리는지도 봅니다.</li>
+<li>J20만 연결한 상태에서 J16 단자에 전압이 나오지 않는지 확인합니다.</li></ol>
+
 <h2>50 MHz 클록 만들기</h2>
 <p>STM32H7의 RMII REF_CLK(PA1)는 <strong>입력</strong>이고, LAN8770도 이 보드에서 REFCLKIN <strong>입력</strong>으로 설정되어 있습니다. 양쪽 모두 클록을 받는 쪽이므로 하나의 공통 클록이 필요합니다. LAN8770에도 50 MHz 출력(REFCLK, 14번 핀)이 있지만 이 EVB에서는 연결되어 있지 않습니다.</p>
 {clk}
@@ -534,7 +571,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <p>RXD0, RXD1, CRS_DV, RX_ER은 리셋이 풀릴 때 설정값(스트랩)으로 읽힙니다. STM32 쪽 내부 풀업/풀다운을 끄고, 리셋 중에 이 핀들을 출력으로 구동하지 마세요.</p>
 <p><strong>J6을 열고 외부 VBAT를 쓸 때:</strong> LAN8770의 VBAT는 <strong>2.5–3.3 V</strong> 전원 입력입니다. 이름이 VBAT라도 12 V 차량 배터리를 직접 연결하면 안 됩니다. ENABLE, INH, WAKE_IN은 모두 VBAT 전원 영역에 속합니다.</p>
 <h2>시험 구성</h2>
-<figure><div class="scroll">{F3}</div><figcaption>그림 8. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
+<figure><div class="scroll">{F3}</div><figcaption>그림 9. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
 <p>T1 구간은 100 Ω 꼬임쌍선 한 쌍으로 연결하며, Product Brief의 지원 거리는 15 m 이상입니다. 처음에는 1 m 이내로 시험하세요.</p>
 <h3>준비물</h3>
 <p>100BASE-T1 ↔ 100BASE-TX 미디어 컨버터, 꼬임쌍선, 오실로스코프(대역폭 200 MHz 이상 권장)</p>
@@ -542,7 +579,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <h2>시험 순서</h2>
 <ol>
 <li><strong>전원 넣기 전.</strong> 3V3–GND 단락이 없는지, J6이 닫혀 있는지, Y1과 R7 중 하나만 실장되었는지 확인합니다.</li>
-<li><strong>전원.</strong> J1-1.10에서 3.3 V를 확인합니다. 소모 전류가 보드의 3V3 공급 능력 안에 있는지도 봅니다.</li>
+<li><strong>전원.</strong> J16이나 J20으로 5 V를 넣고 J1-1.10에서 3.3 V를 확인합니다. 소모 전류가 보드의 3V3 공급 능력 안에 있는지도 봅니다.</li>
 <li><strong>클록.</strong> PA1과 J1-1.8에서 50 MHz, 3.3 V 진폭을 확인합니다. <strong>여기서 통과하지 못하면 다음 단계로 가지 마세요.</strong></li>
 <li><strong>리셋.</strong> 클록이 안정된 뒤 nRST를 Low에서 High로 올립니다. 발진기 기동이 보드의 RC 리셋(약 1 ms)보다 늦을 수 있으므로 펌웨어에서 반드시 한 번 더 리셋합니다.</li>
 <li><strong>시리얼.</strong> J14를 PC에 연결하고 터미널(PuTTY, Tera Term 등)을 115200 8N1로 엽니다. 1초마다 상태가 출력되면 이후 단계는 이 화면으로 확인할 수 있습니다.</li>
@@ -562,7 +599,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <h2>전체 부품표 (BOM)</h2>
 <p>KiCad 회로도에서 자동으로 뽑았습니다. 보드 한 대에 실장 {n_fit}개, 미실장 {n_dnp}개이고, PC 간 시험에는 두 대 분량이 필요합니다. 풋프린트는 함께 드린 엑셀 파일에 있습니다. 품번은 예시이므로 재고와 데이터시트를 확인한 뒤 확정하세요.</p>
 {bom_all}
-<p>별도 준비(2대 시험): EVB-LAN8770-RMII 2개, 100 Ω 꼬임쌍선 1쌍, USB-C 케이블 2개, 5 V 1 A 전원 2개, ST-LINK</p>
+<p>별도 준비(2대 시험): EVB-LAN8770-RMII 2개, 100 Ω 꼬임쌍선 1쌍, USB-C 케이블 2개, 5 V 1 A 이상 전원 2개(J16용 어댑터 또는 J20용 USB-C 충전기와 케이블), ST-LINK</p>
 
 <h2>안 될 때</h2>
 {faults}

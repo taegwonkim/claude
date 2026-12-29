@@ -77,7 +77,7 @@ text{fill:var(--ink);font-size:14px}.h{font-size:18px;font-weight:700}.b{font-we
 
 <h2>시험 순서</h2>
 <ol><li><strong>전원 끄고 확인:</strong> 보드 A의 J5만 닫혀 있고, J6은 양쪽 모두 닫혀 있어야 합니다. 3.3 V와 GND가 단락되지 않았는지 잽니다.</li>
-<li><strong>한 대씩 켜기:</strong> T1 케이블 없이 보드마다 연결합니다. 상태에 “PHY 2번, ID 0007C15x”와 “T1 링크 끊김”이 나오면 MCU, 클록, MDIO는 정상입니다. LED1은 1초 주기로 점멸하고 LED2는 꺼져 있어야 합니다.</li>
+<li><strong>한 대씩 켜기:</strong> 보드 전원은 J16(외부 5 V)이나 J20(전원 전용 USB-C)으로 넣고, J14는 PC에 연결합니다. J14만으로는 보드가 켜지지 않습니다. T1 케이블 없이 한 대씩 확인합니다. 상태에 “PHY 2번, ID 0007C15x”와 “T1 링크 끊김”이 나오면 MCU, 클록, MDIO는 정상입니다. LED1은 1초 주기로 점멸하고 LED2는 꺼져 있어야 합니다.</li>
 <li><strong>T1 연결:</strong> 두 보드를 잇고 전원을 켭니다. 양쪽 모두 “T1 링크 연결”로 바뀌고 LED2가 켜져야 합니다. 데이터를 보내면 LED2가 깜박입니다.</li>
 <li><strong>A → B:</strong> 보드 A 창에서 글을 보내고 보드 B 창에 같은 글이 나오는지 확인합니다.</li>
 <li><strong>B → A:</strong> 보드 B 창에서 답장을 보내고 보드 A 창에서 확인합니다.</li>
@@ -86,7 +86,7 @@ text{fill:var(--ink);font-size:14px}.h{font-size:18px;font-weight:700}.b{font-we
 <li><strong>역할 바꾸기:</strong> 전원을 끄고 J5 설정을 서로 바꿔 3–6번을 반복합니다.</li></ol>
 
 <h2>안 될 때</h2>
-<div class="scroll"><table><thead><tr><th>화면 표시</th><th>확인할 곳</th></tr></thead><tbody><tr><td>보드 응답 없음</td><td>COM 포트 번호, 115200 설정, 보드 전원, FT232RL의 TX/RX 교차 연결, 펌웨어를 썼는지</td></tr><tr><td>ETH 초기화 실패</td><td>PA1(23번)에 50 MHz REF_CLK가 없음. Y1 전원과 출력, R4 확인</td></tr><tr><td>PHY 응답 없음</td><td>PC1(MDC), PA2(MDIO) 배선, PD14 리셋이 High인지, EVB 3.3 V, J6 닫힘</td></tr><tr><td>T1 링크 끊김</td><td>J5가 한쪽만 닫혀 있는지, TRXP/TRXN 배선, 양쪽 보드 모두 전원이 켜졌는지</td></tr><tr><td>링크는 연결, 상대 PC의 응답이 없음</td><td>상대 PC에서 이 프로그램이 포트를 연 상태인지. 응답은 상대 프로그램이 보냄</td></tr><tr><td>MAC CRC 오류 증가</td><td>RMII 배선 길이, PA1과 EVB CLK의 50 MHz 파형, GND 연결</td></tr><tr><td>시리얼 오류 증가</td><td>USB 케이블, 속도 설정 차이. 속도를 높였다면 115200으로 되돌려 비교</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>화면 표시</th><th>확인할 곳</th></tr></thead><tbody><tr><td>보드 응답 없음</td><td>COM 포트 번호, 115200 설정, 보드 전원(J16 또는 J20, J14만으로는 켜지지 않음), FT232RL의 TX/RX 교차 연결, 펌웨어를 썼는지</td></tr><tr><td>ETH 초기화 실패</td><td>PA1(23번)에 50 MHz REF_CLK가 없음. Y1 전원과 출력, R4 확인</td></tr><tr><td>PHY 응답 없음</td><td>PC1(MDC), PA2(MDIO) 배선, PD14 리셋이 High인지, EVB 3.3 V, J6 닫힘</td></tr><tr><td>T1 링크 끊김</td><td>J5가 한쪽만 닫혀 있는지, TRXP/TRXN 배선, 양쪽 보드 모두 전원이 켜졌는지</td></tr><tr><td>링크는 연결, 상대 PC의 응답이 없음</td><td>상대 PC에서 이 프로그램이 포트를 연 상태인지. 응답은 상대 프로그램이 보냄</td></tr><tr><td>MAC CRC 오류 증가</td><td>RMII 배선 길이, PA1과 EVB CLK의 50 MHz 파형, GND 연결</td></tr><tr><td>시리얼 오류 증가</td><td>USB 케이블, 속도 설정 차이. 속도를 높였다면 115200으로 되돌려 비교</td></tr></tbody></table></div>
 
 <h2>참고</h2>
 <h3>통신 규격</h3>

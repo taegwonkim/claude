@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "LAN8770_Custom")(type "KiCad")(uri "${KIPRJMOD}/LAN8770_Custom.kicad_sym")(options "")(descr "TPS2116"))
+)

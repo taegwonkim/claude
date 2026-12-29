@@ -16,7 +16,16 @@ def raw(lib,n):
         if not q:
             d+=(c=='(')-(c==')')
             if d==0: return t[i:j+1]
+CUSTOM='LAN8770_Custom'
+def tps2116():
+    # KiCad 7 라이브러리에 없는 부품. 핀 번호는 TI SLVSFG1A의 DRL(SOT-583) 핀 표를 따른다
+    P=[('power_in','VIN1',3,-10.16,7.62,0),('input','MODE',5,-10.16,5.08,0),('input','PR1',4,-10.16,2.54,0),('power_in','VIN2',6,-10.16,-5.08,0),('power_out','VOUT',2,10.16,7.62,180),('passive','VOUT',7,10.16,5.08,180),('open_collector','ST',8,10.16,-5.08,180),('power_in','GND',1,0,-12.7,90)]
+    e='(effects (font (size 1.27 1.27)))'
+    return ('(symbol "TPS2116DRL" (in_bom yes) (on_board yes)\n    (property "Reference" "U" (at 0 11.43 0) '+e+')\n    (property "Value" "TPS2116DRL" (at 0 13.97 0) '+e+')\n    (property "Footprint" "Package_TO_SOT_SMD:SOT-583-8" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n    (property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps2116.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
+      '    (symbol "TPS2116DRL_0_1" (rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))\n    (symbol "TPS2116DRL_1_1"\n'
+      +'\n'.join(f'      (pin {t} line (at {x} {y} {a}) (length 2.54) (name "{n}" {e}) (number "{k}" {e}))' for t,n,k,x,y,a in P)+'))')
 def libsym(lib,n):
+    if lib==CUSTOM: return tps2116()
     b=raw(lib,n); m=re.search(r'\(extends "([^"]+)"',b)
     if m:
         p=m[1]; b=libsym(lib,p); b=b.replace(f'(symbol "{p}"',f'(symbol "{n}"',1); b=re.sub(rf'\(symbol "{re.escape(p)}_(\d+_\d+)"',rf'(symbol "{n}_\1"',b)
@@ -111,8 +120,8 @@ class Sheet:
         for a,b in segs: out.append(f'(wire (pts (xy {f(a[0])} {f(a[1])}) (xy {f(b[0])} {f(b[1])})) (stroke (width 0) (type default)) (uuid {U()}))')
         libs='\n'.join(SYM[k].replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{k}"',1) for k in sorted(s.libs))
         open(f'{OUT}/{s.file}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {U()})\n(paper "{s.paper}")\n{tb(s.title)}\n(lib_symbols\n{libs}\n)\n'+'\n'.join(out+s.o)+'\n)\n')
-def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.5") (comment 1 "STM32H743VIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
-FPX={'C49':'Capacitor_SMD:C_0805_2012Metric','C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
+def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.6") (comment 1 "STM32H743VIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
+FPX={'C49':'Capacitor_SMD:C_0805_2012Metric','C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C50':'Capacitor_SMD:C_0805_2012Metric','C51':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
 def R(s,ref,val,x,y,rot=90,dnp=False,fp=None): s.comp(ref,'Device','R',val,x,y,rot,fp=fp or FP['R'],dnp=dnp)
 def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
     """라벨 - 저항 - 라벨"""
@@ -235,7 +244,7 @@ u.pwr((100,56),'GND');
 R(u,'R13','1k',120,36); R(u,'R12','1k',120,42)
 u.w(u.p('U2',1),(112,38),(112,36),u.p('R13',1)); u.w(u.p('U2',5),(112,39),(112,42),u.p('R12',1)); u.nc('U2')
 u.w(u.p('R13',2),(126,36)); u.lab((126,36),'MCU_RX','r',True,'output'); u.w(u.p('R12',2),(126,42)); u.lab((126,42),'MCU_TX','r',True,'input')
-u.text(118,48,'115200 8N1. U2 runs from USB power;\nR12/R13 limit back-feed when one side is off.\nDo not tie USB VBUS to the board 5V or 3V3.')
+u.text(118,48,'115200 8N1. U2 runs from USB power;\nR12/R13 limit back-feed when one side is off.\nDo not tie J14 VBUS to the board 5V or 3V3.')
 u.text(8,64,'D+/D-: 90 ohm differential, short; D10 next to J14')
 
 # =============================== 4. CAN ===============================
@@ -260,21 +269,49 @@ c.p('J15',1); c.p('J15',2); c.w(c.p('J15',3),(93,41),(93,45)); c.pwr((93,45),'GN
 c.text(8,58,'Close JP1 only at the end of the bus. PD3 low (or R16) = normal mode.   J15: 1 CANH, 2 CANL, 3 GND')
 
 # =============================== 5. POWER ===============================
-q=Sheet('power','5 Power input and 3V3 regulator','A4')
-q.box(6,10,103,40,'5 V input (+-5 %, 1 A) and 3.3 V LDO')
-q.comp('J16','Connector','Screw_Terminal_01x02','5V IN',12,24,mir='y',fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal',rt=(13,21.5),vt=(13,22.3),just='')
-q.comp('F1','Device','Polyfuse','1.1A 1206',20,24,90,fp='Fuse:Fuse_1206_3216Metric')
-q.w(q.p('J16',1),q.p('F1',1)); q.w(q.p('F1',2),(57,24)); q.w(q.p('J16',2),(16,25),(16,34),(90,34)); q.pwr((26,34),'GND')
-q.comp('D12','Device','D_Zener','SMAJ5.0A',28,29,270,fp='Diode_SMD:D_SMA',rt=(33,28.5),vt=(33,29.5),just='')
-q.w((28,24),q.p('D12',1)); q.w(q.p('D12',2),(28,34)); q.pwr((36,24),'+5V'); q.flag((32,24)); q.flag((22,34))
-def vc(r_,v,x): q.comp(r_,'Device','C',v,x,29,fp=FPX.get(r_,FP['C'])); q.w((x,24),q.p(r_,1)); q.w(q.p(r_,2),(x,34))
-vc('C41','22u',41); vc('C42','100n',48)
-q.comp('U4','Regulator_Linear','AZ1117-3.3','AZ1117CH-3.3',60,24,fp='Package_TO_SOT_SMD:SOT-223-3_TabPin2',rt=(58,21),vt=(58,21.9))
-q.p('U4',3); q.w(q.p('U4',1),(60,34)); q.w(q.p('U4',2),(90,24)); q.pwr((70,24),'+3V3')
-q.comp('C43','Device','C_Polarized','22u tantalum',74,29,fp='Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B'); q.w((74,24),q.p('C43',1)); q.w(q.p('C43',2),(74,34)); vc('C44','100n',82)
-R(q,'R19','1k',90,26.5,0); q.comp('D13','Device','LED','PWR',90,30.5,90,fp='LED_SMD:LED_0603_1608Metric',rt=(91.6,30),vt=(91.6,31),just='')
-q.w((90,24),q.p('R19',1)); q.w(q.p('R19',2),q.p('D13',2)); q.w(q.p('D13',1),(90,34))
-q.text(8,43,'+5V: CAN transceiver and 3V3 regulator only.\nU4 dissipates (5 - 3.3) x I: about 0.7 W at 0.4 A, so give its tab a copper area.\nD12 + F1: overvoltage and reverse polarity protection.')
+q=Sheet('power','5 Power inputs and 3V3 regulator','A3')
+def vc(r_,v,x,y): q.comp(r_,'Device','C',v,x,y+5,fp=FPX.get(r_,FP['C'])); q.w((x,y),q.p(r_,1)); q.w(q.p(r_,2),(x,y+10))
+def tvs(r_,x,y): q.comp(r_,'Device','D_Zener','SMAJ5.0A',x,y+5,270,fp='Diode_SMD:D_SMA',rt=(x+1.5,y+4.5),vt=(x+1.5,y+5.5)); q.w((x,y),q.p(r_,1)); q.w(q.p(r_,2),(x,y+10))
+# 외부 5 V
+q.box(6,8,70,26,'External 5 V input (J16)')
+q.comp('J16','Connector','Screw_Terminal_01x02','5V IN',12,17,mir='y',fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal',rt=(13,14.5),vt=(13,15.3),just='')
+q.comp('F1','Device','Polyfuse','1.1A 1206',20,17,90,fp='Fuse:Fuse_1206_3216Metric')
+q.comp('Q1','Transistor_FET','AO3401A','AO3401A',29,18,90,fp='Package_TO_SOT_SMD:SOT-23',rt=(29,14),vt=(29,15),just='')
+d_,s_=q.p('Q1',3),q.p('Q1',2); g_=q.p('Q1',1)
+q.w(q.p('J16',1),q.p('F1',1)); q.w(q.p('F1',2),(24,17),(24,d_[1]),d_)
+q.w(q.p('J16',2),(16,18),(16,27),(60,27)); q.w(g_,(g_[0],27)); q.pwr((20,27),'GND'); q.flag((18,27))
+q.w(s_,(34,s_[1]),(34,17),(70,17)); q.lab((70,17),'EXT_5V','r'); q.flag((42,17))
+tvs('D12',37,17); vc('C50','4.7u',50,17)
+R(q,'R31','33k',60,19.5,0); q.w((60,17),q.p('R31',1)); R(q,'R32','10k',60,24.5,0); q.w(q.p('R31',2),q.p('R32',1)); q.w(q.p('R32',2),(60,27)); q.w((60,22),(64,22)); q.lab((64,22),'PR1','r')
+q.text(8,32,'5 V regulated only, never above 5.5 V. Q1 blocks reversed polarity.\nJ16: 1 +5V, 2 GND')
+# USB 전원
+q.box(6,38,70,36,'USB-C input, power only (J20)')
+q.comp('J20','Connector','USB_C_Receptacle_PowerOnly_6P','USB4125',16,52,fp='Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal',rt=(13,43),vt=(13,44))
+for n in ('A9','B9','A12','B12'): q.p('J20',n)
+va=q.p('J20','A9'); q.comp('F2','Device','Polyfuse','1.1A 1206',32,va[1],90,fp='Fuse:Fuse_1206_3216Metric')
+Y=va[1]; q.w(va,q.p('F2',1)); q.lab((23,Y),'PWR_VBUS','r'); q.w(q.p('F2',2),(70,Y)); q.lab((70,Y),'PWR_USB_5V','r'); q.flag((48,Y))
+for n,r_,x in (('A5','R33',28),('B5','R34',33)):
+    a=q.p('J20',n); R(q,r_,'5.1k',x,60,0); q.w(a,(x,a[1]),q.p(r_,1)); q.w(q.p(r_,2),(x,64)); q.lab((23,a[1]),{'A5':'PWR_CC1','B5':'PWR_CC2'}[n],'r')
+ga,gs=q.p('J20','A12'),q.p('J20','S1'); q.w(ga,(ga[0],64)); q.w(gs,(gs[0],64),(56,64)); q.pwr((20,64),'GND')
+def drop(r_,x): q.w(q.p(r_,2),(x,64))
+q.comp('D16','Device','D_Zener','SMAJ5.0A',43,Y+5,270,fp='Diode_SMD:D_SMA',rt=(44.5,Y+4.5),vt=(44.5,Y+5.5)); q.w((43,Y),q.p('D16',1)); drop('D16',43)
+q.comp('C51','Device','C','4.7u',56,Y+5,fp=FPX['C51']); q.w((56,Y),q.p('C51',1)); drop('C51',56)
+q.text(8,70,'Power only: no data lines. Use a 5 V charger rated 1 A or more.\nR33, R34: a USB-C source gives 5 V only when it sees these.\nDo not join this VBUS with J14.')
+# 자동 선택
+q.box(80,8,78,26,'Automatic source selection (external 5 V first)')
+q.comp('U6',CUSTOM,'TPS2116DRL','TPS2116DRL',104,20,fp='Package_TO_SOT_SMD:SOT-583-8',rt=(104,14.4),vt=(104,15.3),just='')
+q.w(q.p('U6',3),(94,17)); q.lab((94,17),'EXT_5V','l'); q.w(q.p('U6',5),(97,18),(97,17)); q.stub('U6',4,'PR1','l',2); q.stub('U6',6,'PWR_USB_5V','l',2)
+q.w(q.p('U6',1),(104,27)); q.w((104,27),(132,27)); q.pwr((104,27),'GND'); q.w(q.p('U6',2),(144,17)); q.w(q.p('U6',7),(110,18),(110,17)); q.pwr((144,17),'+5V')
+vc('C41','22u',120,17); vc('C42','100n',132,17); q.nc('U6')
+q.text(82,32,'EXT_5V above about 4.3 V: external 5 V is used. Otherwise USB. Both may be connected; no back-feed.')
+# LDO
+q.box(80,38,78,36,'3.3 V LDO')
+q.pwr((86,50),'+5V'); q.comp('U4','Regulator_Linear','AZ1117-3.3','AZ1117CH-3.3',100,50,fp='Package_TO_SOT_SMD:SOT-223-3_TabPin2',rt=(98,47),vt=(98,47.9))
+q.w((86,50),q.p('U4',3)); q.w(q.p('U4',1),(100,60)); q.w((100,60),(144,60)); q.pwr((100,60),'GND'); q.w(q.p('U4',2),(144,50)); q.pwr((110,50),'+3V3')
+q.comp('C43','Device','C_Polarized','22u tantalum',116,55,fp='Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B'); q.w((116,50),q.p('C43',1)); q.w(q.p('C43',2),(116,60)); vc('C44','100n',130,50)
+R(q,'R19','1k',144,52.5,0); q.comp('D13','Device','LED','PWR',144,56.5,90,fp='LED_SMD:LED_0603_1608Metric',rt=(145.6,56),vt=(145.6,57),just='')
+q.w((144,50),q.p('R19',1)); q.w(q.p('R19',2),q.p('D13',2)); q.w(q.p('D13',1),(144,60))
+q.text(82,70,'+5V: CAN transceiver and 3V3 regulator only.\nU4 dissipates (5 - 3.3) x I: about 0.7 W at 0.4 A, so give its tab a copper area.')
 
 # =============================== 6. IO ===============================
 d=Sheet('io','6 UART header, LEDs and user switches','A4')
@@ -321,7 +358,7 @@ SH=[q,m,e,u,c,d,v]
 for s in SH: s.dump()
 # =============================== root ===============================
 o=[]
-desc={'power':'5 V input, 3V3 LDO','mcu':'STM32H743VIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3','rs485':'THVD1451, termination, ESD, terminal J19'}
+desc={'power':'External 5 V or USB-C power, auto select, 3V3 LDO','mcu':'STM32H743VIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3','rs485':'THVD1451, termination, ESD, terminal J19'}
 for i,s in enumerate(SH):
     x,y=10+(i%3)*34,16+(i//3)*22
     o.append(f'(sheet (at {f(x)} {f(y)}) (size {f(28)} {f(12)}) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0)) (uuid {s.uuid})\n (property "Sheetname" "{s.file}" (at {f(x)} {f(y-.3)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)))\n (property "Sheetfile" "{s.file}.kicad_sch" (at {f(x)} {f(y+12.3)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n (instances (project "{P}" (path "/{ROOT}" (page "{i+2}")))))')
@@ -329,5 +366,7 @@ for i,s in enumerate(SH):
 o.append(f'(text "Sheets are connected by global labels and power symbols.\\nReference designators match the connection guide (PDF)." (at {f(42)} {f(62)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))')
 open(f'{OUT}/{P}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {ROOT})\n(paper "A4")\n{tb("LAN8770 test board")}\n(lib_symbols)\n'+'\n'.join(o)+'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{P}.kicad_pro','w').write(json.dumps({"meta":{"filename":P+".kicad_pro","version":1},"schematic":{"drawing":{"default_line_thickness":6.0}},"sheets":[[ROOT,""]]+[[s.uuid,s.file] for s in SH]},indent=2))
+open(f'{OUT}/{CUSTOM}.kicad_sym','w').write('(kicad_symbol_lib (version 20220914) (generator kicad_symbol_editor)\n  '+tps2116()+'\n)\n')
+open(f'{OUT}/sym-lib-table','w').write(f'(sym_lib_table\n  (version 7)\n  (lib (name "{CUSTOM}")(type "KiCad")(uri "${{KIPRJMOD}}/{CUSTOM}.kicad_sym")(options "")(descr "TPS2116"))\n)\n')
 assert len({p[0] for p in PARTS})==len(PARTS); print(len(PARTS),'parts')
 from bom import write_bom; write_bom(PARTS,os.path.dirname(OUT))
