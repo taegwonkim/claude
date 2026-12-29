@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
 (uuid ba8ab25d-57fd-5637-b12c-ccddf00762cb)
 (paper "A4")
-(title_block (title "5 Power input and 3V3 regulator") (date "2026-12-29") (rev "0.3") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
+(title_block (title "5 Power input and 3V3 regulator") (date "2026-12-29") (rev "0.4") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
 (lib_symbols
 (symbol "Connector:Screw_Terminal_01x02" (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
     (property "Reference" "J" (at 0 2.54 0)

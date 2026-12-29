@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
 (uuid c223052c-8f0f-510e-bb4e-2925cd6286a6)
 (paper "A3")
-(title_block (title "2 EVB-LAN8770-RMII socket and 50 MHz clock") (date "2026-12-29") (rev "0.3") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
+(title_block (title "2 EVB-LAN8770-RMII socket and 50 MHz clock") (date "2026-12-29") (rev "0.4") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
 (lib_symbols
 (symbol "Connector_Generic:Conn_01x03" (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
     (property "Reference" "J" (at 0 5.08 0)

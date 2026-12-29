@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
 (uuid c588d2d6-f7df-56eb-906e-3e8fcd97eabb)
 (paper "A3")
-(title_block (title "3 USB serial port for PC") (date "2026-12-29") (rev "0.3") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
+(title_block (title "3 USB serial port for PC") (date "2026-12-29") (rev "0.4") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
 (lib_symbols
 (symbol "Connector:USB_C_Receptacle_USB2.0_16P" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
     (property "Reference" "J" (at 0 22.225 0)

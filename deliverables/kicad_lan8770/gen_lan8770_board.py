@@ -111,7 +111,7 @@ class Sheet:
         for a,b in segs: out.append(f'(wire (pts (xy {f(a[0])} {f(a[1])}) (xy {f(b[0])} {f(b[1])})) (stroke (width 0) (type default)) (uuid {U()}))')
         libs='\n'.join(SYM[k].replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{k}"',1) for k in sorted(s.libs))
         open(f'{OUT}/{s.file}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {U()})\n(paper "{s.paper}")\n{tb(s.title)}\n(lib_symbols\n{libs}\n)\n'+'\n'.join(out+s.o)+'\n)\n')
-def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.3") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
+def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.4") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
 FPX={'C49':'Capacitor_SMD:C_0805_2012Metric','C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
 def R(s,ref,val,x,y,rot=90,dnp=False,fp=None): s.comp(ref,'Device','R',val,x,y,rot,fp=fp or FP['R'],dnp=dnp)
 def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
@@ -296,7 +296,7 @@ d.box(6,41,103,22,'User switches (pressed = low)')
 for i in range(3):
     x=20+i*33; net=f'SW{i+1}_IN'; ref=f'SW{i+1}'; rr=f'R{23+i}'; cc=f'C{45+i}'
     R(d,rr,'10k',x,48,0); d.pwr((x,45.5),'+3V3'); d.w((x,45.5),d.p(rr,1)); d.w(d.p(rr,2),(x,52)); d.w((x-4,52),(x+10,52)); d.lab((x-4,52),net,'l',True,'output')
-    d.comp(ref,'Switch','SW_Push','USER',x,55.5,90,fp='Button_Switch_THT:SW_PUSH_6mm',rt=(x+2.5,55),vt=(x+2.5,56),just='left'); d.w((x,52),d.p(ref,2)); d.w(d.p(ref,1),(x,59))
+    d.comp(ref,'Switch','SW_Push','USER',x,55.5,90,fp='Button_Switch_SMD:SW_SPST_B3U-1000P',rt=(x+2.5,55),vt=(x+2.5,56),just='left'); d.w((x,52),d.p(ref,2)); d.w(d.p(ref,1),(x,59))
     d.comp(cc,'Device','C','100n',x+10,55.5,fp=FP['C']); d.w((x+10,52),d.p(cc,1)); d.w(d.p(cc,2),(x+10,59),(x,59)); d.pwr((x+5,59),'GND')
 
 # =============================== 7. RS-485/422 ===============================

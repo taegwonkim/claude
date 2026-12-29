@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
 (uuid 416b3b4c-faf0-542c-a00a-ae42d6c27639)
 (paper "A3")
-(title_block (title "1 MCU, clock, reset, SWD") (date "2026-12-29") (rev "0.3") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
+(title_block (title "1 MCU, clock, reset, SWD") (date "2026-12-29") (rev "0.4") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))
 (lib_symbols
 (symbol "Connector:Conn_ARM_JTAG_SWD_10" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
     (property "Reference" "J" (at -2.54 16.51 0)
