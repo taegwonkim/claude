@@ -43,7 +43,8 @@ files=tbl(['파일','역할'],[
 ['<code>firmware/Core/Src/bridge.c</code>, <code>Inc/bridge.h</code>','시리얼 ↔ 이더넷 중계, 상태 보고'],
 ['<code>firmware/Core/Src/lan8770.c</code>, <code>Inc/lan8770.h</code>','PHY 리셋, 검색, 링크 확인'],
 ['<code>firmware/Core/Src/io.c</code>, <code>Inc/io.h</code>','LED1(MCU 동작), LED2(Ethernet), LED3(여분), 스위치 SW1–SW3'],
-['<code>pc/lan8770_link.py</code>','PC 프로그램 (화면, 자동 시험)']])
+['<code>pc/LAN8770Link.exe</code>, <code>LAN8770SelfTest.exe</code>','PC 프로그램: 화면용, 명령창 자동 시험용'],
+['<code>pc/LAN8770Link.sln</code>','PC 프로그램 C# 소스 (Visual Studio 2022). <code>Protocol.cs</code> 프레임과 CRC, <code>BoardLink.cs</code> 시리얼 통신, <code>BoardPanel.cs</code> 화면']])
 mx=tbl(['CubeMX 항목','값'],[
 ['MCU','STM32H743VITx (LQFP100)'],
 ['RCC','HSE = Crystal/Ceramic Resonator, 25 MHz'],
@@ -83,7 +84,7 @@ faults2=tbl(['화면 표시','확인할 곳'],[
 
 html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LAN8770 보드 간 PC 데이터 시험</title>
-<meta name="claude:search" content="STM32H743VIT6와 EVB-LAN8770-RMII 보드 두 대를 100BASE-T1로 연결하고 PC에서 보낸 데이터를 반대쪽 PC에서 확인하는 양방향 시험 가이드. 회로도, STM32CubeMX와 STM32CubeIDE 절차, 중계 펌웨어, 파이썬 PC 프로그램, 시험 순서와 고장 진단을 담은 한국어 기술 문서.">
+<meta name="claude:search" content="STM32H743VIT6와 EVB-LAN8770-RMII 보드 두 대를 100BASE-T1로 연결하고 PC에서 보낸 데이터를 반대쪽 PC에서 확인하는 양방향 시험 가이드. 회로도, STM32CubeMX와 STM32CubeIDE 절차, 중계 펌웨어, C# PC 프로그램, 시험 순서와 고장 진단을 담은 한국어 기술 문서.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 {css}<style>img{{max-width:100%;height:auto;display:block;border:1px solid var(--line)}}</style></head><body><main>
 <h1>LAN8770 보드 두 대로 PC 간 데이터 주고받기</h1>
@@ -129,17 +130,21 @@ html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="
 <p>생성된 main()에서 <code>MX_ETH_Init();</code>은 USER CODE 2 안에 한 번만 있어야 합니다. PHY 리셋이 먼저 끝나야 하기 때문입니다. 링커 스크립트는 고칠 필요가 없습니다.</p>
 
 <h2>PC 프로그램</h2>
-<ol><li>Python 3.8 이상을 설치합니다. Windows에서는 설치 화면의 “Add python.exe to PATH”를 체크합니다.</li>
-<li>FT232RL 포트가 장치 관리자에 COM 번호로 보이는지 확인합니다. 보이지 않으면 FTDI VCP 드라이버를 설치합니다.</li>
-<li><code>pc</code> 폴더에서 아래 명령을 차례로 실행합니다.</li></ol>
-<pre>pip install pyserial</pre>
-<pre>python lan8770_link.py</pre>
-<figure><img src="{img}" alt="보드 A와 보드 B의 기록이 좌우로 표시된 PC 프로그램 화면"><figcaption>그림 5. PC 프로그램 화면. 보드 없이 시뮬레이션으로 실행한 예입니다.</figcaption></figure>
+<p>C#(WinForms)으로 만든 Windows용 프로그램입니다. .NET Framework 4.8을 쓰며, Windows 10(1903 이상)과 11에는 이미 들어 있어 따로 설치할 것이 없습니다.</p>
+<ol><li>FT232RL 포트가 장치 관리자에 COM 번호로 보이는지 확인합니다. 보이지 않으면 FTDI VCP 드라이버를 설치합니다.</li>
+<li><code>pc</code> 폴더의 <code>LAN8770Link.exe</code>를 실행합니다. 서명하지 않은 파일이라 Windows가 경고할 수 있습니다. 경고 없이 쓰려면 아래 방법으로 직접 빌드하세요.</li>
+<li>보드 A와 B의 COM 포트를 고르고 <strong>연결</strong>을 누릅니다.</li></ol>
+<figure><img src="{img}" alt="보드 A와 보드 B의 기록이 좌우로 표시된 PC 프로그램 화면"><figcaption>그림 5. PC 프로그램 화면. 보드 없이 Linux(Mono)에서 시뮬레이션으로 실행한 예라 Windows에서는 단추와 글꼴 모양이 다릅니다.</figcaption></figure>
 <ul><li><strong>보내기:</strong> 글을 쓰고 Enter를 누르면 반대쪽 창에 “받음”으로 나타납니다.</li>
 <li><strong>반복 시험:</strong> 정한 횟수만큼 데이터를 보내 성공, 실패, 재전송 수와 왕복 시간을 표시합니다.</li>
 <li><strong>PC 2대:</strong> 각 PC에서 프로그램을 열고 한쪽 창만 연결합니다.</li></ul>
-<p>한 PC에 두 보드가 연결되어 있으면 양방향 시험을 명령 한 줄로 끝낼 수 있습니다.</p>
-<pre>python lan8770_link.py --selftest COM5 COM6 --count 100 --size 256</pre>
+<h3>명령창 자동 시험</h3>
+<p>한 PC에 두 보드가 연결되어 있으면 양방향 시험을 명령 한 줄로 끝낼 수 있습니다. 합격이면 종료 코드가 0입니다.</p>
+<pre>LAN8770SelfTest.exe COM5 COM6 --count 100 --size 256</pre>
+<h3>소스 고치고 빌드하기</h3>
+<ol><li>Visual Studio 2022를 설치할 때 <strong>.NET 데스크톱 개발</strong>을 선택합니다.</li>
+<li><code>pc/LAN8770Link.sln</code>을 열고 구성을 Release로 바꾼 뒤 <strong>빌드 → 솔루션 빌드</strong>를 누릅니다. 외부 라이브러리는 쓰지 않습니다.</li>
+<li>결과는 <code>LAN8770Link\\bin\\Release\\net48</code> 폴더에 생깁니다. <code>dotnet build -c Release</code> 명령으로도 빌드됩니다.</li></ol>
 
 <h2>시험 순서</h2>
 <ol><li><strong>전원 끄고 확인:</strong> 보드 A의 J5만 닫혀 있고, J6은 양쪽 모두 닫혀 있어야 합니다. 3.3 V와 GND가 단락되지 않았는지 잽니다.</li>
@@ -162,7 +167,8 @@ html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="
 <h3>확인한 것과 확인하지 못한 것</h3>
 <ul><li><strong>확인:</strong> 펌웨어 소스를 STM32H7 HAL V1.11.7과 GCC 13.2로 경고 없이 빌드했습니다. CubeMX가 만드는 MSP, 인터럽트 파일은 시험용으로 대신 작성했습니다.</li>
 <li><strong>확인:</strong> 같은 중계 코드를 PC에서 두 개 실행해 4, 256, 1024바이트 양방향 전송, 동시 전송, 잡음 뒤 복구, 케이블 분리, 프레임 10% 유실을 시험했습니다. UART, 이더넷, PHY는 흉내 낸 것입니다. LED 점멸과 스위치 채터링 제거도 같은 방식으로 시험했습니다.</li>
-<li><strong>미확인:</strong> 실제 보드 동작, CubeMX에서 .ioc 열기, Windows에서 PC 프로그램 실행.</li>
+<li><strong>확인:</strong> C# 프로그램을 경고 없이 빌드하고, Mono로 실행해 위 시뮬레이터와 양방향 전송, 프레임 5% 유실, 긴 글, 시험 중지, 연결 끊기와 재연결을 시험했습니다.</li>
+<li><strong>미확인:</strong> 실제 보드 동작, CubeMX에서 .ioc 열기, Windows에서 PC 프로그램 실행, 연결 중 USB 케이블을 뽑았을 때의 동작.</li>
 <li><strong>PHY 초기화:</strong> 펌웨어는 LAN8770을 스트랩 기본값으로만 씁니다. 긴 케이블에서 링크가 불안정하면 AN3576이 안내하는 Microchip MEPA API의 초기화 값을 추가하세요.</li></ul>
 </main></body></html>'''
 (here/'index.html').write_text(html)
