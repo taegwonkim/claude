@@ -21,7 +21,7 @@ B(40,40,MX-40,770); B(EX,40,230,770)
 T(150,68,'STM32H743ZIT6','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
 def mcu(y,pin,fn): T(MX-10,y+5,P(pin),'end','b'); T(52,y+5,fn,'start','s')
 def evb(y,j,n,net): T(EX+10,y+5,f'{j}.{n}','start','b'); T(1150,y+5,net,'end','s')
-PN={'PG11':126,'PG13':128,'PB13':74,'PC5':45,'PC4':44,'PA7':43,'PC1':27,'PA2':36,'PD15':86,'PD14':85,'PA1':35,'PC9':99,'PD8':77,'PD9':78,'PD0':114,'PD1':115,'PD3':117}  # LQFP-144
+PN={'PG11':126,'PG13':128,'PB13':74,'PC5':45,'PC4':44,'PA7':43,'PC1':27,'PA2':36,'PD15':86,'PD14':85,'PA1':35,'PC9':99,'PD8':77,'PD9':78,'PD0':114,'PD1':115,'PD3':117,'PA9':101,'PA10':102,'PE9':60,'PE11':64,'PE13':66,'PE2':1,'PE3':2,'PE4':3}  # LQFP-144
 def P(p): return f'{p} ({PN[p]})' if p in PN else p
 r=1
 for y,pin,fn,j,n,net,d,ser,nn in [
@@ -121,6 +121,28 @@ L((905,110),(905,130)); B(860,130,90,50,'part'); T(905,152,'D11','middle','b'); 
 pn(210,385,'GND','end'); L((210,385),(440,385)); pn(440,385,'VSS  2','start'); L((500,385),(660,385),c='w dash'); L((660,385),(1010,385)); pn(1010,385,'3  GND','start')
 F6=svg(1200,425,'STM32H743ZIT6 FDCAN1을 MCP2562FD 트랜시버를 거쳐 CAN 커넥터에 연결하는 회로')
 
+# ---------- UART 헤더, LED, 스위치 ----------
+B(30,30,190,600); T(125,58,'STM32H743ZIT6','middle','h')
+def hr(y,p,f,x1): pn(220,y,P(p),'end'); T(42,y+5,f,'start','s'); L((220,y),(x1,y))
+B(790,85,150,150); T(865,75,'J18  UART 헤더','middle','b')
+hr(140,'PA9','USART1_TX',468); R(490,140,'R26','1kΩ'); L((512,140),(790,140)); T(630,133,'UART1_TXD','middle','n'); arrow(770,140,1)
+hr(175,'PA10','USART1_RX',468); R(490,175,'R27','1kΩ'); L((512,175),(790,175)); T(630,168,'UART1_RXD','middle','n'); arrow(240,175,-1)
+dot(340,175); L((340,175),(340,212),(358,212)); B(358,205,44,14,'part'); T(410,217,'R28 10kΩ → +3V3','start','s')
+L((790,105),(660,105)); R(638,105,'R29','0Ω DNP'); L((616,105),(580,105)); T(572,110,'+3V3','end','n')
+for y,t in ((105,'1  3V3 (기본 개방)'),(140,'2  TX'),(175,'3  RX'),(210,'4  GND')): pn(790,y,t,'start')
+L((790,210),(740,210),(740,218)); gnd(740,218)
+T(965,140,'상대 장치의 RX로','start','s'); T(965,175,'상대 장치의 TX에서','start','s')
+for i,(p,f,rr,ld,t,k) in enumerate((('PE9','LED1_MCU','R20','LED1','LED1 녹색','MCU 동작'),('PE11','LED2_ETH','R21','LED2','LED2 황색','Ethernet 상태'),('PE13','LED3_SPARE','R22','LED3','LED3 적색','여분'))):
+    y=280+i*45; hr(y,p,f,468); R(490,y,rr,'1kΩ'); L((512,y),(600,y)); o.append(f'<polygon class="part" points="600,{y-9} 600,{y+9} 618,{y}"/>'); L((618,y-10),(618,y+10)); L((618,y),(690,y)); T(720,y+5,f'{t}: {k}','start','s')
+    if i<2: dot(690,y)
+L((690,280),(690,392)); gnd(690,392)
+for i,(p,rr,cc) in enumerate((('PE2','R23','C45'),('PE3','R24','C46'),('PE4','R25','C47'))):
+    y=470+i*62; n=i+1; hr(y,p,f'SW{n}_IN',900); T(300,y-7,f'SW{n}_IN','middle','n')
+    dot(420,y); L((420,y),(420,y-20)); L((420,y-20),(438,y-20)); B(438,y-27,44,14,'part'); T(490,y-15,f'{rr} 10kΩ → +3V3','start','s')
+    dot(700,y); L((700,y),(700,y+12)); L((688,y+12),(712,y+12)); L((688,y+19),(712,y+19)); L((700,y+19),(700,y+28)); gnd(700,y+28); T(720,y+24,f'{cc} 100 nF','start','s')
+    o.append(f'<circle cx="904" cy="{y}" r="4" class="nc"/><circle cx="944" cy="{y}" r="4" class="nc"/>'); L((902,y-12),(946,y-12)); L((924,y-12),(924,y-20)); L((948,y),(1000,y),(1000,y+8)); gnd(1000,y+8); T(1025,y+5,f'SW{n}','start','b')
+F7=svg(1200,650,'USART1 UART 헤더, LED 3개, 택트 스위치 3개를 STM32H743ZIT6에 연결하는 회로')
+
 def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
 wires=tbl(['신호','EVB 핀 (실크)','STM32H743ZIT6 핀 (번호)','방향','직렬 저항','비고'],[
 ['TX_EN','J1-1.1 (TXE)','PG11 (126) / AF11','MCU → PHY','33 Ω',''],
@@ -169,7 +191,29 @@ bom=tbl(['기호','값','용도','실장'],[
 ['R16','10 kΩ','STBY 풀다운 (기본값: 통신 가능)','실장'],
 ['R17, JP1','120 Ω 1/4 W, 2핀 점퍼','버스 종단','실장'],
 ['C7, C8 / C9','100 nF / 4.7 µF','U3 VDD, VIO 디커플링','실장'],
-['X1','25 MHz 크리스털 + 부하 커패시터','MCU HSE','실장']])
+['X1, C10, C11','25 MHz 크리스털, 12 pF','MCU HSE','실장'],
+['J18','2.54 mm 1×4 핀헤더','일반 UART (USART1)','실장'],
+['R26, R27','1 kΩ','UART 직렬, 역전류 제한','실장'],
+['R28','10 kΩ','UART RX 풀업 (선이 빠졌을 때 오수신 방지)','실장'],
+['R29','0 Ω','J18로 3.3 V 내보내기','DNP'],
+['LED1 / LED2 / LED3','녹색 / 황색 / 적색 0603','MCU 동작 / Ethernet / 여분','실장'],
+['R20–R22','1 kΩ','LED 전류 제한 (약 1.3 mA)','실장'],
+['SW1–SW3','6×6 mm 택트 스위치','사용자 스위치','실장'],
+['R23–R25, C45–C47','10 kΩ, 100 nF','스위치 풀업, 채터링 감소','실장'],
+['J16, F1, D12','2핀 단자대, PPTC 1.1 A, SMAJ5.0A','5 V 입력과 보호','실장'],
+['U4, C41–C44','AZ1117CH-3.3, 22 µF ×2 (C43은 탄탈), 100 nF ×2','5 V → 3.3 V','실장'],
+['D13, R19','녹색 LED, 1 kΩ','전원 표시','실장'],
+['J17 / SW4, C40 / JP2, R18','SWD 10핀 / 리셋 스위치, 100 nF / BOOT0 점퍼, 10 kΩ','디버그, 리셋, 부트','실장']])
+import csv,pathlib
+_b=list(csv.reader(open(pathlib.Path(__file__).resolve().parents[1]/'kicad_lan8770/LAN8770_H743_Board_BOM.csv',encoding='utf-8-sig')))[1:]
+bom_all=tbl(['번호','기호','1대','2대','값','사양','품번 예시','실장'],[[r[0],r[1],r[2],r[3],r[4],r[5],r[7],r[8]] for r in _b]).replace('<table>','<table class="bom">')
+n_fit=sum(int(r[2]) for r in _b if r[8]=='실장'); n_dnp=sum(int(r[2]) for r in _b)-n_fit
+io_t=tbl(['부품','STM32 핀 (번호)','동작','펌웨어 이름'],[
+['J18.2 / J18.3','PA9 (101) / PA10 (102)','USART1 TX / RX, AF7, 115200 8N1','<code>huart1</code>'],
+['LED1 녹색','PE9 (60)','1초 주기 점멸 = 정상, 빠른 점멸(1초에 5번) = 오류, 멈춤 = 펌웨어 정지','<code>LED1_MCU</code>'],
+['LED2 황색','PE11 (64)','꺼짐 = 링크 없음, 켜짐 = 링크 연결, 깜박임 = 송수신 중','<code>LED2_ETH</code>'],
+['LED3 적색','PE13 (66)','여분. <code>IO_Led3(1)</code>로 켬','<code>LED3_SPARE</code>'],
+['SW1 / SW2 / SW3','PE2 (1) / PE3 (2) / PE4 (3)','누르면 Low. 외부 풀업이 있으므로 내부 풀업은 필요 없음','<code>SW1_IN</code> – <code>SW3_IN</code>']])
 mcu_t=tbl(['핀 (번호)','연결'],[
 ['VDD (17, 30, 39, 52, 62, 72, 84, 108, 121, 131, 144)','3.3 V. 핀마다 100 nF, 전체에 10 µF 이상 추가'],
 ['VSS (16, 38, 51, 61, 83, 94, 107, 120, 130)','GND'],
@@ -343,7 +387,7 @@ html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="
 main{{max-width:1200px;margin:auto;padding:36px max(20px,3vw) 64px}}h1{{font-size:clamp(30px,4.4vw,46px);line-height:1.15;margin:0 0 14px;text-wrap:balance}}h2{{font-size:26px;line-height:1.3;margin:56px 0 12px;padding-top:18px;border-top:2px solid var(--ink)}}h3{{font-size:19px;margin:28px 0 8px}}p,li{{max-width:46em}}p{{margin:0 0 12px}}li{{margin-bottom:8px}}a{{color:var(--blue)}}
 .key{{background:var(--pale);margin:22px 0;padding:18px 22px}}.key ul,.key ol{{margin:0;padding-left:1.3em}}.key li:last-child{{margin:0}}
 figure{{margin:22px 0}}figcaption{{color:var(--mut);font-size:15px;margin-top:8px}}.scroll,pre{{overflow-x:auto}}svg{{display:block;width:100%;min-width:860px;height:auto}}
-table{{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45;margin:12px 0}}th{{text-align:left;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0;white-space:nowrap}}td{{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top;min-width:86px}}
+table{{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45;margin:12px 0}}th{{text-align:left;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0;white-space:nowrap}}td{{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top;min-width:86px}}.bom td:nth-child(1),.bom td:nth-child(3),.bom td:nth-child(4),.bom td:nth-child(8){{min-width:0;white-space:nowrap}}.bom td:nth-child(2){{width:20%}}.bom td:nth-child(6){{width:34%;min-width:180px}}
 pre{{background:var(--pale);padding:18px;font:13.5px/1.55 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",Pretendard,monospace}}code{{font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;overflow-wrap:anywhere}}
 button{{font:inherit;min-height:44px;padding:0 18px;border:0;background:var(--blue);color:var(--bg);cursor:pointer}}button:focus-visible{{outline:3px solid var(--red);outline-offset:2px}}
 text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{font-weight:600}}.s{{font-size:13px;fill:var(--mut)}}.n{{font-size:13px;fill:var(--blue);font-weight:600}}
@@ -351,7 +395,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 @media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw,#pins{{break-before:page;border:0}}thead{{display:table-header-group}}}}
 </style></head><body><main>
 <h1>EVB-LAN8770-RMII를 STM32H743ZIT6에 연결하기</h1>
-<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다. PC 모니터링용 USB 시리얼 포트와 CAN FD 포트를 함께 넣었습니다.</p>
+<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다. PC 모니터링용 USB 시리얼 포트, CAN FD 포트, 일반 UART 헤더, LED 3개, 스위치 3개를 함께 넣었습니다.</p>
 <div class="key"><ul>
 <li><strong>EVB에는 클록원이 없습니다.</strong> 50 MHz 하나를 EVB CLK(J1-1.8)와 STM32 PA1에 함께 넣으세요.</li>
 <li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 보드에 1.27 mm 피치 암소켓을 넣으세요. 2.54 mm 소켓은 맞지 않습니다.</li>
@@ -419,6 +463,30 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <li>Normal 모드로 바꾸고 CAN FD를 지원하는 USB-CAN 어댑터를 연결합니다. 상대가 없으면 응답(ACK)이 없어 송신 오류가 쌓이는 것이 정상입니다.</li>
 <li>ID 0x123 메시지가 어댑터에 1초마다 보이는지, 어댑터에서 보낸 메시지가 시리얼 화면에 나오는지 확인합니다.</li></ol>
 
+<h2>일반 UART, LED, 스위치</h2>
+<p>모두 비어 있던 핀에 배정했습니다. RMII, USB 시리얼, CAN FD와 동시에 쓸 수 있습니다.</p>
+<figure><div class="scroll">{F7}</div><figcaption>그림 6. UART 헤더, LED, 스위치 회로. LED는 High에서 켜지고, 스위치는 누르면 Low입니다.</figcaption></figure>
+{io_t}
+<h3>UART 헤더 J18</h3>
+<ul><li><strong>3.3 V 신호입니다.</strong> RS-232(±수 V) 장치나 5 V 장치를 직접 연결하지 마세요. RS-232에는 MAX3232 같은 변환 칩이 필요합니다.</li>
+<li><strong>TX와 RX는 교차로 연결합니다.</strong> J18의 TX(2번)는 상대의 RX로, RX(3번)는 상대의 TX로 갑니다. GND(4번)도 꼭 연결하세요.</li>
+<li><strong>1번 핀은 기본으로 비어 있습니다.</strong> 센서처럼 전원을 받아 쓰는 장치에만 R29(0 Ω)를 실장해 3.3 V를 내보내세요. 상대가 자체 전원을 쓰면 비워 두어야 전원끼리 충돌하지 않습니다.</li>
+<li><strong>펌웨어 다운로드에도 쓸 수 있습니다.</strong> PA9, PA10은 STM32 내장 부트로더의 USART1 핀입니다. JP2를 닫고 리셋한 뒤 3.3 V USB-UART 어댑터와 STM32CubeProgrammer로 연결합니다. 사용 전에 ST AN2606에서 칩 버전별 조건을 확인하세요.</li>
+<li>R26, R27의 1 kΩ은 한쪽 전원만 켜졌을 때 흐르는 전류를 줄입니다. 1 Mbps를 넘겨 쓰려면 100 Ω으로 낮추고 파형을 확인하세요.</li></ul>
+<h3>LED와 스위치</h3>
+<ul><li><strong>LED 밝기:</strong> Vf 2 V 기준 약 1.3 mA입니다. 어두우면 470 Ω(약 2.8 mA)으로 바꾸세요. 청색, 백색이나 Vf가 3 V에 가까운 녹색 LED는 3.3 V에서 매우 어두우므로 피합니다.</li>
+<li><strong>색 구분:</strong> 이 보드에는 전원 LED D13(녹색)도 있습니다. 실크에 PWR, MCU, ETH, USER를 표시하세요.</li>
+<li><strong>스위치:</strong> 10 kΩ과 100 nF가 채터링을 줄이고, 펌웨어가 20 ms 동안 한 번 더 확인합니다.</li>
+<li><strong>인터럽트:</strong> 필요하면 PE2, PE3, PE4를 EXTI2, 3, 4로 바꿀 수 있습니다. PHY_nINT(PD15, EXTI15)와 겹치지 않습니다.</li>
+<li><strong>리셋 스위치는 SW4입니다.</strong> 사용자 스위치를 SW1–SW3으로 맞추면서 번호를 바꿨습니다.</li></ul>
+<h3>스위치 기능 넣기</h3>
+<p>함께 제공한 펌웨어의 <code>main.c</code> USER CODE 4에 아래처럼 쓰면 됩니다. 지금은 아무 기능도 배정하지 않았습니다.</p>
+<pre>void IO_OnKey(uint8_t n)          /* n = 1, 2, 3: 누를 때 한 번 호출 */
+{{
+  if (n == 1) IO_Led3(1);         /* SW1: LED3 켜기 */
+  if (n == 2) IO_Led3(0);         /* SW2: LED3 끄기 */
+}}</pre>
+
 <h2>50 MHz 클록 만들기</h2>
 <p>STM32H7의 RMII REF_CLK(PA1)는 <strong>입력</strong>이고, LAN8770도 이 보드에서 REFCLKIN <strong>입력</strong>으로 설정되어 있습니다. 양쪽 모두 클록을 받는 쪽이므로 하나의 공통 클록이 필요합니다. LAN8770에도 50 MHz 출력(REFCLK, 14번 핀)이 있지만 이 EVB에서는 연결되어 있지 않습니다.</p>
 {clk}
@@ -430,7 +498,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <p>RXD0, RXD1, CRS_DV, RX_ER은 리셋이 풀릴 때 설정값(스트랩)으로 읽힙니다. STM32 쪽 내부 풀업/풀다운을 끄고, 리셋 중에 이 핀들을 출력으로 구동하지 마세요.</p>
 <p><strong>J6을 열고 외부 VBAT를 쓸 때:</strong> LAN8770의 VBAT는 <strong>2.5–3.3 V</strong> 전원 입력입니다. 이름이 VBAT라도 12 V 차량 배터리를 직접 연결하면 안 됩니다. ENABLE, INH, WAKE_IN은 모두 VBAT 전원 영역에 속합니다.</p>
 <h2>시험 구성</h2>
-<figure><div class="scroll">{F3}</div><figcaption>그림 6. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
+<figure><div class="scroll">{F3}</div><figcaption>그림 7. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
 <p>T1 구간은 100 Ω 꼬임쌍선 한 쌍으로 연결하며, Product Brief의 지원 거리는 15 m 이상입니다. 처음에는 1 m 이내로 시험하세요.</p>
 <h3>준비물</h3>
 <p>100BASE-T1 ↔ 100BASE-TX 미디어 컨버터, 꼬임쌍선, 오실로스코프(대역폭 200 MHz 이상 권장)</p>
@@ -454,6 +522,11 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <li><code>printf</code>는 전송이 끝날 때까지 기다리므로 인터럽트 안에서는 호출하지 마세요.</li>
 <li>H743에서는 DMA 디스크립터와 버퍼를 D2 SRAM(예: SRAM3, 0x30040000)에 두고 MPU로 캐시를 끄세요. DTCM에 두면 Ethernet DMA가 접근하지 못합니다.</li>
 <li>이 코드는 스트랩 기본값으로 배선과 링크를 확인하는 최소 구성입니다. AN3576은 레지스터 순서를 직접 만들지 말고 <strong>검증된 드라이버를 기반으로</strong> 하라고 권합니다. 본격 시험에는 LAN8770을 지원하고 OS에 의존하지 않는 C 코드인 Microchip <strong>MEPA API</strong>를 이식하거나, AFE·DSP 초기화 값이 들어 있는 Linux <code>microchip_t1.c</code>를 참고하세요.</li></ul>
+
+<h2>전체 부품표 (BOM)</h2>
+<p>KiCad 회로도에서 자동으로 뽑았습니다. 보드 한 대에 실장 {n_fit}개, 미실장 {n_dnp}개이고, PC 간 시험에는 두 대 분량이 필요합니다. 풋프린트는 함께 드린 엑셀 파일에 있습니다. 품번은 예시이므로 재고와 데이터시트를 확인한 뒤 확정하세요.</p>
+{bom_all}
+<p>별도 준비(2대 시험): EVB-LAN8770-RMII 2개, 100 Ω 꼬임쌍선 1쌍, USB-C 케이블 2개, 5 V 1 A 전원 2개, ST-LINK</p>
 
 <h2>안 될 때</h2>
 {faults}

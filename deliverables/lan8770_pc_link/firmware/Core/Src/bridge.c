@@ -1,4 +1,5 @@
 #include "bridge.h"
+#include "io.h"
 #include "lan8770.h"
 #include <string.h>
 
@@ -297,13 +298,18 @@ void Bridge_Task(void)
   uart_poll();
 }
 
+uint8_t  Bridge_Link(void)     { return st.link; }
+uint8_t  Bridge_Error(void)    { return st.err; }
+uint32_t Bridge_EthCount(void) { return st.eth_tx + st.eth_rx; }
+
 void Bridge_Fatal(uint8_t err)
 {
   if (uart == NULL) { __disable_irq(); while (1) { } }
   st.err = err;
   st.link = 0;
   while (1) {                               /* PC 프로그램에 원인을 계속 알린다 */
+    uint32_t t = HAL_GetTick();
     send_status(0);
-    HAL_Delay(500);
+    while (HAL_GetTick() - t < 500u) IO_Task();
   }
 }

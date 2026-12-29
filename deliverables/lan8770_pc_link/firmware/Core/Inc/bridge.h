@@ -20,5 +20,8 @@ void Bridge_Init(UART_HandleTypeDef *huart);        /* MX_USART3_UART_Init() 다
 void Bridge_EthPreInit(ETH_HandleTypeDef *heth);    /* MX_ETH_Init() 안, HAL_ETH_Init() 직전 */
 void Bridge_Start(ETH_HandleTypeDef *heth);         /* MX_ETH_Init() 다음 */
 void Bridge_Task(void);                             /* while(1)에서 반복 호출 */
+uint8_t  Bridge_Link(void);                         /* 1 = T1 링크 연결 */
+uint8_t  Bridge_Error(void);                        /* BRIDGE_OK 또는 오류 번호 */
+uint32_t Bridge_EthCount(void);                     /* 이더넷 송수신 프레임 수 */
 void Bridge_Fatal(uint8_t err);                     /* Error_Handler()에서 호출, 반환하지 않음 */
 #endif

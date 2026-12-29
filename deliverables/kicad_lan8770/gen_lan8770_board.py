@@ -111,7 +111,7 @@ class Sheet:
         for a,b in segs: out.append(f'(wire (pts (xy {f(a[0])} {f(a[1])}) (xy {f(b[0])} {f(b[1])})) (stroke (width 0) (type default)) (uuid {U()}))')
         libs='\n'.join(SYM[k].replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{k}"',1) for k in sorted(s.libs))
         open(f'{OUT}/{s.file}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {U()})\n(paper "{s.paper}")\n{tb(s.title)}\n(lib_symbols\n{libs}\n)\n'+'\n'.join(out+s.o)+'\n)\n')
-def tb(t): return f'(title_block (title "{t}") (date "2026-12-28") (rev "0.1") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
+def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.2") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
 FPX={'C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
 def R(s,ref,val,x,y,rot=90,dnp=False,fp=None): s.comp(ref,'Device','R',val,x,y,rot,fp=fp or FP['R'],dnp=dnp)
 def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
@@ -132,16 +132,17 @@ for n,net in ((25,'NRST'),(138,'BOOT0'),(32,'VDDA'),(23,'OSC_IN'),(24,'OSC_OUT')
 a=m.p('U1',143); m.w(a,(66,27)); m.pwr((66,27),'+3V3',90)
 MCU=[(126,'RMII_TX_EN','l','output'),(128,'RMII_TXD0','l','output'),(74,'RMII_TXD1','r','output'),(35,'REF_CLK','r','input'),(45,'RMII_RXD1','r','input'),(44,'RMII_RXD0','r','input'),(43,'RMII_CRS_DV','r','input'),
  (27,'MDC','r','output'),(36,'MDIO','r','bidirectional'),(86,'PHY_nINT','r','input'),(85,'MCU_PHY_nRST','r','output'),(99,'MCO2','r','output'),(77,'MCU_TX','r','output'),(78,'MCU_RX','r','input'),(115,'CAN_TX','r','output'),(114,'CAN_RX','r','input'),(117,'CAN_STBY','r','output'),
+ (101,'UART1_TX','r','output'),(102,'UART1_RX','r','input'),(60,'LED1_MCU','l','output'),(64,'LED2_ETH','l','output'),(66,'LED3_SPARE','l','output'),(1,'SW1_IN','l','input'),(2,'SW2_IN','l','input'),(3,'SW3_IN','l','input'),
  (118,'MCU_PHY_EN','r','output'),(119,'MCU_WAKE_IN','r','output'),(122,'MCU_INH','r','input')]
 for n,net,sd,sh in MCU: m.stub('U1',n,net,sd,2,True,sh)
 for n,net in ((105,'SWDIO'),(109,'SWCLK'),(133,'SWO')): m.stub('U1',n,net,'r',2)
 m.nc('U1')
 # reset
 m.box(6,8,46,16,'Reset')
-m.comp('SW1','Switch','SW_Push','RESET',22,15,90,fp='Button_Switch_SMD:SW_SPST_B3U-1000P',rt=(24.5,14.5),vt=(24.5,15.5),just='left')
+m.comp('SW4','Switch','SW_Push','RESET',22,15,90,fp='Button_Switch_SMD:SW_SPST_B3U-1000P',rt=(24.5,14.5),vt=(24.5,15.5),just='left')
 m.comp('C40','Device','C','100n',34,15,fp=FP['C'])
-m.w((14,11.5),(34,11.5),m.p('C40',1)); m.w((22,11.5),m.p('SW1',2)); m.lab((14,11.5),'NRST','l')
-m.w(m.p('SW1',1),(22,19),(34,19),m.p('C40',2)); m.pwr((28,19),'GND')
+m.w((14,11.5),(34,11.5),m.p('C40',1)); m.w((22,11.5),m.p('SW4',2)); m.lab((14,11.5),'NRST','l')
+m.w(m.p('SW4',1),(22,19),(34,19),m.p('C40',2)); m.pwr((28,19),'GND')
 # boot
 m.box(6,26,46,16,'Boot select')
 m.comp('JP2','Jumper','Jumper_2_Open','BOOT0 = 1',22,31,0,fp='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',rt=(22,29),vt=(22,32.5),just='')
@@ -172,7 +173,7 @@ m.text(140,43,'C38: VBAT  C39: VDD33_USB\nC31, C32: bulk')
 m.box(112,57,48,18,'VDDA / VREF+ filter')
 m.comp('FB3','Device','FerriteBead','600R@100MHz',122,63,90,fp=FP['FB']); m.w((117,63),m.p('FB3',1)); m.pwr((117,63),'+3V3')
 m.w(m.p('FB3',2),(131,63)); m.caps(131,8,63,[('C35','1u'),('C36','100n'),('C37','100n')],None); m.w((147,63),(152,63)); m.lab((152,63),'VDDA','r'); m.flag((127,63))
-m.text(113,79,'Pins not drawn with a net are free for later use.\nPD4, PD5, PD6 are reserved for the optional TC10 signals.')
+m.text(113,79,'Pins marked X are free for later use.\nPD4, PD5, PD6 are reserved for the optional TC10 signals.')
 
 # =============================== 2. ETH ===============================
 e=Sheet('eth','2 EVB-LAN8770-RMII socket and 50 MHz clock','A3')
@@ -276,11 +277,33 @@ R(q,'R19','1k',90,26.5,0); q.comp('D13','Device','LED','PWR',90,30.5,90,fp='LED_
 q.w((90,24),q.p('R19',1)); q.w(q.p('R19',2),q.p('D13',2)); q.w(q.p('D13',1),(90,34))
 q.text(8,43,'+5V: CAN transceiver and 3V3 regulator only.\nU4 dissipates (5 - 3.3) x I: about 0.7 W at 0.4 A, so give its tab a copper area.\nD12 + F1: overvoltage and reverse polarity protection.')
 
-SH=[q,m,e,u,c]
+# =============================== 6. IO ===============================
+d=Sheet('io','6 UART header, LEDs and user switches','A4')
+d.box(6,8,52,30,'UART header (USART1, 3.3 V logic)')
+d.comp('J18','Connector_Generic','Conn_01x04','UART',46,20,fp='Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical',rt=(48,20),vt=(48,21))
+R(d,'R29','0R',30,14,dnp=True); d.w((25,14),d.p('R29',1)); d.pwr((25,14),'+3V3'); d.w(d.p('R29',2),(41,14),(41,19),d.p('J18',1))
+R(d,'R26','1k',30,20); d.w((20,20),d.p('R26',1)); d.lab((20,20),'UART1_TX','l',True,'input'); d.w(d.p('R26',2),d.p('J18',2)); d.lab((34,20),'UART1_TXD','r')
+R(d,'R27','1k',30,24); d.w((20,24),d.p('R27',1)); d.lab((20,24),'UART1_RX','l',True,'output'); d.w(d.p('R27',2),(41,24),(41,21),d.p('J18',3)); d.lab((34,24),'UART1_RXD','r')
+R(d,'R28','10k',24,27.5,0); d.w((24,24),d.p('R28',1)); d.w(d.p('R28',2),(24,31),(19,31)); d.pwr((19,31),'+3V3')
+d.w(d.p('J18',4),(44,24)); d.pwr((44,24),'GND')
+d.text(8,36,'J18: 1 3V3 (open, fit R29 to power a sensor), 2 TX, 3 RX, 4 GND. Not RS-232, not 5 V.')
+d.box(61,8,48,30,'Status LEDs (high = on)')
+for i,(ref,net,val,rr) in enumerate((('LED1','LED1_MCU','GREEN MCU','R20'),('LED2','LED2_ETH','YELLOW ETH','R21'),('LED3','LED3_SPARE','RED SPARE','R22'))):
+    y=15+i*7; R(d,rr,'1k',82,y); d.w((74,y),d.p(rr,1)); d.lab((74,y),net,'l',True,'input')
+    d.comp(ref,'Device','LED',val,91,y,180,fp='LED_SMD:LED_0603_1608Metric',rt=(91,y-1.9),vt=(91,y+1.7),just=''); d.w(d.p(rr,2),d.p(ref,2)); d.w(d.p(ref,1),(98,y))
+d.w((98,15),(98,32)); d.pwr((98,32),'GND')
+d.box(6,41,103,22,'User switches (pressed = low)')
+for i in range(3):
+    x=20+i*33; net=f'SW{i+1}_IN'; ref=f'SW{i+1}'; rr=f'R{23+i}'; cc=f'C{45+i}'
+    R(d,rr,'10k',x,48,0); d.pwr((x,45.5),'+3V3'); d.w((x,45.5),d.p(rr,1)); d.w(d.p(rr,2),(x,52)); d.w((x-4,52),(x+10,52)); d.lab((x-4,52),net,'l',True,'output')
+    d.comp(ref,'Switch','SW_Push','USER',x,55.5,90,fp='Button_Switch_THT:SW_PUSH_6mm',rt=(x+2.5,55),vt=(x+2.5,56),just='left'); d.w((x,52),d.p(ref,2)); d.w(d.p(ref,1),(x,59))
+    d.comp(cc,'Device','C','100n',x+10,55.5,fp=FP['C']); d.w((x+10,52),d.p(cc,1)); d.w(d.p(cc,2),(x+10,59),(x,59)); d.pwr((x+5,59),'GND')
+
+SH=[q,m,e,u,c,d]
 for s in SH: s.dump()
 # =============================== root ===============================
 o=[]
-desc={'power':'5 V input, 3V3 LDO','mcu':'STM32H743ZIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD'}
+desc={'power':'5 V input, 3V3 LDO','mcu':'STM32H743ZIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3'}
 for i,s in enumerate(SH):
     x,y=10+(i%3)*34,16+(i//3)*22
     o.append(f'(sheet (at {f(x)} {f(y)}) (size {f(28)} {f(12)}) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0)) (uuid {s.uuid})\n (property "Sheetname" "{s.file}" (at {f(x)} {f(y-.3)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)))\n (property "Sheetfile" "{s.file}.kicad_sch" (at {f(x)} {f(y+12.3)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n (instances (project "{P}" (path "/{ROOT}" (page "{i+2}")))))')
@@ -289,3 +312,4 @@ o.append(f'(text "Sheets are connected by global labels and power symbols.\\nRef
 open(f'{OUT}/{P}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {ROOT})\n(paper "A4")\n{tb("LAN8770 test board")}\n(lib_symbols)\n'+'\n'.join(o)+'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{P}.kicad_pro','w').write(json.dumps({"meta":{"filename":P+".kicad_pro","version":1},"schematic":{"drawing":{"default_line_thickness":6.0}},"sheets":[[ROOT,""]]+[[s.uuid,s.file] for s in SH]},indent=2))
 assert len({p[0] for p in PARTS})==len(PARTS); print(len(PARTS),'parts')
+from bom import write_bom; write_bom(PARTS,os.path.dirname(OUT))
