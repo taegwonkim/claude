@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAN8770 보드 상세 회로도</title>
+<meta name="claude:search" content="STM32H743VIT6와 EVB-LAN8770-RMII 시험 보드의 전체 회로도 뷰어. 전원, MCU, 이더넷, USB 시리얼, CAN FD, UART, RS-485 시트를 한 장에 펼쳐 확대하고, 배선을 누르면 같은 신호가 모든 시트에서 표시된다. 부품 번호, 신호, 핀을 검색한다. KiCad 회로도 뷰어, schematic viewer.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ec);--sub:light-dark(#5a5a56,#b3b3ac);--desk:light-dark(#d8d8d4,#0f0f0e);--paper:light-dark(#fff,#1f1f1d);--rule:light-dark(#d8d8d4,#3a3a37);--mark:light-dark(#ffe600,#8a7a00);--sym:light-dark(#840000,#f0998c);--ref:light-dark(#006464,#6fd0ca);--num:light-dark(#a90000,#ff8f80);--lab:light-dark(#0f0f0f,#f1f1ec);--note:light-dark(#0000c2,#a5b0ff);--wire:light-dark(#008a00,#5fcf6e);--body:light-dark(#ffffd6,#2b2a20);--x:light-dark(#e6090d,#ff5c5c);--dim:light-dark(#6e6e6a,#8a8a84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 340px;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+header{grid-column:1/-1;display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;padding:10px 16px 6px}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:700}header p{margin:0;color:var(--sub);font-size:14px;flex:1 1 200px}
+form{position:relative;flex:0 1 320px}input{width:100%;height:44px;border:1px solid var(--ink);background:var(--bg);color:inherit;font:inherit;padding:0 12px;border-radius:0}
+#found{position:absolute;z-index:5;top:46px;left:0;right:0;background:var(--bg);border:1px solid var(--ink);max-height:50vh;overflow:auto;margin:0;padding:0}
+#found button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);min-height:44px;padding:6px 12px}#found small{color:var(--sub);display:block;font-size:13px}#found p{margin:0;padding:12px}
+nav{grid-column:1/-1;display:flex;overflow-x:auto;padding:0 8px;border-bottom:1px solid var(--ink)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--ink);min-height:44px;padding:0 12px;cursor:pointer;border-radius:0}
+nav button{flex:none;border:0;border-bottom:4px solid transparent}nav button[aria-pressed=true]{border-bottom-color:var(--ink);font-weight:700}
+button:focus-visible,input:focus-visible,#view:focus-visible{outline:3px solid light-dark(#0050d8,#8ab4ff);outline-offset:-3px}
+#view{position:relative;background:var(--desk);overflow:hidden;touch-action:none;cursor:grab}#view.drag{cursor:grabbing}
+#view>svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;background:var(--bg)}#zoom button{min-width:44px;margin-left:-1px}
+aside{overflow:auto;padding:16px;border-left:1px solid var(--ink)}
+aside h2{font-size:24px;line-height:1.15;margin:0 0 8px}aside h3{font-size:16px;margin:20px 0 6px}aside p{margin:0 0 10px}aside ul{margin:0;padding-left:18px}aside li{margin:4px 0}
+dl{display:grid;grid-template-columns:5em 1fr;gap:4px 8px;margin:0;font-size:15px}dt{color:var(--sub)}dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:3px 6px 3px 0;border-bottom:1px solid var(--rule);vertical-align:middle}th{color:var(--sub);font-weight:500}
+.go{border:0;padding:4px 0;min-height:32px;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--dim)}.chips{display:flex;flex-wrap:wrap;gap:0 14px}.chips .go{min-width:32px;min-height:40px}
+.dnp{display:inline-block;background:var(--mark);padding:0 8px;font-weight:700}#back{margin-bottom:12px}
+.paper{fill:var(--paper)}.title{font-weight:700;font-size:9px;fill:var(--ink)}
+.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}.ink text{stroke:none}
+.c840000{stroke:var(--sym);fill:var(--sym)}.c006464{stroke:var(--ref);fill:var(--ref)}.cA90000{stroke:var(--num);fill:var(--num)}.c0F0F0F,.c000000{stroke:var(--lab);fill:var(--lab)}.c0000C2{stroke:var(--note);fill:var(--note)}.cFFFFC2{stroke:var(--body);fill:var(--body)}.c009600{stroke:var(--wire);fill:var(--wire)}.cE6090D{stroke:var(--x);fill:var(--x)}.c9B9B98,.c939390{stroke:var(--dim);fill:var(--dim)}.c000084{stroke:var(--note);fill:var(--note)}
+.ink path.f.c840000{fill:var(--sym)}.ink path.f.cFFFFC2{fill:var(--body)}.ink path.f.c009600{fill:var(--wire)}.ink path.f.c006464{fill:var(--ref)}.ink path.f.c0F0F0F{fill:var(--lab)}
+.mark path{fill:none;stroke:var(--mark);stroke-width:var(--hw,2);stroke-linecap:round;stroke-linejoin:round}.mark rect{fill:var(--mark);stroke:var(--mark);stroke-width:calc(var(--hw,2) - 2)}
+.hit *{fill:transparent;stroke:transparent;cursor:pointer}.hit path{fill:none;stroke-width:2;pointer-events:stroke}.hit .p:hover{stroke:var(--ink);stroke-width:.35}.hit path:hover{stroke:var(--mark);stroke-opacity:.6}
+@media(max-width:760px){body{grid-template:auto auto minmax(0,1.25fr) minmax(0,1fr)/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--ink)}header p{display:none}form{flex:1 1 100%}h1{font-size:20px}}
+</style></head><body>
+<header><h1>LAN8770 보드 상세 회로도</h1><p>STM32H743VIT6 + EVB-LAN8770-RMII, rev <span id="rev">0.5</span>. 실제 보드에서는 아직 확인하지 않은 설계입니다.</p>
+<form role="search"><input id="q" type="search" autocomplete="off" aria-label="부품, 신호, 핀 검색" placeholder="검색: R30, MDIO, PB11"><div id="found" hidden></div></form></header>
+<nav aria-label="시트"></nav>
+<div id="view" tabindex="0" role="application" aria-label="회로도. 화살표 키로 이동, 더하기와 빼기로 확대와 축소, 0으로 전체 보기"><svg><g id="world"><!--SVG--></g></svg>
+<div id="zoom"><button id="in" type="button" aria-label="확대">＋</button><button id="out" type="button" aria-label="축소">－</button><button id="fit" type="button">맞춤</button><button id="full" type="button">전체 화면</button></div></div>
+<aside id="side" aria-live="polite"></aside>
+<script>{
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',view=$('#view'),world=$('#world'),side=$('#side'),svg=$('#view>svg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byNum=(a,b)=>a.localeCompare(b,'en',{numeric:true});
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const G=id=>document.getElementById('s-'+id);
+let cur='all',x=0,y=0,k=1,anim=0;
+
+// 누를 수 있는 층: 부품 상자 위에 배선을 얹는다
+for(const id of D.order){const s=D.sheets[id],h=G(id).querySelector('.hit'),f=document.createDocumentFragment();
+  for(const [r,a,b,w,H] of s.parts){const e=el('rect',{class:'p',x:a,y:b,width:w,height:H,'data-part':r});e.append(Object.assign(el('title',{}),{textContent:r+' '+D.parts[r].v}));f.append(e)}
+  for(const [n,p] of s.nets){const e=el('path',{d:p,'data-net':n});e.append(Object.assign(el('title',{}),{textContent:D.nets[n][0]}));f.append(e)}
+  for(const [n,a,b,w,H] of s.hits)f.append(el('rect',{x:a,y:b,width:w,height:H,'data-net':n}));
+  h.append(f)}
+
+// ---- 이동과 확대 ----
+const kfit=()=>Math.min(view.clientWidth/D.size[0],view.clientHeight/D.size[1])*.94;
+const put=()=>{world.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);world.style.setProperty('--hw',Math.max(2,7/k).toFixed(1))};
+const box=(a,b,w,h)=>{const W=view.clientWidth,H=view.clientHeight,m=W<600?12:28,K=Math.min((W-2*m)/w,(H-2*m)/h,14);return[W/2-(a+w/2)*K,H/2-(b+h/2)*K,K]};
+function fly(t){cancelAnimationFrame(anim);const f=[x,y,k],W=view.clientWidth/2,H=view.clientHeight/2;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){[x,y,k]=t;put();return}
+  const c0=[(W-f[0])/f[2],(H-f[1])/f[2]],c1=[(W-t[0])/t[2],(H-t[1])/t[2]],s=performance.now();
+  const step=n=>{const p=Math.min(1,Math.max(0,n-s)/350),e=1-(1-p)**3;k=f[2]*(t[2]/f[2])**e;const r=Math.abs(t[2]-f[2])<1e-6?e:(1/f[2]-1/k)/(1/f[2]-1/t[2]);x=W-(c0[0]+(c1[0]-c0[0])*r)*k;y=H-(c0[1]+(c1[1]-c0[1])*r)*k;put();if(p<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step)}
+const sheetBox=id=>id==='all'?box(0,0,...D.size):box(D.sheets[id].at[0],D.sheets[id].at[1]-14,D.sheets[id].box[2],D.sheets[id].box[3]+14);
+function zoom(f,cx=view.clientWidth/2,cy=view.clientHeight/2){cancelAnimationFrame(anim);const n=Math.max(kfit()*.7,Math.min(40,k*f));x=cx-(cx-x)*n/k;y=cy-(cy-y)*n/k;k=n;put()}
+view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect(),d=e.deltaY*(e.deltaMode===1?16:1);zoom(Math.exp(-Math.max(-120,Math.min(120,d))*(e.ctrlKey?.01:.002)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const P=new Map();let moved=0,start=null;
+svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){moved=0;start=e.target.closest('[data-part],[data-net]')}else moved=99});
+addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+  if(P.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>5){x+=n[0]-o[0];y+=n[1]-o[1];view.classList.add('drag');put()}}
+  else{const q=[...P].find(([i])=>i!==e.pointerId)[1],r=view.getBoundingClientRect(),d=p=>Math.hypot(p[0]-q[0],p[1]-q[1]);x+=(n[0]-o[0])/2;y+=(n[1]-o[1])/2;zoom(d(n)/Math.max(1,d(o)),(n[0]+q[0])/2-r.left,(n[1]+q[1])/2-r.top)}
+  P.set(e.pointerId,n)});
+const up=e=>{if(!P.delete(e.pointerId)||P.size)return;view.classList.remove('drag');if(e.type==='pointerup'&&moved<=5){if(start)start.dataset.part?part(start.dataset.part):net(start.dataset.net);else if(sel){clear();sheetInfo()}}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+view.addEventListener('dblclick',e=>{const r=view.getBoundingClientRect();if(e.target.closest('#zoom'))return;zoom(2,e.clientX-r.left,e.clientY-r.top)});
+view.addEventListener('keydown',e=>{const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(m){x+=m[0];y+=m[1];put()}else if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='0')open('all');else return;e.preventDefault()});
+$('#in').onclick=()=>zoom(1.5);$('#out').onclick=()=>zoom(1/1.5);$('#fit').onclick=()=>fly(sheetBox(cur));
+$('#full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
+if(!document.documentElement.requestFullscreen)$('#full').hidden=true;
+
+// ---- 선택과 설명 ----
+let sel=null;
+function clear(){sel=null;for(const m of document.querySelectorAll('.mark'))m.replaceChildren()}
+const go=(kind,v,t)=>`<button class="go" type="button" data-go-${kind}="${esc(v)}">${esc(t)}</button>`;
+const back=()=>`<button id="back" type="button">← ${cur==='all'?'전체 설명':esc(D.sheets[cur].s)+' 설명'}</button>`;
+function markNet(n){for(const id of D.order){const s=D.sheets[id],m=G(id).querySelector('.mark');for(const [q,p] of s.nets)if(q===n)m.append(el('path',{d:p}));for(const [q,a,b,w,h] of s.hits)if(q===n)m.append(el('rect',{x:a,y:b,width:w,height:h}))}}
+function net(n){clear();sel=n;markNet(n);const [name,why]=D.nets[n],by={};
+  for(const [r,p] of Object.entries(D.parts))for(const q of p.p)if(q[2]===n)(by[p.t]??=[]).push([r,q[0],q[1]]);
+  side.innerHTML=back()+`<h2>${esc(name)}</h2><p>${esc(why)}</p>`+D.order.filter(t=>by[t]).map(t=>`<h3>${go('sheet',t,D.sheets[t].s)}</h3><table><tr><th>부품</th><th>핀</th><th>이름</th></tr>${by[t].sort((a,b)=>byNum(a[0],b[0])).map(q=>`<tr><td>${go('part',q[0],q[0])}</td><td>${esc(q[1])}</td><td>${esc(q[2])}</td></tr>`).join('')}</table>`).join('');side.scrollTop=0}
+function part(r,move){clear();sel=r;if(move)tab(D.parts[r].t);const p=D.parts[r],s=D.sheets[p.t],b=s.parts.find(q=>q[0]===r);
+  G(p.t).querySelector('.mark').append(el('rect',{x:b[1]-.8,y:b[2]-.8,width:b[3]+1.6,height:b[4]+1.6}));
+  const used=p.p.filter(q=>q[2]),free=p.p.filter(q=>!q[2]);
+  side.innerHTML=back()+`<h2>${esc(r)}</h2><p>${p.d?'<span class="dnp">미실장</span> ':''}${esc(p.w)}</p><dl><dt>값</dt><dd>${esc(p.v)}</dd><dt>사양</dt><dd>${esc(p.s)}</dd>${p.m!=='-'?`<dt>품번 예시</dt><dd>${esc(p.m)}</dd>`:''}<dt>풋프린트</dt><dd>${esc(p.f)}</dd><dt>시트</dt><dd>${go('sheet',p.t,s.s)}</dd></dl>
+  <h3>핀 연결</h3><table><tr><th>핀</th><th>이름</th><th>신호</th></tr>${used.map(q=>`<tr><td>${esc(q[0])}</td><td>${esc(q[1])}</td><td>${go('net',q[2],D.nets[q[2]][0])}</td></tr>`).join('')}</table>${free.length?`<h3>연결하지 않은 핀 ${free.length}개</h3><p>${free.map(q=>esc(q[1]?q[1]+'('+q[0]+')':q[0])).join(', ')}</p>`:''}`;side.scrollTop=0;
+  if(move){const w=Math.max(b[3]*1.6,70),h=Math.max(b[4]*1.3,50);fly(box(s.at[0]-s.box[0]+b[1]+b[3]/2-w/2,s.at[1]-s.box[1]+b[2]+b[4]/2-h/2,w,h))}}
+function sheetInfo(){side.scrollTop=0;if(cur==='all'){const n=Object.keys(D.parts).length,d=Object.values(D.parts).filter(p=>p.d).length;
+    side.innerHTML=`<h2>회로도 보는 법</h2><p>일곱 시트를 한 장에 펼쳤습니다. 시트 이름을 누르면 그 회로로 확대됩니다.</p><ul><li><strong>배선이나 신호 이름</strong>을 누르면 같은 신호가 모든 시트에서 노랗게 표시됩니다.</li><li><strong>부품</strong>을 누르면 하는 일, 사양, 핀 연결이 나옵니다.</li><li>휠이나 두 손가락으로 확대하고, 끌어서 옮깁니다.</li></ul><h3>시트</h3>${D.order.map(t=>`<p>${go('sheet',t,D.sheets[t].t)}<br>${esc(D.sheets[t].d)}</p>`).join('')}<h3>구성</h3><p>부품 ${n}개 중 ${n-d}개를 실장하고 ${d}개는 비워 둡니다. 도면의 빨간 X가 미실장 부품입니다.</p>`;return}
+  const s=D.sheets[cur],mine=new Set(s.nets.map(q=>q[0])),out=[...mine].filter(n=>!['GND','+3V3','+5V'].includes(n)&&D.order.some(t=>t!==cur&&D.sheets[t].nets.some(q=>q[0]===n))).sort((a,b)=>byNum(D.nets[a][0],D.nets[b][0]));
+  side.innerHTML=`<h2>${esc(s.t)}</h2><p>${esc(s.d)}</p><h3>설계할 때 지킬 것</h3><ul>${s.n.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${out.length?`<h3>다른 시트로 가는 신호</h3><div class="chips">${out.map(n=>go('net',n,D.nets[n][0])).join('')}</div>`:''}<h3>부품 ${s.parts.length}개</h3><div class="chips">${s.parts.map(q=>q[0]).sort(byNum).map(r=>go('part',r,r)).join('')}</div>`}
+side.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='back'){clear();sheetInfo()}else if(b.dataset.goPart)part(b.dataset.goPart,1);else if(b.dataset.goNet)net(b.dataset.goNet);else if(b.dataset.goSheet){if(sel){tab(b.dataset.goSheet);fly(sheetBox(cur))}else open(b.dataset.goSheet)}});
+
+// ---- 시트 탭 ----
+const nav=$('nav');nav.innerHTML=[['all','전체'],...D.order.map(t=>[t,D.sheets[t].s])].map(([t,n])=>`<button type="button" data-t="${t}">${esc(n)}</button>`).join('');
+function tab(t){cur=t;for(const b of nav.children){const on=b.dataset.t===t;b.setAttribute('aria-pressed',on);if(on)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.clientWidth/2})}
+  const h='#'+t.replace('_','-');if(location.hash!==h)history.replaceState(null,'',h)}
+function open(t){clear();tab(t);sheetInfo();fly(sheetBox(t))}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.t)};
+const fromHash=()=>{const t=location.hash.slice(1).replace('-','_');return D.sheets[t]?t:'all'};
+addEventListener('hashchange',()=>open(fromHash()));
+
+// ---- 검색 ----
+const q=$('#q'),found=$('#found');
+const index=[...Object.entries(D.parts).map(([r,p])=>({k:'part',v:r,a:r,b:p.v+', '+p.w,s:[r,p.v,p.m]})),...Object.entries(D.nets).map(([n,[a,b]])=>({k:'net',v:n,a,b,s:[a]})),...Object.entries(D.parts).flatMap(([r,p])=>/^[UJ]/.test(r)?p.p.filter(c=>c[1]&&!/^Pin_/.test(c[1])).map(c=>({k:c[2]?'net':'part',v:c[2]||r,a:`${r} ${c[0]}번 ${c[1]}`,b:c[2]?'신호 '+D.nets[c[2]][0]:'연결 안 함',s:[c[1],r+'.'+c[0]]})):[])];
+function look(){const t=q.value.trim().toLowerCase();if(!t){found.hidden=true;return[]}
+  const rank=i=>Math.min(...i.s.map(s=>{s=s.toLowerCase();return s===t?0:s.startsWith(t)?1:s.includes(t)?2:9})),r=index.map(i=>[rank(i),i]).filter(i=>i[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,30).map(i=>i[1]);
+  found.innerHTML=r.length?r.map((i,n)=>`<button type="button" data-n="${n}">${esc(i.a)}<small>${esc(i.b)}</small></button>`).join(''):'<p>찾은 것이 없습니다. 부품 번호(R30), 신호(MDIO), 핀(PB11)으로 찾아보세요.</p>';found.hidden=false;return r}
+let list=[];q.oninput=()=>{list=look()};q.onfocus=q.oninput;
+function pick(i){if(!i)return;found.hidden=true;q.blur();if(i.k==='part')part(i.v,1);else{const has=D.order.filter(t=>D.sheets[t].nets.some(c=>c[0]===i.v));if(has.length===1)tab(has[0]);else tab('all');net(i.v);fly(sheetBox(cur))}}
+found.onclick=e=>{const b=e.target.closest('button');if(b)pick(list[b.dataset.n])};
+$('form').onsubmit=e=>{e.preventDefault();pick(list[0])};
+addEventListener('pointerdown',e=>{if(!e.target.closest('form'))found.hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!found.hidden)found.hidden=true;else if(sel){clear();sheetInfo()}}else if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus()}});
+
+tab(fromHash());sheetInfo();[x,y,k]=sheetBox(cur);put();
+let W0=view.clientWidth,H0=view.clientHeight;const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||w===W0&&h===H0)return;cancelAnimationFrame(anim);if(sel){x+=(w-W0)/2;y+=(h-H0)/2}else[x,y,k]=sheetBox(cur);W0=w;H0=h;put()});ro.observe(view);
+}</script></body></html>

@@ -16,6 +16,8 @@ KiCad 7 이상에서 `LAN8770_H743_Board/LAN8770_H743_Board.kicad_pro`를 엽니
 | `io` | 일반 UART 헤더 J18, LED1–LED3, 사용자 스위치 SW1–SW3 |
 | `rs485` | RS-485/422 전이중 포트 (THVD1451, 종단 점퍼, ESD, 단자대 J19) |
 
+브라우저에서 볼 때는 `viewer/index.html`을 엽니다. 확대, 검색, 신호 추적, 부품 설명을 볼 수 있습니다. 회로도를 바꾼 뒤에는 `build.sh` 다음에 `python3 viewer/gen_viewer.py`로 다시 만듭니다.
+
 부품표는 `LAN8770_H743_Board_BOM.xlsx`(같은 내용의 `.csv` 포함)입니다. 회로도와 같은 부품 목록에서 자동으로 만듭니다.
 
 부품 번호와 핀 배정은 연결 가이드(`../lan8770_stm32h7`)와 같고, 핀 배정은 펌웨어(`../lan8770_pc_link`)와도 같습니다. KiCad 기본 글꼴이 한글을 표시하지 못해 도면 글자는 영문입니다.
