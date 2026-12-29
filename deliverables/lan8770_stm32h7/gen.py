@@ -21,7 +21,7 @@ B(40,40,MX-40,770); B(EX,40,230,770)
 T(150,68,'STM32H743ZIT6','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
 def mcu(y,pin,fn): T(MX-10,y+5,P(pin),'end','b'); T(52,y+5,fn,'start','s')
 def evb(y,j,n,net): T(EX+10,y+5,f'{j}.{n}','start','b'); T(1150,y+5,net,'end','s')
-PN={'PG11':126,'PG13':128,'PB13':74,'PC5':45,'PC4':44,'PA7':43,'PC1':27,'PA2':36,'PD15':86,'PD14':85,'PA1':35,'PC9':99,'PD8':77,'PD9':78,'PD0':114,'PD1':115,'PD3':117,'PA9':101,'PA10':102,'PE9':60,'PE11':64,'PE13':66,'PE2':1,'PE3':2,'PE4':3}  # LQFP-144
+PN={'PG11':126,'PG13':128,'PB13':74,'PC5':45,'PC4':44,'PA7':43,'PC1':27,'PA2':36,'PD15':86,'PD14':85,'PA1':35,'PC9':99,'PD8':77,'PD9':78,'PD0':114,'PD1':115,'PD3':117,'PA9':101,'PC6':96,'PC7':97,'PA10':102,'PE9':60,'PE11':64,'PE13':66,'PE2':1,'PE3':2,'PE4':3}  # LQFP-144
 def P(p): return f'{p} ({PN[p]})' if p in PN else p
 r=1
 for y,pin,fn,j,n,net,d,ser,nn in [
@@ -143,6 +143,19 @@ for i,(p,rr,cc) in enumerate((('PE2','R23','C45'),('PE3','R24','C46'),('PE4','R2
     o.append(f'<circle cx="904" cy="{y}" r="4" class="nc"/><circle cx="944" cy="{y}" r="4" class="nc"/>'); L((902,y-12),(946,y-12)); L((924,y-12),(924,y-20)); L((948,y),(1000,y),(1000,y+8)); gnd(1000,y+8); T(1025,y+5,f'SW{n}','start','b')
 F7=svg(1200,650,'USART1 UART 헤더, LED 3개, 택트 스위치 3개를 STM32H743ZIT6에 연결하는 회로')
 
+# ---------- RS-485/422 전이중 ----------
+B(30,30,180,330); T(120,58,'STM32H743ZIT6','middle','h'); B(400,30,200,330); T(500,58,'U5  THVD1451','middle','h'); B(1010,30,160,330); T(1090,58,'J19  RS-485/422','middle','h')
+for y,p,f,u,net,d_ in [(130,'PC7','USART6_RX','R  2','RS422_RX',-1),(230,'PC6','USART6_TX','D  3','RS422_TX',1)]:
+    pn(210,y,P(p),'end'); T(42,y+5,f,'start','s'); L((210,y),(400,y)); pn(400,y,u,'start'); T(305,y-7,net,'middle','n'); arrow(382 if d_>0 else 232,y,d_)
+for y,u,c_,n in [(100,'A  8','3  R+','RS422_RXP'),(170,'B  7','4  R−','RS422_RXN'),(220,'Y  5','1  T+','RS422_TXP'),(290,'Z  6','2  T−','RS422_TXN')]:
+    pn(600,y,u,'end'); L((600,y),(1010,y)); pn(1010,y,c_,'start'); T(655,y-7,n,'middle','n')
+L((740,100),(740,106)); B(726,106,28,18,'osc'); T(762,119,'JP3 종단','start','s'); L((740,124),(740,130)); B(733,130,14,32,'part'); T(755,151,'R30 120Ω','start','s'); L((740,162),(740,170)); dot(740,100); dot(740,170)
+for y1,y2,n in ((100,170,'D15'),(220,290,'D14')):
+    L((890,y1),(890,y1+12)); B(845,y1+12,90,46,'part'); T(890,y1+32,n,'middle','b'); T(890,y1+50,'SM712','middle','s'); L((890,y1+58),(890,y2)); dot(890,y1); dot(890,y2); L((935,y1+35),(960,y1+35),(960,y1+42)); gnd(960,y1+42)
+pn(400,300,'VCC  1','start'); L((400,300),(290,300),c='w pwr'); T(282,305,'+3V3','end','n'); cap(345,300,322,'','') ; gnd(345,322); T(330,328,'C48, C49','end','s')
+pn(210,345,'GND','end'); L((210,345),(400,345)); pn(400,345,'GND  4','start'); L((490,345),(600,345),c='w dash'); L((600,345),(1010,345)); pn(1010,345,'5  GND','start')
+F8=svg(1200,380,'STM32H743ZIT6 USART6를 THVD1451 전이중 트랜시버를 거쳐 RS-485/422 단자대에 연결하는 회로')
+
 def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
 wires=tbl(['신호','EVB 핀 (실크)','STM32H743ZIT6 핀 (번호)','방향','직렬 저항','비고'],[
 ['TX_EN','J1-1.1 (TXE)','PG11 (126) / AF11','MCU → PHY','33 Ω',''],
@@ -200,10 +213,16 @@ bom=tbl(['기호','값','용도','실장'],[
 ['R20–R22','1 kΩ','LED 전류 제한 (약 1.3 mA)','실장'],
 ['SW1–SW3','6×6 mm 택트 스위치','사용자 스위치','실장'],
 ['R23–R25, C45–C47','10 kΩ, 100 nF','스위치 풀업, 채터링 감소','실장'],
+['U5','THVD1451DR (SOIC-8)','RS-485/422 전이중 트랜시버','실장'],
+['J19 / D14, D15','5핀 단자대 / SM712 ×2','RS-485/422 연결 / ESD 보호','실장'],
+['R30, JP3','120 Ω 1/4 W, 2핀 점퍼','수신 쌍 종단','실장'],
+['C48, C49','100 nF, 10 µF','U5 디커플링','실장'],
 ['J16, F1, D12','2핀 단자대, PPTC 1.1 A, SMAJ5.0A','5 V 입력과 보호','실장'],
 ['U4, C41–C44','AZ1117CH-3.3, 22 µF ×2 (C43은 탄탈), 100 nF ×2','5 V → 3.3 V','실장'],
 ['D13, R19','녹색 LED, 1 kΩ','전원 표시','실장'],
 ['J17 / SW4, C40 / JP2, R18','SWD 10핀 / 리셋 스위치, 100 nF / BOOT0 점퍼, 10 kΩ','디버그, 리셋, 부트','실장']])
+rs_t=tbl(['J19 핀','이름 (U5 핀)','상대 장치에 연결할 곳'],[
+['1','T+ (Y, 5번)','R+ (수신 +)'],['2','T− (Z, 6번)','R− (수신 −)'],['3','R+ (A, 8번)','T+ (송신 +)'],['4','R− (B, 7번)','T− (송신 −)'],['5','GND','GND']])
 import csv,pathlib
 _b=list(csv.reader(open(pathlib.Path(__file__).resolve().parents[1]/'kicad_lan8770/LAN8770_H743_Board_BOM.csv',encoding='utf-8-sig')))[1:]
 bom_all=tbl(['번호','기호','1대','2대','값','사양','품번 예시','실장'],[[r[0],r[1],r[2],r[3],r[4],r[5],r[7],r[8]] for r in _b]).replace('<table>','<table class="bom">')
@@ -395,7 +414,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 @media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw,#pins{{break-before:page;border:0}}thead{{display:table-header-group}}}}
 </style></head><body><main>
 <h1>EVB-LAN8770-RMII를 STM32H743ZIT6에 연결하기</h1>
-<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다. PC 모니터링용 USB 시리얼 포트, CAN FD 포트, 일반 UART 헤더, LED 3개, 스위치 3개를 함께 넣었습니다.</p>
+<p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다. PC 모니터링용 USB 시리얼 포트, CAN FD 포트, 일반 UART 헤더, RS-485/422 전이중 포트, LED 3개, 스위치 3개를 함께 넣었습니다.</p>
 <div class="key"><ul>
 <li><strong>EVB에는 클록원이 없습니다.</strong> 50 MHz 하나를 EVB CLK(J1-1.8)와 STM32 PA1에 함께 넣으세요.</li>
 <li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 보드에 1.27 mm 피치 암소켓을 넣으세요. 2.54 mm 소켓은 맞지 않습니다.</li>
@@ -487,6 +506,22 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
   if (n == 2) IO_Led3(0);         /* SW2: LED3 끄기 */
 }}</pre>
 
+<h2>RS-485/422 전이중 포트</h2>
+<p>USART6(PC6, PC7)에 TI THVD1451을 연결한 4선식 포트입니다. 송신 쌍과 수신 쌍이 따로 있어 동시에 보내고 받을 수 있습니다. 3.3 V 전원만 필요합니다.</p>
+<figure><div class="scroll">{F8}</div><figcaption>그림 7. RS-485/422 전이중 포트 회로. D14와 D15는 J19 바로 옆에 둡니다.</figcaption></figure>
+{rs_t}
+<ul><li><strong>쓸 수 있는 구성:</strong> RS-422, 1:1 전이중 RS-485, 그리고 4선식 멀티드롭의 <strong>마스터</strong>입니다.</li>
+<li><strong>쓸 수 없는 구성:</strong> 4선식 멀티드롭의 슬레이브와 2선식 반이중 RS-485입니다. U5는 송신이 항상 켜져 있어 다른 장치의 송신과 충돌합니다. 필요하면 송신 허용(DE) 핀이 있는 14핀 THVD1452로 바꾸고 GPIO를 추가해야 합니다.</li>
+<li><strong>종단:</strong> 1:1 연결이면 JP3을 닫습니다. 보낸 신호의 종단은 상대 장치의 수신 쪽에 있어야 합니다.</li>
+<li><strong>바이어스 저항은 없습니다.</strong> U5가 선이 빠지거나 단락되거나 신호가 없을 때 수신 출력을 High로 유지합니다.</li>
+<li><strong>통신이 안 되면 +와 −를 한 쌍씩 바꿔 보세요.</strong> 제조사마다 A/B 표기가 반대인 경우가 있습니다.</li>
+<li><strong>GND를 함께 연결하세요.</strong> 이 포트는 절연되어 있지 않습니다. 두 장치의 접지 전위차가 크거나 장거리 옥외 배선이면 절연형 트랜시버가 필요합니다.</li>
+<li><strong>배선:</strong> T+/T−, R+/R−를 각각 꼬임쌍선 한 쌍으로 연결하고, PCB에서는 120 Ω 차동쌍으로 나란히 배선합니다.</li></ul>
+<h3>RS-485/422 시험</h3>
+<ol><li>JP3을 닫고 J19의 1–3번(T+와 R+), 2–4번(T−와 R−)을 잇습니다.</li>
+<li><code>HAL_UART_Transmit</code>으로 1바이트를 보내고 <code>HAL_UART_Receive_IT(&amp;huart6, ...)</code>로 같은 값이 돌아오는지 봅니다. 수신은 송신보다 먼저 시작하고, CubeMX에서 USART6 인터럽트를 켭니다.</li>
+<li>통과하면 상대 장치를 표대로 교차 연결합니다. 속도, 패리티, 정지 비트를 양쪽 같게 맞춥니다.</li></ol>
+
 <h2>50 MHz 클록 만들기</h2>
 <p>STM32H7의 RMII REF_CLK(PA1)는 <strong>입력</strong>이고, LAN8770도 이 보드에서 REFCLKIN <strong>입력</strong>으로 설정되어 있습니다. 양쪽 모두 클록을 받는 쪽이므로 하나의 공통 클록이 필요합니다. LAN8770에도 50 MHz 출력(REFCLK, 14번 핀)이 있지만 이 EVB에서는 연결되어 있지 않습니다.</p>
 {clk}
@@ -498,7 +533,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <p>RXD0, RXD1, CRS_DV, RX_ER은 리셋이 풀릴 때 설정값(스트랩)으로 읽힙니다. STM32 쪽 내부 풀업/풀다운을 끄고, 리셋 중에 이 핀들을 출력으로 구동하지 마세요.</p>
 <p><strong>J6을 열고 외부 VBAT를 쓸 때:</strong> LAN8770의 VBAT는 <strong>2.5–3.3 V</strong> 전원 입력입니다. 이름이 VBAT라도 12 V 차량 배터리를 직접 연결하면 안 됩니다. ENABLE, INH, WAKE_IN은 모두 VBAT 전원 영역에 속합니다.</p>
 <h2>시험 구성</h2>
-<figure><div class="scroll">{F3}</div><figcaption>그림 7. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
+<figure><div class="scroll">{F3}</div><figcaption>그림 8. 권장 시험 구성. 미디어 컨버터 대신 두 번째 EVB와 MCU 조합을 써도 됩니다. 한쪽은 Master, 다른 쪽은 Slave로 둡니다.</figcaption></figure>
 <p>T1 구간은 100 Ω 꼬임쌍선 한 쌍으로 연결하며, Product Brief의 지원 거리는 15 m 이상입니다. 처음에는 1 m 이내로 시험하세요.</p>
 <h3>준비물</h3>
 <p>100BASE-T1 ↔ 100BASE-TX 미디어 컨버터, 꼬임쌍선, 오실로스코프(대역폭 200 MHz 이상 권장)</p>

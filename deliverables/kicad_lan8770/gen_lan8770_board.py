@@ -111,8 +111,8 @@ class Sheet:
         for a,b in segs: out.append(f'(wire (pts (xy {f(a[0])} {f(a[1])}) (xy {f(b[0])} {f(b[1])})) (stroke (width 0) (type default)) (uuid {U()}))')
         libs='\n'.join(SYM[k].replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{k}"',1) for k in sorted(s.libs))
         open(f'{OUT}/{s.file}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {U()})\n(paper "{s.paper}")\n{tb(s.title)}\n(lib_symbols\n{libs}\n)\n'+'\n'.join(out+s.o)+'\n)\n')
-def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.2") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
-FPX={'C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
+def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.3") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
+FPX={'C49':'Capacitor_SMD:C_0805_2012Metric','C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
 def R(s,ref,val,x,y,rot=90,dnp=False,fp=None): s.comp(ref,'Device','R',val,x,y,rot,fp=fp or FP['R'],dnp=dnp)
 def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
     """라벨 - 저항 - 라벨"""
@@ -132,7 +132,7 @@ for n,net in ((25,'NRST'),(138,'BOOT0'),(32,'VDDA'),(23,'OSC_IN'),(24,'OSC_OUT')
 a=m.p('U1',143); m.w(a,(66,27)); m.pwr((66,27),'+3V3',90)
 MCU=[(126,'RMII_TX_EN','l','output'),(128,'RMII_TXD0','l','output'),(74,'RMII_TXD1','r','output'),(35,'REF_CLK','r','input'),(45,'RMII_RXD1','r','input'),(44,'RMII_RXD0','r','input'),(43,'RMII_CRS_DV','r','input'),
  (27,'MDC','r','output'),(36,'MDIO','r','bidirectional'),(86,'PHY_nINT','r','input'),(85,'MCU_PHY_nRST','r','output'),(99,'MCO2','r','output'),(77,'MCU_TX','r','output'),(78,'MCU_RX','r','input'),(115,'CAN_TX','r','output'),(114,'CAN_RX','r','input'),(117,'CAN_STBY','r','output'),
- (101,'UART1_TX','r','output'),(102,'UART1_RX','r','input'),(60,'LED1_MCU','l','output'),(64,'LED2_ETH','l','output'),(66,'LED3_SPARE','l','output'),(1,'SW1_IN','l','input'),(2,'SW2_IN','l','input'),(3,'SW3_IN','l','input'),
+ (101,'UART1_TX','r','output'),(102,'UART1_RX','r','input'),(96,'RS422_TX','r','output'),(97,'RS422_RX','r','input'),(60,'LED1_MCU','l','output'),(64,'LED2_ETH','l','output'),(66,'LED3_SPARE','l','output'),(1,'SW1_IN','l','input'),(2,'SW2_IN','l','input'),(3,'SW3_IN','l','input'),
  (118,'MCU_PHY_EN','r','output'),(119,'MCU_WAKE_IN','r','output'),(122,'MCU_INH','r','input')]
 for n,net,sd,sh in MCU: m.stub('U1',n,net,sd,2,True,sh)
 for n,net in ((105,'SWDIO'),(109,'SWCLK'),(133,'SWO')): m.stub('U1',n,net,'r',2)
@@ -299,16 +299,35 @@ for i in range(3):
     d.comp(ref,'Switch','SW_Push','USER',x,55.5,90,fp='Button_Switch_THT:SW_PUSH_6mm',rt=(x+2.5,55),vt=(x+2.5,56),just='left'); d.w((x,52),d.p(ref,2)); d.w(d.p(ref,1),(x,59))
     d.comp(cc,'Device','C','100n',x+10,55.5,fp=FP['C']); d.w((x+10,52),d.p(cc,1)); d.w(d.p(cc,2),(x+10,59),(x,59)); d.pwr((x+5,59),'GND')
 
-SH=[q,m,e,u,c,d]
+# =============================== 7. RS-485/422 ===============================
+v=Sheet('rs485','7 RS-485/422 full duplex port','A4')
+v.box(6,8,103,54,'RS-485/422 full duplex, 4-wire (USART6)')
+v.comp('U5','Interface_UART','THVD1451D','THVD1451DR',44,32,fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',rt=(37.5,24.6),vt=(37.5,25.5))
+v.stub('U5',2,'RS422_RX','l',6,True,'output'); v.stub('U5',3,'RS422_TX','l',6,True,'input')
+v.w(v.p('U5',1),(44,23)); v.pwr((44,23),'+3V3'); v.w(v.p('U5',4),(44,40)); v.pwr((44,40),'GND')
+v.caps(14,10,15,[('C48','100n'),('C49','10u')],'+3V3')
+v.w(v.p('U5',8),(51,29),(51,16),(86,16)); v.w(v.p('U5',7),(53,31),(53,26),(86,26))
+v.w(v.p('U5',6),(53,33),(53,38),(86,38)); v.w(v.p('U5',5),(51,35),(51,48),(86,48))
+v.comp('JP3','Jumper','Jumper_2_Open','RX TERM',64,18,90,fp='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',rt=(67,17.5),vt=(67,18.5),just='')
+R(v,'R30','120R 1/4W',64,22.5,0,fp='Resistor_SMD:R_1206_3216Metric'); v.p('JP3',2); v.w(v.p('JP3',1),v.p('R30',1)); v.w(v.p('R30',2),(64,26))
+for ref,y,t,b in (('D15',21,16,26),('D14',43,38,48)):
+    v.comp(ref,'Diode','SM712_SOT23','SM712',78,y,fp='Package_TO_SOT_SMD:SOT-23',rt=(78,y-2.6),vt=(78,y-1.7),just='')
+    x1,x2=v.p(ref,1)[0],v.p(ref,2)[0]; v.w(v.p(ref,1),(x1,t)); v.w(v.p(ref,2),(x2,b)); v.pwr(v.p(ref,3),'GND')
+v.comp('J19','Connector','Screw_Terminal_01x05','RS-485/422',100,32,fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-5_1x05_P5.00mm_Horizontal',rt=(102,31.5),vt=(102,32.5))
+for n,net,y in ((3,'RS422_RXP',16),(4,'RS422_RXN',26),(2,'RS422_TXN',38),(1,'RS422_TXP',48)): v.lab((86,y),net,'r'); v.stub('J19',n,net,'l',3)
+v.w(v.p('J19',5),(96,34),(96,36)); v.pwr((96,36),'GND')
+v.text(8,56,'J19: 1 T+ (Y), 2 T- (Z), 3 R+ (A), 4 R- (B), 5 GND. Cross over: T+/T- go to R+/R- of the other device.\nClose JP3 when this board is at the end of its receive pair. The driver is always on:\none driver per pair only, so not for multidrop slaves or 2-wire half duplex.')
+
+SH=[q,m,e,u,c,d,v]
 for s in SH: s.dump()
 # =============================== root ===============================
 o=[]
-desc={'power':'5 V input, 3V3 LDO','mcu':'STM32H743ZIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3'}
+desc={'power':'5 V input, 3V3 LDO','mcu':'STM32H743ZIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3','rs485':'THVD1451, termination, ESD, terminal J19'}
 for i,s in enumerate(SH):
     x,y=10+(i%3)*34,16+(i//3)*22
     o.append(f'(sheet (at {f(x)} {f(y)}) (size {f(28)} {f(12)}) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0)) (uuid {s.uuid})\n (property "Sheetname" "{s.file}" (at {f(x)} {f(y-.3)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)))\n (property "Sheetfile" "{s.file}.kicad_sch" (at {f(x)} {f(y+12.3)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n (instances (project "{P}" (path "/{ROOT}" (page "{i+2}")))))')
     o.append(f'(text "{desc[s.file]}" (at {f(x+1)} {f(y+6)} 0) (effects (font (size 1.1 1.1)) (justify left bottom)) (uuid {U()}))')
-o.append(f'(text "Sheets are connected by global labels and power symbols.\\nReference designators match the connection guide (PDF)." (at {f(10)} {f(58)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))')
+o.append(f'(text "Sheets are connected by global labels and power symbols.\\nReference designators match the connection guide (PDF)." (at {f(42)} {f(62)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid {U()}))')
 open(f'{OUT}/{P}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {ROOT})\n(paper "A4")\n{tb("LAN8770 test board")}\n(lib_symbols)\n'+'\n'.join(o)+'\n(sheet_instances (path "/" (page "1")))\n)\n')
 open(f'{OUT}/{P}.kicad_pro','w').write(json.dumps({"meta":{"filename":P+".kicad_pro","version":1},"schematic":{"drawing":{"default_line_thickness":6.0}},"sheets":[[ROOT,""]]+[[s.uuid,s.file] for s in SH]},indent=2))
 assert len({p[0] for p in PARTS})==len(PARTS); print(len(PARTS),'parts')

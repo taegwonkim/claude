@@ -7,6 +7,10 @@ S={
 'FT232RL':('USB-UART 변환, SSOP-28','FTDI FT232RL'),
 'MCP2562FD-E/SN':('CAN FD 트랜시버, VIO 핀, SOIC-8','Microchip MCP2562FD-E/SN'),
 'AZ1117CH-3.3':('3.3 V LDO, 1 A, SOT-223','Diodes AZ1117CH-3.3TRG1'),
+'THVD1451DR':('RS-485/422 전이중 트랜시버, 3.3 V, SOIC-8','TI THVD1451DR'),
+'SM712':('RS-485 ESD 보호, −7/+12 V, SOT-23','Semtech SM712.TCT'),
+'RS-485/422':('나사 단자대 5핀, 5.0 mm','Phoenix MKDS 1,5/5 호환'),
+'RX TERM':('핀헤더 1×2, 2.54 mm + 점퍼 캡','-'),
 'USBLC6-2SC6':('USB ESD 보호, SOT-23-6','STMicroelectronics USBLC6-2SC6'),
 'PESD2CAN':('CAN ESD 보호, SOT-23','Nexperia PESD2CAN'),
 'SMAJ5.0A':('단방향 TVS 5 V, SMA','Littelfuse SMAJ5.0A'),
@@ -36,7 +40,7 @@ S={
 '22u':('1206, 16 V 이상, X5R','-'),'22u tantalum':('탄탈 3528-21, 10 V 이상','AVX TAJ B 시리즈'),
 }
 NAME={'33R':'33 Ω','100R':'100 Ω','0R':'0 Ω','100k':'100 kΩ','1k':'1 kΩ','10k':'10 kΩ','5.1k':'5.1 kΩ','120R 1/4W':'120 Ω','100n':'100 nF','10u':'10 µF','4.7u':'4.7 µF','1u':'1 µF','12p C0G':'12 pF','2.2u low ESR':'2.2 µF','22u':'22 µF','22u tantalum':'22 µF 탄탈','600R@100MHz':'600 Ω @ 100 MHz','USER':'택트 스위치','RESET':'택트 스위치','PWR':'LED 녹색','GREEN MCU':'LED 녹색','YELLOW ETH':'LED 황색','RED SPARE':'LED 적색',
-'25MHz CL=10pF':'25 MHz','50MHz 3.3V CMOS 50ppm':'50 MHz','1.1A 1206':'PPTC 1.1 A','CAN':'단자대 3핀','5V IN':'단자대 2핀','SWD':'핀헤더 2×5','UART':'핀헤더 1×4','TERM':'핀헤더 1×2','BOOT0 = 1':'핀헤더 1×2','EVB J1-1':'암소켓 1×12','EVB J1-3':'암소켓 1×12','EVB J1-2':'암소켓 1×3','EVB J1-4':'암소켓 1×3','USB4105':'USB-C 소켓'}
+'25MHz CL=10pF':'25 MHz','50MHz 3.3V CMOS 50ppm':'50 MHz','1.1A 1206':'PPTC 1.1 A','CAN':'단자대 3핀','5V IN':'단자대 2핀','SWD':'핀헤더 2×5','UART':'핀헤더 1×4','TERM':'핀헤더 1×2','RX TERM':'핀헤더 1×2','RS-485/422':'단자대 5핀','BOOT0 = 1':'핀헤더 1×2','EVB J1-1':'암소켓 1×12','EVB J1-3':'암소켓 1×12','EVB J1-2':'암소켓 1×3','EVB J1-4':'암소켓 1×3','USB4105':'USB-C 소켓'}
 key=lambda r:(re.match(r'[A-Z]+',r)[0],int(re.search(r'\d+',r)[0]))
 ORDER=['U','Y','X','J','SW','LED','D','F','FB','JP','R','C']
 def rows(parts):
