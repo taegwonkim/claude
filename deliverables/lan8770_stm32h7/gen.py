@@ -18,14 +18,14 @@ def svg(w,h,label):
 # ---------- Fig 1: schematic ----------
 MX,EX=260,930
 B(40,40,MX-40,770); B(EX,40,230,770)
-T(150,68,'STM32H743ZIT6','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
+T(150,68,'STM32H743VIT6','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
 def mcu(y,pin,fn): T(MX-10,y+5,P(pin),'end','b'); T(52,y+5,fn,'start','s')
 def evb(y,j,n,net): T(EX+10,y+5,f'{j}.{n}','start','b'); T(1150,y+5,net,'end','s')
-PN={'PG11':126,'PG13':128,'PB13':74,'PC5':45,'PC4':44,'PA7':43,'PC1':27,'PA2':36,'PD15':86,'PD14':85,'PA1':35,'PC9':99,'PD8':77,'PD9':78,'PD0':114,'PD1':115,'PD3':117,'PA9':101,'PC6':96,'PC7':97,'PA10':102,'PE9':60,'PE11':64,'PE13':66,'PE2':1,'PE3':2,'PE4':3}  # LQFP-144
+PN={'PB11':47,'PB12':51,'PB13':52,'PC5':33,'PC4':32,'PA7':31,'PC1':16,'PA2':24,'PD15':62,'PD14':61,'PA1':23,'PC9':66,'PD8':55,'PD9':56,'PD0':81,'PD1':82,'PD3':84,'PA9':68,'PC6':63,'PC7':64,'PA10':69,'PE9':39,'PE11':41,'PE13':43,'PE2':1,'PE3':2,'PE4':3}  # LQFP-100
 def P(p): return f'{p} ({PN[p]})' if p in PN else p
 r=1
 for y,pin,fn,j,n,net,d,ser,nn in [
- (100,'PG11','ETH_TX_EN','J1-1',1,'TX_EN',1,'33Ω','RMII_TX_EN'),(132,'PG13','ETH_TXD0','J1-1',2,'TXD0',1,'33Ω','RMII_TXD0'),(164,'PB13','ETH_TXD1','J1-1',3,'TXD1',1,'33Ω','RMII_TXD1'),
+ (100,'PB11','ETH_TX_EN','J1-1',1,'TX_EN',1,'33Ω','RMII_TX_EN'),(132,'PB12','ETH_TXD0','J1-1',2,'TXD0',1,'33Ω','RMII_TXD0'),(164,'PB13','ETH_TXD1','J1-1',3,'TXD1',1,'33Ω','RMII_TXD1'),
  (330,'PC5','ETH_RXD1','J1-3',3,'RXD1',-1,'','RMII_RXD1'),(362,'PC4','ETH_RXD0','J1-3',4,'RXD0',-1,'','RMII_RXD0'),(394,'PA7','ETH_CRS_DV','J1-3',6,'CRS_DV',-1,'','RMII_CRS_DV'),
  (426,'PC1','ETH_MDC','J1-3',7,'MDC',1,'','MDC'),(458,'PA2','ETH_MDIO','J1-3',8,'MDIO',0,'','MDIO'),(490,'PD15','GPIO 입력','J1-3',9,'nINT',-1,'','PHY_nINT'),(522,'PD14','GPIO 출력(OD)','J1-3',10,'nRST',1,'100Ω','PHY_nRST')]:
     mcu(y,pin,fn); evb(y,j,n,net)
@@ -76,7 +76,7 @@ L((870,95),(1010,95)); T(940,84,'RJ45 100BASE-TX','middle','s')
 F3=svg(1200,170,'STM32H7, EVB, 미디어 컨버터, PC로 이어지는 시험 구성')
 
 # ---------- Fig 4: carrier-board options ----------
-B(30,30,190,400); T(125,58,'STM32H743ZIT6','middle','h'); B(960,30,210,400); T(1065,58,'J10 / J11 소켓','middle','h')
+B(30,30,190,400); T(125,58,'STM32H743VIT6','middle','h'); B(960,30,210,400); T(1065,58,'J10 / J11 소켓','middle','h')
 def m2(y,p,f): T(210,y+5,P(p),'end','b'); T(42,y+5,f,'start','s')
 def e2(y,p,f): T(970,y+5,p,'start','b'); T(1158,y+5,f,'end','s')
 y=110; m2(y,'PC9','MCO2'); L((220,y),(298,y),c='w clk'); R(320,y,'R7','0Ω DNP'); L((342,y),(560,y),c='w clk'); dot(560,y); T(575,y-10,'CLK50 (그림 1의 Y1 출력, R4·R5 분기점)','start','n')
@@ -90,7 +90,7 @@ L((760,370),(760,385)); B(753,385,14,34,'part'); L((760,419),(760,430)); gnd(760
 F4=svg(1200,455,'자체 보드에 넣을 클록 선택 회로와 TC10용 옵션 회로')
 
 # ---------- Fig 4 (문서 번호): serial port ----------
-B(30,30,180,365); T(120,58,'STM32H743ZIT6','middle','h'); B(420,30,220,365); T(530,58,'U2  FT232RL','middle','h'); B(1010,30,160,365); T(1090,58,'J14  USB-C','middle','h')
+B(30,30,180,365); T(120,58,'STM32H743VIT6','middle','h'); B(420,30,220,365); T(530,58,'U2  FT232RL','middle','h'); B(1010,30,160,365); T(1090,58,'J14  USB-C','middle','h')
 def pn(x,y,t,a): T(x+(10 if a=='start' else -10),y+5,t,a,'b')
 B(860,85,110,90,'part'); T(915,122,'D10','middle','b'); T(915,140,'USBLC6-2SC6','middle','s'); T(915,164,'2번 = GND','middle','s')
 for y,p,f,rn,u,net,d in [(110,'PD8','USART3_TX','R12','RXD  5','MCU_TX',1),(150,'PD9','USART3_RX','R13','TXD  1','MCU_RX',-1)]:
@@ -108,7 +108,7 @@ pn(210,375,'GND','end'); L((210,375),(420,375)); dot(395,375); L((640,375),(1010
 F5=svg(1200,420,'STM32H7 USART3를 FT232RL과 USB-C를 거쳐 PC에 연결하는 시리얼 포트 회로')
 
 # ---------- FDCAN ----------
-B(30,30,180,375); T(120,58,'STM32H743ZIT6','middle','h'); B(440,30,220,375); T(550,58,'U3  MCP2562FD','middle','h'); B(1010,30,160,375); T(1090,58,'J15  CAN','middle','h')
+B(30,30,180,375); T(120,58,'STM32H743VIT6','middle','h'); B(440,30,220,375); T(550,58,'U3  MCP2562FD','middle','h'); B(1010,30,160,375); T(1090,58,'J15  CAN','middle','h')
 for y,p,f,u,net,d in [(110,'PD1','FDCAN1_TX','TXD  1','CAN_TX',1),(150,'PD0','FDCAN1_RX','RXD  4','CAN_RX',-1),(200,'PD3','GPIO','STBY  8','CAN_STBY',1)]:
     pn(210,y,P(p),'end'); T(42,y+5,f,'start','s'); L((210,y),(440,y)); pn(440,y,u,'start'); T(290,y-7,net,'middle','n'); arrow(422 if d>0 else 232,y,d)
 L((370,200),(370,212)); B(363,212,14,30,'part'); L((370,242),(370,252)); gnd(370,252); dot(370,200); T(356,232,'R16 10kΩ','end','s')
@@ -119,10 +119,10 @@ for y,u,c,n in [(110,'CANH  7','1  CANH','CANH'),(200,'CANL  6','2  CANL','CANL'
 L((760,110),(760,120)); B(746,120,28,20,'osc'); T(782,135,'JP1 종단','start','s'); L((760,140),(760,155)); B(753,155,14,34,'part'); T(775,177,'R17 120Ω','start','s'); L((760,189),(760,200)); dot(760,110); dot(760,200)
 L((905,110),(905,130)); B(860,130,90,50,'part'); T(905,152,'D11','middle','b'); T(905,170,'PESD2CAN','middle','s'); L((905,180),(905,200)); dot(905,110); dot(905,200); L((950,155),(975,155),(975,163)); gnd(975,163)
 pn(210,385,'GND','end'); L((210,385),(440,385)); pn(440,385,'VSS  2','start'); L((500,385),(660,385),c='w dash'); L((660,385),(1010,385)); pn(1010,385,'3  GND','start')
-F6=svg(1200,425,'STM32H743ZIT6 FDCAN1을 MCP2562FD 트랜시버를 거쳐 CAN 커넥터에 연결하는 회로')
+F6=svg(1200,425,'STM32H743VIT6 FDCAN1을 MCP2562FD 트랜시버를 거쳐 CAN 커넥터에 연결하는 회로')
 
 # ---------- UART 헤더, LED, 스위치 ----------
-B(30,30,190,600); T(125,58,'STM32H743ZIT6','middle','h')
+B(30,30,190,600); T(125,58,'STM32H743VIT6','middle','h')
 def hr(y,p,f,x1): pn(220,y,P(p),'end'); T(42,y+5,f,'start','s'); L((220,y),(x1,y))
 B(790,85,150,150); T(865,75,'J18  UART 헤더','middle','b')
 hr(140,'PA9','USART1_TX',468); R(490,140,'R26','1kΩ'); L((512,140),(790,140)); T(630,133,'UART1_TXD','middle','n'); arrow(770,140,1)
@@ -141,10 +141,10 @@ for i,(p,rr,cc) in enumerate((('PE2','R23','C45'),('PE3','R24','C46'),('PE4','R2
     dot(420,y); L((420,y),(420,y-20)); L((420,y-20),(438,y-20)); B(438,y-27,44,14,'part'); T(490,y-15,f'{rr} 10kΩ → +3V3','start','s')
     dot(700,y); L((700,y),(700,y+12)); L((688,y+12),(712,y+12)); L((688,y+19),(712,y+19)); L((700,y+19),(700,y+28)); gnd(700,y+28); T(720,y+24,f'{cc} 100 nF','start','s')
     o.append(f'<circle cx="904" cy="{y}" r="4" class="nc"/><circle cx="944" cy="{y}" r="4" class="nc"/>'); L((902,y-12),(946,y-12)); L((924,y-12),(924,y-20)); L((948,y),(1000,y),(1000,y+8)); gnd(1000,y+8); T(1025,y+5,f'SW{n}','start','b')
-F7=svg(1200,650,'USART1 UART 헤더, LED 3개, 택트 스위치 3개를 STM32H743ZIT6에 연결하는 회로')
+F7=svg(1200,650,'USART1 UART 헤더, LED 3개, 택트 스위치 3개를 STM32H743VIT6에 연결하는 회로')
 
 # ---------- RS-485/422 전이중 ----------
-B(30,30,180,330); T(120,58,'STM32H743ZIT6','middle','h'); B(400,30,200,330); T(500,58,'U5  THVD1451','middle','h'); B(1010,30,160,330); T(1090,58,'J19  RS-485/422','middle','h')
+B(30,30,180,330); T(120,58,'STM32H743VIT6','middle','h'); B(400,30,200,330); T(500,58,'U5  THVD1451','middle','h'); B(1010,30,160,330); T(1090,58,'J19  RS-485/422','middle','h')
 for y,p,f,u,net,d_ in [(130,'PC7','USART6_RX','R  2','RS422_RX',-1),(230,'PC6','USART6_TX','D  3','RS422_TX',1)]:
     pn(210,y,P(p),'end'); T(42,y+5,f,'start','s'); L((210,y),(400,y)); pn(400,y,u,'start'); T(305,y-7,net,'middle','n'); arrow(382 if d_>0 else 232,y,d_)
 for y,u,c_,n in [(100,'A  8','3  R+','RS422_RXP'),(170,'B  7','4  R−','RS422_RXN'),(220,'Y  5','1  T+','RS422_TXP'),(290,'Z  6','2  T−','RS422_TXN')]:
@@ -154,21 +154,21 @@ for y1,y2,n in ((100,170,'D15'),(220,290,'D14')):
     L((890,y1),(890,y1+12)); B(845,y1+12,90,46,'part'); T(890,y1+32,n,'middle','b'); T(890,y1+50,'SM712','middle','s'); L((890,y1+58),(890,y2)); dot(890,y1); dot(890,y2); L((935,y1+35),(960,y1+35),(960,y1+42)); gnd(960,y1+42)
 pn(400,300,'VCC  1','start'); L((400,300),(290,300),c='w pwr'); T(282,305,'+3V3','end','n'); cap(345,300,322,'','') ; gnd(345,322); T(330,328,'C48, C49','end','s')
 pn(210,345,'GND','end'); L((210,345),(400,345)); pn(400,345,'GND  4','start'); L((490,345),(600,345),c='w dash'); L((600,345),(1010,345)); pn(1010,345,'5  GND','start')
-F8=svg(1200,380,'STM32H743ZIT6 USART6를 THVD1451 전이중 트랜시버를 거쳐 RS-485/422 단자대에 연결하는 회로')
+F8=svg(1200,380,'STM32H743VIT6 USART6를 THVD1451 전이중 트랜시버를 거쳐 RS-485/422 단자대에 연결하는 회로')
 
 def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
-wires=tbl(['신호','EVB 핀 (실크)','STM32H743ZIT6 핀 (번호)','방향','직렬 저항','비고'],[
-['TX_EN','J1-1.1 (TXE)','PG11 (126) / AF11','MCU → PHY','33 Ω',''],
-['TXD0','J1-1.2 (TX0)','PG13 (128) / AF11','MCU → PHY','33 Ω',''],
-['TXD1','J1-1.3 (TX1)','PB13 (74) / AF11','MCU → PHY','33 Ω','FDCAN2를 PB13에 배정하지 말 것'],
-['REF_CLK','J1-1.8 (CLK)','PA1 (35) / AF11','발진기 → 양쪽','33 Ω × 2','<strong>EVB에 클록원이 없음</strong>'],
-['RXD1','J1-3.3 (RX1)','PC5 (45) / AF11','PHY → MCU','EVB에 22 Ω','PHYAD0 스트랩 겸용'],
-['RXD0','J1-3.4 (RX0)','PC4 (44) / AF11','PHY → MCU','EVB에 22 Ω','MODE3 스트랩 겸용'],
-['CRS_DV','J1-3.6 (CDV)','PA7 (43) / AF11','PHY → MCU','EVB에 22 Ω','MODE1 스트랩 겸용'],
-['MDC','J1-3.7 (MDC)','PC1 (27) / AF11','MCU → PHY','–','EVB에 4.7 kΩ 풀업'],
-['MDIO','J1-3.8 (MIO)','PA2 (36) / AF11','양방향','–','EVB에 4.7 kΩ 풀업'],
-['nINT','J1-3.9 (INT)','PD15 (86) / GPIO','PHY → MCU','–','오픈드레인, Low 활성. EVB에 4.7 kΩ 풀업'],
-['nRST','J1-3.10 (RST)','PD14 (85) / GPIO','MCU → PHY','100 Ω','오픈드레인. EVB에 10 kΩ + 0.1 µF'],
+wires=tbl(['신호','EVB 핀 (실크)','STM32H743VIT6 핀 (번호)','방향','직렬 저항','비고'],[
+['TX_EN','J1-1.1 (TXE)','PB11 (47) / AF11','MCU → PHY','33 Ω',''],
+['TXD0','J1-1.2 (TX0)','PB12 (51) / AF11','MCU → PHY','33 Ω',''],
+['TXD1','J1-1.3 (TX1)','PB13 (52) / AF11','MCU → PHY','33 Ω','FDCAN2는 PB12/PB13 대신 PB5/PB6 사용'],
+['REF_CLK','J1-1.8 (CLK)','PA1 (23) / AF11','발진기 → 양쪽','33 Ω × 2','<strong>EVB에 클록원이 없음</strong>'],
+['RXD1','J1-3.3 (RX1)','PC5 (33) / AF11','PHY → MCU','EVB에 22 Ω','PHYAD0 스트랩 겸용'],
+['RXD0','J1-3.4 (RX0)','PC4 (32) / AF11','PHY → MCU','EVB에 22 Ω','MODE3 스트랩 겸용'],
+['CRS_DV','J1-3.6 (CDV)','PA7 (31) / AF11','PHY → MCU','EVB에 22 Ω','MODE1 스트랩 겸용'],
+['MDC','J1-3.7 (MDC)','PC1 (16) / AF11','MCU → PHY','–','EVB에 4.7 kΩ 풀업'],
+['MDIO','J1-3.8 (MIO)','PA2 (24) / AF11','양방향','–','EVB에 4.7 kΩ 풀업'],
+['nINT','J1-3.9 (INT)','PD15 (62) / GPIO','PHY → MCU','–','오픈드레인, Low 활성. EVB에 4.7 kΩ 풀업'],
+['nRST','J1-3.10 (RST)','PD14 (61) / GPIO','MCU → PHY','100 Ω','오픈드레인. EVB에 10 kΩ + 0.1 µF'],
 ['3V3','J1-1.10 (3V3)','3V3','전원','–','10 µF + 100 nF 추가'],
 ['GND','J1-1.6, J1-1.9','GND','전원','–','<strong>두 핀 모두</strong> 연결'],
 ['RX_ER','J1-3.5 (RXE)','미연결','–','–','STM32H7의 RMII는 RX_ER을 쓰지 않음'],
@@ -228,20 +228,20 @@ _b=list(csv.reader(open(pathlib.Path(__file__).resolve().parents[1]/'kicad_lan87
 bom_all=tbl(['번호','기호','1대','2대','값','사양','품번 예시','실장'],[[r[0],r[1],r[2],r[3],r[4],r[5],r[7],r[8]] for r in _b]).replace('<table>','<table class="bom">')
 n_fit=sum(int(r[2]) for r in _b if r[8]=='실장'); n_dnp=sum(int(r[2]) for r in _b)-n_fit
 io_t=tbl(['부품','STM32 핀 (번호)','동작','펌웨어 이름'],[
-['J18.2 / J18.3','PA9 (101) / PA10 (102)','USART1 TX / RX, AF7, 115200 8N1','<code>huart1</code>'],
-['LED1 녹색','PE9 (60)','1초 주기 점멸 = 정상, 빠른 점멸(1초에 5번) = 오류, 멈춤 = 펌웨어 정지','<code>LED1_MCU</code>'],
-['LED2 황색','PE11 (64)','꺼짐 = 링크 없음, 켜짐 = 링크 연결, 깜박임 = 송수신 중','<code>LED2_ETH</code>'],
-['LED3 적색','PE13 (66)','여분. <code>IO_Led3(1)</code>로 켬','<code>LED3_SPARE</code>'],
+['J18.2 / J18.3','PA9 (68) / PA10 (69)','USART1 TX / RX, AF7, 115200 8N1','<code>huart1</code>'],
+['LED1 녹색','PE9 (39)','1초 주기 점멸 = 정상, 빠른 점멸(1초에 5번) = 오류, 멈춤 = 펌웨어 정지','<code>LED1_MCU</code>'],
+['LED2 황색','PE11 (41)','꺼짐 = 링크 없음, 켜짐 = 링크 연결, 깜박임 = 송수신 중','<code>LED2_ETH</code>'],
+['LED3 적색','PE13 (43)','여분. <code>IO_Led3(1)</code>로 켬','<code>LED3_SPARE</code>'],
 ['SW1 / SW2 / SW3','PE2 (1) / PE3 (2) / PE4 (3)','누르면 Low. 외부 풀업이 있으므로 내부 풀업은 필요 없음','<code>SW1_IN</code> – <code>SW3_IN</code>']])
 mcu_t=tbl(['핀 (번호)','연결'],[
-['VDD (17, 30, 39, 52, 62, 72, 84, 108, 121, 131, 144)','3.3 V. 핀마다 100 nF, 전체에 10 µF 이상 추가'],
-['VSS (16, 38, 51, 61, 83, 94, 107, 120, 130)','GND'],
-['VCAP (71, 106)','각각 2.2 µF 저ESR 세라믹을 GND로. <strong>3.3 V에 연결 금지</strong>'],
-['VDDA (33), VREF+ (32), VSSA (31)','3.3 V를 페라이트 비드로 걸러 공급, 1 µF + 100 nF / VSSA는 GND'],
-['VDD33_USB (95), VBAT (6), PDR_ON (143)','3.3 V (PDR_ON을 High로 두어야 내부 전원 감시가 동작)'],
-['NRST (25), BOOT0 (138)','NRST는 100 nF를 GND로 / BOOT0는 10 kΩ 풀다운'],
-['PH0 (23), PH1 (24)','HSE 25 MHz 크리스털과 부하 커패시터'],
-['PA13 (105), PA14 (109)','SWDIO, SWCLK']])
+['VDD (11, 27, 50, 75, 100)','3.3 V. 핀마다 100 nF, 전체에 10 µF 이상 추가'],
+['VSS (10, 26, 49, 74, 99)','GND'],
+['VCAP (48, 73)','각각 2.2 µF 저ESR 세라믹을 GND로. <strong>3.3 V에 연결 금지</strong>'],
+['VDDA (21), VREF+ (20), VSSA (19)','3.3 V를 페라이트 비드로 걸러 공급, 1 µF + 100 nF / VSSA는 GND'],
+['VBAT (6)','3.3 V, 100 nF'],
+['NRST (14), BOOT0 (94)','NRST는 100 nF를 GND로 / BOOT0는 10 kΩ 풀다운'],
+['PH0 (12), PH1 (13)','HSE 25 MHz 크리스털과 부하 커패시터'],
+['PA13 (72), PA14 (76)','SWDIO, SWCLK']])
 can_t=tbl(['항목','CubeMX 설정'],[
 ['클록','HSE 25 MHz → PLL2 M=5, N=80, <strong>Q=5</strong> → 80 MHz. FDCAN 클록 소스 = PLL2Q'],
 ['프레임 형식','FD mode with BitRate Switching'],
@@ -397,7 +397,7 @@ void CAN_Monitor(void)                         /* while(1)에서 호출 */
 }'''.replace('&','&amp;').replace('<','&lt;')
 html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LAN8770 STM32H7 연결 가이드</title>
-<meta name="claude:search" content="EVB-LAN8770-RMII 100BASE-T1 평가 보드를 STM32H743ZIT6에 RMII로 연결해 시험하는 하드웨어 가이드. 배선 회로도, 핀 연결표, 50 MHz 클록 구성, 점퍼, 자체 보드용 소켓·옵션 회로, 초기화 코드, PC 시리얼 모니터와 CAN FD 포트 회로, 단계별 시험과 고장 진단을 담은 한국어 기술 문서.">
+<meta name="claude:search" content="EVB-LAN8770-RMII 100BASE-T1 평가 보드를 STM32H743VIT6에 RMII로 연결해 시험하는 하드웨어 가이드. 배선 회로도, 핀 연결표, 50 MHz 클록 구성, 점퍼, 자체 보드용 소켓·옵션 회로, 초기화 코드, PC 시리얼 모니터와 CAN FD 포트 회로, 단계별 시험과 고장 진단을 담은 한국어 기술 문서.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--mut:light-dark(#4d5563,#a9b1bf);--blue:light-dark(#0b4f8a,#7dbcf0);--red:light-dark(#c1121f,#ff7b83);--pale:light-dark(#e6eef6,#1a2431);--line:light-dark(#c5ccd6,#3a4453)}}
@@ -413,7 +413,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 .w{{fill:none;stroke:var(--ink);stroke-width:1.6}}.w.clk{{stroke:var(--red);stroke-width:2.4}}.w.dash{{stroke-dasharray:4 4;opacity:.35}}.w.pwr{{stroke-width:2.6}}.box{{fill:var(--pale);stroke:var(--ink);stroke-width:1.8}}.part{{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}}.osc{{fill:var(--bg);stroke:var(--red);stroke-width:2}}.pcb{{fill:var(--pale);stroke:var(--blue);stroke-width:2}}.dot{{fill:var(--ink)}}.use{{fill:var(--blue)}}.nc{{fill:var(--bg);stroke:var(--mut);stroke-width:1.5}}
 @media print{{@page{{size:A4;margin:13mm}}main{{padding:0}}button{{display:none}}svg{{min-width:0}}.scroll,pre{{overflow:visible}}pre{{white-space:pre-wrap;font-size:10.5px}}body{{font-size:13px}}table{{font-size:11.5px}}tr,figure,.key{{break-inside:avoid}}h2,h3{{break-after:avoid}}h2{{margin-top:34px}}#sw,#pins{{break-before:page;border:0}}thead{{display:table-header-group}}}}
 </style></head><body><main>
-<h1>EVB-LAN8770-RMII를 STM32H743ZIT6에 연결하기</h1>
+<h1>EVB-LAN8770-RMII를 STM32H743VIT6에 연결하기</h1>
 <p>RMII 7선, 관리 버스 2선, 리셋·인터럽트, 3.3 V 전원으로 연결합니다. 여기에 <strong>50 MHz 클록을 외부에서 넣어 주어야</strong> 동작합니다. 설계 중인 MCU 보드의 소켓에 EVB를 모듈처럼 꽂아 쓰는 구성입니다. PC 모니터링용 USB 시리얼 포트, CAN FD 포트, 일반 UART 헤더, RS-485/422 전이중 포트, LED 3개, 스위치 3개를 함께 넣었습니다.</p>
 <div class="key"><ul>
 <li><strong>EVB에는 클록원이 없습니다.</strong> 50 MHz 하나를 EVB CLK(J1-1.8)와 STM32 PA1에 함께 넣으세요.</li>
@@ -428,13 +428,14 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 {wires}
 <p>TX와 클록의 33 Ω은 반사를 줄이는 소스 종단 시작값입니다. 구동하는 쪽(MCU, Y1) 가까이에 두고 파형을 보며 22–47 Ω에서 조정합니다.</p>
 <figure><div class="scroll">{F2}</div><figcaption>그림 2. EVB를 <strong>윗면(부품면)</strong>에서 본 핀 배치. 파란 핀만 연결합니다. 헤더 핀은 아랫면으로 나와 있어, 뒤집어 보면 좌우가 바뀝니다.</figcaption></figure>
-<h3>MCU 기본 회로 (STM32H743ZIT6, LQFP-144)</h3>
+<h3>MCU 기본 회로 (STM32H743VIT6, LQFP-100)</h3>
 {mcu_t}
 <p>위 표의 핀 번호는 KiCad 라이브러리로 확인했습니다. 커패시터 값과 전원 구성은 ST AN4938의 기준 회로로 최종 확인하세요.</p>
-<h3>다른 144핀 MCU로 바꿀 때</h3>
-<ul><li><strong>STM32H723ZGT6, STM32H733ZGT6:</strong> LQFP-144의 핀 배치가 H743ZIT6과 같습니다 (KiCad 라이브러리 비교).</li>
-<li><strong>STM32H735ZGT6:</strong> 이 문서의 신호를 같은 포트(PG11, PD0 등)에 모두 배정할 수 있습니다. 하지만 <strong>핀 번호와 전원 핀이 달라 같은 PCB에는 쓸 수 없습니다.</strong> SMPS 핀(14–17)과 VDDLDO 핀(70, 105, 143)이 추가되어 전원 회로도 새로 설계해야 합니다.</li>
-<li>세 품번 모두 메모리 구성이 H743과 다르므로 Ethernet 버퍼 주소를 다시 정해야 합니다.</li></ul>
+<h3>다른 MCU로 바꿀 때</h3>
+<ul><li><strong>STM32H753VIT6:</strong> 핀 배치가 모두 같고 암호화 기능이 추가된 제품입니다.</li>
+<li><strong>STM32H723VGT6, STM32H733VGT6:</strong> LQFP-100의 핀 배치가 같습니다 (KiCad 라이브러리 비교). 메모리 구성이 달라 Ethernet 버퍼 주소와 클록 설정을 다시 정해야 합니다.</li>
+<li><strong>STM32H735VGT6:</strong> 핀 번호와 전원 핀이 달라 <strong>같은 PCB에는 쓸 수 없습니다.</strong></li>
+<li><strong>STM32H743ZIT6 (144핀):</strong> 칩 기능은 같지만 PCB와 핀 번호가 다릅니다. LCD나 외부 SDRAM을 추가할 때 고려하세요.</li></ul>
 
 <h2>자체 보드에 넣을 회로</h2>
 <p>그림 1을 기본 회로로 넣고, 그림 3의 옵션은 패드만 만들어 두세요. 기본 시험에서는 R7–R11을 모두 비워 둡니다.</p>
@@ -578,8 +579,8 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <ul><li>Microchip DS50002978A, EVB-LAN8770-RMII User’s Guide: 그림 A-1(회로도), 표 B-1(부품표), 그림 C-1/C-2</li>
 <li>Microchip DS00002550C, LAN8770 Product Brief: 표 2-2, 2-3 (핀 배치, REFCLKIN, VBAT, INH, IRQ_N, 스트랩)</li><li>Microchip DS00003576E, AN3576: PHY 소프트웨어 선택 (MEPA API, Linux 드라이버)</li><li>Microchip DS00004469, LAN8870/8871/8872 Product Brief: RGMII/SGMII 전용이라 배선에는 적용하지 않음. LAN8870은 100BASE-T1을 지원하므로 시험 상대로는 쓸 수 있음</li>
 <li>stm32h7xx-hal 0.16.0의 <code>ethernet-nucleo-h743zi2.rs</code>(RMII 핀 9개), <code>mco.rs</code>(PC9 = MCO2), <code>serial.rs</code>(PD8/PD9 = USART3 AF7)</li>
-<li>Microchip DS20005284, <a href="https://www.arrow.com/en/products/mcp2562fd-esn/microchip-technology.html">MCP2562FD</a>(핀 순서, 2/5/8 Mbps, VDD 4.5–5.5 V)와 <a href="https://www.st.com/resource/en/application_note/an4938-getting-started-with-stm32h74xig-and-stm32h75xig-mcu-hardware-development-stmicroelectronics.pdf">ST AN4938</a>(VCAP, PDR_ON): 검색 발췌로 확인</li>
-<li>KiCad 7 심볼 라이브러리 STM32H743ZITx, FT232RL(핀 번호), <a href="https://www.digikey.ca/en/resources/datasheets/ftdi/ft232r">FTDI FT232R 데이터시트</a>(버스 전원 구성, VCCIO, TEST: 검색 발췌로 확인)</li>
+<li>Microchip DS20005284, <a href="https://www.arrow.com/en/products/mcp2562fd-esn/microchip-technology.html">MCP2562FD</a>(핀 순서, 2/5/8 Mbps, VDD 4.5–5.5 V)와 <a href="https://www.st.com/resource/en/application_note/an4938-getting-started-with-stm32h74xig-and-stm32h75xig-mcu-hardware-development-stmicroelectronics.pdf">ST AN4938</a>(VCAP): 검색 발췌로 확인</li>
+<li>KiCad 7 심볼 라이브러리 STM32H743VITx, FT232RL(핀 번호), <a href="https://www.digikey.ca/en/resources/datasheets/ftdi/ft232r">FTDI FT232R 데이터시트</a>(버스 전원 구성, VCCIO, TEST: 검색 발췌로 확인)</li>
 <li>Linux 6.8 <code>drivers/net/phy/microchip_t1.c</code>: PHY ID 0x0007C150, 레지스터 0x11 bit 0 = 링크</li></ul>
 </main><script>{{const b=document.getElementById('copy');b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(document.getElementById('code').textContent);b.textContent='복사했습니다'}}catch{{b.textContent='코드를 직접 선택해 복사하세요'}}}})}}</script></body></html>'''
 open('index.html','w').write(html)

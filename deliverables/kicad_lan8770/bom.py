@@ -3,7 +3,7 @@ import csv, os, re
 R6='0603, 1 %, 0.1 W'; C1='0603, 50 V, X7R'
 # (분류, 값): (사양, 품번 예시). 품번 예시가 '-'면 사양에 맞는 아무 제품이나 쓴다.
 S={
-'STM32H743ZIT6':('MCU, LQFP-144','STMicroelectronics STM32H743ZIT6'),
+'STM32H743VIT6':('MCU, LQFP-100, Flash 2 MB','STMicroelectronics STM32H743VIT6'),
 'FT232RL':('USB-UART 변환, SSOP-28','FTDI FT232RL'),
 'MCP2562FD-E/SN':('CAN FD 트랜시버, VIO 핀, SOIC-8','Microchip MCP2562FD-E/SN'),
 'AZ1117CH-3.3':('3.3 V LDO, 1 A, SOT-223','Diodes AZ1117CH-3.3TRG1'),

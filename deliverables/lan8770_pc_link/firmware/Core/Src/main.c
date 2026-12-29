@@ -1,6 +1,6 @@
 /* USER CODE BEGIN Header */
 /**
-  * PC <-> 100BASE-T1 양방향 중계 펌웨어 (STM32H743ZIT6 + EVB-LAN8770-RMII)
+  * PC <-> 100BASE-T1 양방향 중계 펌웨어 (STM32H743VIT6 + EVB-LAN8770-RMII)
   * 두 보드에 같은 펌웨어를 쓴다. Master/Slave는 EVB의 J5 점퍼로 정한다.
   */
 /* USER CODE END Header */
@@ -397,7 +397,6 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
-  __HAL_RCC_GPIOG_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOE, LED1_MCU_Pin|LED2_ETH_Pin|LED3_SPARE_Pin, GPIO_PIN_RESET);

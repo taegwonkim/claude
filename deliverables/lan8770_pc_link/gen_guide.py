@@ -15,7 +15,7 @@ def bx(x,y,w,h,t,*sub,c='box'):
     for i,s_ in enumerate(sub): T(x+w/2,y+50+i*19,s_,'middle','s')
 for x,n,j in ((190,'A','J5 닫음 = Master'),(700,'B','J5 열음 = Slave')):
     B(x,30,310,150,'pcb'); T(x+155,54,f'보드 {n}','middle','h')
-inner=[(205,'STM32H743ZIT6','USART3 ↔ ETH'),(355,'EVB-LAN8770','J5 닫음'),(715,'EVB-LAN8770','J5 열음'),(865,'STM32H743ZIT6','ETH ↔ USART3')]
+inner=[(205,'STM32H743VIT6','USART3 ↔ ETH'),(355,'EVB-LAN8770','J5 닫음'),(715,'EVB-LAN8770','J5 열음'),(865,'STM32H743VIT6','ETH ↔ USART3')]
 for x,t,s_ in inner: bx(x,80,130,80,t,s_,c='part')
 L((335,120),(355,120)); L((845,120),(865,120)); T(345,72,'RMII','middle','s'); T(855,72,'RMII','middle','s')
 bx(10,80,120,80,'PC (A)','COM5'); bx(1070,80,120,80,'PC (B)','COM6')
@@ -45,11 +45,11 @@ files=tbl(['파일','역할'],[
 ['<code>firmware/Core/Src/io.c</code>, <code>Inc/io.h</code>','LED1(MCU 동작), LED2(Ethernet), LED3(여분), 스위치 SW1–SW3'],
 ['<code>pc/lan8770_link.py</code>','PC 프로그램 (화면, 자동 시험)']])
 mx=tbl(['CubeMX 항목','값'],[
-['MCU','STM32H743ZITx (LQFP144)'],
+['MCU','STM32H743VITx (LQFP100)'],
 ['RCC','HSE = Crystal/Ceramic Resonator, 25 MHz'],
 ['Clock','PLL1 소스 HSE, M=5, N=160, P=2 → SYSCLK 400 MHz, HCLK 200 MHz, APB 100 MHz'],
 ['SYS','Debug = Serial Wire, Timebase = SysTick'],
-['ETH','Mode = RMII, Rx Buffers Length = <strong>1536</strong>. 핀 PG11, PG13, PB13, PC4, PC5, PA7, PA1, PC1, PA2'],
+['ETH','Mode = RMII, Rx Buffers Length = <strong>1536</strong>. 핀 PB11, PB12, PB13, PC4, PC5, PA7, PA1, PC1, PA2'],
 ['USART3','Asynchronous, 115200 8N1, 핀 PD8/PD9, NVIC에서 USART3 global interrupt <strong>Enable</strong>'],
 ['USART1','Asynchronous, 115200 8N1, 핀 PA9/PA10 (J18 일반 UART, 이 시험에서는 쓰지 않음)'],
 ['USART6','Asynchronous, 115200 8N1, 핀 PC6/PC7 (J19 RS-485/422, 이 시험에서는 쓰지 않음)'],
@@ -83,13 +83,13 @@ faults2=tbl(['화면 표시','확인할 곳'],[
 
 html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LAN8770 보드 간 PC 데이터 시험</title>
-<meta name="claude:search" content="STM32H743ZIT6와 EVB-LAN8770-RMII 보드 두 대를 100BASE-T1로 연결하고 PC에서 보낸 데이터를 반대쪽 PC에서 확인하는 양방향 시험 가이드. 회로도, STM32CubeMX와 STM32CubeIDE 절차, 중계 펌웨어, 파이썬 PC 프로그램, 시험 순서와 고장 진단을 담은 한국어 기술 문서.">
+<meta name="claude:search" content="STM32H743VIT6와 EVB-LAN8770-RMII 보드 두 대를 100BASE-T1로 연결하고 PC에서 보낸 데이터를 반대쪽 PC에서 확인하는 양방향 시험 가이드. 회로도, STM32CubeMX와 STM32CubeIDE 절차, 중계 펌웨어, 파이썬 PC 프로그램, 시험 순서와 고장 진단을 담은 한국어 기술 문서.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 {css}<style>img{{max-width:100%;height:auto;display:block;border:1px solid var(--line)}}</style></head><body><main>
 <h1>LAN8770 보드 두 대로 PC 간 데이터 주고받기</h1>
 <p>PC에서 보낸 데이터가 보드 A, 100BASE-T1 케이블, 보드 B를 거쳐 반대쪽 PC에 도착하는지 확인합니다. 반대 방향도 같은 방법으로 시험합니다.</p>
 <div class="key"><ul>
-<li><strong>하드웨어:</strong> 같은 보드(STM32H743ZIT6 + EVB-LAN8770-RMII) 2대를 꼬임쌍선 1쌍으로 연결합니다.</li>
+<li><strong>하드웨어:</strong> 같은 보드(STM32H743VIT6 + EVB-LAN8770-RMII) 2대를 꼬임쌍선 1쌍으로 연결합니다.</li>
 <li><strong>J5만 다르게:</strong> 보드 A는 닫고(Master) 보드 B는 엽니다(Slave). 나머지 설정과 펌웨어는 같습니다.</li>
 <li><strong>PC는 1대나 2대 모두 가능:</strong> 1대면 USB 케이블 2개를 꽂고 한 화면에서 양쪽을 봅니다.</li>
 <li><strong>검증 범위:</strong> 펌웨어는 ST HAL로 빌드했고 PC 시뮬레이션을 통과했습니다. 실제 보드에서는 아직 시험하지 않았습니다.</li></ul></div>
@@ -108,9 +108,9 @@ html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="
 <figure><div class="scroll">{S2}</div><figcaption>그림 2. 두 보드의 T1 연결. TRXP끼리, TRXN끼리 잇습니다.</figcaption></figure>
 <p>한 PC에 두 보드를 연결하면 USB를 통해 GND가 이어집니다. 전원 어댑터를 따로 쓸 때는 두 보드의 GND 전위차가 없는지 먼저 확인하세요.</p>
 <h3>보드 한 대의 회로 (A, B 동일)</h3>
-<figure><div class="scroll">{F1}</div><figcaption>그림 3. MCU와 EVB의 RMII 연결. 괄호 안은 LQFP-144 핀 번호입니다.</figcaption></figure>
+<figure><div class="scroll">{F1}</div><figcaption>그림 3. MCU와 EVB의 RMII 연결. 괄호 안은 LQFP-100 핀 번호입니다.</figcaption></figure>
 <figure><div class="scroll">{F5}</div><figcaption>그림 4. PC 연결용 USB 시리얼 포트.</figcaption></figure>
-<p>MCU 전원과 크리스털, 소켓 치수, 부품표, CAN FD 포트는 먼저 드린 「EVB-LAN8770-RMII를 STM32H743ZIT6에 연결하기」를 따릅니다. CAN FD는 이번 펌웨어에 넣지 않았습니다.</p>
+<p>MCU 전원과 크리스털, 소켓 치수, 부품표, CAN FD 포트는 먼저 드린 「EVB-LAN8770-RMII를 STM32H743VIT6에 연결하기」를 따릅니다. CAN FD는 이번 펌웨어에 넣지 않았습니다.</p>
 
 <h2>펌웨어 만들기 (CubeMX, CubeIDE)</h2>
 {files}
@@ -121,7 +121,7 @@ html=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="
 <li><strong>GENERATE CODE</strong>를 누릅니다. 제공한 <code>main.c</code>의 USER CODE 구역은 유지되고 나머지 파일이 만들어집니다.</li>
 <li>STM32CubeIDE에서 File → Import → Existing Projects into Workspace로 폴더를 열고 빌드합니다.</li>
 <li>ST-LINK로 보드 A와 B에 <strong>같은 프로그램</strong>을 씁니다.</li></ol>
-<p>이 .ioc는 CubeMX가 만든 STM32H743ZIT6 예제 설정을 고쳐 만들었고, CubeMX에서 직접 열어 보지는 못했습니다. 열리지 않거나 값이 다르면 방법 2로 진행하세요.</p>
+<p>이 .ioc는 CubeMX가 만든 STM32H743VIT6 예제 설정을 고쳐 만들었고, CubeMX에서 직접 열어 보지는 못했습니다. 열리지 않거나 값이 다르면 방법 2로 진행하세요.</p>
 <h3>방법 2: 새 프로젝트에서 직접 설정</h3>
 {mx}
 <p>코드를 생성한 뒤 <code>bridge.c</code>, <code>bridge.h</code>, <code>lan8770.c</code>, <code>lan8770.h</code>, <code>io.c</code>, <code>io.h</code>를 같은 폴더 구조로 복사하고 main.c에 아래 코드를 넣습니다.</p>

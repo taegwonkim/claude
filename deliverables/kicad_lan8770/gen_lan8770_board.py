@@ -111,7 +111,7 @@ class Sheet:
         for a,b in segs: out.append(f'(wire (pts (xy {f(a[0])} {f(a[1])}) (xy {f(b[0])} {f(b[1])})) (stroke (width 0) (type default)) (uuid {U()}))')
         libs='\n'.join(SYM[k].replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{k}"',1) for k in sorted(s.libs))
         open(f'{OUT}/{s.file}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {U()})\n(paper "{s.paper}")\n{tb(s.title)}\n(lib_symbols\n{libs}\n)\n'+'\n'.join(out+s.o)+'\n)\n')
-def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.4") (comment 1 "STM32H743ZIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
+def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.5") (comment 1 "STM32H743VIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
 FPX={'C49':'Capacitor_SMD:C_0805_2012Metric','C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
 def R(s,ref,val,x,y,rot=90,dnp=False,fp=None): s.comp(ref,'Device','R',val,x,y,rot,fp=fp or FP['R'],dnp=dnp)
 def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
@@ -120,22 +120,21 @@ def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
 
 # =============================== 1. MCU ===============================
 m=Sheet('mcu','1 MCU, clock, reset, SWD','A3')
-m.comp('U1','MCU_ST_STM32H7','STM32H743ZITx','STM32H743ZIT6',79,60,fp='Package_QFP:LQFP-144_20x20mm_P0.5mm',rt=(88,20),vt=(88,21))
-VDD=[17,30,39,52,62,72,84,108,121,131,144]
-for n in [6]+VDD+[95]: a=m.p('U1',n); m.w(a,(a[0],22))
-m.w((73,22),(85,22)); m.pwr((79,22),'+3V3')
-a=m.p('U1',33); m.w(a,(86,22.5),(89,22.5)); m.lab((89,22.5),'VDDA','r')
-for n in (16,31): a=m.p('U1',n); m.w(a,(a[0],97))
-m.w((79,97),(80,97)); m.pwr((79,97),'GND')
-for n in (38,51,61,83,94,107,120,130): m.p('U1',n)
-for n,net in ((25,'NRST'),(138,'BOOT0'),(32,'VDDA'),(23,'OSC_IN'),(24,'OSC_OUT'),(71,'VCAP1'),(106,'VCAP2')): m.stub('U1',n,net,'l')
-a=m.p('U1',143); m.w(a,(66,27)); m.pwr((66,27),'+3V3',90)
-MCU=[(126,'RMII_TX_EN','l','output'),(128,'RMII_TXD0','l','output'),(74,'RMII_TXD1','r','output'),(35,'REF_CLK','r','input'),(45,'RMII_RXD1','r','input'),(44,'RMII_RXD0','r','input'),(43,'RMII_CRS_DV','r','input'),
- (27,'MDC','r','output'),(36,'MDIO','r','bidirectional'),(86,'PHY_nINT','r','input'),(85,'MCU_PHY_nRST','r','output'),(99,'MCO2','r','output'),(77,'MCU_TX','r','output'),(78,'MCU_RX','r','input'),(115,'CAN_TX','r','output'),(114,'CAN_RX','r','input'),(117,'CAN_STBY','r','output'),
- (101,'UART1_TX','r','output'),(102,'UART1_RX','r','input'),(96,'RS422_TX','r','output'),(97,'RS422_RX','r','input'),(60,'LED1_MCU','l','output'),(64,'LED2_ETH','l','output'),(66,'LED3_SPARE','l','output'),(1,'SW1_IN','l','input'),(2,'SW2_IN','l','input'),(3,'SW3_IN','l','input'),
- (118,'MCU_PHY_EN','r','output'),(119,'MCU_WAKE_IN','r','output'),(122,'MCU_INH','r','input')]
+m.comp('U1','MCU_ST_STM32H7','STM32H743VITx','STM32H743VIT6',79,60,fp='Package_QFP:LQFP-100_14x14mm_P0.5mm',rt=(86,30.5),vt=(86,31.5))
+VDD=[11,27,50,75,100]
+for n in [6]+VDD: a=m.p('U1',n); m.w(a,(a[0],28))
+m.w((77,28),(82,28)); m.pwr((79,28),'+3V3')
+a=m.p('U1',21); m.w(a,(83,28.5),(86,28.5)); m.lab((86,28.5),'VDDA','r')
+for n in (10,19): a=m.p('U1',n); m.w(a,(a[0],90))
+m.w((79,90),(80,90)); m.pwr((79,90),'GND')
+for n in (26,49,74,99): m.p('U1',n)
+for n,net in ((14,'NRST'),(94,'BOOT0'),(20,'VDDA'),(12,'OSC_IN'),(13,'OSC_OUT'),(48,'VCAP1'),(73,'VCAP2')): m.stub('U1',n,net,'l')
+MCU=[(47,'RMII_TX_EN','r','output'),(51,'RMII_TXD0','r','output'),(52,'RMII_TXD1','r','output'),(23,'REF_CLK','r','input'),(33,'RMII_RXD1','r','input'),(32,'RMII_RXD0','r','input'),(31,'RMII_CRS_DV','r','input'),
+ (16,'MDC','r','output'),(24,'MDIO','r','bidirectional'),(62,'PHY_nINT','l','input'),(61,'MCU_PHY_nRST','l','output'),(66,'MCO2','r','output'),(55,'MCU_TX','l','output'),(56,'MCU_RX','l','input'),(82,'CAN_TX','l','output'),(81,'CAN_RX','l','input'),(84,'CAN_STBY','l','output'),
+ (68,'UART1_TX','r','output'),(69,'UART1_RX','r','input'),(63,'RS422_TX','r','output'),(64,'RS422_RX','r','input'),(39,'LED1_MCU','l','output'),(41,'LED2_ETH','l','output'),(43,'LED3_SPARE','l','output'),(1,'SW1_IN','l','input'),(2,'SW2_IN','l','input'),(3,'SW3_IN','l','input'),
+ (85,'MCU_PHY_EN','l','output'),(86,'MCU_WAKE_IN','l','output'),(87,'MCU_INH','l','input')]
 for n,net,sd,sh in MCU: m.stub('U1',n,net,sd,2,True,sh)
-for n,net in ((105,'SWDIO'),(109,'SWCLK'),(133,'SWO')): m.stub('U1',n,net,'r',2)
+for n,net in ((72,'SWDIO'),(76,'SWCLK'),(89,'SWO')): m.stub('U1',n,net,'r',2)
 m.nc('U1')
 # reset
 m.box(6,8,46,16,'Reset')
@@ -166,10 +165,10 @@ for n,net in ((10,'NRST'),(2,'SWDIO'),(4,'SWCLK'),(6,'SWO')): m.stub('J17',n,net
 m.w(m.p('J17',3),(24,102)); m.p('J17',5); m.w(m.p('J17',9),(23,102),(24,102)); m.pwr((24,102),'GND'); m.nc('J17')
 # decoupling
 m.box(112,8,48,46,'3V3 decoupling: one 100n next to each VDD pin')
-D=[f'C{i}' for i in range(20,31)]
-m.caps(118,7,14,[(c,'100n') for c in D[:6]],'+3V3'); m.caps(118,7,27,[(c,'100n') for c in D[6:]]+[('C39','100n')],'+3V3')
-m.caps(118,7,40,[('C38','100n'),('C31','10u'),('C32','10u')],'+3V3')
-m.text(140,43,'C38: VBAT  C39: VDD33_USB\nC31, C32: bulk')
+D=[f'C{i}' for i in range(20,25)]
+m.caps(118,7,16,[(c,'100n') for c in D],'+3V3')
+m.caps(118,7,33,[('C38','100n'),('C31','10u'),('C32','10u')],'+3V3')
+m.text(140,43,'C38: VBAT\nC31, C32: bulk')
 m.box(112,57,48,18,'VDDA / VREF+ filter')
 m.comp('FB3','Device','FerriteBead','600R@100MHz',122,63,90,fp=FP['FB']); m.w((117,63),m.p('FB3',1)); m.pwr((117,63),'+3V3')
 m.w(m.p('FB3',2),(131,63)); m.caps(131,8,63,[('C35','1u'),('C36','100n'),('C37','100n')],None); m.w((147,63),(152,63)); m.lab((152,63),'VDDA','r'); m.flag((127,63))
@@ -322,7 +321,7 @@ SH=[q,m,e,u,c,d,v]
 for s in SH: s.dump()
 # =============================== root ===============================
 o=[]
-desc={'power':'5 V input, 3V3 LDO','mcu':'STM32H743ZIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3','rs485':'THVD1451, termination, ESD, terminal J19'}
+desc={'power':'5 V input, 3V3 LDO','mcu':'STM32H743VIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'MCP2562FD, termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3','rs485':'THVD1451, termination, ESD, terminal J19'}
 for i,s in enumerate(SH):
     x,y=10+(i%3)*34,16+(i//3)*22
     o.append(f'(sheet (at {f(x)} {f(y)}) (size {f(28)} {f(12)}) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0)) (uuid {s.uuid})\n (property "Sheetname" "{s.file}" (at {f(x)} {f(y-.3)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)))\n (property "Sheetfile" "{s.file}.kicad_sch" (at {f(x)} {f(y+12.3)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n (instances (project "{P}" (path "/{ROOT}" (page "{i+2}")))))')

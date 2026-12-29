@@ -1,4 +1,4 @@
-# LAN8770_H743_Board — KiCad 회로도 (STM32H743ZIT6 + EVB-LAN8770-RMII)
+# LAN8770_H743_Board — KiCad 회로도 (STM32H743VIT6 + EVB-LAN8770-RMII)
 
 EVB-LAN8770-RMII 모듈을 꽂아 쓰는 MCU 보드 회로도입니다. PC 간 통신 시험에는 같은 보드를 2장 쓰고, EVB의 J5만 다르게 둡니다(한쪽 Master, 한쪽 Slave).
 
@@ -9,7 +9,7 @@ KiCad 7 이상에서 `LAN8770_H743_Board/LAN8770_H743_Board.kicad_pro`를 엽니
 | 시트 | 내용 |
 |---|---|
 | `power` | 5 V 입력, 퓨즈, TVS, 3.3 V LDO |
-| `mcu` | STM32H743ZIT6, 디커플링, 25 MHz 크리스털, 리셋, 부트, SWD |
+| `mcu` | STM32H743VIT6, 디커플링, 25 MHz 크리스털, 리셋, 부트, SWD |
 | `eth` | EVB 소켓 J10–J13, 50 MHz 발진기, RMII 직렬 저항, TC10 옵션 |
 | `usb_uart` | USB-C, FT232RL, ESD |
 | `can` | MCP2562FD, 종단 점퍼, ESD |
@@ -53,7 +53,7 @@ USART6(PC6 TX, PC7 RX) → U5 THVD1451DR → J19 (1 T+, 2 T−, 3 R+, 4 R−, 5 
 
 ## 확인한 것
 
-- 따로 적은 연결표와 KiCad 넷리스트 비교: 부품 108개, 핀 연결 347개, 불일치 0건
+- 따로 적은 연결표와 KiCad 넷리스트 비교: 부품 101개, 핀 연결 321개, 불일치 0건
 - 지정한 풋프린트가 KiCad 7 라이브러리에 있고 패드 번호가 핀 번호와 맞음
 - KiCad 9.0.8 ERC: 전기 규칙 오류와 경고 0건. 심볼이 KiCad 7 것이라 9에서는 라이브러리와 다르다는 경고(`lib_symbol_mismatch`)가 나오며 연결에는 영향이 없음
 
