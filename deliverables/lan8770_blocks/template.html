@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAN8770 보드 블록별 회로도</title>
+<meta name="claude:search" content="STM32H743VIT6와 EVB-LAN8770-RMII 시험 보드를 기능 블록으로 나눈 상세 회로도. 전원, MCU, 이더넷, 클록, USB 시리얼, CAN FD, UART, LED, 스위치, RS-485 블록마다 회로와 부품 표, 확인할 점이 있다. 배선을 누르면 연결된 핀이 모두 나온다. PC 화면용 회로도, block schematic.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ec);--sub:light-dark(#575753,#b8b8b0);--desk:light-dark(#e4e4e0,#111110);--rule:light-dark(#d0d0cb,#3d3d39);--mark:light-dark(#ffe600,#7d6f00);--body:light-dark(#f3f3ef,#2a2a27);--p5:light-dark(#c4231c,#ff8a7e);--p3:light-dark(#b35300,#ffb066);--ck:light-dark(#0b57d0,#8ab8ff);--sig:light-dark(#111,#f1f1ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:grid;grid-template-columns:232px minmax(0,1fr);word-break:keep-all;overflow-wrap:anywhere}
+nav{position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg);border-right:1px solid var(--ink);padding:20px 0 90px}
+h1{font-size:21px;line-height:1.25;margin:0 20px 6px}nav p{margin:0 20px 14px;font-size:13px;color:var(--sub)}
+nav a{display:flex;align-items:center;min-height:40px;padding:4px 20px;color:inherit;text-decoration:none;font-size:15px;line-height:1.3;border-left:5px solid transparent}nav a:hover{background:var(--body)}nav a[aria-current]{border-left-color:var(--ink);background:var(--mark);font-weight:700}
+main{padding:0 0 100px}section{padding:32px clamp(16px,2.5vw,40px);max-width:1500px;margin:auto}
+h2{font-size:32px;line-height:1.1;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}section>p{margin:0 0 14px;max-width:60em}
+.scroll{overflow-x:auto}.sheet{background:var(--bg);border:1px solid var(--ink)}.sheet svg{display:block;width:100%;min-width:980px;height:auto}
+.under{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;margin-top:18px}ul{margin:0;padding-left:20px}li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:6px 12px 6px 0;border-bottom:1px solid var(--rule)}thead th{color:var(--sub);font-weight:500}tbody th{width:20%}td:nth-child(2){width:18%}td:nth-child(3){width:30%}b.no{background:var(--mark);padding:0 6px;white-space:nowrap}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ck);outline-offset:-3px}
+svg text{fill:var(--ink);font-size:14px}svg path,svg circle{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}svg rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+svg .body{fill:var(--body)}svg .solid{fill:var(--ink)}svg .hitbox{fill:transparent;stroke:none}svg .dash{stroke-dasharray:3 4}
+svg .ti{font-weight:700;font-size:16px}svg .big{font-weight:700;font-size:24px}svg .rf,svg .rv{font-weight:700}svg .vl,svg .nt{fill:var(--sub)}svg .pn{font-size:13px;fill:var(--sub)}svg .nm{font-weight:500}
+svg .nl{font-weight:600;fill:var(--c)}.net{--c:var(--sig)}.p5{--c:var(--p5)}.p3{--c:var(--p3)}.ck{--c:var(--ck)}
+svg .wire{stroke:var(--c,var(--sig));stroke-width:2}svg .net circle{fill:var(--c);stroke:none}svg .tag{stroke:var(--c);fill:var(--bg)}
+svg .hit{stroke:transparent;stroke-width:16;pointer-events:stroke}svg .hl{stroke:none;stroke-width:12}.net[data-net],.pin[data-net]{cursor:pointer}svg .on .hl{stroke:var(--mark)}svg .on .tag{fill:var(--mark)}svg .net:hover .hl{stroke:var(--mark);stroke-opacity:.5}
+svg .part.dnp{opacity:.75}svg .part.dnp :is(path,rect:not(.hitbox)){stroke-dasharray:4 4}svg .part.dnp .xx{stroke:var(--p5);stroke-dasharray:none}svg .ncx{stroke:var(--ck)}
+.ov{color:inherit}.ov:hover rect{fill:var(--mark)}svg .ov.y rect{fill:var(--body)}svg .ov.m rect{fill:var(--mark)}
+svg .pin .pad{stroke-width:1.2}svg .pin text{font-size:13px}svg .pin .no{fill:var(--sub)}svg .free text{fill:var(--sub);opacity:.8}
+.q0{--q:var(--bg)}.q1{--q:light-dark(#f29a93,#a8453d)}.q2{--q:light-dark(#111,#f1f1ec)}.q3{--q:light-dark(#4b8df8,#4b8df8)}.q4{--q:light-dark(#a9c8ff,#2c4f8a)}.q5{--q:light-dark(#f5a04c,#b96a1d)}.q6{--q:light-dark(#8f63d9,#a585e0)}.q7{--q:light-dark(#2aa6a0,#2aa6a0)}.q8{--q:light-dark(#ffe600,#d8c400)}
+svg .pad{fill:var(--q)}svg .on .pad{stroke-width:4}svg .on text{font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px}.key a{display:inline-flex;align-items:center;gap:7px;min-height:32px;color:inherit}.key i{width:18px;height:14px;background:var(--q);border:1px solid var(--ink)}
+#bar{position:fixed;z-index:3;left:232px;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--ink);padding:10px clamp(16px,2.5vw,40px);display:flex;gap:20px;align-items:center;max-height:34vh;overflow:auto}#bar[hidden]{display:none}#bar h2{font-size:20px;margin:0;flex:none;max-width:30%}#bar p{margin:0;flex:1;font-size:15px}#bar button{font:inherit;color:inherit;background:none;border:1px solid var(--ink);min-height:44px;padding:0 16px;cursor:pointer;flex:none}
+@media(max-width:1000px){body{display:block}nav{position:static;height:auto;border:0;padding-bottom:12px}nav a{display:inline-flex}.under{grid-template-columns:minmax(0,1fr)}#bar{left:0;flex-wrap:wrap}h2{font-size:26px}}
+</style></head><body>
+<nav aria-label="블록"><h1>LAN8770 보드 블록별 회로도</h1><p>STM32H743VIT6, rev 0.6. 실제 보드에서는 아직 확인하지 않은 설계입니다.</p><!--NAV--></nav>
+<main><section id="overview"><h2>전체 구성</h2><p>블록을 누르면 상세 회로로 갑니다. 회로의 배선이나 신호 이름을 누르면 같은 신호가 노랗게 표시되고, 연결된 핀이 아래에 나옵니다.</p><div class="sheet scroll"><!--OVERVIEW--></div></section>
+<!--SECTIONS--></main>
+<div id="bar" hidden role="status"><h2 id="bn"></h2><p id="bd"></p><button id="bx" type="button">선택 해제</button></div>
+<script>{
+const N=/*NETS*/null,bar=document.getElementById('bar');
+const pick=n=>{document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));bar.hidden=!n;if(!n)return;
+  document.querySelectorAll('[data-net]').forEach(x=>x.dataset.net===n&&x.classList.add('on'));
+  document.getElementById('bn').textContent=n;document.getElementById('bd').textContent=(N[n][0]?N[n][0].replace(/\.?$/,'. '):'')+'연결된 핀: '+N[n][1].join(', ')};
+document.querySelector('main').addEventListener('click',e=>{const g=e.target.closest('[data-net]');if(g)pick(g.dataset.net);else if(!e.target.closest('a'))pick()});
+document.getElementById('bx').onclick=()=>pick();
+addEventListener('keydown',e=>{if(e.key==='Escape')pick()});
+const links=[...document.querySelectorAll('nav a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const spy=()=>{let i=0;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<innerHeight*.35)i=k});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)i=secs.length-1;links.forEach((a,k)=>k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+addEventListener('scroll',spy,{passive:true});spy();
+}</script></body></html>
