@@ -7,7 +7,7 @@
 6,U6,1,2,TPS2116DRL,"전원 자동 전환 IC, 1.6–5.5 V, 2.5 A, SOT-583",SOT-583-8,TI TPS2116DRLR,실장
 7,Q1,1,2,AO3401A,"P채널 MOSFET, −30 V, SOT-23 (역극성 차단)",SOT-23,AOS AO3401A,실장
 8,Y1,1,2,50 MHz,"발진기 50 MHz, 3.3 V CMOS, ±50 ppm 이내, 3.2×2.5 mm",Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm,Abracon ASE-50.000MHZ-LC-T (대체: ECS-3225MV-500-BN-TR),실장
-9,X1,1,2,25 MHz,"크리스털 25 MHz, 3.2×2.5 mm 4패드, CL 10 pF",Crystal_SMD_3225-4Pin_3.2x2.5mm,-,실장
+9,X1,1,2,25 MHz,"크리스털 25 MHz, 3.2×2.5 mm 4패드, CL 10 pF, ESR 50 Ω 이하",Crystal_SMD_3225-4Pin_3.2x2.5mm,ECS ECS-250-10-33B-CWN-TR (대체: Abracon ABM8-25.000MHZ-10-D1G-T),실장
 10,"J10, J11",2,4,암소켓 1×12,"암소켓 1×12, 1.27 mm (EVB 핀 굵기, 길이에 맞출 것)",PinSocket_1x12_P1.27mm_Vertical,-,실장
 11,"J12, J13",2,4,암소켓 1×3,"암소켓 1×3, 1.27 mm (정렬용)",PinSocket_1x03_P1.27mm_Vertical,-,실장
 12,J14,1,2,USB-C 소켓,"USB-C 2.0 소켓, 16핀, 상면 실장",USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,GCT USB4105-GF-A,실장
