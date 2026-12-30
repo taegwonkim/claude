@@ -25,7 +25,7 @@ S={
 'RESET':('소형 택트 스위치, SMD, 상면 누름','Omron B3U-1000P'),
 'USER':('소형 택트 스위치, SMD, 상면 누름','Omron B3U-1000P'),
 '25MHz CL=10pF':('크리스털 25 MHz, 3.2×2.5 mm 4패드, CL 10 pF','-'),
-'50MHz 3.3V CMOS 50ppm':('발진기 50 MHz, 3.3 V CMOS, ±50 ppm 이내, 3.2×2.5 mm','Abracon ASE 시리즈 50 MHz'),
+'50MHz 3.3V CMOS 50ppm':('발진기 50 MHz, 3.3 V CMOS, ±50 ppm 이내, 3.2×2.5 mm','Abracon ASE-50.000MHZ-LC-T (대체: ECS-3225MV-500-BN-TR)'),
 '1.1A 1206':('폴리퓨즈, 유지 전류 1.1 A, 6 V 이상, 1206','Littelfuse 1206L 시리즈'),
 '600R@100MHz':('페라이트 비드 600 Ω @ 100 MHz, 0603, 0.5 A 이상','Murata BLM18 시리즈'),
 'USB4105':('USB-C 2.0 소켓, 16핀, 상면 실장','GCT USB4105-GF-A'),
