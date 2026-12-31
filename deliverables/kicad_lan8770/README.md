@@ -49,7 +49,9 @@ USART6(PC6 TX, PC7 RX) → U5 THVD1451DR → J19 (1 T+, 2 T−, 3 R+, 4 R−, 5 
 | U4 AZ1117CH-3.3, C41–C44 | 5 V → 3.3 V. C43은 안정성을 위해 탄탈 |
 | R19, D13 | 전원 LED |
 | J17 | SWD 커넥터 (Cortex 10핀, 1.27 mm) |
-| SW4, C40 | 리셋 버튼 |
+| R35–R37 (22 Ω) | SWDIO, SWCLK, SWO 직렬 저항. R35, R36은 J17 옆, R37은 U1 옆 |
+| D17 USBLC6-4SC6 | SWDIO, SWCLK, SWO, NRST의 ESD 보호. J17 바로 옆 |
+| SW4, C40 | 리셋 버튼. C40은 U1 14번 핀 옆 |
 | JP2, R18 | BOOT0 (개방 = 플래시 실행) |
 | PD4, PD5, PD6 | TC10 옵션 신호 ENABLE, WAKE_IN, INH에 배정. R8–R10이 미실장이라 기본 시험에는 쓰지 않음 |
 
@@ -57,7 +59,7 @@ USART6(PC6 TX, PC7 RX) → U5 THVD1451DR → J19 (1 T+, 2 T−, 3 R+, 4 R−, 5 
 
 ## 확인한 것
 
-- 따로 적은 연결표와 KiCad 넷리스트 비교: 부품 112개, 핀 연결 354개, 불일치 0건
+- 따로 적은 연결표와 KiCad 넷리스트 비교: 부품 116개, 핀 연결 366개, 불일치 0건
 - 지정한 풋프린트가 KiCad 7 라이브러리에 있고 패드 번호가 핀 번호와 맞음
 - KiCad 9.0.8 ERC: 전기 규칙 오류와 경고 0건. 심볼이 KiCad 7 것이라 9에서는 라이브러리와 다르다는 경고(`lib_symbol_mismatch`)가 나오며 연결에는 영향이 없음
 

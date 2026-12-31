@@ -31,7 +31,7 @@ svg .pad{fill:var(--q)}svg .on .pad{stroke-width:4}svg .on text{font-weight:700}
 #bar{position:fixed;z-index:3;left:232px;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--ink);padding:10px clamp(16px,2.5vw,40px);display:flex;gap:20px;align-items:center;max-height:34vh;overflow:auto}#bar[hidden]{display:none}#bar h2{font-size:20px;margin:0;flex:none;max-width:30%}#bar p{margin:0;flex:1;font-size:15px}#bar button{font:inherit;color:inherit;background:none;border:1px solid var(--ink);min-height:44px;padding:0 16px;cursor:pointer;flex:none}
 @media(max-width:1000px){body{display:block}nav{position:static;height:auto;border:0;padding-bottom:12px}nav a{display:inline-flex}.under{grid-template-columns:minmax(0,1fr)}#bar{left:0;flex-wrap:wrap}h2{font-size:26px}}
 </style></head><body>
-<nav aria-label="블록"><h1>LAN8770 보드 블록별 회로도</h1><p>STM32H743VIT6, rev 0.6. 실제 보드에서는 아직 확인하지 않은 설계입니다.</p><!--NAV--></nav>
+<nav aria-label="블록"><h1>LAN8770 보드 블록별 회로도</h1><p>STM32H743VIT6, rev 0.7. 실제 보드에서는 아직 확인하지 않은 설계입니다.</p><!--NAV--></nav>
 <main><section id="overview"><h2>전체 구성</h2><p>블록을 누르면 상세 회로로 갑니다. 회로의 배선이나 신호 이름을 누르면 같은 신호가 노랗게 표시되고, 연결된 핀이 아래에 나옵니다.</p><div class="sheet scroll"><!--OVERVIEW--></div></section>
 <!--SECTIONS--></main>
 <div id="bar" hidden role="status"><h2 id="bn"></h2><p id="bd"></p><button id="bx" type="button">선택 해제</button></div>

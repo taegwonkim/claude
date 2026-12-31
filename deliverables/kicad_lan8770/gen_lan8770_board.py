@@ -120,7 +120,7 @@ class Sheet:
         for a,b in segs: out.append(f'(wire (pts (xy {f(a[0])} {f(a[1])}) (xy {f(b[0])} {f(b[1])})) (stroke (width 0) (type default)) (uuid {U()}))')
         libs='\n'.join(SYM[k].replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{k}"',1) for k in sorted(s.libs))
         open(f'{OUT}/{s.file}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {U()})\n(paper "{s.paper}")\n{tb(s.title)}\n(lib_symbols\n{libs}\n)\n'+'\n'.join(out+s.o)+'\n)\n')
-def tb(t): return f'(title_block (title "{t}") (date "2026-12-29") (rev "0.6") (comment 1 "STM32H743VIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
+def tb(t): return f'(title_block (title "{t}") (date "2026-12-31") (rev "0.7") (comment 1 "STM32H743VIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
 FPX={'C49':'Capacitor_SMD:C_0805_2012Metric','C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C50':'Capacitor_SMD:C_0805_2012Metric','C51':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
 def R(s,ref,val,x,y,rot=90,dnp=False,fp=None): s.comp(ref,'Device','R',val,x,y,rot,fp=fp or FP['R'],dnp=dnp)
 def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
@@ -170,8 +170,14 @@ for r_,x,net in (('C33',18,'VCAP1'),('C34',34,'VCAP2')):
 m.box(6,81,46,28,'SWD (Cortex 10-pin)')
 m.comp('J17','Connector','Conn_ARM_JTAG_SWD_10','SWD',24,95,fp='Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD',rt=(26,88),vt=(26,89))
 m.w(m.p('J17',1),(24,87)); m.pwr((24,87),'+3V3')
-for n,net in ((10,'NRST'),(2,'SWDIO'),(4,'SWCLK'),(6,'SWO')): m.stub('J17',n,net,'r',2)
+for n,net in ((10,'NRST'),(2,'SWDIO_C'),(4,'SWCLK_C'),(6,'SWO_C')): m.stub('J17',n,net,'r',2)
 m.w(m.p('J17',3),(24,102)); m.p('J17',5); m.w(m.p('J17',9),(23,102),(24,102)); m.pwr((24,102),'GND'); m.nc('J17')
+m.box(56,94,56,17,'SWD series resistors and ESD')
+for r_,y,n in (('R35',98.5,'SWDIO'),('R36',102,'SWCLK'),('R37',105.5,'SWO')): rowR(m,r_,'22R',67,y,n,n+'_C')
+m.comp('D17','Power_Protection','USBLC6-4SC6','USBLC6-4SC6',98,102,fp='Package_TO_SOT_SMD:SOT-23-6',rt=(101,105),vt=(101,106))
+for n,net in ((1,'SWDIO_C'),(3,'SWCLK_C'),(4,'SWO_C'),(6,'NRST')): m.stub('D17',n,net,'l',2)
+m.pwr(m.p('D17',5),'+3V3'); m.pwr(m.p('D17',2),'GND')
+m.text(58,110,'R35, R36, D17 next to J17. R37 next to U1.')
 # decoupling
 m.box(112,8,48,46,'3V3 decoupling: one 100n next to each VDD pin')
 D=[f'C{i}' for i in range(20,25)]
