@@ -121,7 +121,6 @@ for s in G['SH']:
     al=[p for a,b in s.wires for p in (a,b)]+[(float(m[1])/U,float(m[2])/U) for m in re.finditer(r'\((?:start|end) ([-\d.]+) ([-\d.]+)\)',text)]
     x0,y0=min(p[0] for p in al)-1,min(p[1] for p in al)-1; x1,y1=max(p[0] for p in al)+1,max(p[1] for p in al)+1
     if s.file=='mcu': y1+=1
-    if s.file=='usb_uart': y1=max(y1,67)
     sheets.append(dict(id=s.file,box=[D(x0),D(y0),D(x1-x0),D(y1-y0)],svg=conv(tmp/'svg'/f'{N}-{s.file}.svg'),nets=nets,hits=hits,parts=cs))
 assert set(parts)==set(bom),set(bom)^set(parts)
 assert set(KO)==seen_ko,('쓰지 않은 번역',set(KO)-seen_ko)
@@ -130,7 +129,7 @@ assert drawn==allnets,(drawn^allnets)
 miss=[n for n in allnets if short(n) not in NETS]; assert not miss,('설명 없는 신호',miss)
 # ---------- 한 장에 배치 (mm) ----------
 B={s['id']:s for s in sheets}; gap=26
-rows=[['power','usb_uart'],['mcu','eth'],['can','io','rs485']]; y=0; Wm=0
+rows=[['mcu','eth'],['power','can'],['io','rs485']]; y=0; Wm=0
 for row in rows:
     x=0; h=0
     for k in row: b=B[k]['box']; B[k]['at']=[round(x,2),round(y+16,2)]; x+=b[2]+gap; h=max(h,b[3])

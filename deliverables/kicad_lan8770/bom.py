@@ -4,7 +4,6 @@ R6='0603, 1 %, 0.1 W'; C1='0603, 50 V, X7R'
 # (분류, 값): (사양, 품번 예시). 품번 예시가 '-'면 사양에 맞는 아무 제품이나 쓴다.
 S={
 'STM32H743VIT6':('MCU, LQFP-100, Flash 2 MB','STMicroelectronics STM32H743VIT6'),
-'FT232RL':('USB-UART 변환, SSOP-28','FTDI FT232RL'),
 'TCAN337GDR':('CAN FD 트랜시버 3.3 V, 5 Mbps, SOIC-8','TI TCAN337GDR'),
 '1812CAN-104':('CAN 공통 모드 초크 100 µH, 1812','Coilcraft 1812CAN-104NRC'),
 'AZ1117CH-3.3':('3.3 V LDO, 1 A, SOT-223','Diodes AZ1117CH-3.3TRG1'),
@@ -16,7 +15,6 @@ S={
 'SM712':('RS-485 ESD 보호, −7/+12 V, SOT-23','Semtech SM712.TCT'),
 'RS-485':('나사 단자대 3핀, 5.0 mm','Phoenix MKDS 1,5/3 호환'),
 '2.2k':(R6,'-'),'680R 1/4W':('1206, 1 %, 0.25 W','-'),
-'USBLC6-2SC6':('USB ESD 보호, SOT-23-6','STMicroelectronics USBLC6-2SC6'),
 'USBLC6-4SC6':('4채널 ESD 보호 (SWD), 3 pF, SOT-23-6','STMicroelectronics USBLC6-4SC6'),
 'PESD2CANFD24V-T':('CAN FD ESD 보호, 6 pF, SOT-23','Nexperia PESD2CANFD24V-T'),
 'SMAJ5.0A':('단방향 TVS 5 V, SMA','Littelfuse SMAJ5.0A'),
@@ -30,7 +28,6 @@ S={
 '50MHz 3.3V CMOS 50ppm':('발진기 50 MHz, 3.3 V CMOS, ±50 ppm 이내, 3.2×2.5 mm','Abracon ASE-50.000MHZ-LC-T (대체: ECS-3225MV-500-BN-TR)'),
 '1.1A 1206':('폴리퓨즈, 유지 전류 1.1 A, 6 V 이상, 1206','Littelfuse 1206L 시리즈'),
 '600R@100MHz':('페라이트 비드 600 Ω @ 100 MHz, 0603, 0.5 A 이상','Murata BLM18 시리즈'),
-'USB4105':('USB-C 2.0 소켓, 16핀, 상면 실장','GCT USB4105-GF-A'),
 'CAN':('나사 단자대 3핀, 5.0 mm','Phoenix MKDS 1,5/3 호환'),
 '5V IN':('나사 단자대 2핀, 5.0 mm','Phoenix MKDS 1,5/2 호환'),
 'SWD':('핀헤더 2×5, 1.27 mm, SMD','Samtec FTSH-105 호환'),
@@ -46,7 +43,7 @@ S={
 '22u':('1206, 16 V 이상, X5R','-'),'22u tantalum':('탄탈 3528-21, 10 V 이상','AVX TAJ B 시리즈'),
 }
 NAME={'60R4 1/4W':'60.4 Ω','4.7n':'4.7 nF','33p C0G':'33 pF','22R':'22 Ω','33R':'33 Ω','33k':'33 kΩ','USB4125':'USB-C 전원 소켓','100R':'100 Ω','0R':'0 Ω','100k':'100 kΩ','1k':'1 kΩ','10k':'10 kΩ','5.1k':'5.1 kΩ','120R 1/4W':'120 Ω','100n':'100 nF','10u':'10 µF','4.7u':'4.7 µF','1u':'1 µF','12p C0G':'12 pF','2.2u low ESR':'2.2 µF','22u':'22 µF','22u tantalum':'22 µF 탄탈','600R@100MHz':'600 Ω @ 100 MHz','USER':'택트 스위치','RESET':'택트 스위치','PWR':'LED 녹색','GREEN MCU':'LED 녹색','YELLOW ETH':'LED 황색','RED SPARE':'LED 적색',
-'25MHz CL=10pF':'25 MHz','50MHz 3.3V CMOS 50ppm':'50 MHz','1.1A 1206':'PPTC 1.1 A','CAN':'단자대 3핀','5V IN':'단자대 2핀','SWD':'핀헤더 2×5','UART':'핀헤더 1×4','TERM':'핀헤더 1×2','RS-485':'단자대 3핀','2.2k':'2.2 kΩ','680R 1/4W':'680 Ω','BOOT0 = 1':'핀헤더 1×2','EVB J1-1':'암소켓 1×12','EVB J1-3':'암소켓 1×12','EVB J1-2':'암소켓 1×3','EVB J1-4':'암소켓 1×3','USB4105':'USB-C 소켓'}
+'25MHz CL=10pF':'25 MHz','50MHz 3.3V CMOS 50ppm':'50 MHz','1.1A 1206':'PPTC 1.1 A','CAN':'단자대 3핀','5V IN':'단자대 2핀','SWD':'핀헤더 2×5','UART':'핀헤더 1×4','TERM':'핀헤더 1×2','RS-485':'단자대 3핀','2.2k':'2.2 kΩ','680R 1/4W':'680 Ω','BOOT0 = 1':'핀헤더 1×2','EVB J1-1':'암소켓 1×12','EVB J1-3':'암소켓 1×12','EVB J1-2':'암소켓 1×3','EVB J1-4':'암소켓 1×3'}
 key=lambda r:(re.match(r'[A-Z]+',r)[0],int(re.search(r'\d+',r)[0]))
 ORDER=['U','Q','Y','X','J','SW','LED','D','F','FB','L','JP','R','C']
 def rows(parts):

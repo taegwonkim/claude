@@ -1,4 +1,4 @@
-/* PC(USART3) <-> 100BASE-T1(ETH) 중계기. 두 보드에 같은 펌웨어를 쓴다.
+/* PC(USART1, J18) <-> 100BASE-T1(ETH) 중계기. 두 보드에 같은 펌웨어를 쓴다.
  *
  * 시리얼 프레임 (리틀 엔디언)
  *   A5 5A | type(1) | seq(2) | len(2) | payload(0..1024) | crc16(2)
@@ -16,7 +16,7 @@
 
 enum { BRIDGE_OK = 0, BRIDGE_ERR_PHY = 1, BRIDGE_ERR_ETH_INIT = 2, BRIDGE_ERR_OTHER = 3 };
 
-void Bridge_Init(UART_HandleTypeDef *huart);        /* MX_USART3_UART_Init() 다음 */
+void Bridge_Init(UART_HandleTypeDef *huart);        /* MX_USART1_UART_Init() 다음 */
 void Bridge_EthPreInit(ETH_HandleTypeDef *heth);    /* MX_ETH_Init() 안, HAL_ETH_Init() 직전 */
 void Bridge_Start(ETH_HandleTypeDef *heth);         /* MX_ETH_Init() 다음 */
 void Bridge_Task(void);                             /* while(1)에서 반복 호출 */
