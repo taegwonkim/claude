@@ -13,7 +13,7 @@ BOM={}
 for r in list(csv.reader(open(K/f'{N}_BOM.csv',encoding='utf-8-sig')))[1:]:
     for ref in r[1].split(', '): BOM[ref]=dict(v=r[4],s=r[5],f=r[6],m=r[7],dnp=r[8]=='미실장')
 e=html.escape; W=1240
-def cls(n): return {'+5V':'p5','EXT_5V':'p5','PWR_USB_5V':'p5','PWR_VBUS':'p5','USB_VBUS':'p5','USB_5V_F':'p5','+3V3':'p3','VDDA':'p3','GND':'gn','CLK50':'ck','REF_CLK':'ck','PHY_CLK':'ck','MCO2':'ck'}.get(n,'p5' if n in('Net-(J16-Pin_1)','Net-(Q1-D)') else 'p3' if n=='Net-(Y1-EN)' else 'sg')
+def cls(n): return {'+5V':'p5','EXT_5V':'p5','PWR_USB_5V':'p5','PWR_VBUS':'p5','USB_VBUS':'p5','USB_5V_F':'p5','+3V3':'p3','VDDA':'p3','CAN_3V3':'p3','GND':'gn','CLK50':'ck','REF_CLK':'ck','PHY_CLK':'ck','MCO2':'ck'}.get(n,'p5' if n in('Net-(J16-Pin_1)','Net-(Q1-D)') else 'p3' if n=='Net-(Y1-EN)' else 'sg')
 class Block:
     def __init__(s,id,title,h,intro,notes): s.id,s.title,s.h,s.intro,s.notes=id,title,h,intro,notes; s.sym=[]; s.seg=[]; s.pins=[]; s.labs=[]; s.txt=[]; s.refs=[]; s.gnds=[]; s.pws=[]
     # ---- 부품 ----

@@ -5,7 +5,8 @@ R6='0603, 1 %, 0.1 W'; C1='0603, 50 V, X7R'
 S={
 'STM32H743VIT6':('MCU, LQFP-100, Flash 2 MB','STMicroelectronics STM32H743VIT6'),
 'FT232RL':('USB-UART 변환, SSOP-28','FTDI FT232RL'),
-'MCP2562FD-E/SN':('CAN FD 트랜시버, VIO 핀, SOIC-8','Microchip MCP2562FD-E/SN'),
+'TCAN337GDR':('CAN FD 트랜시버 3.3 V, 5 Mbps, SOIC-8','TI TCAN337GDR'),
+'1812CAN-104':('CAN 공통 모드 초크 100 µH, 1812','Coilcraft 1812CAN-104NRC'),
 'AZ1117CH-3.3':('3.3 V LDO, 1 A, SOT-223','Diodes AZ1117CH-3.3TRG1'),
 'TPS2116DRL':('전원 자동 전환 IC, 1.6–5.5 V, 2.5 A, SOT-583','TI TPS2116DRLR'),
 'AO3401A':('P채널 MOSFET, −30 V, SOT-23 (역극성 차단)','AOS AO3401A'),
@@ -17,7 +18,7 @@ S={
 'RX TERM':('핀헤더 1×2, 2.54 mm + 점퍼 캡','-'),
 'USBLC6-2SC6':('USB ESD 보호, SOT-23-6','STMicroelectronics USBLC6-2SC6'),
 'USBLC6-4SC6':('4채널 ESD 보호 (SWD), 3 pF, SOT-23-6','STMicroelectronics USBLC6-4SC6'),
-'PESD2CAN':('CAN ESD 보호, SOT-23','Nexperia PESD2CAN'),
+'PESD2CANFD24V-T':('CAN FD ESD 보호, 6 pF, SOT-23','Nexperia PESD2CANFD24V-T'),
 'SMAJ5.0A':('단방향 TVS 5 V, SMA','Littelfuse SMAJ5.0A'),
 'PWR':('전원 LED, 녹색, 0603, Vf 약 2 V','-'),
 'GREEN MCU':('LED 녹색 (MCU 동작), 0603, Vf 약 2 V','-'),
@@ -39,15 +40,15 @@ S={
 'EVB J1-1':('암소켓 1×12, 1.27 mm (EVB 핀 굵기, 길이에 맞출 것)','-'),'EVB J1-3':('암소켓 1×12, 1.27 mm (EVB 핀 굵기, 길이에 맞출 것)','-'),
 'EVB J1-2':('암소켓 1×3, 1.27 mm (정렬용)','-'),'EVB J1-4':('암소켓 1×3, 1.27 mm (정렬용)','-'),
 '22R':(R6,'-'),'33R':(R6,'-'),'100R':(R6,'-'),'0R':('0603','-'),'100k':(R6,'-'),'1k':(R6,'-'),'10k':(R6,'-'),'5.1k':(R6,'-'),
-'120R 1/4W':('1206, 1 %, 0.25 W','-'),
+'120R 1/4W':('1206, 1 %, 0.25 W','-'),'60R4 1/4W':('1206, 1 %, 0.25 W (2개 같은 값)','-'),'4.7n':(C1,'-'),'33p C0G':('0603, 50 V, C0G','-'),
 '100n':(C1,'-'),'10u':('0805, 10 V 이상, X5R/X7R','-'),'4.7u':('0805, 16 V 이상, X5R/X7R','-'),'1u':('0603, 16 V, X7R','-'),
 '12p C0G':('0603, 50 V, C0G ±5 % (크리스털에 맞춰 조정)','-'),'2.2u low ESR':('0603, 10 V, X7R, 저 ESR (VCAP용)','-'),
 '22u':('1206, 16 V 이상, X5R','-'),'22u tantalum':('탄탈 3528-21, 10 V 이상','AVX TAJ B 시리즈'),
 }
-NAME={'22R':'22 Ω','33R':'33 Ω','33k':'33 kΩ','USB4125':'USB-C 전원 소켓','100R':'100 Ω','0R':'0 Ω','100k':'100 kΩ','1k':'1 kΩ','10k':'10 kΩ','5.1k':'5.1 kΩ','120R 1/4W':'120 Ω','100n':'100 nF','10u':'10 µF','4.7u':'4.7 µF','1u':'1 µF','12p C0G':'12 pF','2.2u low ESR':'2.2 µF','22u':'22 µF','22u tantalum':'22 µF 탄탈','600R@100MHz':'600 Ω @ 100 MHz','USER':'택트 스위치','RESET':'택트 스위치','PWR':'LED 녹색','GREEN MCU':'LED 녹색','YELLOW ETH':'LED 황색','RED SPARE':'LED 적색',
+NAME={'60R4 1/4W':'60.4 Ω','4.7n':'4.7 nF','33p C0G':'33 pF','22R':'22 Ω','33R':'33 Ω','33k':'33 kΩ','USB4125':'USB-C 전원 소켓','100R':'100 Ω','0R':'0 Ω','100k':'100 kΩ','1k':'1 kΩ','10k':'10 kΩ','5.1k':'5.1 kΩ','120R 1/4W':'120 Ω','100n':'100 nF','10u':'10 µF','4.7u':'4.7 µF','1u':'1 µF','12p C0G':'12 pF','2.2u low ESR':'2.2 µF','22u':'22 µF','22u tantalum':'22 µF 탄탈','600R@100MHz':'600 Ω @ 100 MHz','USER':'택트 스위치','RESET':'택트 스위치','PWR':'LED 녹색','GREEN MCU':'LED 녹색','YELLOW ETH':'LED 황색','RED SPARE':'LED 적색',
 '25MHz CL=10pF':'25 MHz','50MHz 3.3V CMOS 50ppm':'50 MHz','1.1A 1206':'PPTC 1.1 A','CAN':'단자대 3핀','5V IN':'단자대 2핀','SWD':'핀헤더 2×5','UART':'핀헤더 1×4','TERM':'핀헤더 1×2','RX TERM':'핀헤더 1×2','RS-485/422':'단자대 5핀','BOOT0 = 1':'핀헤더 1×2','EVB J1-1':'암소켓 1×12','EVB J1-3':'암소켓 1×12','EVB J1-2':'암소켓 1×3','EVB J1-4':'암소켓 1×3','USB4105':'USB-C 소켓'}
 key=lambda r:(re.match(r'[A-Z]+',r)[0],int(re.search(r'\d+',r)[0]))
-ORDER=['U','Q','Y','X','J','SW','LED','D','F','FB','JP','R','C']
+ORDER=['U','Q','Y','X','J','SW','LED','D','F','FB','L','JP','R','C']
 def rows(parts):
     g={}
     for ref,val,fp,dnp,_ in parts: g.setdefault((dnp,NAME.get(val,val),fp,S[val]),[]).append(ref)

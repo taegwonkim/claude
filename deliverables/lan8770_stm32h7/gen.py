@@ -21,7 +21,7 @@ B(40,40,MX-40,770); B(EX,40,230,770)
 T(150,68,'STM32H743VIT6','middle','h'); T(1045,68,'EVB-LAN8770-RMII','middle','h')
 def mcu(y,pin,fn): T(MX-10,y+5,P(pin),'end','b'); T(52,y+5,fn,'start','s')
 def evb(y,j,n,net): T(EX+10,y+5,f'{j}.{n}','start','b'); T(1150,y+5,net,'end','s')
-PN={'PB11':47,'PB12':51,'PB13':52,'PC5':33,'PC4':32,'PA7':31,'PC1':16,'PA2':24,'PD15':62,'PD14':61,'PA1':23,'PC9':66,'PD8':55,'PD9':56,'PD0':81,'PD1':82,'PD3':84,'PA9':68,'PC6':63,'PC7':64,'PA10':69,'PE9':39,'PE11':41,'PE13':43,'PE2':1,'PE3':2,'PE4':3}  # LQFP-100
+PN={'PB11':47,'PB12':51,'PB13':52,'PC5':33,'PC4':32,'PA7':31,'PC1':16,'PA2':24,'PD15':62,'PD14':61,'PA1':23,'PC9':66,'PD8':55,'PD9':56,'PD0':81,'PD1':82,'PD3':84,'PD2':83,'PA9':68,'PC6':63,'PC7':64,'PA10':69,'PE9':39,'PE11':41,'PE13':43,'PE2':1,'PE3':2,'PE4':3}  # LQFP-100
 def P(p): return f'{p} ({PN[p]})' if p in PN else p
 r=1
 for y,pin,fn,j,n,net,d,ser,nn in [
@@ -108,18 +108,27 @@ pn(210,375,'GND','end'); L((210,375),(420,375)); dot(395,375); L((640,375),(1010
 F5=svg(1200,420,'STM32H7 USART3를 FT232RL과 USB-C를 거쳐 PC에 연결하는 시리얼 포트 회로')
 
 # ---------- FDCAN ----------
-B(30,30,180,375); T(120,58,'STM32H743VIT6','middle','h'); B(440,30,220,375); T(550,58,'U3  MCP2562FD','middle','h'); B(1010,30,160,375); T(1090,58,'J15  CAN','middle','h')
-for y,p,f,u,net,d in [(110,'PD1','FDCAN1_TX','TXD  1','CAN_TX',1),(150,'PD0','FDCAN1_RX','RXD  4','CAN_RX',-1),(200,'PD3','GPIO','STBY  8','CAN_STBY',1)]:
-    pn(210,y,P(p),'end'); T(42,y+5,f,'start','s'); L((210,y),(440,y)); pn(440,y,u,'start'); T(290,y-7,net,'middle','n'); arrow(422 if d>0 else 232,y,d)
-L((370,200),(370,212)); B(363,212,14,30,'part'); L((370,242),(370,252)); gnd(370,252); dot(370,200); T(356,232,'R16 10kΩ','end','s')
-pn(440,300,'VIO  5','start'); L((440,300),(290,300),c='w pwr'); T(282,305,'+3V3','end','n'); cap(330,300,345,'C8','100 nF'); gnd(330,345)
-pn(660,300,'VDD  3','end'); L((660,300),(900,300),c='w pwr'); T(908,305,'+5V','start','n'); cap(700,300,345,'C7','100 nF'); gnd(700,345); cap(800,300,345,'C9','4.7 µF'); gnd(800,345)
-for y,u,c,n in [(110,'CANH  7','1  CANH','CANH'),(200,'CANL  6','2  CANL','CANL')]:
-    pn(660,y,u,'end'); L((660,y),(1010,y)); pn(1010,y,c,'start'); T(700,y-7,n,'middle','n')
-L((760,110),(760,120)); B(746,120,28,20,'osc'); T(782,135,'JP1 종단','start','s'); L((760,140),(760,155)); B(753,155,14,34,'part'); T(775,177,'R17 120Ω','start','s'); L((760,189),(760,200)); dot(760,110); dot(760,200)
-L((905,110),(905,130)); B(860,130,90,50,'part'); T(905,152,'D11','middle','b'); T(905,170,'PESD2CAN','middle','s'); L((905,180),(905,200)); dot(905,110); dot(905,200); L((950,155),(975,155),(975,163)); gnd(975,163)
-pn(210,385,'GND','end'); L((210,385),(440,385)); pn(440,385,'VSS  2','start'); L((500,385),(660,385),c='w dash'); L((660,385),(1010,385)); pn(1010,385,'3  GND','start')
-F6=svg(1200,425,'STM32H743VIT6 FDCAN1을 MCP2562FD 트랜시버를 거쳐 CAN 커넥터에 연결하는 회로')
+B(20,30,180,390); T(110,58,'STM32H743VIT6','middle','h'); B(440,30,150,390); T(515,58,'U3  TCAN337G','middle','h'); B(1040,30,140,390); T(1110,58,'J15  CAN','middle','h')
+for y,p,f,u,net,d in [(110,'PD1','FDCAN1_TX','TXD  1','CAN_TX',1),(170,'PD0','FDCAN1_RX','RXD  4','CAN_RX',-1),(240,'PD2','GPIO','FAULT  5','CAN_FAULT',-1),(300,'PD3','GPIO','S  8','CAN_SILENT',1)]:
+    pn(200,y,P(p),'end'); T(30,y+5,f,'start','s'); pn(440,y,u,'start'); T(245,y-11,net,'middle','n'); arrow(424 if d>0 else 222,y,d)
+    if y<200: L((200,y),(278,y)); R(300,y,'R38' if y==110 else 'R39','33Ω'); L((322,y),(440,y))
+    else: L((200,y),(440,y))
+for x,y,n in ((380,110,'R41'),(345,240,'R40')): L((x,y),(x,y-12)); B(x-7,y-36,14,24,'part'); L((x,y-36),(x,y-44)); L((x-9,y-44),(x+9,y-44)); T(x-12,y-20,n+' 10k','end','s') if n=='R40' else T(x+12,y-20,n+' 10k','start','s'); T(x,y-49,'+3V3','middle','n'); dot(x,y)
+L((380,300),(380,310)); B(373,310,14,24,'part'); L((380,334),(380,340)); gnd(380,340); dot(380,300); T(392,327,'R16','start','s')
+pn(440,375,'VCC  3','start'); T(214,380,'+3V3','start','n'); L((250,375),(265,375),c='w pwr'); B(265,368,40,14,'part'); T(285,362,'FB4','middle','s'); L((305,375),(440,375),c='w pwr'); cap(345,375,425,'C9',''); gnd(345,425); cap(400,375,425,'C7',''); gnd(400,425)
+pn(590,385,'GND  2','end'); L((590,385),(606,385),(606,393)); gnd(606,393)
+for y,u,c,n,r in [(110,'CANH  7','1  CANH','CANH','R43'),(290,'CANL  6','2  CANL','CANL','R44')]:
+    pn(590,y,u,'end'); L((590,y),(708,y)); R(730,y,r,'0Ω'); L((752,y),(1040,y)); pn(1040,y,c,'start'); T(625,y-7,n+'_T','middle','n'); T(1005,y-7,n,'middle','n')
+B(630,175,50,50,'nc'); T(655,205,'D18','middle','s'); L((655,110),(655,175),c='w dash'); L((655,225),(655,290),c='w dash')
+B(705,175,50,50,'nc'); T(730,205,'L1','middle','s'); T(710,318,'L1, D18: 옵션 (미실장)','middle','s')
+for a,b in (((695,110),(695,190)),((695,210),(695,290)),((765,110),(765,190)),((765,210),(765,290))): L(a,b,c='w dash')
+for a,b,y in ((695,705,190),(695,705,210),(755,765,190),(755,765,210)): L((a,y),(b,y),c='w dash')
+L((820,110),(820,118)); B(806,118,28,18,'osc'); T(840,132,'JP1','start','s'); L((820,136),(820,148)); B(813,148,14,30,'part'); T(834,168,'R17 60.4Ω','start','s'); L((820,178),(820,222)); dot(820,200)
+B(813,222,14,30,'part'); T(806,242,'R42','end','s'); L((820,252),(820,264)); B(806,264,28,18,'osc'); T(840,278,'JP4','start','s'); L((820,282),(820,290)); dot(820,110); dot(820,290)
+L((820,200),(880,200)); cap(880,200,245,'',''); gnd(880,245); T(896,217,'C8','start','s')
+L((965,110),(965,165)); B(925,165,80,50,'part'); T(965,187,'D11','middle','b'); T(965,205,'ESD 6 pF','middle','s'); L((965,215),(965,290)); dot(965,110); dot(965,290); L((1005,190),(1022,190),(1022,198)); gnd(1022,198)
+pn(1040,385,'3  GND','start'); L((1040,385),(1022,385),(1022,393)); gnd(1022,393)
+F6=svg(1200,465,'STM32H743VIT6 FDCAN1을 TCAN337G 트랜시버를 거쳐 CAN 커넥터에 연결하는 회로')
 
 # ---------- UART 헤더, LED, 스위치 ----------
 B(30,30,190,600); T(125,58,'STM32H743VIT6','middle','h')
@@ -169,9 +178,8 @@ B(640,60,170,250); T(725,48,'U6  TPS2116','middle','b')
 for y,t in ((90,'VIN1  3'),(120,'MODE  5'),(150,'PR1  4'),(270,'VIN2  6')): T(650,y+5,t,'start','b')
 dot(622,90); L((622,90),(622,120),(640,120))
 T(800,95,'2, 7  VOUT','end','b'); T(800,235,'8  ST (미연결)','end','s'); T(800,295,'1  GND','end','b'); L((810,290),(830,290),(830,298)); gnd(830,298)
-L((810,90),(1000,90),c='w pwr'); T(905,80,'+5V','middle','n'); cap(860,90,150,'C41, C42',''); gnd(860,150); dot(975,90); L((975,90),(975,205),(1000,205),c='w pwr')
-B(1000,60,180,70,'part'); T(1090,90,'U4  AZ1117','middle','b'); T(1090,111,'3.3 V: MCU, EVB, U5 등','middle','s')
-B(1000,170,180,70,'part'); T(1090,200,'U3  MCP2562FD','middle','b'); T(1090,221,'CAN 트랜시버 5 V','middle','s')
+L((810,90),(1000,90),c='w pwr'); T(905,80,'+5V','middle','n'); cap(860,90,150,'C41, C42',''); gnd(860,150)
+B(1000,60,180,70,'part'); T(1090,90,'U4  AZ1117','middle','b'); T(1090,111,'3.3 V: MCU, EVB, U3, U5 등','middle','s')
 F9=svg(1200,390,'외부 5 V 단자 J16과 전원 전용 USB-C J20을 TPS2116이 자동으로 골라 5 V와 3.3 V를 만드는 회로')
 
 def tbl(head,rows): return '<div class="scroll"><table><thead><tr>'+''.join(f'<th>{h}</th>' for h in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
@@ -217,11 +225,15 @@ bom=tbl(['기호','값','용도','실장'],[
 ['R12, R13','1 kΩ','UART 직렬, 역전류 제한','실장'],
 ['R14, R15','5.1 kΩ','USB-C CC1, CC2 풀다운','실장'],
 ['FB2, C4 / C5 / C6','600 Ω @ 100 MHz, 4.7 µF / 100 nF / 100 nF','U2 전원 필터','실장'],
-['U3','MCP2562FD (SOIC-8)','CAN FD 트랜시버','실장'],
-['J15 / D11','3핀 단자대 / PESD2CAN','CAN 연결 / ESD 보호','실장'],
-['R16','10 kΩ','STBY 풀다운 (기본값: 통신 가능)','실장'],
-['R17, JP1','120 Ω 1/4 W, 2핀 점퍼','버스 종단','실장'],
-['C7, C8 / C9','100 nF / 4.7 µF','U3 VDD, VIO 디커플링','실장'],
+['U3','TCAN337GDR (SOIC-8)','CAN FD 트랜시버 (3.3 V, 5 Mbps)','실장'],
+['R38, R39','33 Ω','CAN TXD, RXD 직렬 저항','실장'],
+['R40, R41','10 kΩ','FAULT 풀업, TXD 풀업','실장'],
+['J15 / D11','3핀 단자대 / PESD2CANFD24V-T','CAN 연결 / ESD 보호','실장'],
+['R16','10 kΩ','S 풀다운 (기본값: 정상 동작)','실장'],
+['R17, R42, C8, JP1, JP4','60.4 Ω 1/4 W ×2, 4.7 nF, 2핀 점퍼 ×2','버스 분할 종단','실장'],
+['FB4, C7, C9','600 Ω @ 100 MHz, 100 nF, 10 µF','U3 전원 필터','실장'],
+['R43, R44','0 Ω ×2','초크 대신 연결','실장'],
+['L1, D18 / C52, C53','1812CAN-104, PESD2CANFD24V-T / 33 pF ×2','EMC 시험에서 필요할 때의 초크와 보호 / 버스 필터','DNP'],
 ['X1, C10, C11','ECS-250-10-33B-CWN-TR (25 MHz, CL 10 pF), 12 pF ×2','MCU HSE','실장'],
 ['J18','2.54 mm 1×4 핀헤더','일반 UART (USART1)','실장'],
 ['R26, R27','1 kΩ','UART 직렬, 역전류 제한','실장'],
@@ -273,7 +285,7 @@ can_t=tbl(['항목','CubeMX 설정'],[
 faults=tbl(['증상','먼저 볼 곳'],[
 ['COM 포트가 안 보임','USB 케이블이 충전 전용인지, R14·R15(CC 풀다운), D+/D− 뒤바뀜, FTDI 드라이버'],
 ['포트는 있으나 출력이 없거나 깨짐','TX/RX 교차, 115200 8N1, STM32 클록 설정, U2 VCCIO(3.3 V)'],
-['CAN tx_err 증가, 수신 없음','상대가 없거나 속도 불일치. CANH/CANL 뒤바뀜, 종단 저항(약 60 Ω), U3의 5 V와 STBY Low 확인'],
+['CAN tx_err 증가, 수신 없음','상대가 없거나 속도 불일치. CANH/CANL 뒤바뀜, 종단 저항(약 60 Ω), U3의 3.3 V와 S(PD3) Low 확인'],
 ['CAN 2.0은 되나 FD는 실패','상대가 CAN FD 미지원, Data 속도나 샘플 포인트 불일치'],
 ['HAL_ETH_Init()이 타임아웃','PA1에 50 MHz가 없음. MAC의 DMA 리셋은 REF_CLK가 있어야 끝남'],
 ['PHY ID가 0xFFFF','MDIO/MDC 배선, nRST 레벨, 3V3, PHY 주소. J6이 열려 VBAT·ENABLE이 없는 경우'],
@@ -369,7 +381,7 @@ extern FDCAN_HandleTypeDef hfdcan1;
 
 HAL_StatusTypeDef CAN_Start(void)              /* MX_FDCAN1_Init() 다음에 1회 */
 {
-  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_3, GPIO_PIN_RESET);      /* STBY = Low */
+  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_3, GPIO_PIN_RESET);      /* S = Low: 정상 동작 */
   if (HAL_FDCAN_ConfigGlobalFilter(&hfdcan1, FDCAN_ACCEPT_IN_RX_FIFO0,
         FDCAN_ACCEPT_IN_RX_FIFO0, FDCAN_REJECT_REMOTE, FDCAN_REJECT_REMOTE) != HAL_OK)
     return HAL_ERROR;
@@ -397,8 +409,10 @@ void CAN_Monitor(void)                         /* while(1)에서 호출 */
   FDCAN_ErrorCountersTypeDef ec;
   HAL_FDCAN_GetProtocolStatus(&hfdcan1, &ps);
   HAL_FDCAN_GetErrorCounters(&hfdcan1, &ec);
-  printf("CAN tx_err=%lu rx_err=%lu bus_off=%lu\\r\\n", (unsigned long)ec.TxErrorCnt,
-         (unsigned long)ec.RxErrorCnt, (unsigned long)ps.BusOff);
+  /* fault_pin: U3 FAULT의 현재 레벨(PD2). 고장 때의 레벨은 보드에서 확인 */
+  printf("CAN tx_err=%lu rx_err=%lu bus_off=%lu fault_pin=%d\\r\\n", (unsigned long)ec.TxErrorCnt,
+         (unsigned long)ec.RxErrorCnt, (unsigned long)ps.BusOff,
+         (int)HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_2));
   if (ps.BusOff) {                             /* Bus-Off 복구 시작 */
     CLEAR_BIT(hfdcan1.Instance->CCCR, FDCAN_CCCR_INIT);
     return;
@@ -442,8 +456,7 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 <li><strong>J1 헤더는 1.27 mm 피치입니다.</strong> 보드에 1.27 mm 피치 암소켓을 넣으세요. 2.54 mm 소켓은 맞지 않습니다.</li>
 <li><strong>J6은 꼭 닫으세요.</strong> J5는 닫으면 Master, 열면 Slave이며 상대편과 반대여야 합니다.</li>
 <li><strong>상대도 100BASE-T1이어야 합니다.</strong> PC의 RJ45에는 직접 연결할 수 없습니다.</li>
-<li><strong>핀부터 확보하세요.</strong> PA1, PA2, PC1, PA7, PC4, PC5는 대체 핀이 없으므로 다른 기능에 배정하지 마세요.</li>
-<li><strong>CAN 포트에는 5 V 전원이 필요합니다.</strong> 3.3 V와 별도로 보드에 5 V 레일을 준비하세요.</li></ul></div>
+<li><strong>핀부터 확보하세요.</strong> PA1, PA2, PC1, PA7, PC4, PC5는 대체 핀이 없으므로 다른 기능에 배정하지 마세요.</li></ul></div>
 <figure><div class="scroll">{F1}</div><figcaption>그림 1. 전체 연결 회로도. 빨간 선은 50 MHz 클록입니다. Y1, R1–R6, C1–C3는 추가할 부품이고, 화살표는 신호 방향입니다.</figcaption></figure>
 
 <h2 id="pins">연결표</h2>
@@ -489,12 +502,15 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 
 <h2>CAN FD 포트</h2>
 <p>FDCAN1을 PD0, PD1에 배정했습니다. RMII, 시리얼 핀과 겹치지 않으며 LAN8770과 동시에 사용할 수 있습니다. 일반 CAN 2.0 장치와도 연결할 수 있습니다.</p>
-<figure><div class="scroll">{F6}</div><figcaption>그림 5. CAN FD 포트 회로. UART와 달리 TX는 TXD, RX는 RXD로 같은 이름끼리 연결합니다.</figcaption></figure>
-<ul><li><strong>전원 두 개:</strong> U3의 VDD는 5 V, VIO는 3.3 V입니다. VIO가 신호 레벨을 3.3 V로 맞춥니다. 5 V는 보드 전원에서 공급하고 J14의 VBUS에서 가져오지 마세요.</li>
-<li><strong>종단:</strong> 버스 양 끝 두 곳에만 120 Ω을 둡니다. 이 보드가 끝에 있으면 JP1을 닫고, 중간에 있으면 엽니다.</li>
-<li><strong>STBY:</strong> Low가 정상 동작입니다. R16이 기본값을 Low로 잡으므로 PD3를 설정하지 않아도 통신됩니다.</li>
-<li><strong>배선:</strong> CANH와 CANL은 나란히 짧게 하고, D11은 J15 바로 옆에 둡니다. RMII와 50 MHz 클록에서 떨어뜨리세요.</li>
-<li><strong>5 V가 없는 보드라면</strong> TCAN334G 같은 3.3 V CAN FD 트랜시버가 대안입니다. 5번 핀이 SHDN으로 달라 회로를 그대로 쓸 수 없으니 함께 수정해야 합니다.</li>
+<figure><div class="scroll">{F6}</div><figcaption>그림 5. CAN FD 포트 회로. C8은 4.7 nF이고 C52, C53(미실장)은 생략했습니다. UART와 달리 TX는 TXD, RX는 RXD로 같은 이름끼리 연결합니다.</figcaption></figure>
+<ul><li><strong>전원:</strong> U3는 3.3 V만 씁니다. FB4, C9, C7로 걸러 공급하고 C7은 3번 핀 바로 옆에 둡니다.</li>
+<li><strong>MCU 쪽:</strong> R38은 MCU 옆, R39는 U3 옆에 둡니다. 신호를 보내는 쪽에서 반사를 줄이기 위해서입니다. R41은 MCU가 리셋 중일 때도 TXD를 High로 유지해 버스를 막지 않게 합니다.</li>
+<li><strong>종단:</strong> 60.4 Ω 두 개와 4.7 nF로 나눈 분할 종단이며 공통 모드 잡음을 줄입니다. 이 보드가 버스 끝에 있으면 <strong>JP1과 JP4를 함께</strong> 닫고, 중간에 있으면 둘 다 엽니다.</li>
+<li><strong>버스 전압 한계:</strong> U3의 버스 핀은 ±14 V까지만 견딥니다. D11은 정전기용이라 계속 걸리는 과전압은 막지 못합니다. 24 V 전원이 버스에 닿을 수 있는 장비에는 쓰지 마세요.</li>
+<li><strong>초크는 기본으로 넣지 않습니다.</strong> 공통 모드 초크는 버스가 단락될 때 높은 과도 전압을 만들 수 있습니다. EMC 시험에서 필요하면 R43, R44를 빼고 L1과 D18을 함께 실장합니다.</li>
+<li><strong>S (PD3):</strong> Low가 정상 동작, High가 수신 전용입니다. R16이 기본값을 Low로 잡으므로 PD3를 설정하지 않아도 통신됩니다.</li>
+<li><strong>FAULT (PD2):</strong> TXD나 RXD가 너무 오래 Low일 때, 과열일 때, 전원이 낮을 때 바뀝니다. 데이터시트 발췌의 극성 설명이 엇갈리므로 정상 상태의 레벨을 보드에서 먼저 확인하세요. 통신 오류 판단은 FDCAN 오류 카운터를 기준으로 합니다.</li>
+<li><strong>배선:</strong> J15, D11, 종단, U3 순서로 놓고 CANH와 CANL은 나란히 짧게 배선합니다. RMII와 50 MHz 클록에서 떨어뜨리세요.</li>
 <li><strong>두 번째 포트:</strong> 필요하면 FDCAN2를 PB5(91, RX), PB6(92, TX)에 추가할 수 있습니다. PB12, PB13은 RMII와 겹치므로 피하세요.</li></ul>
 <h3>FDCAN 설정</h3>
 {can_t}
@@ -612,12 +628,12 @@ text{{fill:var(--ink);font-size:14px}}.h{{font-size:18px;font-weight:700}}.b{{fo
 </ul>
 <h3>직접 확인이 필요한 항목</h3>
 <ul><li>Product Brief에는 전기적 특성과 레지스터 표가 없습니다. 최소 리셋 시간, REFCLKIN 허용 오차와 지터, 입력 레벨, 소모 전류는 LAN8770 정식 데이터시트로 확인하세요. 코드의 20 ms와 50 ms, 발진기 ±50 ppm은 보수적으로 잡은 값입니다.</li>
-<li>회로도를 확정하기 전에 CubeMX에서 이 문서의 핀 배정을 그대로 입력해 충돌이 없는지 확인하세요. MCP2562FD의 전원과 STBY 조건도 데이터시트로 대조하세요.</li></ul>
+<li>회로도를 확정하기 전에 CubeMX에서 이 문서의 핀 배정을 그대로 입력해 충돌이 없는지 확인하세요. TCAN337G의 핀 배치, FAULT 극성, 버스 전압 정격(±14 V)과 L1의 권선 배치도 데이터시트로 대조하세요.</li></ul>
 <h3>근거 자료</h3>
 <ul><li>Microchip DS50002978A, EVB-LAN8770-RMII User’s Guide: 그림 A-1(회로도), 표 B-1(부품표), 그림 C-1/C-2</li>
 <li>Microchip DS00002550C, LAN8770 Product Brief: 표 2-2, 2-3 (핀 배치, REFCLKIN, VBAT, INH, IRQ_N, 스트랩)</li><li>Microchip DS00003576E, AN3576: PHY 소프트웨어 선택 (MEPA API, Linux 드라이버)</li><li>Microchip DS00004469, LAN8870/8871/8872 Product Brief: RGMII/SGMII 전용이라 배선에는 적용하지 않음. LAN8870은 100BASE-T1을 지원하므로 시험 상대로는 쓸 수 있음</li>
 <li>stm32h7xx-hal 0.16.0의 <code>ethernet-nucleo-h743zi2.rs</code>(RMII 핀 9개), <code>mco.rs</code>(PC9 = MCO2), <code>serial.rs</code>(PD8/PD9 = USART3 AF7)</li>
-<li>Microchip DS20005284, <a href="https://www.arrow.com/en/products/mcp2562fd-esn/microchip-technology.html">MCP2562FD</a>(핀 순서, 2/5/8 Mbps, VDD 4.5–5.5 V)와 <a href="https://www.st.com/resource/en/application_note/an4938-getting-started-with-stm32h74xig-and-stm32h75xig-mcu-hardware-development-stmicroelectronics.pdf">ST AN4938</a>(VCAP): 검색 발췌로 확인</li>
+<li>TI <a href="https://www.ti.com/lit/ds/symlink/tcan337g.pdf">TCAN33x 데이터시트</a>(5 Mbps, 3.0–3.6 V, 버스 핀 ±14 V, FAULT, 분할 종단), <a href="https://www.ti.com/lit/an/slla271/slla271.pdf">SLLA271</a>(초크와 과도 전압), <a href="https://assets.nexperia.com/documents/data-sheet/PESD2CANFD24V-T.pdf">Nexperia PESD2CANFD24V-T</a>(6 pF)와 <a href="https://www.st.com/resource/en/application_note/an4938-getting-started-with-stm32h74xig-and-stm32h75xig-mcu-hardware-development-stmicroelectronics.pdf">ST AN4938</a>(VCAP): 검색 발췌로 확인</li>
 <li>KiCad 7 심볼 라이브러리 STM32H743VITx, FT232RL(핀 번호), <a href="https://www.digikey.ca/en/resources/datasheets/ftdi/ft232r">FTDI FT232R 데이터시트</a>(버스 전원 구성, VCCIO, TEST: 검색 발췌로 확인)</li>
 <li>Linux 6.8 <code>drivers/net/phy/microchip_t1.c</code>: PHY ID 0x0007C150, 레지스터 0x11 bit 0 = 링크</li></ul>
 </main><script>{{const b=document.getElementById('copy');b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(document.getElementById('code').textContent);b.textContent='복사했습니다'}}catch{{b.textContent='코드를 직접 선택해 복사하세요'}}}})}}</script></body></html>'''
