@@ -38,7 +38,7 @@ S2=svg(1200,350,'두 EVB의 J2를 TRXP끼리, TRXN끼리 연결하는 회로도'
 S2=S2.replace('<polyline class="w" points="320,300 880,300"/>','<polyline class="w dash" points="320,300 880,300"/>')
 
 files=tbl(['파일','역할'],[
-['<code>firmware/LAN8770_Link.ioc</code>','CubeMX 설정 (핀, 클록, MPU, ETH, USART1, USART3, USART6, GPIO)'],
+['<code>firmware/LAN8770_Link.ioc</code>','CubeMX 설정 (핀, 클록, MPU, ETH, USART1, USART3, UART4, GPIO)'],
 ['<code>firmware/Core/Src/main.c</code>','초기화와 주 루프. 직접 쓴 코드는 모두 USER CODE 구역 안에 있음'],
 ['<code>firmware/Core/Src/bridge.c</code>, <code>Inc/bridge.h</code>','시리얼 ↔ 이더넷 중계, 상태 보고'],
 ['<code>firmware/Core/Src/lan8770.c</code>, <code>Inc/lan8770.h</code>','PHY 리셋, 검색, 링크 확인'],
@@ -53,7 +53,7 @@ mx=tbl(['CubeMX 항목','값'],[
 ['ETH','Mode = RMII, Rx Buffers Length = <strong>1536</strong>. 핀 PB11, PB12, PB13, PC4, PC5, PA7, PA1, PC1, PA2'],
 ['USART3','Asynchronous, 115200 8N1, 핀 PD8/PD9, NVIC에서 USART3 global interrupt <strong>Enable</strong>'],
 ['USART1','Asynchronous, 115200 8N1, 핀 PA9/PA10 (J18 일반 UART, 이 시험에서는 쓰지 않음)'],
-['USART6','Asynchronous, 115200 8N1, 핀 PC6/PC7 (J19 RS-485/422, 이 시험에서는 쓰지 않음)'],
+['UART4','Asynchronous + Hardware Flow Control (RS485), 115200 8N1, DE 극성 High, Assertion/Deassertion Time <strong>16</strong>, 핀 PC10/PC11/PA15 (J19 RS-485, 이 시험에서는 쓰지 않음)'],
 ['PE9, PE11, PE13','GPIO_Output, 초기값 Low, User Label <code>LED1_MCU</code>, <code>LED2_ETH</code>, <code>LED3_SPARE</code>'],
 ['PE2, PE3, PE4','GPIO_Input, Pull 없음, User Label <code>SW1_IN</code>, <code>SW2_IN</code>, <code>SW3_IN</code>'],
 ['PD14','GPIO_Output, <strong>Output Open Drain</strong>, 초기값 Low, User Label <code>PHY_NRST</code>'],

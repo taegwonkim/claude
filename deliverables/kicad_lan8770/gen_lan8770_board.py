@@ -120,7 +120,7 @@ class Sheet:
         for a,b in segs: out.append(f'(wire (pts (xy {f(a[0])} {f(a[1])}) (xy {f(b[0])} {f(b[1])})) (stroke (width 0) (type default)) (uuid {U()}))')
         libs='\n'.join(SYM[k].replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{k}"',1) for k in sorted(s.libs))
         open(f'{OUT}/{s.file}.kicad_sch','w').write(f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {U()})\n(paper "{s.paper}")\n{tb(s.title)}\n(lib_symbols\n{libs}\n)\n'+'\n'.join(out+s.o)+'\n)\n')
-def tb(t): return f'(title_block (title "{t}") (date "2027-01-02") (rev "0.8") (comment 1 "STM32H743VIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
+def tb(t): return f'(title_block (title "{t}") (date "2027-01-02") (rev "0.9") (comment 1 "STM32H743VIT6 + EVB-LAN8770-RMII") (comment 2 "Not yet verified on hardware"))'
 FPX={'C49':'Capacitor_SMD:C_0805_2012Metric','C1':'Capacitor_SMD:C_0805_2012Metric','C4':'Capacitor_SMD:C_0805_2012Metric','C9':'Capacitor_SMD:C_0805_2012Metric','C31':'Capacitor_SMD:C_0805_2012Metric','C32':'Capacitor_SMD:C_0805_2012Metric','C50':'Capacitor_SMD:C_0805_2012Metric','C51':'Capacitor_SMD:C_0805_2012Metric','C41':'Capacitor_SMD:C_1206_3216Metric'}
 def R(s,ref,val,x,y,rot=90,dnp=False,fp=None): s.comp(ref,'Device','R',val,x,y,rot,fp=fp or FP['R'],dnp=dnp)
 def rowR(s,ref,val,x,y,a,b,ga=False,gb=False,sa='input',sb='output',dnp=False):
@@ -140,7 +140,7 @@ for n in (26,49,74,99): m.p('U1',n)
 for n,net in ((14,'NRST'),(94,'BOOT0'),(20,'VDDA'),(12,'OSC_IN'),(13,'OSC_OUT'),(48,'VCAP1'),(73,'VCAP2')): m.stub('U1',n,net,'l')
 MCU=[(47,'RMII_TX_EN','r','output'),(51,'RMII_TXD0','r','output'),(52,'RMII_TXD1','r','output'),(23,'REF_CLK','r','input'),(33,'RMII_RXD1','r','input'),(32,'RMII_RXD0','r','input'),(31,'RMII_CRS_DV','r','input'),
  (16,'MDC','r','output'),(24,'MDIO','r','bidirectional'),(62,'PHY_nINT','l','input'),(61,'MCU_PHY_nRST','l','output'),(66,'MCO2','r','output'),(55,'MCU_TX','l','output'),(56,'MCU_RX','l','input'),(82,'CAN_TX','l','output'),(81,'CAN_RX','l','input'),(84,'CAN_SILENT','l','output'),(83,'CAN_FAULT','l','input'),
- (68,'UART1_TX','r','output'),(69,'UART1_RX','r','input'),(63,'RS422_TX','r','output'),(64,'RS422_RX','r','input'),(39,'LED1_MCU','l','output'),(41,'LED2_ETH','l','output'),(43,'LED3_SPARE','l','output'),(1,'SW1_IN','l','input'),(2,'SW2_IN','l','input'),(3,'SW3_IN','l','input'),
+ (68,'UART1_TX','r','output'),(69,'UART1_RX','r','input'),(77,'RS485_DE','r','output'),(78,'RS485_TX','r','output'),(79,'RS485_RX','r','input'),(39,'LED1_MCU','l','output'),(41,'LED2_ETH','l','output'),(43,'LED3_SPARE','l','output'),(1,'SW1_IN','l','input'),(2,'SW2_IN','l','input'),(3,'SW3_IN','l','input'),
  (85,'MCU_PHY_EN','l','output'),(86,'MCU_WAKE_IN','l','output'),(87,'MCU_INH','l','input')]
 for n,net,sd,sh in MCU: m.stub('U1',n,net,sd,2,True,sh)
 for n,net in ((72,'SWDIO'),(76,'SWCLK'),(89,'SWO')): m.stub('U1',n,net,'r',2)
@@ -353,30 +353,33 @@ for i in range(3):
     d.comp(ref,'Switch','SW_Push','USER',x,55.5,90,fp='Button_Switch_SMD:SW_SPST_B3U-1000P',rt=(x+2.5,55),vt=(x+2.5,56),just='left'); d.w((x,52),d.p(ref,2)); d.w(d.p(ref,1),(x,59))
     d.comp(cc,'Device','C','100n',x+10,55.5,fp=FP['C']); d.w((x+10,52),d.p(cc,1)); d.w(d.p(cc,2),(x+10,59),(x,59)); d.pwr((x+5,59),'GND')
 
-# =============================== 7. RS-485/422 ===============================
-v=Sheet('rs485','7 RS-485/422 full duplex port','A4')
-v.box(6,8,103,54,'RS-485/422 full duplex, 4-wire (USART6)')
-v.comp('U5','Interface_UART','THVD1451D','THVD1451DR',44,32,fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',rt=(37.5,24.6),vt=(37.5,25.5))
-v.stub('U5',2,'RS422_RX','l',6,True,'output'); v.stub('U5',3,'RS422_TX','l',6,True,'input')
-v.w(v.p('U5',1),(44,23)); v.pwr((44,23),'+3V3'); v.w(v.p('U5',4),(44,40)); v.pwr((44,40),'GND')
+# =============================== 7. RS-485 ===============================
+v=Sheet('rs485','7 RS-485 half duplex port','A4')
+v.box(6,8,103,57,'RS-485 half duplex, 2-wire (UART4)')
+v.comp('U5','Interface_UART','ST485EBDR','ST1480ABDR',40,32,fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',rt=(32.5,25.6),vt=(32.5,26.5))
+v.stub('U5',1,'RS485_RX','l',5,True,'output'); v.stub('U5',4,'RS485_TX','l',5,True,'input'); v.stub('U5',3,'RS485_DE','l',5,True,'input')
+a,b_=v.p('U5',2),v.p('U5',3); v.w(a,(a[0]-2,a[1]),(a[0]-2,b_[1]))
+a=v.p('U5',8); v.w(a,(a[0],a[1]-1.5)); v.pwr((a[0],a[1]-1.5),'+3V3'); a=v.p('U5',5); v.w(a,(a[0],a[1]+1.5)); v.pwr((a[0],a[1]+1.5),'GND')
 v.caps(14,10,15,[('C48','100n'),('C49','10u')],'+3V3')
-v.w(v.p('U5',8),(51,29),(51,16),(86,16)); v.w(v.p('U5',7),(53,31),(53,26),(86,26))
-v.w(v.p('U5',6),(53,33),(53,38),(86,38)); v.w(v.p('U5',5),(51,35),(51,48),(86,48))
-v.comp('JP3','Jumper','Jumper_2_Open','RX TERM',64,18,90,fp='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',rt=(67,17.5),vt=(67,18.5),just='')
-R(v,'R30','120R 1/4W',64,22.5,0,fp='Resistor_SMD:R_1206_3216Metric'); v.p('JP3',2); v.w(v.p('JP3',1),v.p('R30',1)); v.w(v.p('R30',2),(64,26))
-for ref,y,t,b in (('D15',21,16,26),('D14',43,38,48)):
-    v.comp(ref,'Diode','SM712_SOT23','SM712',78,y,fp='Package_TO_SOT_SMD:SOT-23',rt=(78,y-2.6),vt=(78,y-1.7),just='')
-    x1,x2=v.p(ref,1)[0],v.p(ref,2)[0]; v.w(v.p(ref,1),(x1,t)); v.w(v.p(ref,2),(x2,b)); v.pwr(v.p(ref,3),'GND')
-v.comp('J19','Connector','Screw_Terminal_01x05','RS-485/422',100,32,fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-5_1x05_P5.00mm_Horizontal',rt=(102,31.5),vt=(102,32.5))
-for n,net,y in ((3,'RS422_RXP',16),(4,'RS422_RXN',26),(2,'RS422_TXN',38),(1,'RS422_TXP',48)): v.lab((86,y),net,'r'); v.stub('J19',n,net,'l',3)
-v.w(v.p('J19',5),(96,34),(96,36)); v.pwr((96,36),'GND')
-v.text(8,56,'J19: 1 T+ (Y), 2 T- (Z), 3 R+ (A), 4 R- (B), 5 GND. Cross over: T+/T- go to R+/R- of the other device.\nClose JP3 when this board is at the end of its receive pair. The driver is always on:\none driver per pair only, so not for multidrop slaves or 2-wire half duplex.')
+R(v,'R46','10k',14,43.5,0); v.pwr((14,41),'+3V3'); v.w((14,41),v.p('R46',1)); v.w(v.p('R46',2),(14,46.5),(16,46.5)); v.lab((16,46.5),'RS485_RX','r',True,'output')
+R(v,'R45','2.2k',14,54,0); v.w((16,51),(14,51),v.p('R45',1)); v.lab((16,51),'RS485_DE','r',True,'input'); v.w(v.p('R45',2),(14,57)); v.pwr((14,57),'GND')
+TB,BA=20,44; a=v.p('U5',7); v.w(a,(48,a[1]),(48,TB),(86,TB)); a=v.p('U5',6); v.w(a,(48,a[1]),(48,BA),(86,BA))
+v.lab((86,TB),'RS485_B','r'); v.lab((86,BA),'RS485_A','r')
+R(v,'R48','680R 1/4W',54,23.5,0,dnp=True,fp='Resistor_SMD:R_1206_3216Metric'); v.w((54,TB),v.p('R48',1)); v.w(v.p('R48',2),(54,26.5)); v.pwr((54,26.5),'GND')
+R(v,'R47','680R 1/4W',54,39.5,0,dnp=True,fp='Resistor_SMD:R_1206_3216Metric'); v.pwr((54,36),'+3V3'); v.w((54,36),v.p('R47',1)); v.w(v.p('R47',2),(54,BA))
+v.comp('JP3','Jumper','Jumper_2_Open','TERM',67,24,90,fp='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',rt=(70,23.5),vt=(70,24.5),just='')
+R(v,'R30','120R 1/4W',67,32,0,fp='Resistor_SMD:R_1206_3216Metric'); v.w((67,TB),v.p('JP3',2)); v.w(v.p('JP3',1),v.p('R30',1)); v.w(v.p('R30',2),(67,BA))
+v.comp('D15','Diode','SM712_SOT23','SM712',80,32,fp='Package_TO_SOT_SMD:SOT-23',rt=(80,29.4),vt=(80,30.3),just='')
+v.w(v.p('D15',2),(v.p('D15',2)[0],TB)); v.w(v.p('D15',1),(v.p('D15',1)[0],BA)); v.pwr(v.p('D15',3),'GND')
+v.comp('J19','Connector','Screw_Terminal_01x03','RS-485',100,32,fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal',rt=(102,31.5),vt=(102,32.5))
+v.stub('J19',1,'RS485_A','l',3); v.stub('J19',2,'RS485_B','l',3); a=v.p('J19',3); v.w(a,(a[0]-1,a[1]),(a[0]-1,a[1]+2)); v.pwr((a[0]-1,a[1]+2),'GND')
+v.text(30,52,'J19: 1 A (+), 2 B (-), 3 GND. Connect A to A and B to B.\nRE and DE are tied: DE high = send, DE low = receive. Only one device may send at a time.\nR45 keeps the driver off during MCU reset (PA15 has an internal pull-up then).\nClose JP3 only at the two ends of the bus.\nR47, R48: optional bias, fit on one device only.\nBus pins of U5: absolute maximum -14 V to +14 V.')
 
 SH=[q,m,e,u,c,d,v]
 for s in SH: s.dump()
 # =============================== root ===============================
 o=[]
-desc={'power':'External 5 V or USB-C power, auto select, 3V3 LDO','mcu':'STM32H743VIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'TCAN337G, split termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3','rs485':'THVD1451, termination, ESD, terminal J19'}
+desc={'power':'External 5 V or USB-C power, auto select, 3V3 LDO','mcu':'STM32H743VIT6, decoupling, HSE, reset, boot, SWD','eth':'EVB sockets J10-J13, Y1 50 MHz, RMII termination','usb_uart':'USB-C, FT232RL, ESD','can':'TCAN337G, split termination, ESD','io':'UART header J18, LED1-LED3, SW1-SW3','rs485':'ST1480AB, termination, ESD, terminal J19'}
 for i,s in enumerate(SH):
     x,y=10+(i%3)*34,16+(i//3)*22
     o.append(f'(sheet (at {f(x)} {f(y)}) (size {f(28)} {f(12)}) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0)) (uuid {s.uuid})\n (property "Sheetname" "{s.file}" (at {f(x)} {f(y-.3)} 0) (effects (font (size 1.5 1.5)) (justify left bottom)))\n (property "Sheetfile" "{s.file}.kicad_sch" (at {f(x)} {f(y+12.3)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n (instances (project "{P}" (path "/{ROOT}" (page "{i+2}")))))')
