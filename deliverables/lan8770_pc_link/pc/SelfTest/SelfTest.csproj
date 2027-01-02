@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 명령창용 양방향 자동 시험. 통신 코드는 화면 프로그램의 파일을 같이 쓴다. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>Lan8770Link</RootNamespace>
+    <AssemblyName>LAN8770SelfTest</AssemblyName>
+    <Version>1.0.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\LAN8770Link\Protocol.cs;..\LAN8770Link\BoardLink.cs" />
+  </ItemGroup>
+</Project>
